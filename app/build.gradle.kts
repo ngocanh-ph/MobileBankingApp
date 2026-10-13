@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.mobilebankingapp"
+    namespace = "com.example.mobilebanking"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.mobilebankingapp"
+        applicationId = "com.example.mobilebanking"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
