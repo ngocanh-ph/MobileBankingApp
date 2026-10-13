@@ -1,0 +1,111 @@
+# MAV Bank: Architecture Document (v1.2, 09/10/2026)
+
+## 1. Ràng buộc và mục tiêu
+- Nhóm 3 người, chưa học Kotlin, dùng Java. Deadline 01/12/2026.
+- Chi phí 0 đồng: không gắn thẻ, không Firebase Blaze, không Google Cloud billing.
+- UI bằng XML Views (khớp chương trình môn học: LinearLayout, RelativeLayout, ConstraintLayout, FrameLayout, Activity lifecycle).
+- Không đăng Google Play (đã thống nhất với giảng viên, cần xác nhận bằng văn bản). Phân phối bằng APK ký.
+- Mục tiêu chất lượng: tiền đúng tuyệt đối, bảo mật nhiều lớp, truy vết được, test được phần nghiệp vụ.
+## 2. Kiến trúc tổng thể
+Android single-Activity, nhiều Fragment, mẫu MVVM + UseCase + Repository.
+
+```
+UI (Fragment + XML + ViewBinding)
+   -> ViewModel (LiveData, trạng thái màn hình)
+      -> UseCase (luồng nghiệp vụ: Transfer, PayBill, Deposit, OpenLoan...)
+         -> Domain Rules (thuần Java, không phụ thuộc Android/Firebase)
+         -> Repository (interface)
+            -> Data sources: Firestore | Mock providers | VNPay | OpenRouteService | Chatbot
+```
+
+Nguyên tắc:
+1. Domain độc lập framework: LoanScheduler, InterestCalculator, TransferLimitRule, BiometricRule test được bằng JUnit không cần mạng.
+2. Một TransactionService duy nhất cho mọi dòng tiền (chuyển tiền, trả hóa đơn, mua vé, nạp tiền).
+3. Provider và payment gateway qua interface, mock hay thật chỉ đổi lớp cài đặt.
+4. Tiền là long (VND), không dùng float/double.
+5. Quy tắc nghiệp vụ (hạn mức, phí, ngưỡng) là config trong Firestore, Officer chỉnh được.
+## 3. Tech stack
+| Lớp | Công nghệ | Lý do | Phương án đã loại |
+|---|---|---|---|
+| Ngôn ngữ | Java (minSdk 26) | Nhóm chưa học Kotlin; java.time dùng trực tiếp | Kotlin |
+| UI | XML + ViewBinding, Material 3 | Khớp môn học | Compose |
+| Điều hướng | Navigation Component, Fragment | Cấu trúc rõ | Nhiều Activity |
+| Kiến trúc | MVVM + UseCase + Repository | Tách lớp, dễ test | Activity chứa logic |
+| Async | Firebase Task API, LiveData, ExecutorService | Phù hợp Java | Coroutines, RxJava |
+| DI | ServiceLocator + ViewModelProvider.Factory | Đơn giản cho người mới | Hilt |
+| Backend | Firebase Spark: Auth (email/password), Firestore | Cloud DB, miễn phí | SQLite (không chia sẻ dữ liệu giữa 2 role), Blaze |
+| Ảnh eKYC | Nén JPEG, Base64 trong collection Firestore riêng | Cloud Storage bắt buộc Blaze | Cloud Storage |
+| Mặt | CameraX + ML Kit Face Detection (phát hiện, cắt, liveness) + TFLite MobileFaceNet (vector đặc trưng, so khớp) | Chạy trên máy, miễn phí | Dịch vụ eKYC thương mại |
+| Sinh trắc dự phòng | Android BiometricPrompt (vân tay) | Có sẵn | |
+| OTP | Smart OTP (TOTP RFC 6238), khóa trong Android Keystore, mở bằng PIN/vân tay | Miễn phí, giống ngân hàng VN | SMS OTP (tốn phí), email OTP (cần server) |
+| Thanh toán | VNPay sandbox qua WebView + chữ ký HMAC | Sát thực tế VN, không cần server | Stripe (cần server) |
+| Map | osmdroid (OpenStreetMap) | Miễn phí, không key | Google Maps (cần billing) |
+| Routing đi bộ | OpenRouteService foot-walking | Key miễn phí, không thẻ | OSRM demo (chỉ xe hơi) |
+| Chatbot | Rule-based intent + deep link; lớp LLM (Gemini free tier, cần xác minh điều kiện) làm fallback | Luôn chạy được khi demo | Claude API / LLM trả phí |
+| Test | JUnit, Mockito | Test domain rules | |
+
+## 4. Luồng giao dịch chuẩn (mọi dòng tiền đi qua đây)
+1. UI thu thập dữ liệu, ViewModel gọi UseCase, sinh transactionId (UUID) làm idempotency key.
+2. Validate nghiệp vụ: tài khoản hợp lệ, số dư, hạn mức giao dịch và hạn mức ngày, người nhận tồn tại.
+3. BiometricRule: nếu trên 10 triệu, hoặc tổng ngày trên 20 triệu, hoặc thiết bị mới thì bắt buộc xác thực khuôn mặt (liveness rồi so khớp TFLite) hoặc vân tay.
+4. Smart OTP: người dùng mở khóa Keystore bằng PIN/vân tay, nhập mã TOTP.
+5. Firestore runTransaction (atomic): đọc tài khoản gửi và nhận, kiểm tra lại số dư và hạn mức ngày, ghi cả hai phía, tạo document transaction (SUCCESS) và audit log. Nếu transactionId đã tồn tại thì trả kết quả cũ, không ghi lại.
+6. Hạn mức ngày lưu trong chính document account (dailyUsed, dailyDate), vì Firestore client transaction không chạy được query.
+7. Trả kết quả, cập nhật UI qua LiveData.
+## 5. eKYC
+Đề yêu cầu: quét mặt, upload ảnh lên hệ thống, dùng ảnh để verify khi giao dịch giá trị cao; Officer hỗ trợ cung cấp dữ liệu sinh trắc.
+- Enrollment (Officer, tại quầy): chụp mặt khách bằng CameraX, ML Kit phát hiện và cắt mặt, TFLite tạo vector đặc trưng. Lưu ảnh nén và vector vào collection kyc riêng trong Firestore. Không cần liveness vì Officer giám sát trực tiếp.
+- Verification (Customer, giao dịch vượt ngưỡng), theo thứ tự:
+    1. Liveness: app đưa thử thách ngẫu nhiên (chớp mắt, quay đầu trái/phải, cười). Dùng chỉ số của ML Kit: xác suất mắt mở, xác suất cười, góc quay đầu (Euler Y). Kiểm tra theo chuỗi khung hình trong thời gian giới hạn (ví dụ chớp mắt = mở, nhắm, mở lại). Hết giờ mà chưa đạt thì thất bại.
+    2. Sau khi liveness đạt, chụp khung hình, TFLite tạo vector, tính cosine similarity với vector đã lưu; vượt ngưỡng thì chấp nhận.
+- Dự phòng: vân tay (BiometricPrompt) hoặc Officer xác minh trực tiếp.
+- Giới hạn (ghi trong report): liveness kiểu này chặn ảnh tĩnh và ảnh in, không chặn video phát lại hoặc deepfake; đề không yêu cầu mức đó.
+- Rủi ro: chọn model .tflite mã nguồn mở (kiểm tra giấy phép), tinh chỉnh ngưỡng bằng thử thực tế. Làm prototype (phát hiện, liveness, so khớp) trong tuần đầu để quyết định sớm.
+## 6. Chatbot
+- Lớp 1 (trong app, 0 đồng): nhận diện ý định bằng từ khóa và mẫu câu, trả lời kèm deep link tới màn hình (nạp điện thoại, hóa đơn, giao dịch tháng, v.v.).
+- Lớp 2 (fallback): nếu không hiểu, gửi câu hỏi cho LLM miễn phí với chỉ thị chỉ trả JSON {intent, params}. App map intent sang deep link.
+- LLM không bao giờ truy cập tiền hoặc dữ liệu tài khoản; số liệu do app lấy từ Firestore. Không gửi dữ liệu người dùng thật vào LLM (gói free có thể dùng dữ liệu để cải thiện sản phẩm).
+- API key để trong local.properties/BuildConfig, không commit.
+- Claude Pro không bao gồm quyền gọi Claude API (thanh toán riêng), nên không dùng Claude API cho app.
+## 7. Bảo mật theo lớp
+- Authentication: Firebase Auth, PIN riêng cho Smart OTP.
+- Authorization: Security Rules theo role (Customer chỉ đọc dữ liệu của mình; Officer đọc/sửa theo quyền; không ai ghi balance tùy ý ngoài mẫu giao dịch hợp lệ).
+- Xác thực giao dịch: Smart OTP và sinh trắc học theo ngưỡng (QĐ 2345/QĐ-NHNN, hiệu lực 1/7/2024).
+- Dữ liệu nhạy cảm: ảnh mặt trong collection riêng, rule chặt; khóa OTP trong Keystore; không hardcode secret.
+- Audit log: mọi giao dịch và mọi thao tác sửa dữ liệu của Officer.
+- Anti-abuse: giới hạn số lần sai PIN/OTP, khóa tạm.
+## 8. Đánh đổi phải nêu trong report
+1. Logic tiền và kiểm OTP chạy ở client vì không có server (0 đồng). Production phải chuyển lên server.
+2. Ảnh eKYC trong Firestore thay vì object storage mã hóa.
+3. Liveness chặn ảnh tĩnh, không chống video phát lại/deepfake.
+4. Provider tiện ích và liên ngân hàng là mô phỏng qua interface chuẩn.
+5. VNPay sandbox: không có IPN callback (cần server), xác nhận kết quả qua return URL trong WebView.
+6. Không đăng Google Play theo thỏa thuận với giảng viên.
+7. Giới hạn miễn phí Firestore (Spark): hạn chế listener realtime thừa.
+## 9. Cấu trúc source
+```
+mavbank/
+  app/src/main/java/vn/mavbank/
+    core/ (Money, DateUtils, Resource<T>, ServiceLocator, security/ SmartOtp, KeystoreManager, DeviceId)
+    domain/ (model, rules, repository, usecase)
+    data/ (firebase, provider, payment)
+    feature/ auth, ekyc, account, transfer, utilities, map, chatbot, officer, profile
+  app/src/main/res/ (layout XML, drawable, theme)
+  app/src/test/ (unit test domain/rules)
+  firebase/ (firestore.rules, seed data)
+  docs/
+```
+
+## 10. Đối chiếu đề
+Đã đối chiếu 7 business requirements và 5 technical requirements. Điểm củng cố: so khớp khuôn mặt cộng liveness (không chỉ phát hiện) và chatbot đủ "intelligent" (rule + LLM fallback). Điểm ghi minh bạch: logic phía client, mock provider, không Google Play (cần xác nhận của giảng viên bằng văn bản).
+
+## 11. Rủi ro chính
+| Rủi ro | Giảm thiểu |
+|---|---|
+| VNPay sandbox đăng ký chậm hoặc bị đòi phí | Mock gateway giống VNPay làm dự phòng |
+| OpenRouteService hết hạn mức | Dự phòng đường thẳng và khoảng cách ước tính |
+| So khớp mặt hoặc liveness kém chính xác | Ngưỡng nới, vân tay dự phòng, Officer duyệt thủ công khi cần |
+| Gemini free tier đổi chính sách | Lớp 1 rule-based vẫn chạy độc lập |
+| Hết hạn mức miễn phí Firestore | Giảm đọc thừa, cache, dữ liệu demo nhỏ |
+| Nhóm mới học Java/Android, tiến độ trễ | Làm vertical slice sớm (Auth, Transfer), review chéo |
+ 
