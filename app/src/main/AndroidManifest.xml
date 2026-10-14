@@ -21,6 +21,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Màn xem trước component (dev only), không phải launcher -->
+        <activity
+            android:name=".GalleryActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
