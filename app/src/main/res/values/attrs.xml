@@ -96,4 +96,12 @@
             <enum name="none" value="2" />
         </attr>
     </declare-styleable>
+
+    <declare-styleable name="MavSearchFieldView">
+        <attr name="mavSearchHint" format="string" />
+    </declare-styleable>
+
+    <declare-styleable name="MavInfoRowView">
+        <attr name="mavInfoLabel" format="string" />
+    </declare-styleable>
 </resources>

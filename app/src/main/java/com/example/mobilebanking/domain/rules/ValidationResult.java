@@ -15,7 +15,9 @@ public final class ValidationResult {
         INSUFFICIENT_BALANCE,
         EXCEEDS_PER_TXN_LIMIT,
         EXCEEDS_DAILY_LIMIT,
-        EXCEEDS_INTERBANK_LIMIT
+        EXCEEDS_INTERBANK_LIMIT,
+        /** Người nhận trùng tài khoản nguồn (chuyển cho chính mình). */
+        SAME_ACCOUNT
     }
 
     private static final ValidationResult VALID = new ValidationResult(Code.OK, 0);

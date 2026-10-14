@@ -60,7 +60,8 @@ public class HomeFragment extends Fragment {
         binding.btnNotifications.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_notifications));
         binding.accountCard.setOnClickListener(v -> openAccountDetail(viewModel.getPrimaryAccount().getValue()));
-        binding.actionTransfer.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_transfer));
+        binding.actionTransfer.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
         binding.actionUtilities.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_utilities));
         binding.actionBranches.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_branches));
         binding.actionAssistant.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_assistant));

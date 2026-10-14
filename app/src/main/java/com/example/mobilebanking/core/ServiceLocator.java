@@ -139,6 +139,7 @@ public final class ServiceLocator {
     @NonNull
     public static ViewModelProvider.Factory viewModelFactory() {
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
-                notificationRepository());
+                notificationRepository(), beneficiaryRepository(), bankRepository(), accountDirectoryRepository(),
+                policyRepository(), transferDeviceRepository());
     }
 }

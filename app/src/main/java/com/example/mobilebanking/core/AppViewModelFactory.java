@@ -4,7 +4,12 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mobilebanking.domain.repository.AccountDirectoryRepository;
 import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.BankRepository;
+import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
+import com.example.mobilebanking.domain.repository.PolicyRepository;
+import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
@@ -14,6 +19,7 @@ import com.example.mobilebanking.feature.auth.AuthViewModel;
 import com.example.mobilebanking.feature.home.HomeViewModel;
 import com.example.mobilebanking.feature.notification.NotificationViewModel;
 import com.example.mobilebanking.feature.profile.ProfileViewModel;
+import com.example.mobilebanking.feature.transfer.TransferViewModel;
 
 /** Factory duy nhất cho mọi ViewModel của app (ServiceLocator cấp các repository). */
 public class AppViewModelFactory implements ViewModelProvider.Factory {
@@ -22,14 +28,27 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final NotificationRepository notifications;
+    private final BeneficiaryRepository beneficiaries;
+    private final BankRepository banks;
+    private final AccountDirectoryRepository directory;
+    private final PolicyRepository policy;
+    private final TransferDeviceRepository devices;
 
     public AppViewModelFactory(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions,
-                               @NonNull NotificationRepository notifications) {
+                               @NonNull NotificationRepository notifications,
+                               @NonNull BeneficiaryRepository beneficiaries, @NonNull BankRepository banks,
+                               @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policy,
+                               @NonNull TransferDeviceRepository devices) {
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
         this.notifications = notifications;
+        this.beneficiaries = beneficiaries;
+        this.banks = banks;
+        this.directory = directory;
+        this.policy = policy;
+        this.devices = devices;
     }
 
     @NonNull
@@ -53,6 +72,9 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(ProfileViewModel.class)) {
             return (T) new ProfileViewModel(auth);
+        }
+        if (modelClass.isAssignableFrom(TransferViewModel.class)) {
+            return (T) new TransferViewModel(auth, accounts, beneficiaries, banks, directory, policy, devices);
         }
         throw new IllegalArgumentException("ViewModel không được hỗ trợ: " + modelClass.getName());
     }

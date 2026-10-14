@@ -100,6 +100,13 @@
     <dimen name="mav_size_nav_clearance">108dp</dimen>
     <dimen name="mav_elevation_card">6dp</dimen>
 
+    <!-- Chuyển tiền -->
+    <dimen name="mav_size_search">48dp</dimen>
+    <dimen name="mav_size_avatar_xl">52dp</dimen>
+    <dimen name="mav_size_bank_tile">36dp</dimen>
+    <dimen name="mav_size_icon_search">20dp</dimen>
+    <dimen name="mav_size_icon_xs">16dp</dimen>
+
     <!-- Cỡ chữ (sp) -->
     <dimen name="text_size_36">36sp</dimen>
     <dimen name="text_size_24">24sp</dimen>

@@ -23,12 +23,21 @@ public class PlaceholderFragment extends Fragment {
 
     public static final String ARG_TITLE = "title";
     public static final String ARG_SHOW_BACK = "showBack";
+    public static final String ARG_MESSAGE = "message";
 
     @NonNull
     public static Bundle args(@NonNull String title, boolean showBack) {
         Bundle bundle = new Bundle();
         bundle.putString(ARG_TITLE, title);
         bundle.putBoolean(ARG_SHOW_BACK, showBack);
+        return bundle;
+    }
+
+    /** Như {@link #args(String, boolean)} kèm dòng nội dung riêng thay cho "Sẽ có ở khối sau". */
+    @NonNull
+    public static Bundle args(@NonNull String title, boolean showBack, @NonNull String message) {
+        Bundle bundle = args(title, showBack);
+        bundle.putString(ARG_MESSAGE, message);
         return bundle;
     }
 
@@ -55,6 +64,10 @@ public class PlaceholderFragment extends Fragment {
         Bundle arguments = getArguments();
         binding.header.setTitle(arguments == null ? null : arguments.getString(ARG_TITLE));
         binding.header.setBackVisible(arguments == null || arguments.getBoolean(ARG_SHOW_BACK, true));
+        String message = arguments == null ? null : arguments.getString(ARG_MESSAGE);
+        if (message != null) {
+            binding.tvMessage.setText(message);
+        }
     }
 
     @Override

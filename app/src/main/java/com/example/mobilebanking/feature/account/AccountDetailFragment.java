@@ -55,7 +55,8 @@ public class AccountDetailFragment extends Fragment {
         viewModel.load(accountNumber);
         binding.rvTransactions.setAdapter(adapter);
 
-        binding.actionTransfer.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_transfer));
+        binding.actionTransfer.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
         binding.actionReceive.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_receive));
         binding.actionStatement.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_statement));
         binding.actionLimits.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_limits));

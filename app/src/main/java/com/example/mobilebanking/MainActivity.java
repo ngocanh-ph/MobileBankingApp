@@ -16,7 +16,6 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.databinding.ActivityMainBinding;
-import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
 import com.example.mobilebanking.ui.components.BottomNavView;
 
 /**
@@ -51,8 +50,7 @@ public class MainActivity extends AppCompatActivity {
                 onDestinationChanged(destination));
 
         binding.bottomNav.setOnTabSelectedListener(this::onTabSelected);
-        binding.bottomNav.setOnTransferClickListener(v ->
-                openPlaceholder(getString(R.string.placeholder_title_transfer)));
+        binding.bottomNav.setOnTransferClickListener(v -> navController.navigate(R.id.transfer_graph));
     }
 
     private void onDestinationChanged(@NonNull NavDestination destination) {
@@ -110,10 +108,5 @@ public class MainActivity extends AppCompatActivity {
                 .setPopUpTo(R.id.tab_home, false, true)
                 .build();
         navController.navigate(graphId, null, options);
-    }
-
-    /** FAB Chuyển tiền và các mục chưa làm tạm dẫn tới màn "Sẽ có ở khối sau". */
-    private void openPlaceholder(@NonNull String title) {
-        navController.navigate(R.id.action_global_placeholder, PlaceholderFragment.args(title, true));
     }
 }
