@@ -1,0 +1,45 @@
+package com.example.mobilebanking.core;
+
+import android.app.Application;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.example.mobilebanking.data.MockAuthRepository;
+import com.example.mobilebanking.domain.repository.AuthRepository;
+import com.example.mobilebanking.feature.auth.AuthViewModelFactory;
+
+/**
+ * Nơi duy nhất tạo và cấp phát các phụ thuộc (thay cho Hilt). Hiện dùng bản mock;
+ * khi nối Firebase chỉ cần đổi lớp cài đặt AuthRepository ở đây.
+ */
+public final class ServiceLocator {
+
+    private static Application application;
+    private static AuthRepository authRepository;
+
+    private ServiceLocator() {
+    }
+
+    public static void init(@NonNull Application app) {
+        application = app;
+    }
+
+    @NonNull
+    public static synchronized AuthRepository authRepository() {
+        if (authRepository == null) {
+            authRepository = new MockAuthRepository(application);
+        }
+        return authRepository;
+    }
+
+    /** Dùng cho test hoặc khi chuyển sang bản Firebase. */
+    public static synchronized void overrideAuthRepository(@NonNull AuthRepository repository) {
+        authRepository = repository;
+    }
+
+    @NonNull
+    public static ViewModelProvider.Factory authViewModelFactory() {
+        return new AuthViewModelFactory(authRepository());
+    }
+}

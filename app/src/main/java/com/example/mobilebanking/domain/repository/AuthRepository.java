@@ -1,0 +1,42 @@
+package com.example.mobilebanking.domain.repository;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+
+import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.model.LoginResult;
+import com.example.mobilebanking.domain.model.User;
+
+/**
+ * Hợp đồng xác thực. Mỗi hàm bất đồng bộ trả LiveData phát LOADING rồi SUCCESS hoặc ERROR.
+ * Có bản mock (MockAuthRepository); bản Firebase sẽ cài đặt cùng interface.
+ */
+public interface AuthRepository {
+
+    /** Kiểm tra số điện thoại/CCCD/tên đăng nhập và mật khẩu. */
+    @NonNull
+    LiveData<Resource<LoginResult>> login(@NonNull String loginId, @NonNull String password);
+
+    /** Gửi OTP đặt lại mật khẩu. Luôn báo thành công với số hợp lệ để không lộ số nào đã đăng ký. */
+    @NonNull
+    LiveData<Resource<Boolean>> requestPasswordReset(@NonNull String phone);
+
+    /** Gửi lại OTP xác thực thiết bị mới. */
+    @NonNull
+    LiveData<Resource<Boolean>> requestDeviceOtp(@NonNull String userId);
+
+    /** Xác thực OTP thiết bị mới; thành công thì thiết bị được tin cậy. */
+    @NonNull
+    LiveData<Resource<LoginResult>> verifyDeviceOtp(@NonNull String userId, @NonNull String otp);
+
+    /** Lưu PIN Smart OTP (6 số) cho thiết bị hiện tại và hoàn tất đăng nhập. */
+    @NonNull
+    LiveData<Resource<Boolean>> setupSmartOtp(@NonNull String userId, @NonNull String pin);
+
+    void logout();
+
+    /** Người dùng đã đăng nhập xong hoàn toàn, null nếu chưa. */
+    @Nullable
+    User getCurrentUser();
+}
