@@ -19,6 +19,15 @@
     <dimen name="mav_radius_sheet">32dp</dimen>
     <dimen name="mav_radius_full">999dp</dimen>
 
+    <!-- Kích thước component (khớp Figma Section 00) -->
+    <dimen name="mav_size_button_large">52dp</dimen>
+    <dimen name="mav_size_button_small">40dp</dimen>
+    <dimen name="mav_size_input_field">56dp</dimen>
+    <dimen name="mav_size_chip">36dp</dimen>
+    <dimen name="mav_stroke_default">1dp</dimen>
+    <dimen name="mav_stroke_strong">1.5dp</dimen>
+    <item name="mav_alpha_disabled" type="dimen" format="float">0.4</item>
+
     <!-- Cỡ chữ (sp) -->
     <dimen name="text_size_36">36sp</dimen>
     <dimen name="text_size_24">24sp</dimen>

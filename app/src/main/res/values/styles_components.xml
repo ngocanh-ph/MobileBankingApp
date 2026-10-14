@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Shape ===== -->
+    <style name="MAV.ShapeAppearance.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- ===== Button: Style (Primary/Dark/Outline/Soft) x Size (Large/Small); disabled = state_enabled=false, opacity 40% ===== -->
+    <style name="MAV.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/MAV.ShapeAppearance.Pill</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+    <style name="MAV.Button.Primary" parent="MAV.Button">
+        <item name="backgroundTint">@color/mav_button_bg_brand</item>
+        <item name="android:textColor">@color/mav_button_text_on_brand</item>
+    </style>
+    <style name="MAV.Button.Primary.Large" parent="MAV.Button.Primary">
+        <item name="android:minHeight">@dimen/mav_size_button_large</item>
+        <item name="android:paddingStart">@dimen/mav_space_xl</item>
+        <item name="android:paddingEnd">@dimen/mav_space_xl</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
+    </style>
+    <style name="MAV.Button.Primary.Small" parent="MAV.Button.Primary">
+        <item name="android:minHeight">@dimen/mav_size_button_small</item>
+        <item name="android:paddingStart">@dimen/mav_space_md</item>
+        <item name="android:paddingEnd">@dimen/mav_space_md</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
+    </style>
+    <style name="MAV.Button.Dark" parent="MAV.Button">
+        <item name="backgroundTint">@color/mav_button_bg_ink</item>
+        <item name="android:textColor">@color/mav_button_text_on_brand</item>
+    </style>
+    <style name="MAV.Button.Dark.Large" parent="MAV.Button.Dark">
+        <item name="android:minHeight">@dimen/mav_size_button_large</item>
+        <item name="android:paddingStart">@dimen/mav_space_xl</item>
+        <item name="android:paddingEnd">@dimen/mav_space_xl</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
+    </style>
+    <style name="MAV.Button.Dark.Small" parent="MAV.Button.Dark">
+        <item name="android:minHeight">@dimen/mav_size_button_small</item>
+        <item name="android:paddingStart">@dimen/mav_space_md</item>
+        <item name="android:paddingEnd">@dimen/mav_space_md</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
+    </style>
+    <style name="MAV.Button.Soft" parent="MAV.Button">
+        <item name="backgroundTint">@color/mav_button_bg_tint</item>
+        <item name="android:textColor">@color/mav_button_text_brand</item>
+    </style>
+    <style name="MAV.Button.Soft.Large" parent="MAV.Button.Soft">
+        <item name="android:minHeight">@dimen/mav_size_button_large</item>
+        <item name="android:paddingStart">@dimen/mav_space_xl</item>
+        <item name="android:paddingEnd">@dimen/mav_space_xl</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
+    </style>
+    <style name="MAV.Button.Soft.Small" parent="MAV.Button.Soft">
+        <item name="android:minHeight">@dimen/mav_size_button_small</item>
+        <item name="android:paddingStart">@dimen/mav_space_md</item>
+        <item name="android:paddingEnd">@dimen/mav_space_md</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
+    </style>
+    <style name="MAV.Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/MAV.ShapeAppearance.Pill</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="strokeColor">@color/mav_button_stroke_brand</item>
+        <item name="strokeWidth">@dimen/mav_stroke_strong</item>
+        <item name="android:textColor">@color/mav_button_text_brand</item>
+    </style>
+    <style name="MAV.Button.Outline.Large" parent="MAV.Button.Outline">
+        <item name="android:minHeight">@dimen/mav_size_button_large</item>
+        <item name="android:paddingStart">@dimen/mav_space_xl</item>
+        <item name="android:paddingEnd">@dimen/mav_space_xl</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
+    </style>
+    <style name="MAV.Button.Outline.Small" parent="MAV.Button.Outline">
+        <item name="android:minHeight">@dimen/mav_size_button_small</item>
+        <item name="android:paddingStart">@dimen/mav_space_md</item>
+        <item name="android:paddingEnd">@dimen/mav_space_md</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
+    </style>
+
+    <!-- ===== Input: nhãn trên (MAV.Input.Label), field (TextInputLayout), gợi ý/lỗi dưới (helperText/errorText) ===== -->
+    <style name="MAV.TextAppearance.InputHelper" parent="MAV.TextAppearance.CaptionDefault">
+        <item name="android:textColor">@color/mav_text_secondary</item>
+    </style>
+    <style name="MAV.TextAppearance.InputError" parent="MAV.TextAppearance.CaptionDefault">
+        <item name="android:textColor">@color/mav_text_negative</item>
+    </style>
+    <style name="MAV.Input.Label" parent="MAV.TextAppearance.CaptionDefault">
+        <item name="android:textColor">@color/mav_text_secondary</item>
+        <item name="android:layout_marginBottom">@dimen/mav_space_xs</item>
+    </style>
+    <style name="MAV.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/mav_input_bg</item>
+        <item name="boxStrokeColor">@color/mav_input_stroke</item>
+        <item name="boxStrokeErrorColor">@color/mav_state_danger</item>
+        <item name="boxStrokeWidth">@dimen/mav_stroke_default</item>
+        <item name="boxStrokeWidthFocused">@dimen/mav_stroke_strong</item>
+        <item name="boxCornerRadiusTopStart">@dimen/mav_radius_lg</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/mav_radius_lg</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/mav_radius_lg</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/mav_radius_lg</item>
+        <item name="helperTextTextAppearance">@style/MAV.TextAppearance.InputHelper</item>
+        <item name="errorTextAppearance">@style/MAV.TextAppearance.InputError</item>
+        <item name="errorIconDrawable">@null</item>
+        <item name="placeholderTextColor">@color/mav_text_secondary</item>
+    </style>
+    <style name="MAV.TextInputEditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:textAppearance">@style/MAV.TextAppearance.BodyLarge</item>
+        <item name="android:textColor">@color/mav_input_text</item>
+        <item name="android:textColorHint">@color/mav_text_secondary</item>
+        <item name="android:paddingStart">@dimen/mav_space_md</item>
+        <item name="android:paddingEnd">@dimen/mav_space_md</item>
+        <item name="android:paddingTop">@dimen/mav_space_md</item>
+        <item name="android:paddingBottom">@dimen/mav_space_md</item>
+    </style>
+
+    <!-- ===== Chip: hug width, checkable (chọn / chưa chọn) ===== -->
+    <style name="MAV.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/MAV.ShapeAppearance.Pill</item>
+        <item name="chipMinHeight">@dimen/mav_size_chip</item>
+        <item name="chipBackgroundColor">@color/mav_chip_bg</item>
+        <item name="chipStrokeColor">@color/mav_chip_stroke</item>
+        <item name="chipStrokeWidth">@dimen/mav_stroke_default</item>
+        <item name="android:textColor">@color/mav_chip_text</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipIconVisible">false</item>
+        <item name="closeIconVisible">false</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="chipStartPadding">0dp</item>
+        <item name="chipEndPadding">0dp</item>
+        <item name="textStartPadding">@dimen/mav_space_md</item>
+        <item name="textEndPadding">@dimen/mav_space_md</item>
+    </style>
+</resources>
