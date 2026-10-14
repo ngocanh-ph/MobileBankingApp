@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 
 import java.time.LocalDate;
@@ -24,7 +25,9 @@ public class MockAccountRepository implements AccountRepository {
     public static final String PRIMARY_ACCOUNT_NUMBER = "3344345334";
 
     private final List<Account> accounts = Collections.unmodifiableList(Arrays.asList(
-            Account.checking(PRIMARY_ACCOUNT_NUMBER, CUSTOMER_UID, "Thanh toán chính", 4_055_000L),
+            // Hạn mức do khách tự đặt thấp hơn mặc định của policy: 50 triệu/giao dịch, 100 triệu/ngày
+            Account.checking(PRIMARY_ACCOUNT_NUMBER, CUSTOMER_UID, "Thanh toán chính", 4_055_000L,
+                    AccountStatus.ACTIVE, 50_000_000L, 100_000_000L, 0L, null),
             Account.checking("7788120944", CUSTOMER_UID, "Thanh toán phụ", 1_200_000L),
             Account.saving("5566001122", CUSTOMER_UID, "Tiết kiệm 6 tháng", 50_000_000L,
                     5.2, 6, LocalDate.of(2026, 10, 15)),

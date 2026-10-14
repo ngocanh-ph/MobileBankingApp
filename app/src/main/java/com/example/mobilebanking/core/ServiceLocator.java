@@ -6,11 +6,21 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.data.LoginPreferences;
+import com.example.mobilebanking.data.MockAccountDirectoryRepository;
 import com.example.mobilebanking.data.MockAccountRepository;
+import com.example.mobilebanking.data.MockBankRepository;
+import com.example.mobilebanking.data.MockBeneficiaryRepository;
+import com.example.mobilebanking.data.MockPolicyRepository;
+import com.example.mobilebanking.data.MockTransferDeviceRepository;
 import com.example.mobilebanking.data.MockAuthRepository;
 import com.example.mobilebanking.data.MockNotificationRepository;
 import com.example.mobilebanking.data.MockTransactionRepository;
+import com.example.mobilebanking.domain.repository.AccountDirectoryRepository;
 import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.BankRepository;
+import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
+import com.example.mobilebanking.domain.repository.PolicyRepository;
+import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
@@ -27,6 +37,11 @@ public final class ServiceLocator {
     private static AccountRepository accountRepository;
     private static TransactionRepository transactionRepository;
     private static NotificationRepository notificationRepository;
+    private static BeneficiaryRepository beneficiaryRepository;
+    private static BankRepository bankRepository;
+    private static AccountDirectoryRepository accountDirectoryRepository;
+    private static PolicyRepository policyRepository;
+    private static TransferDeviceRepository transferDeviceRepository;
 
     private ServiceLocator() {
     }
@@ -70,6 +85,46 @@ public final class ServiceLocator {
             notificationRepository = new MockNotificationRepository();
         }
         return notificationRepository;
+    }
+
+    @NonNull
+    public static synchronized BeneficiaryRepository beneficiaryRepository() {
+        if (beneficiaryRepository == null) {
+            beneficiaryRepository = new MockBeneficiaryRepository();
+        }
+        return beneficiaryRepository;
+    }
+
+    @NonNull
+    public static synchronized BankRepository bankRepository() {
+        if (bankRepository == null) {
+            bankRepository = new MockBankRepository();
+        }
+        return bankRepository;
+    }
+
+    @NonNull
+    public static synchronized AccountDirectoryRepository accountDirectoryRepository() {
+        if (accountDirectoryRepository == null) {
+            accountDirectoryRepository = new MockAccountDirectoryRepository();
+        }
+        return accountDirectoryRepository;
+    }
+
+    @NonNull
+    public static synchronized PolicyRepository policyRepository() {
+        if (policyRepository == null) {
+            policyRepository = new MockPolicyRepository();
+        }
+        return policyRepository;
+    }
+
+    @NonNull
+    public static synchronized TransferDeviceRepository transferDeviceRepository() {
+        if (transferDeviceRepository == null) {
+            transferDeviceRepository = new MockTransferDeviceRepository();
+        }
+        return transferDeviceRepository;
     }
 
     @NonNull
