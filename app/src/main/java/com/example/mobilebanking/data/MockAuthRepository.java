@@ -43,7 +43,7 @@ import java.util.function.Supplier;
 public class MockAuthRepository implements AuthRepository {
 
     public static final String MOCK_PASSWORD = "Mav@12345";
-    public static final String MOCK_OTP = "123456";
+    public static final String MOCK_OTP = MockOtpVerifier.ACCEPTED_CODE;
     public static final String CUSTOMER_UID = "cus-0901234567";
 
     private static final String PREFS = "mav_mock_auth";

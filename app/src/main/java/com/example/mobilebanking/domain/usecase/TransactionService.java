@@ -1,0 +1,164 @@
+package com.example.mobilebanking.domain.usecase;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
+import com.example.mobilebanking.domain.model.AuthMethod;
+import com.example.mobilebanking.domain.model.Notification;
+import com.example.mobilebanking.domain.model.Recipient;
+import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.domain.model.TransferFailure;
+import com.example.mobilebanking.domain.model.TransferRequest;
+import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.domain.repository.TransferLedger;
+import com.example.mobilebanking.domain.rules.TransferLimitRule;
+import com.example.mobilebanking.domain.rules.ValidationResult;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+/**
+ * TransactionService duy nhất cho mọi dòng tiền chuyển đi (Architecture mục 4, bước 5): trong một khối nguyên tử
+ * đọc lại tài khoản, kiểm tra lại số dư và hạn mức, trừ bên gửi, cộng bên nhận (chỉ khi nội bộ), tăng dailyUsed,
+ * ghi giao dịch và thông báo, rồi lưu kết quả theo txnId. Gửi lại cùng txnId trả kết quả cũ, không ghi lần hai.
+ * Liên ngân hàng là mô phỏng: chỉ trừ tiền bên gửi.
+ */
+public final class TransactionService {
+
+    private final TransferLedger ledger;
+    private final Clock clock;
+    private final TransferLimitRule limitRule;
+
+    public TransactionService(@NonNull TransferLedger ledger, @NonNull Clock clock, @NonNull TransferLimitRule limitRule) {
+        this.ledger = ledger;
+        this.clock = clock;
+        this.limitRule = limitRule;
+    }
+
+    /** Thực hiện chuyển tiền. {@code fee} đã tính sẵn từ bảng phí; {@code authMethod} là phương thức đã xác thực. */
+    @NonNull
+    public TransferResult transfer(@NonNull TransferRequest request, long fee, @NonNull AuthMethod authMethod) {
+        return ledger.atomically(() -> {
+            TransferResult existing = ledger.findResult(request.getTxnId());
+            if (existing != null) {
+                return existing;
+            }
+            Instant now = clock.instant();
+            LocalDate today = DateUtils.toLocalDate(now);
+            Account source = ledger.findAccount(request.getFromAccountNumber());
+            if (source == null || !source.getOwnerUid().equals(request.getSenderUid())) {
+                return fail(request, fee, TransferFailure.ACCOUNT_NOT_FOUND, now, today, null);
+            }
+            Recipient recipient = request.getRecipient();
+            boolean internal = recipient.isInternal();
+            if (internal && recipient.getAccountNumber().equals(source.getNumber())) {
+                return fail(request, fee, TransferFailure.SAME_ACCOUNT, now, today, source);
+            }
+            ValidationResult validation = limitRule.validate(source, request.getAmount(), fee, !internal, today);
+            if (!validation.isValid()) {
+                return fail(request, fee, TransferFailure.fromValidation(validation.getCode()), now, today, source);
+            }
+            Account target = null;
+            if (internal) {
+                target = ledger.findAccount(recipient.getAccountNumber());
+                if (target == null || target.getStatus() != AccountStatus.ACTIVE) {
+                    return fail(request, fee, TransferFailure.RECIPIENT_NOT_FOUND, now, today, source);
+                }
+            }
+
+            long amount = request.getAmount();
+            Account debited = source.afterDebit(amount, fee, today);
+            ledger.saveAccount(debited);
+            Long toBalanceAfter = null;
+            Account credited = null;
+            if (internal) {
+                credited = target.afterCredit(amount);
+                ledger.saveAccount(credited);
+                toBalanceAfter = credited.getBalance();
+            }
+
+            String refCode = nextRefCode(today);
+            Transaction.Type type = internal ? Transaction.Type.TRANSFER_INTERNAL : Transaction.Type.TRANSFER_EXTERNAL;
+            ledger.addTransaction(new Transaction.Builder(request.getTxnId() + "-out", source.getNumber(), type,
+                    Transaction.Direction.OUT, "Chuyển cho " + recipient.getName(), amount,
+                    Transaction.Status.SUCCESS, now)
+                    .txnId(request.getTxnId()).fee(fee).refCode(refCode).authMethod(authMethod)
+                    .fromBalanceAfter(debited.getBalance()).toBalanceAfter(toBalanceAfter).build());
+            ledger.addNotification(source.getOwnerUid(), new Notification("ntf-" + request.getTxnId() + "-sent",
+                    Notification.Type.TRANSFER_SENT, "Chuyển tiền thành công",
+                    "Bạn đã chuyển " + Money.format(amount) + " cho " + recipient.getName() + ".",
+                    now, false, "account/" + source.getNumber()));
+            if (internal) {
+                ledger.addTransaction(new Transaction.Builder(request.getTxnId() + "-in", credited.getNumber(), type,
+                        Transaction.Direction.IN, "Nhận từ " + request.getSenderName(), amount,
+                        Transaction.Status.SUCCESS, now)
+                        .txnId(request.getTxnId()).refCode(refCode).authMethod(authMethod)
+                        .fromBalanceAfter(debited.getBalance()).toBalanceAfter(toBalanceAfter).build());
+                ledger.addNotification(credited.getOwnerUid(), new Notification("ntf-" + request.getTxnId() + "-received",
+                        Notification.Type.TRANSFER_RECEIVED, "Nhận tiền thành công",
+                        "Tài khoản " + mask(credited.getNumber()) + " " + Money.formatSigned(amount, true)
+                                + " từ " + request.getSenderName() + ".",
+                        now, false, "account/" + credited.getNumber()));
+            }
+            TransferResult result = TransferResult.success(request, refCode, fee, now, authMethod, debited.getBalance());
+            ledger.saveResult(result);
+            return result;
+        });
+    }
+
+    /**
+     * Ghi nhận một giao dịch thất bại (kèm mã tham chiếu) mà không động đến tiền. Dùng cho lỗi nghiệp vụ, thiếu xác
+     * thực, sai OTP quá số lần và lỗi hệ thống. Gửi lại cùng txnId trả kết quả cũ.
+     */
+    @NonNull
+    public TransferResult recordFailure(@NonNull TransferRequest request, long fee, @NonNull TransferFailure failure) {
+        return ledger.atomically(() -> {
+            TransferResult existing = ledger.findResult(request.getTxnId());
+            if (existing != null) {
+                return existing;
+            }
+            Instant now = clock.instant();
+            Account source = ledger.findAccount(request.getFromAccountNumber());
+            if (source != null && !source.getOwnerUid().equals(request.getSenderUid())) {
+                source = null;
+            }
+            return fail(request, fee, failure, now, DateUtils.toLocalDate(now), source);
+        });
+    }
+
+    private TransferResult fail(TransferRequest request, long fee, TransferFailure failure, Instant now, LocalDate today,
+                                @Nullable Account source) {
+        String refCode = nextRefCode(today);
+        if (source != null) {
+            Transaction.Type type = request.getRecipient().isInternal()
+                    ? Transaction.Type.TRANSFER_INTERNAL : Transaction.Type.TRANSFER_EXTERNAL;
+            ledger.addTransaction(new Transaction.Builder(request.getTxnId() + "-out", source.getNumber(), type,
+                    Transaction.Direction.OUT, "Chuyển cho " + request.getRecipient().getName(),
+                    Math.max(request.getAmount(), 0), Transaction.Status.FAILED, now)
+                    .txnId(request.getTxnId()).refCode(refCode).failure(failure).build());
+        }
+        TransferResult result = TransferResult.failed(request, failure, refCode, fee, now);
+        ledger.saveResult(result);
+        return result;
+    }
+
+    private String nextRefCode(LocalDate day) {
+        return "MAV" + DateTimeFormatter.BASIC_ISO_DATE.format(day)
+                + String.format(Locale.ROOT, "%03d", ledger.nextRefSequence(day));
+    }
+
+    /** "3344345334" thành "3344 ••• 334". */
+    private static String mask(String number) {
+        if (number.length() < 8) {
+            return number;
+        }
+        return number.substring(0, 4) + " ••• " + number.substring(number.length() - 3);
+    }
+}

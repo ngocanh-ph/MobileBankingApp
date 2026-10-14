@@ -176,6 +176,28 @@ public final class Account {
         return dailyDate;
     }
 
+    /**
+     * Tài khoản sau khi trừ tiền chuyển đi: số dư giảm {@code amount + fee}, hạn mức ngày dùng thêm {@code amount}
+     * (phí không tính vào hạn mức ngày). Nếu {@code dailyDate} khác hôm nay thì hạn mức ngày đã dùng tự đặt lại về 0
+     * trước khi cộng.
+     */
+    @NonNull
+    public Account afterDebit(long amount, long fee, @NonNull LocalDate today) {
+        return copy(Math.subtractExact(balance, Math.addExact(amount, fee)),
+                Math.addExact(getEffectiveDailyUsed(today), amount), today);
+    }
+
+    /** Tài khoản sau khi nhận tiền: số dư tăng {@code amount}; hạn mức ngày không đổi. */
+    @NonNull
+    public Account afterCredit(long amount) {
+        return copy(Math.addExact(balance, amount), dailyUsed, dailyDate);
+    }
+
+    private Account copy(long newBalance, long newDailyUsed, @Nullable LocalDate newDailyDate) {
+        return new Account(number, ownerUid, type, name, newBalance, annualRatePercent, termMonths, maturityDate,
+                nextDueDate, nextDueAmount, status, perTxnLimit, dailyLimit, newDailyUsed, newDailyDate);
+    }
+
     /** Số đã dùng trong ngày {@code today}: tự đặt lại về 0 khi {@code dailyDate} khác hôm nay. */
     public long getEffectiveDailyUsed(@NonNull LocalDate today) {
         return today.equals(dailyDate) ? dailyUsed : 0;

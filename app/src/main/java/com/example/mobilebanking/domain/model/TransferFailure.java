@@ -1,0 +1,48 @@
+package com.example.mobilebanking.domain.model;
+
+import androidx.annotation.NonNull;
+
+import com.example.mobilebanking.domain.rules.ValidationResult;
+
+/** Lý do một giao dịch chuyển tiền thất bại. */
+public enum TransferFailure {
+    ACCOUNT_NOT_FOUND,
+    ACCOUNT_NOT_ACTIVE,
+    AMOUNT_INVALID,
+    INSUFFICIENT_BALANCE,
+    EXCEEDS_PER_TXN_LIMIT,
+    EXCEEDS_DAILY_LIMIT,
+    EXCEEDS_INTERBANK_LIMIT,
+    SAME_ACCOUNT,
+    RECIPIENT_NOT_FOUND,
+    /** Chưa xác nhận Smart OTP. */
+    OTP_REQUIRED,
+    /** BiometricRule yêu cầu xác thực khuôn mặt nhưng chưa có. */
+    FACE_REQUIRED,
+    /** Nhập sai mã Smart OTP quá số lần cho phép. */
+    OTP_ATTEMPTS_EXCEEDED,
+    SYSTEM_ERROR;
+
+    /** Đổi mã lỗi của TransferLimitRule sang lý do thất bại tương ứng. */
+    @NonNull
+    public static TransferFailure fromValidation(@NonNull ValidationResult.Code code) {
+        switch (code) {
+            case AMOUNT_NOT_POSITIVE:
+                return AMOUNT_INVALID;
+            case ACCOUNT_NOT_ACTIVE:
+                return ACCOUNT_NOT_ACTIVE;
+            case INSUFFICIENT_BALANCE:
+                return INSUFFICIENT_BALANCE;
+            case EXCEEDS_PER_TXN_LIMIT:
+                return EXCEEDS_PER_TXN_LIMIT;
+            case EXCEEDS_DAILY_LIMIT:
+                return EXCEEDS_DAILY_LIMIT;
+            case EXCEEDS_INTERBANK_LIMIT:
+                return EXCEEDS_INTERBANK_LIMIT;
+            case SAME_ACCOUNT:
+                return SAME_ACCOUNT;
+            default:
+                throw new IllegalArgumentException("Không phải lỗi: " + code);
+        }
+    }
+}
