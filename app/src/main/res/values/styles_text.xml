@@ -1,75 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="MAV.TextAppearance.DisplayBalance" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textSize">@dimen/text_size_36</item>
-        <item name="android:lineHeight">@dimen/text_line_44</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_44</item>
         <item name="android:letterSpacing">-0.01</item>
     </style>
     <style name="MAV.TextAppearance.H1" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textSize">@dimen/text_size_24</item>
-        <item name="android:lineHeight">@dimen/text_line_32</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_32</item>
         <item name="android:letterSpacing">-0.005</item>
     </style>
     <style name="MAV.TextAppearance.H2" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textSize">@dimen/text_size_18</item>
-        <item name="android:lineHeight">@dimen/text_line_26</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_26</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.H3" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
         <item name="android:textSize">@dimen/text_size_16</item>
-        <item name="android:lineHeight">@dimen/text_line_24</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_24</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.NumberAmount" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
         <item name="android:textSize">@dimen/text_size_20</item>
-        <item name="android:lineHeight">@dimen/text_line_28</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_28</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.BodyLarge" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="android:textSize">@dimen/text_size_16</item>
-        <item name="android:lineHeight">@dimen/text_line_24</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_24</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.BodyDefault" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="android:textSize">@dimen/text_size_14</item>
-        <item name="android:lineHeight">@dimen/text_line_20</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_20</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.BodyRegular" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_regular</item>
         <item name="android:textSize">@dimen/text_size_14</item>
-        <item name="android:lineHeight">@dimen/text_line_20</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_20</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.CaptionDefault" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="android:textSize">@dimen/text_size_12</item>
-        <item name="android:lineHeight">@dimen/text_line_16</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_16</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.CaptionSmall" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_medium</item>
         <item name="android:textSize">@dimen/text_size_10</item>
-        <item name="android:lineHeight">@dimen/text_line_14</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_14</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.ButtonLarge" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
         <item name="android:textSize">@dimen/text_size_16</item>
-        <item name="android:lineHeight">@dimen/text_line_24</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_24</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="MAV.TextAppearance.ButtonSmall" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_semibold</item>
         <item name="android:textSize">@dimen/text_size_14</item>
-        <item name="android:lineHeight">@dimen/text_line_20</item>
+        <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_20</item>
         <item name="android:letterSpacing">0</item>
     </style>
 </resources>
