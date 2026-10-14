@@ -21,6 +21,15 @@ Cập nhật: 14/10/2026. Danh sách các việc cố ý để lại khi làm c�
 | 8 | Lưu công tắc "Đăng nhập sinh trắc học" | Công tắc ở màn Cá nhân chỉ đổi hiển thị, không lưu | Lưu trạng thái theo thiết bị và dùng khi làm đăng nhập sinh trắc (xem mục 4) | UI Design (Cá nhân) |
 | 9 | Home riêng cho cán bộ (Khối 5) | Cán bộ đăng nhập vào `OfficerHomePlaceholderFragment` ("Trang cán bộ, làm ở Khối 5") chỉ có nút Đăng xuất | Làm Tổng quan, tạo khách hàng, eKYC, mở tài khoản, tạo khoản vay theo Section 04 | UI Design (Cán bộ, Section 04) |
 
+## Chuyển tiền (Khối 4a)
+
+| # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
+|---|---|---|---|---|
+| 10 | Nhận biết "thiết bị mới" khi chuyển tiền | `MockTransferDeviceRepository` luôn trả false nên sinh trắc chỉ bắt buộc theo số tiền và tổng trong ngày | So `deviceId` của giao dịch thành công gần nhất với thiết bị hiện tại (và lần đầu dùng mobile banking) rồi bắt sinh trắc | Product Definition mục 5, `BiometricRule` |
+| 11 | Tìm người nhận theo số điện thoại | Ô tìm kiếm khớp tên, số tài khoản, tên ngân hàng; danh bạ chưa có trường số điện thoại | Thêm `phone` vào beneficiary nếu Figma/đề yêu cầu | Figma "Chọn người nhận" |
+| 12 | Bảng phí và hạn mức từ Firestore, đặt hạn mức của khách | Bảng phí là số mô phỏng trong `Policy.simulatedDefault()`; hạn mức tài khoản chính (50 triệu/100 triệu) đặt cứng trong mock | Đọc `policy/main` thật, màn "Hạn mức giao dịch" cho khách tự đặt thấp hơn policy, Officer chỉnh bảng phí | Security and Data Model B3, B6 |
+| 13 | Xác thực và thực thi giao dịch (Khối 4b) | Nút Xác nhận dẫn tới màn tạm "Xác thực, làm ở Khối 4b"; chưa trừ tiền, chưa cập nhật `dailyUsed`, chưa ghi giao dịch | Xác thực khuôn mặt, Smart OTP, `TransactionService` atomic, kết quả thành công/thất bại | Architecture mục 4 |
+
 ## Ghi chú liên quan
 
 - Quên mật khẩu hiện chỉ báo "đã gửi OTP" rồi quay về Login; chưa có màn nhập OTP và đặt mật khẩu mới (Figma chưa có).
