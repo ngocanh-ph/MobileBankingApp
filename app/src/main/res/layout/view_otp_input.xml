@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:id="@+id/llBoxes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal" />
+
+    <!-- Ô nhập thật nằm trong suốt phía trên các ô hiển thị: chạm vào là mở bàn phím số -->
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etOtpInput"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@null"
+        android:contentDescription="@string/mav_cd_otp_input"
+        android:cursorVisible="false"
+        android:importantForAutofill="no"
+        android:imeOptions="actionDone"
+        android:inputType="number"
+        android:longClickable="false"
+        android:textIsSelectable="false" />
+</merge>

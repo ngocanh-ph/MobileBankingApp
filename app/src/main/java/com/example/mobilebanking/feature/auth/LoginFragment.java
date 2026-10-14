@@ -1,0 +1,163 @@
+package com.example.mobilebanking.feature.auth;
+
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.text.method.PasswordTransformationMethod;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Event;
+import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.core.ui.ButtonLoading;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentLoginBinding;
+import com.example.mobilebanking.domain.model.LoginResult;
+
+/** Đăng nhập bằng số điện thoại/CCCD/tên đăng nhập và mật khẩu. */
+public class LoginFragment extends AuthFragment {
+
+    private FragmentLoginBinding binding;
+    private AuthViewModel viewModel;
+    private boolean passwordVisible;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentLoginBinding.inflate(inflater, container, false);
+        SystemBars.applyInsetsPadding(binding.getRoot());
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        viewModel = authViewModel();
+
+        setupPasswordToggle();
+        clearErrorOnEdit(binding.etLoginId, () -> binding.tilLoginId.setError(null));
+        clearErrorOnEdit(binding.etPassword, () -> binding.tilPassword.setError(null));
+
+        binding.btnLogin.setOnClickListener(v -> submit());
+        binding.etPassword.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                submit();
+                return true;
+            }
+            return false;
+        });
+        binding.tvForgot.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_login_to_forgot_password));
+        binding.btnFaceLogin.setOnClickListener(v ->
+                Toast.makeText(requireContext(), R.string.login_face_unavailable, Toast.LENGTH_SHORT).show());
+
+        viewModel.getLoginForm().observe(getViewLifecycleOwner(), form -> {
+            binding.tilLoginId.setError(loginIdMessage(form.loginIdError));
+            binding.tilPassword.setError(passwordMessage(form.passwordError));
+        });
+        viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
+                ButtonLoading.set(binding.btnLogin, Boolean.TRUE.equals(loading),
+                        R.string.login_submit, R.string.login_loading));
+        viewModel.getLoginEvents().observe(getViewLifecycleOwner(), this::onLoginEvent);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
+    private void submit() {
+        hideKeyboard();
+        viewModel.login(textOf(binding.etLoginId), textOf(binding.etPassword));
+    }
+
+    private void onLoginEvent(Event<Resource<LoginResult>> event) {
+        Resource<LoginResult> resource = event.getContentIfNotHandled();
+        if (resource == null) {
+            return;
+        }
+        switch (resource.status) {
+            case ERROR:
+                binding.tilPassword.setError(resource.message);
+                break;
+            case SUCCESS:
+                navigateAfterLogin(resource.data);
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** Thiết bị mới thì xác thực OTP trước, chưa có PIN thì thiết lập Smart OTP, còn lại vào Home. */
+    private void navigateAfterLogin(@Nullable LoginResult result) {
+        if (result == null) {
+            return;
+        }
+        int action;
+        if (result.requiresDeviceVerification()) {
+            action = R.id.action_login_to_new_device;
+        } else if (result.requiresSmartOtpSetup()) {
+            action = R.id.action_login_to_smart_otp_setup;
+        } else {
+            action = R.id.action_login_to_home;
+        }
+        NavHostFragment.findNavController(this).navigate(action);
+    }
+
+    private void setupPasswordToggle() {
+        binding.tilPassword.setEndIconContentDescription(R.string.login_show_password);
+        binding.tilPassword.setEndIconOnClickListener(v -> {
+            passwordVisible = !passwordVisible;
+            int selection = binding.etPassword.getSelectionEnd();
+            binding.etPassword.setTransformationMethod(
+                    passwordVisible ? null : PasswordTransformationMethod.getInstance());
+            if (selection >= 0) {
+                binding.etPassword.setSelection(selection);
+            }
+            binding.tilPassword.setEndIconDrawable(passwordVisible ? R.drawable.ic_eye_off : R.drawable.ic_eye);
+            binding.tilPassword.setEndIconContentDescription(
+                    passwordVisible ? R.string.login_hide_password : R.string.login_show_password);
+        });
+    }
+
+    private void hideKeyboard() {
+        View root = binding.getRoot();
+        WindowCompat.getInsetsController(requireActivity().getWindow(), root)
+                .hide(WindowInsetsCompat.Type.ime());
+    }
+
+    private static String textOf(com.google.android.material.textfield.TextInputEditText editText) {
+        Editable text = editText.getText();
+        return text == null ? "" : text.toString();
+    }
+
+    private static void clearErrorOnEdit(com.google.android.material.textfield.TextInputEditText editText,
+                                         Runnable clear) {
+        editText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                clear.run();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+    }
+}

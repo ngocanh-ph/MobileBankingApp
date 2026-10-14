@@ -65,4 +65,12 @@
             <enum name="profile" value="3" />
         </attr>
     </declare-styleable>
+
+    <declare-styleable name="MavOtpInputView">
+        <attr name="mavOtpLength" format="integer" />
+    </declare-styleable>
+
+    <declare-styleable name="MavPinDotsView">
+        <attr name="mavPinLength" format="integer" />
+    </declare-styleable>
 </resources>

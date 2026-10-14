@@ -68,6 +68,22 @@
     <dimen name="mav_decor_top">40dp</dimen>
     <dimen name="mav_decor_size">120dp</dimen>
 
+    <!-- Auth -->
+    <dimen name="mav_size_logo_lg">96dp</dimen>
+    <dimen name="mav_size_logo_md">56dp</dimen>
+    <dimen name="mav_size_hero_tile">72dp</dimen>
+    <dimen name="mav_size_icon_lg">32dp</dimen>
+    <dimen name="mav_size_pin_dot">16dp</dimen>
+    <dimen name="mav_size_pin_key">56dp</dimen>
+    <dimen name="mav_pin_key_gap">10dp</dimen>
+    <dimen name="mav_stroke_active">2dp</dimen>
+    <dimen name="mav_glow_splash_tl_size">260dp</dimen>
+    <dimen name="mav_glow_splash_tl_left">-80dp</dimen>
+    <dimen name="mav_glow_splash_tl_top">60dp</dimen>
+    <dimen name="mav_glow_splash_br_size">320dp</dimen>
+    <dimen name="mav_glow_splash_br_right">-60dp</dimen>
+    <dimen name="mav_glow_splash_br_bottom">60dp</dimen>
+
     <!-- Cỡ chữ (sp) -->
     <dimen name="text_size_36">36sp</dimen>
     <dimen name="text_size_24">24sp</dimen>

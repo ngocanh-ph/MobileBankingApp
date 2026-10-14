@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màn Auth: Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP -->
+    <string name="splash_tagline">Ngân hàng số an toàn, tiện lợi</string>
+    <string name="splash_start">Bắt đầu</string>
+    <string name="splash_version">Phiên bản %1$s</string>
+    <string name="login_title">Chào mừng trở lại</string>
+    <string name="login_subtitle">Đăng nhập để quản lý tài khoản và giao dịch của bạn.</string>
+    <string name="login_id_label">Số điện thoại / CCCD</string>
+    <string name="login_password_label">Mật khẩu</string>
+    <string name="login_password_helper">Tối thiểu 8 ký tự</string>
+    <string name="login_remember">Ghi nhớ đăng nhập</string>
+    <string name="login_forgot">Quên mật khẩu?</string>
+    <string name="login_submit">Đăng nhập</string>
+    <string name="login_loading">Đang đăng nhập…</string>
+    <string name="login_or">hoặc</string>
+    <string name="login_face">Đăng nhập bằng khuôn mặt</string>
+    <string name="login_face_unavailable">Đăng nhập bằng khuôn mặt sẽ có ở phiên bản sau.</string>
+    <string name="login_no_account">Chưa có tài khoản?</string>
+    <string name="login_no_account_hint">Vui lòng đến quầy giao dịch để được nhân viên đăng ký.</string>
+    <string name="login_show_password">Hiện mật khẩu</string>
+    <string name="login_hide_password">Ẩn mật khẩu</string>
+    <string name="forgot_header">Quên mật khẩu</string>
+    <string name="forgot_title">Đặt lại mật khẩu</string>
+    <string name="forgot_body">Nhập số điện thoại đã đăng ký. MAV Bank sẽ gửi mã OTP để xác minh trước khi bạn đặt mật khẩu mới.</string>
+    <string name="forgot_phone_label">Số điện thoại đăng ký</string>
+    <string name="forgot_phone_helper">Mã OTP có hiệu lực trong 5 phút</string>
+    <string name="forgot_submit">Gửi mã OTP</string>
+    <string name="forgot_sent">Nếu số điện thoại đã được đăng ký, mã OTP sẽ được gửi đến bạn.</string>
+    <string name="new_device_header">Xác thực thiết bị</string>
+    <string name="new_device_title">Thiết bị mới</string>
+    <string name="new_device_body">Bạn đang đăng nhập trên một thiết bị lạ. Nhập mã OTP gồm 6 chữ số đã gửi đến số ••• ••• %1$s.</string>
+    <string name="new_device_resend_countdown">Gửi lại mã sau %1$s</string>
+    <string name="new_device_resend">Gửi lại mã</string>
+    <string name="new_device_resent">Đã gửi lại mã OTP.</string>
+    <string name="new_device_confirm">Xác nhận</string>
+    <string name="new_device_cancel">Không phải tôi, hủy đăng nhập</string>
+    <string name="smart_otp_header">Thiết lập Smart OTP</string>
+    <string name="smart_otp_title_enter">Tạo mã PIN Smart OTP</string>
+    <string name="smart_otp_title_confirm">Nhập lại mã PIN để xác nhận</string>
+    <string name="smart_otp_body">Mã PIN 6 số dùng để xác nhận các giao dịch lớn. Không chia sẻ với bất kỳ ai.</string>
+    <string name="smart_otp_mismatch">Mã PIN không khớp. Vui lòng tạo lại.</string>
+    <string name="error_login_id_empty">Vui lòng nhập số điện thoại hoặc CCCD.</string>
+    <string name="error_login_id_invalid">Số điện thoại, CCCD hoặc tên đăng nhập không hợp lệ.</string>
+    <string name="error_password_empty">Vui lòng nhập mật khẩu.</string>
+    <string name="error_password_short">Mật khẩu tối thiểu 8 ký tự.</string>
+    <string name="error_phone_empty">Vui lòng nhập số điện thoại.</string>
+    <string name="error_phone_invalid">Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.</string>
+    <string name="error_otp_incomplete">Vui lòng nhập đủ 6 chữ số.</string>
+    <string name="mav_cd_otp_input">Nhập mã OTP</string>
+    <string name="mav_cd_pin_delete">Xóa số cuối</string>
+</resources>

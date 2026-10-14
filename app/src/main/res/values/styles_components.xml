@@ -139,4 +139,16 @@
         <item name="textStartPadding">@dimen/mav_space_md</item>
         <item name="textEndPadding">@dimen/mav_space_md</item>
     </style>
+
+    <!-- ===== Checkbox (Ghi nhớ đăng nhập) ===== -->
+    <style name="MAV.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
+        <item name="buttonTint">@color/mav_checkbox_tint</item>
+        <item name="android:textColor">@color/mav_text_secondary</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.BodyDefault</item>
+    </style>
+
+    <!-- ===== Tiến trình nhỏ trong nút (loading) ===== -->
+    <style name="MAV.ProgressIndicator.OnBrand" parent="Widget.Material3.CircularProgressIndicator.ExtraSmall">
+        <item name="indicatorColor">@color/mav_text_on_brand</item>
+    </style>
 </resources>

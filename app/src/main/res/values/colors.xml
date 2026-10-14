@@ -120,4 +120,8 @@
     <!-- shadow -->
     <color name="mav_shadow_float">@color/prim_ink_900_a18</color>
     <color name="mav_shadow_brand_glow">@color/prim_violet_600_a35</color>
+
+    <!-- Glow nhẹ cho Splash -->
+    <color name="prim_pink_400_a35">#59E879F9</color>
+    <color name="mav_glow_soft_pink">@color/prim_pink_400_a35</color>
 </resources>
