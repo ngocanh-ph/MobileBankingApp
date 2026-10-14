@@ -27,7 +27,20 @@ Cập nhật: 14/10/2026. Danh sách các việc cố ý để lại khi làm c�
 |---|---|---|---|---|
 | 10 | Tìm người nhận theo số điện thoại | Ô tìm kiếm khớp tên, số tài khoản, tên ngân hàng; danh bạ chưa có trường số điện thoại | Thêm `phone` vào beneficiary nếu Figma/đề yêu cầu | Figma "Chọn người nhận" |
 | 11 | Bảng phí và hạn mức từ Firestore, đặt hạn mức của khách | Bảng phí là số mô phỏng trong `Policy.simulatedDefault()`; hạn mức tài khoản chính (50 triệu/100 triệu) đặt cứng trong mock | Đọc `policy/main` thật, màn "Hạn mức giao dịch" cho khách tự đặt thấp hơn policy, Officer chỉnh bảng phí | Security and Data Model B3, B6 |
-| 12 | Xác thực và thực thi giao dịch (Khối 4b) | Nút Xác nhận dẫn tới màn tạm "Xác thực, làm ở Khối 4b"; chưa trừ tiền, chưa cập nhật `dailyUsed`, chưa ghi giao dịch. "Thiết bị mới" hiện chỉ giả lập bằng công tắc debug ở màn Cá nhân | Xác thực khuôn mặt, Smart OTP, `TransactionService` atomic, kết quả thành công/thất bại; khi nối Firebase so `deviceId` của giao dịch thành công gần nhất để nhận biết thiết bị mới thật | Architecture mục 4 |
+| 12 | Nhận biết thiết bị mới thật | "Thiết bị mới" chỉ giả lập bằng công tắc debug ở màn Cá nhân | Khi nối Firebase, so `deviceId` của giao dịch thành công gần nhất để nhận biết thiết bị mới thật | Architecture mục 4 |
+
+## Chuyển tiền (Khối 4b)
+
+Khối 4b đã làm: `TransferUseCase`/`TransactionService` trên kho mock trong bộ nhớ (`MockBankStore`), màn khuôn mặt (mô phỏng liveness), Smart OTP, Thành công, Thất bại. Các việc còn hoãn:
+
+| # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
+|---|---|---|---|---|
+| 13 | TOTP thật và Keystore cho Smart OTP giao dịch | `MockOtpVerifier` chỉ nhận mã cố định `123456`; PIN người dùng tạo ở Smart OTP Setup không được kiểm khi chuyển tiền | Thay bằng `TotpOtpVerifier` (RFC 6238, khóa trong Android Keystore mở bằng PIN), giữ interface `OtpVerifier`; ràng buộc OTP với số tiền và người nhận | Architecture mục 3, 4; rủi ro T3, T7 |
+| 14 | Camera, ML Kit và TFLite cho khuôn mặt | `MockFaceVerifier` luôn đạt; màn khuôn mặt chỉ chạy các bước liveness giả lập theo thời gian | CameraX, ML Kit Face Detection kiểm liveness (chớp mắt, quay đầu), TFLite so khớp khuôn mặt, thay `MockFaceVerifier` | Architecture mục 5 (eKYC); rủi ro T4 |
+| 15 | Khóa tạm khi sai OTP/PIN nhiều lần trong giao dịch | Sai quá 3 lần chỉ hủy giao dịch (màn Thất bại), thử lại được ngay | Đếm lần sai theo tài khoản, khóa `lockMinutes` theo `policy/main`, dùng chung với mục 2 | Security and Data Model, rủi ro T6 |
+| 16 | Nối Firestore `runTransaction` thay kho mock | `InMemoryTransferLedger` giả lập tính atomic; txnId làm idempotency key chỉ trong bộ nhớ | `FirestoreTransferLedger`: trừ/cộng số dư, `dailyUsed`, ghi `transactions` và `notifications` trong một transaction; kiểm số dư và hạn mức phía server (rules) | Architecture mục 4; Security and Data Model B4, rủi ro T5 |
+| 17 | Vân tay thay thế khuôn mặt | Nút "Dùng vân tay thay thế" ở màn khuôn mặt chỉ hiện thông báo | `BiometricPrompt` làm phương thức thay thế khi camera lỗi hoặc người dùng không dùng được khuôn mặt, ghi `authMethod` tương ứng | Architecture mục 5 |
+| 18 | Số liệu mock rời rạc | Thu/chi trong tháng vẫn cố định (mục 6); lịch sử giờ có thể chứa dòng FAILED | Tính từ giao dịch thật, lọc hoặc đánh dấu giao dịch thất bại trong lịch sử | Security and Data Model B4 |
 
 ## Ghi chú liên quan
 
