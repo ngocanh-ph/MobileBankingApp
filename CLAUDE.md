@@ -15,9 +15,18 @@
 ## Quy ước
 - UI tiếng Việt, font Plus Jakarta Sans.
 - Không hardcode màu, kích thước: dùng colors.xml, dimens.xml, styles theo Design System.
+- Màu đặt tên mav_<nhóm>_<tên> (vd mav_bg_brand, mav_text_primary), khớp Android code syntax trong Figma. Màu prim_* chỉ dùng nội bộ trong colors.xml.
+- Dimen dùng mav_space_* (spacing) và mav_radius_*. Style chữ dùng MAV.TextAppearance.*. Theme: Theme.MAVBank (chỉ light).
 - Một màn hình = Fragment + layout XML + ViewModel. Làm với dữ liệu mock trước, nối Firebase sau.
-- Tên layout: fragment_<ten>.xml, item_<ten>.xml. Icon: ic_<ten>.xml (vector).
+- Tên layout: fragment_<ten>.xml, item_<ten>.xml. Icon: ic_<ten>.xml (vector) trong res/drawable, 24dp, nét vẽ dùng @color/mav_icon_default. Đổi màu bằng app:tint hoặc android:tint, không sửa strokeColor trong file.
 - Trả lời và comment bằng tiếng Việt, giữ nguyên thuật ngữ tiếng Anh.
+
+## Responsive
+- Chỉ hỗ trợ phone dọc.
+- Dùng dp cho kích thước, sp cho chữ.
+- Không đặt width/height cố định cho layout lớn, dùng ConstraintLayout (0dp, guideline) hoặc match_parent.
+- Nội dung dài phải cuộn được (ScrollView hoặc RecyclerView).
+- Mỗi màn hình phải test trên 3 cỡ: Pixel 4a (nhỏ), Medium Phone, Pixel 8 Pro (lớn).
 
 ## Business rule quan trọng
 - Cần sinh trắc học khi: > 10 triệu/lần, > 20 triệu/ngày, hoặc thiết bị mới.

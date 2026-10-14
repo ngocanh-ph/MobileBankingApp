@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing -->
+    <dimen name="mav_space_2xs">4dp</dimen>
+    <dimen name="mav_space_xs">8dp</dimen>
+    <dimen name="mav_space_sm">12dp</dimen>
+    <dimen name="mav_space_md">16dp</dimen>
+    <dimen name="mav_space_lg">20dp</dimen>
+    <dimen name="mav_space_xl">24dp</dimen>
+    <dimen name="mav_space_2xl">32dp</dimen>
+    <dimen name="mav_space_3xl">40dp</dimen>
+
+    <!-- Radius -->
+    <dimen name="mav_radius_sm">8dp</dimen>
+    <dimen name="mav_radius_md">12dp</dimen>
+    <dimen name="mav_radius_lg">16dp</dimen>
+    <dimen name="mav_radius_xl">24dp</dimen>
+    <dimen name="mav_radius_2xl">28dp</dimen>
+    <dimen name="mav_radius_sheet">32dp</dimen>
+    <dimen name="mav_radius_full">999dp</dimen>
+
+    <!-- Cỡ chữ (sp) -->
+    <dimen name="text_size_36">36sp</dimen>
+    <dimen name="text_size_24">24sp</dimen>
+    <dimen name="text_size_20">20sp</dimen>
+    <dimen name="text_size_18">18sp</dimen>
+    <dimen name="text_size_16">16sp</dimen>
+    <dimen name="text_size_14">14sp</dimen>
+    <dimen name="text_size_12">12sp</dimen>
+    <dimen name="text_size_10">10sp</dimen>
+
+    <!-- Line height (sp) -->
+    <dimen name="text_line_44">44sp</dimen>
+    <dimen name="text_line_32">32sp</dimen>
+    <dimen name="text_line_28">28sp</dimen>
+    <dimen name="text_line_26">26sp</dimen>
+    <dimen name="text_line_24">24sp</dimen>
+    <dimen name="text_line_20">20sp</dimen>
+    <dimen name="text_line_16">16sp</dimen>
+    <dimen name="text_line_14">14sp</dimen>
+</resources>

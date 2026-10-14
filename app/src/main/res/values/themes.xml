@@ -1,9 +1,27 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.MobileBankingApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <style name="Base.Theme.MAVBank" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/mav_bg_brand</item>
+        <item name="colorOnPrimary">@color/mav_text_on_brand</item>
+        <item name="colorPrimaryContainer">@color/mav_bg_brand_tint</item>
+        <item name="colorOnPrimaryContainer">@color/mav_bg_brand_deep</item>
+        <item name="colorSecondary">@color/mav_accent_info</item>
+        <item name="colorOnSecondary">@color/mav_text_on_brand</item>
+        <item name="colorSurface">@color/mav_bg_surface</item>
+        <item name="colorOnSurface">@color/mav_text_primary</item>
+        <item name="colorSurfaceVariant">@color/mav_bg_surface_muted</item>
+        <item name="colorOnSurfaceVariant">@color/mav_text_secondary</item>
+        <item name="colorOutline">@color/mav_border_strong</item>
+        <item name="colorOutlineVariant">@color/mav_border_default</item>
+        <item name="colorError">@color/mav_state_danger</item>
+        <item name="colorOnError">@color/mav_text_on_brand</item>
+        <item name="colorErrorContainer">@color/mav_state_danger_bg</item>
+        <item name="android:colorBackground">@color/mav_bg_app</item>
+        <item name="colorOnBackground">@color/mav_text_primary</item>
+        <item name="android:statusBarColor">@color/mav_bg_app</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
     </style>
 
-    <style name="Theme.MobileBankingApp" parent="Base.Theme.MobileBankingApp" />
+    <style name="Theme.MAVBank" parent="Base.Theme.MAVBank" />
 </resources>
