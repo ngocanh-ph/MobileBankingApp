@@ -10,12 +10,15 @@ public final class User {
     private final String displayName;
     private final String phone;
     private final Role role;
+    private final String customerCode;
 
-    public User(@NonNull String id, @NonNull String displayName, @Nullable String phone, @NonNull Role role) {
+    public User(@NonNull String id, @NonNull String displayName, @Nullable String phone, @NonNull Role role,
+                @Nullable String customerCode) {
         this.id = id;
         this.displayName = displayName;
         this.phone = phone;
         this.role = role;
+        this.customerCode = customerCode;
     }
 
     @NonNull
@@ -37,5 +40,21 @@ public final class User {
     @NonNull
     public Role getRole() {
         return role;
+    }
+
+    /** Mã khách hàng (CIF) hiển thị ở màn Cá nhân; cán bộ không có. */
+    @Nullable
+    public String getCustomerCode() {
+        return customerCode;
+    }
+
+    /** Tên gọi trong lời chào: hai từ cuối của họ tên ("Phạm Ngọc Anh" thành "Ngọc Anh"). */
+    @NonNull
+    public String getGivenName() {
+        String[] parts = displayName.trim().split("\\s+");
+        if (parts.length <= 2) {
+            return displayName.trim();
+        }
+        return parts[parts.length - 2] + " " + parts[parts.length - 1];
     }
 }

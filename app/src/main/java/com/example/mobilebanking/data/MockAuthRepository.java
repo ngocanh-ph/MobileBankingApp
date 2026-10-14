@@ -44,6 +44,7 @@ public class MockAuthRepository implements AuthRepository {
 
     public static final String MOCK_PASSWORD = "Mav@12345";
     public static final String MOCK_OTP = "123456";
+    public static final String CUSTOMER_UID = "cus-0901234567";
 
     private static final String PREFS = "mav_mock_auth";
     private static final long LATENCY_MS = 800;
@@ -66,9 +67,9 @@ public class MockAuthRepository implements AuthRepository {
     private final SharedPreferences prefs;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<Account> accounts = Arrays.asList(
-            new Account(new User("cus-0901234567", "Nguyễn Văn An", "0901234567", Role.CUSTOMER),
+            new Account(new User(CUSTOMER_UID, "Phạm Ngọc Anh", "0901234567", Role.CUSTOMER, "0012345"),
                     "0901234567", "079201001234"),
-            new Account(new User("off-officer01", "Trần Minh Quân", null, Role.OFFICER),
+            new Account(new User("off-officer01", "Trần Minh Quân", null, Role.OFFICER, null),
                     "officer01"));
     private User sessionUser;
 

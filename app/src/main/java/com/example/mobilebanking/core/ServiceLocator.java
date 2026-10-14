@@ -6,8 +6,14 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.data.LoginPreferences;
+import com.example.mobilebanking.data.MockAccountRepository;
 import com.example.mobilebanking.data.MockAuthRepository;
+import com.example.mobilebanking.data.MockNotificationRepository;
+import com.example.mobilebanking.data.MockTransactionRepository;
+import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
+import com.example.mobilebanking.domain.repository.NotificationRepository;
+import com.example.mobilebanking.domain.repository.TransactionRepository;
 import com.example.mobilebanking.feature.auth.AuthViewModelFactory;
 
 /**
@@ -19,6 +25,9 @@ public final class ServiceLocator {
     private static Application application;
     private static AuthRepository authRepository;
     private static LoginPreferences loginPreferences;
+    private static AccountRepository accountRepository;
+    private static TransactionRepository transactionRepository;
+    private static NotificationRepository notificationRepository;
 
     private ServiceLocator() {
     }
@@ -38,6 +47,30 @@ public final class ServiceLocator {
     /** Dùng cho test hoặc khi chuyển sang bản Firebase. */
     public static synchronized void overrideAuthRepository(@NonNull AuthRepository repository) {
         authRepository = repository;
+    }
+
+    @NonNull
+    public static synchronized AccountRepository accountRepository() {
+        if (accountRepository == null) {
+            accountRepository = new MockAccountRepository();
+        }
+        return accountRepository;
+    }
+
+    @NonNull
+    public static synchronized TransactionRepository transactionRepository() {
+        if (transactionRepository == null) {
+            transactionRepository = new MockTransactionRepository();
+        }
+        return transactionRepository;
+    }
+
+    @NonNull
+    public static synchronized NotificationRepository notificationRepository() {
+        if (notificationRepository == null) {
+            notificationRepository = new MockNotificationRepository();
+        }
+        return notificationRepository;
     }
 
     @NonNull
