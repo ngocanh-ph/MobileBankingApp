@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12 3C12 3 18 9.5 18 14C18 15.5913 17.368 17.1174 16.243 18.2426C15.117 19.3679 13.591 20 12 20C10.409 20 8.883 19.3679 7.757 18.2426C6.632 17.1174 6 15.5913 6 14C6 9.5 12 3 12 3Z"
+        android:strokeColor="@color/mav_icon_default"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
