@@ -12,12 +12,14 @@ import androidx.core.content.ContextCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ui.ButtonLoading;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.data.MockAuthRepository;
 import com.example.mobilebanking.databinding.FragmentNewDeviceBinding;
 import com.example.mobilebanking.domain.model.LoginResult;
 import com.google.android.material.snackbar.Snackbar;
@@ -71,6 +73,7 @@ public class NewDeviceFragment extends AuthFragment {
 
         startResendCountdown();
         binding.otpInput.requestInputFocus();
+        showDebugOtpHint();
     }
 
     @Override
@@ -118,6 +121,16 @@ public class NewDeviceFragment extends AuthFragment {
             Snackbar.make(binding.getRoot(), R.string.new_device_resent, Snackbar.LENGTH_SHORT).show();
             startResendCountdown();
         }
+    }
+
+    /** Chỉ bản debug: nhắc mã OTP của MockAuthRepository. Bản release không hiện. */
+    private void showDebugOtpHint() {
+        if (!BuildConfig.DEBUG) {
+            return;
+        }
+        Snackbar.make(binding.getRoot(),
+                getString(R.string.new_device_debug_otp, MockAuthRepository.MOCK_OTP),
+                Snackbar.LENGTH_LONG).show();
     }
 
     /** message = null thì xóa lỗi. */
