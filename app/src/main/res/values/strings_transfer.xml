@@ -51,7 +51,6 @@
     <string name="amount_continue">Tiếp tục</string>
     <string name="amount_choose_source">Chọn tài khoản nguồn</string>
     <string name="amount_cd_change_source">Đổi tài khoản nguồn</string>
-    <string name="amount_cd_amount_input">Nhập số tiền chuyển</string>
     <string name="amount_error_insufficient">Số dư không đủ (đã gồm phí). Khả dụng %1$s.</string>
     <string name="amount_error_per_txn">Vượt hạn mức mỗi giao dịch (%1$s).</string>
     <string name="amount_error_daily">Vượt hạn mức ngày. Còn lại hôm nay: %1$s.</string>

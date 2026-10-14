@@ -2,7 +2,6 @@
 <resources>
     <!-- Màn tạm cho tính năng chưa làm -->
     <string name="placeholder_coming_soon">Sẽ có ở khối sau</string>
-    <string name="placeholder_title_transfer">Chuyển tiền</string>
     <string name="placeholder_title_stats">Thống kê</string>
     <string name="placeholder_title_utilities">Tiện ích</string>
     <string name="placeholder_title_branches">Chi nhánh</string>
