@@ -74,4 +74,50 @@
     <color name="mav_tile_movie">@color/prim_tile_movie</color>
     <color name="mav_tile_hotel">@color/prim_tile_hotel</color>
     <color name="mav_tile_shop">@color/prim_tile_shop</color>
+
+    <!-- Primitives bổ sung cho gradient / overlay / glow (Figma: gradient không bind biến) -->
+    <color name="prim_violet_400">#9B6BFF</color>
+    <color name="prim_violet_700">#5B21C8</color>
+    <color name="prim_white_a10">#1AFFFFFF</color>
+    <color name="prim_white_a12">#1FFFFFFF</color>
+    <color name="prim_white_a18">#2EFFFFFF</color>
+    <color name="prim_white_a24">#3DFFFFFF</color>
+    <color name="prim_white_a28">#47FFFFFF</color>
+    <color name="prim_white_a30">#4DFFFFFF</color>
+    <color name="prim_white_a40">#66FFFFFF</color>
+    <color name="prim_white_a90">#E6FFFFFF</color>
+    <color name="prim_white_a00">#00FFFFFF</color>
+    <color name="prim_pink_400_a70">#B3E879F9</color>
+    <color name="prim_pink_400_a00">#00E879F9</color>
+    <color name="prim_violet_600_a60">#996D2FE8</color>
+    <color name="prim_violet_600_a00">#006D2FE8</color>
+    <color name="prim_ink_900_a18">#2E1A0833</color>
+    <color name="prim_violet_600_a35">#596D2FE8</color>
+
+    <!-- Semantic: overlay trên nền tím / thẻ -->
+    <color name="mav_text_on_brand_soft">@color/prim_white_a90</color>
+    <color name="mav_overlay_glass_fill">@color/prim_white_a18</color>
+    <color name="mav_overlay_glass_border">@color/prim_white_a30</color>
+    <color name="mav_overlay_card_border">@color/prim_white_a28</color>
+    <color name="mav_overlay_on_brand_fill">@color/prim_white_a12</color>
+    <color name="mav_overlay_on_brand_border">@color/prim_white_a24</color>
+    <color name="mav_overlay_decor">@color/prim_white_a10</color>
+    <!-- gradient -->
+    <color name="mav_gradient_glass_start">@color/prim_violet_400</color>
+    <color name="mav_gradient_glass_mid">@color/prim_violet_600</color>
+    <color name="mav_gradient_glass_end">@color/prim_violet_800</color>
+    <color name="mav_gradient_dark_start">@color/prim_ink_950</color>
+    <color name="mav_gradient_dark_end">@color/prim_ink_800</color>
+    <color name="mav_gradient_fab_start">@color/prim_violet_400</color>
+    <color name="mav_gradient_fab_end">@color/prim_violet_700</color>
+    <!-- glow -->
+    <color name="mav_glow_light">@color/prim_white_a40</color>
+    <color name="mav_glow_light_clear">@color/prim_white_a00</color>
+    <color name="mav_glow_pink">@color/prim_pink_400_a70</color>
+    <color name="mav_glow_pink_clear">@color/prim_pink_400_a00</color>
+    <color name="mav_glow_violet">@color/prim_violet_600_a60</color>
+    <color name="mav_glow_violet_clear">@color/prim_violet_600_a00</color>
+    <!-- shadow -->
+    <color name="mav_shadow_float">@color/prim_ink_900_a18</color>
+    <color name="mav_shadow_brand_glow">@color/prim_violet_600_a35</color>
 </resources>

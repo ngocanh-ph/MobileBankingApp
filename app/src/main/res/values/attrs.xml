@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="MavAccountCardView">
+        <attr name="mavAccountStyle" format="enum">
+            <enum name="glass" value="0" />
+            <enum name="dark" value="1" />
+        </attr>
+        <attr name="mavAccountType" format="string" />
+        <attr name="mavBalance" format="string" />
+        <attr name="mavAccountNumber" format="string" />
+        <attr name="mavBalanceVisible" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="MavStatCardView">
+        <attr name="mavStatKind" format="enum">
+            <enum name="income" value="0" />
+            <enum name="expense" value="1" />
+        </attr>
+        <attr name="mavStatLabel" format="string" />
+        <attr name="mavStatAmount" format="string" />
+    </declare-styleable>
+
+    <declare-styleable name="MavIconTileView">
+        <attr name="mavTileCategory" format="enum">
+            <enum name="electric" value="0" />
+            <enum name="water" value="1" />
+            <enum name="phone" value="2" />
+            <enum name="flight" value="3" />
+            <enum name="movie" value="4" />
+            <enum name="hotel" value="5" />
+            <enum name="shop" value="6" />
+        </attr>
+        <attr name="mavTileLabel" format="string" />
+    </declare-styleable>
+
+    <declare-styleable name="MavTransactionRowView">
+        <attr name="mavTxDirection" format="enum">
+            <enum name="out" value="0" />
+            <enum name="in" value="1" />
+        </attr>
+        <attr name="mavTxTitle" format="string" />
+        <attr name="mavTxTime" format="string" />
+        <attr name="mavTxAmount" format="string" />
+        <attr name="mavTxStatus" format="string" />
+    </declare-styleable>
+
+    <declare-styleable name="MavPageHeaderView">
+        <attr name="mavHeaderStyle" format="enum">
+            <enum name="light" value="0" />
+            <enum name="dark" value="1" />
+        </attr>
+        <attr name="mavHeaderTitle" format="string" />
+    </declare-styleable>
+
+    <declare-styleable name="MavSectionHeaderView">
+        <attr name="mavSectionTitle" format="string" />
+        <attr name="mavSectionAction" format="string" />
+    </declare-styleable>
+
+    <declare-styleable name="MavBottomNavView">
+        <attr name="mavActiveTab" format="enum">
+            <enum name="home" value="0" />
+            <enum name="accounts" value="1" />
+            <enum name="stats" value="2" />
+            <enum name="profile" value="3" />
+        </attr>
+    </declare-styleable>
+</resources>

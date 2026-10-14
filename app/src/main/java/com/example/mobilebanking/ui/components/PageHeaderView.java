@@ -1,0 +1,111 @@
+package com.example.mobilebanking.ui.components;
+
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.res.TypedArray;
+import android.util.AttributeSet;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+
+import androidx.activity.ComponentActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
+
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.databinding.ViewPageHeaderBinding;
+
+/**
+ * Header trang: nút quay lại, tiêu đề giữa, ô phải để đặt icon (Figma: Page Header).
+ * Dark dùng trên nền tím. Mặc định nút back gọi onBackPressed của Activity; có thể ghi đè bằng listener.
+ */
+public class PageHeaderView extends LinearLayout {
+
+    public enum Style { LIGHT, DARK }
+
+    private final ViewPageHeaderBinding binding;
+    private OnClickListener backClickListener;
+
+    public PageHeaderView(@NonNull Context context) {
+        this(context, null);
+    }
+
+    public PageHeaderView(@NonNull Context context, @Nullable AttributeSet attrs) {
+        this(context, attrs, 0);
+    }
+
+    public PageHeaderView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        setOrientation(HORIZONTAL);
+        setGravity(Gravity.CENTER_VERTICAL);
+        int padding = getResources().getDimensionPixelSize(R.dimen.mav_space_lg);
+        setPadding(padding, 0, padding, 0);
+        setMinimumHeight(getResources().getDimensionPixelSize(R.dimen.mav_size_page_header));
+        binding = ViewPageHeaderBinding.inflate(LayoutInflater.from(context), this);
+        binding.btnBack.setOnClickListener(v -> {
+            if (backClickListener != null) {
+                backClickListener.onClick(v);
+            } else {
+                ComponentActivity activity = findActivity(getContext());
+                if (activity != null) {
+                    activity.getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
+
+        Style style = Style.LIGHT;
+        if (attrs != null) {
+            TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.MavPageHeaderView, defStyleAttr, 0);
+            try {
+                style = a.getInt(R.styleable.MavPageHeaderView_mavHeaderStyle, 0) == 1 ? Style.DARK : Style.LIGHT;
+                binding.tvHeaderTitle.setText(a.getString(R.styleable.MavPageHeaderView_mavHeaderTitle));
+            } finally {
+                a.recycle();
+            }
+        }
+        setHeaderStyle(style);
+    }
+
+    public void setHeaderStyle(@NonNull Style style) {
+        boolean dark = style == Style.DARK;
+        setBackgroundResource(dark ? R.color.mav_bg_brand_deep : android.R.color.transparent);
+        binding.btnBack.setBackgroundResource(dark ? R.drawable.bg_page_back_dark : R.drawable.bg_page_back_light);
+        ImageViewCompat.setImageTintList(binding.ivBack, dark
+                ? ContextCompat.getColorStateList(getContext(), R.color.mav_text_on_brand)
+                : null);
+        binding.tvHeaderTitle.setTextColor(ContextCompat.getColor(getContext(),
+                dark ? R.color.mav_text_on_brand : R.color.mav_text_primary));
+    }
+
+    public void setTitle(@Nullable CharSequence title) {
+        binding.tvHeaderTitle.setText(title);
+    }
+
+    public void setOnBackClickListener(@Nullable OnClickListener listener) {
+        backClickListener = listener;
+    }
+
+    /** Ô bên phải (40dp) để đặt icon hành động. */
+    @NonNull
+    public FrameLayout getRightSlot() {
+        return binding.flRightSlot;
+    }
+
+    public void setBackVisible(boolean visible) {
+        binding.btnBack.setVisibility(visible ? VISIBLE : INVISIBLE);
+    }
+
+    @Nullable
+    private static ComponentActivity findActivity(Context context) {
+        while (context instanceof ContextWrapper) {
+            if (context instanceof ComponentActivity) {
+                return (ComponentActivity) context;
+            }
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
+    }
+}

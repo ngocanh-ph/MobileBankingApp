@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:centerColor="@color/mav_gradient_glass_mid"
+                android:endColor="@color/mav_gradient_glass_end"
+                android:startColor="@color/mav_gradient_glass_start" />
+            <corners android:radius="@dimen/mav_radius_xl" />
+            <stroke
+                android:width="@dimen/mav_stroke_default"
+                android:color="@color/mav_overlay_card_border" />
+        </shape>
+    </item>
+    <item
+        android:left="@dimen/mav_glow_glass_left"
+        android:top="@dimen/mav_glow_glass_top"
+        android:width="@dimen/mav_glow_glass_width"
+        android:height="@dimen/mav_glow_glass_height"
+        android:gravity="top|start">
+        <shape android:shape="oval">
+            <gradient
+                android:endColor="@color/mav_glow_light_clear"
+                android:gradientRadius="50%p"
+                android:startColor="@color/mav_glow_light"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

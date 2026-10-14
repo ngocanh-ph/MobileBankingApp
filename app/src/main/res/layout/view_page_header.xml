@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/btnBack"
+        android:layout_width="@dimen/mav_size_icon_button"
+        android:layout_height="@dimen/mav_size_icon_button"
+        android:contentDescription="@string/mav_cd_back">
+
+        <ImageView
+            android:id="@+id/ivBack"
+            android:layout_width="@dimen/mav_size_icon"
+            android:layout_height="@dimen/mav_size_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_left" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvHeaderTitle"
+        style="@style/MAV.TextAppearance.H3"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1" />
+
+    <FrameLayout
+        android:id="@+id/flRightSlot"
+        android:layout_width="@dimen/mav_size_icon_button"
+        android:layout_height="@dimen/mav_size_icon_button" />
+</merge>

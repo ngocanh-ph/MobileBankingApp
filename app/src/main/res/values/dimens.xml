@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Spacing -->
+    <dimen name="mav_space_3xs">2dp</dimen>
     <dimen name="mav_space_2xs">4dp</dimen>
     <dimen name="mav_space_xs">8dp</dimen>
     <dimen name="mav_space_sm">12dp</dimen>
@@ -27,6 +28,45 @@
     <dimen name="mav_stroke_default">1dp</dimen>
     <dimen name="mav_stroke_strong">1.5dp</dimen>
     <item name="mav_alpha_disabled" type="dimen" format="float">0.4</item>
+
+    <!-- Kích thước component (khớp Figma Section 00) - Components B/C -->
+    <dimen name="mav_size_account_card_min_height">196dp</dimen>
+    <dimen name="mav_size_stat_card_min_height">112dp</dimen>
+    <dimen name="mav_size_icon">24dp</dimen>
+    <dimen name="mav_size_icon_chip">32dp</dimen>
+    <dimen name="mav_size_icon_button">40dp</dimen>
+    <dimen name="mav_size_icon_tile">56dp</dimen>
+    <dimen name="mav_size_icon_tile_item_min_width">76dp</dimen>
+    <dimen name="mav_size_tx_icon">44dp</dimen>
+    <dimen name="mav_size_tx_row_min_height">60dp</dimen>
+    <dimen name="mav_size_page_header">56dp</dimen>
+    <dimen name="mav_size_section_header_min_height">28dp</dimen>
+    <dimen name="mav_size_nav_bar">72dp</dimen>
+    <dimen name="mav_size_nav_tab">64dp</dimen>
+    <dimen name="mav_size_nav_fab">60dp</dimen>
+    <dimen name="mav_size_nav_fab_space">72dp</dimen>
+    <dimen name="mav_size_nav_indicator_width">28dp</dimen>
+    <dimen name="mav_size_nav_indicator_height">3dp</dimen>
+    <dimen name="mav_nav_tab_gap">3dp</dimen>
+    <dimen name="mav_stroke_fab">4dp</dimen>
+    <dimen name="mav_elevation_float">12dp</dimen>
+    <dimen name="mav_elevation_fab">8dp</dimen>
+    <!-- Decor / glow (vẽ trong drawable nền thẻ) -->
+    <dimen name="mav_glow_glass_left">-96dp</dimen>
+    <dimen name="mav_glow_glass_top">-116dp</dimen>
+    <dimen name="mav_glow_glass_width">230dp</dimen>
+    <dimen name="mav_glow_glass_height">170dp</dimen>
+    <dimen name="mav_glow_pink_left">10dp</dimen>
+    <dimen name="mav_glow_pink_top">120dp</dimen>
+    <dimen name="mav_glow_pink_width">300dp</dimen>
+    <dimen name="mav_glow_pink_height">130dp</dimen>
+    <dimen name="mav_glow_violet_left">160dp</dimen>
+    <dimen name="mav_glow_violet_top">90dp</dimen>
+    <dimen name="mav_glow_violet_width">180dp</dimen>
+    <dimen name="mav_glow_violet_height">120dp</dimen>
+    <dimen name="mav_decor_left">70dp</dimen>
+    <dimen name="mav_decor_top">40dp</dimen>
+    <dimen name="mav_decor_size">120dp</dimen>
 
     <!-- Cỡ chữ (sp) -->
     <dimen name="text_size_36">36sp</dimen>

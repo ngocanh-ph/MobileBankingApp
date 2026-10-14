@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="@color/mav_gradient_dark_end"
+                android:startColor="@color/mav_gradient_dark_start" />
+            <corners android:radius="@dimen/mav_radius_xl" />
+        </shape>
+    </item>
+    <item
+        android:left="@dimen/mav_glow_violet_left"
+        android:top="@dimen/mav_glow_violet_top"
+        android:width="@dimen/mav_glow_violet_width"
+        android:height="@dimen/mav_glow_violet_height"
+        android:gravity="top|start">
+        <shape android:shape="oval">
+            <gradient
+                android:endColor="@color/mav_glow_violet_clear"
+                android:gradientRadius="50%p"
+                android:startColor="@color/mav_glow_violet"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item
+        android:left="@dimen/mav_glow_pink_left"
+        android:top="@dimen/mav_glow_pink_top"
+        android:width="@dimen/mav_glow_pink_width"
+        android:height="@dimen/mav_glow_pink_height"
+        android:gravity="top|start">
+        <shape android:shape="oval">
+            <gradient
+                android:endColor="@color/mav_glow_pink_clear"
+                android:gradientRadius="50%p"
+                android:startColor="@color/mav_glow_pink"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

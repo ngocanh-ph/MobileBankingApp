@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mav_bg_brand" />
+            <corners android:radius="@dimen/mav_radius_xl" />
+        </shape>
+    </item>
+    <item
+        android:left="@dimen/mav_decor_left"
+        android:top="@dimen/mav_decor_top"
+        android:width="@dimen/mav_decor_size"
+        android:height="@dimen/mav_decor_size"
+        android:gravity="top|start">
+        <shape android:shape="oval">
+            <solid android:color="@color/mav_overlay_decor" />
+        </shape>
+    </item>
+</layer-list>

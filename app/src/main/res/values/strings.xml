@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">MobileBankingApp</string>
+
+    <!-- Component dùng chung -->
+    <string name="mav_account_balance_label">Số dư khả dụng</string>
+    <string name="mav_account_bank_name">MAV Bank</string>
+    <string name="mav_balance_hidden">••••••••</string>
+    <string name="mav_cd_back">Quay lại</string>
+    <string name="mav_cd_toggle_balance">Ẩn hoặc hiện số dư</string>
+    <string name="mav_cd_transfer">Chuyển tiền</string>
+    <string name="mav_nav_home">Trang chủ</string>
+    <string name="mav_nav_accounts">Tài khoản</string>
+    <string name="mav_nav_stats">Thống kê</string>
+    <string name="mav_nav_profile">Cá nhân</string>
+    <string name="mav_tile_electric">Điện</string>
+    <string name="mav_tile_water">Nước</string>
+    <string name="mav_tile_phone">Nạp ĐT</string>
+    <string name="mav_tile_flight">Vé máy bay</string>
+    <string name="mav_tile_movie">Vé phim</string>
+    <string name="mav_tile_hotel">Khách sạn</string>
+    <string name="mav_tile_shop">Mua sắm</string>
 </resources>

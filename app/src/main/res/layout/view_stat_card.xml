@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/chipIcon"
+        android:layout_width="@dimen/mav_size_icon_chip"
+        android:layout_height="@dimen/mav_size_icon_chip"
+        android:background="@drawable/bg_circle_surface">
+
+        <ImageView
+            android:id="@+id/ivStatIcon"
+            android:layout_width="@dimen/mav_size_icon"
+            android:layout_height="@dimen/mav_size_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_receive" />
+    </FrameLayout>
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/tvStatLabel"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="@color/mav_text_on_brand_muted" />
+
+    <TextView
+        android:id="@+id/tvStatAmount"
+        style="@style/MAV.TextAppearance.H2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_3xs"
+        android:maxLines="1"
+        android:textColor="@color/mav_text_on_brand" />
+</merge>
