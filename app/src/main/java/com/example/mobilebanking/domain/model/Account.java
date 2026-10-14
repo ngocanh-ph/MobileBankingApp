@@ -3,6 +3,8 @@ package com.example.mobilebanking.domain.model;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.mobilebanking.domain.rules.AccountNumberRule;
+
 import java.time.LocalDate;
 
 /**
@@ -27,6 +29,9 @@ public final class Account {
                     @NonNull String name, long balance, @Nullable Double annualRatePercent,
                     @Nullable Integer termMonths, @Nullable LocalDate maturityDate,
                     @Nullable LocalDate nextDueDate, @Nullable Long nextDueAmount) {
+        if (!AccountNumberRule.isValidInternal(number)) {
+            throw new IllegalArgumentException("Số tài khoản nội bộ phải đúng 10 chữ số: " + number);
+        }
         this.number = number;
         this.ownerUid = ownerUid;
         this.type = type;
@@ -63,17 +68,10 @@ public final class Account {
         return number;
     }
 
-    /** Số tài khoản chia nhóm 4 chữ số để hiển thị: "3344 3453 3433". */
+    /** Số tài khoản chia nhóm 4-4-2 để hiển thị: "3344 3453 34". */
     @NonNull
     public String getFormattedNumber() {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < number.length(); i++) {
-            if (i > 0 && i % 4 == 0) {
-                out.append(' ');
-            }
-            out.append(number.charAt(i));
-        }
-        return out.toString();
+        return AccountNumberRule.format(number);
     }
 
     @NonNull

@@ -25,6 +25,7 @@ import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
 import com.example.mobilebanking.domain.model.LoginResult;
+import com.example.mobilebanking.domain.model.Role;
 
 /** Đăng nhập bằng số điện thoại/CCCD/tên đăng nhập và mật khẩu. */
 public class LoginFragment extends AuthFragment {
@@ -113,7 +114,10 @@ public class LoginFragment extends AuthFragment {
         }
     }
 
-    /** Thiết bị mới thì xác thực OTP trước, chưa có PIN thì thiết lập Smart OTP, còn lại vào Home. */
+    /**
+     * Thiết bị mới thì xác thực OTP trước, chưa có PIN thì thiết lập Smart OTP; xong thì khách hàng vào
+     * Home, cán bộ vào trang cán bộ.
+     */
     private void navigateAfterLogin(@Nullable LoginResult result) {
         if (result == null) {
             return;
@@ -123,6 +127,8 @@ public class LoginFragment extends AuthFragment {
             action = R.id.action_login_to_new_device;
         } else if (result.requiresSmartOtpSetup()) {
             action = R.id.action_login_to_smart_otp_setup;
+        } else if (result.getUser().getRole() == Role.OFFICER) {
+            action = R.id.action_login_to_officer_home;
         } else {
             action = R.id.action_login_to_home;
         }

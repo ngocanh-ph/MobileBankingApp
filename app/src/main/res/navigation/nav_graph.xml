@@ -5,7 +5,7 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/splashFragment">
 
-    <!-- Toàn bộ app đi qua đây: Splash -> Login -> (NewDevice -> SmartOtpSetup) -> tab_home -->
+    <!-- Toàn bộ app đi qua đây: Splash -> Login -> (NewDevice -> SmartOtpSetup) -> tab_home (khách) / officerHomeFragment (cán bộ) -->
 
     <!-- Splash: tự chuyển sau ~2s hoặc bấm "Bắt đầu" -->
     <fragment
@@ -40,7 +40,19 @@
             app:destination="@id/tab_home"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_login_to_officer_home"
+            app:destination="@id/officerHomeFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
     </fragment>
+
+    <!-- Cán bộ đăng nhập vào trang cán bộ (tạm), không vào Home khách hàng; Khối 5 làm thật -->
+    <fragment
+        android:id="@+id/officerHomeFragment"
+        android:name="com.example.mobilebanking.feature.officer.OfficerHomePlaceholderFragment"
+        android:label="OfficerHomePlaceholderFragment"
+        tools:layout="@layout/fragment_officer_home" />
 
     <fragment
         android:id="@+id/forgotPasswordFragment"

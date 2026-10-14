@@ -35,20 +35,20 @@ public class MockNotificationRepository implements NotificationRepository {
         LocalDate today = LocalDate.now(DateUtils.VIETNAM);
         items = new ArrayList<>(Arrays.asList(
                 new Notification("n1", Notification.Type.TRANSFER_RECEIVED, "Nhận tiền thành công",
-                        "Tài khoản 3344 ••• 433 +5.500.000 ₫ từ Lê Thu Hà.",
-                        at(today, 9, 5), false, "account/334434533433"),
+                        "Tài khoản 3344 ••• 334 +5.500.000 ₫ từ Lê Thu Hà.",
+                        at(today, 9, 5), false, "account/3344345334"),
                 new Notification("n2", Notification.Type.SECURITY_ALERT, "Đăng nhập thiết bị mới",
                         "Tài khoản được đăng nhập trên Samsung A54. Nếu không phải bạn, hãy khóa ngay.",
                         at(today.minusDays(1), 20, 30), false, null),
                 new Notification("n3", Notification.Type.TRANSFER_SENT, "Chuyển tiền thành công",
                         "Bạn đã chuyển 2.000.000 ₫ cho Trần Minh Khoa.",
-                        vn(2026, 10, 8, 14, 20), true, "account/334434533433"),
+                        vn(2026, 10, 8, 14, 20), true, "account/3344345334"),
                 new Notification("n4", Notification.Type.SAVING_MATURED, "Tiết kiệm sắp đến hạn",
                         "Khoản tiết kiệm 6 tháng đáo hạn ngày 15/10/2026.",
-                        vn(2026, 10, 5, 8, 0), true, "account/556600112233"),
+                        vn(2026, 10, 5, 8, 0), true, "account/5566001122"),
                 new Notification("n5", Notification.Type.LOAN_DUE_SOON, "Nhắc kỳ trả nợ vay",
                         "Kỳ thanh toán tiếp theo vào 15/11/2026, số tiền 9.820.000 ₫.",
-                        vn(2026, 10, 3, 8, 0), true, "account/990011223344")));
+                        vn(2026, 10, 3, 8, 0), true, "account/9900112233")));
         handler.postDelayed(() -> live.setValue(Resource.success(new ArrayList<>(items))), MockAsync.LATENCY_MS);
     }
 

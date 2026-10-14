@@ -19,6 +19,7 @@ import com.example.mobilebanking.databinding.FragmentProfileBinding;
 import com.example.mobilebanking.domain.model.Role;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
+import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 
 /**
  * Cá nhân: thẻ người dùng và các nhóm cài đặt (Section 08 chưa làm nên dẫn tới màn tạm).
@@ -61,10 +62,10 @@ public class ProfileFragment extends Fragment {
         // Công tắc sinh trắc chỉ đổi trạng thái hiển thị; đăng nhập sinh trắc nằm trong backlog
         binding.rowBiometric.setOnClickListener(v -> binding.rowBiometric.getSwitch().toggle());
 
-        binding.rowLogout.setOnClickListener(v -> {
+        binding.rowLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             viewModel.logout();
             logoutToLogin();
-        });
+        }));
     }
 
     @Override

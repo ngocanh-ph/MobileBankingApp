@@ -18,4 +18,10 @@
     <string name="placeholder_title_beneficiaries">Danh bạ người nhận</string>
     <string name="placeholder_title_transaction_limits">Hạn mức giao dịch</string>
     <string name="placeholder_title_devices">Thiết bị đã đăng nhập</string>
+    <!-- Trang cán bộ (tạm) và hộp thoại đăng xuất -->
+    <string name="officer_home_placeholder">Trang cán bộ, làm ở Khối 5</string>
+    <string name="logout_dialog_title">Đăng xuất</string>
+    <string name="logout_dialog_message">Bạn có chắc muốn đăng xuất khỏi MAV Bank?</string>
+    <string name="logout_dialog_cancel">Hủy</string>
+    <string name="logout_dialog_confirm">Đăng xuất</string>
 </resources>
