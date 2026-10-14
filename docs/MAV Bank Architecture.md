@@ -84,12 +84,13 @@ Nguyên tắc:
 7. Giới hạn miễn phí Firestore (Spark): hạn chế listener realtime thừa.
 ## 9. Cấu trúc source
 ```
-mavbank/
-  app/src/main/java/vn/mavbank/
-    core/ (Money, DateUtils, Resource<T>, ServiceLocator, security/ SmartOtp, KeystoreManager, DeviceId)
+MobileBankingApp/
+  app/src/main/java/com/example/mobilebanking/
+    core/ (Money, DateUtils, Resource<T>, Event<T>, ServiceLocator, security/ SmartOtp, KeystoreManager, DeviceId, ui/ SystemBars, SecureWindow)
     domain/ (model, rules, repository, usecase)
-    data/ (firebase, provider, payment)
+    data/ (firebase, provider, payment, mock)
     feature/ auth, ekyc, account, transfer, utilities, map, chatbot, officer, profile
+    ui/components/ (custom view dùng chung của Design System)
   app/src/main/res/ (layout XML, drawable, theme)
   app/src/test/ (unit test domain/rules)
   firebase/ (firestore.rules, seed data)
@@ -109,3 +110,4 @@ mavbank/
 | Hết hạn mức miễn phí Firestore | Giảm đọc thừa, cache, dữ liệu demo nhỏ |
 | Nhóm mới học Java/Android, tiến độ trễ | Làm vertical slice sớm (Auth, Transfer), review chéo |
  
+> Ghi chú (14/10/2026): package gốc của project là `com.example.mobilebanking` (theo CLAUDE.md), thay cho `vn.mavbank` trong bản v1.2; các tên khác trong tài liệu giữ nguyên.
