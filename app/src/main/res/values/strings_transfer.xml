@@ -76,6 +76,4 @@
     <string name="confirm_button_otp">Xác nhận</string>
     <string name="confirm_back_to_edit">Quay lại chỉnh sửa</string>
     <string name="confirm_invalid">Giao dịch không còn hợp lệ, vui lòng kiểm tra lại số tiền.</string>
-    <string name="confirm_placeholder_message">Xác thực, làm ở Khối 4b</string>
-    <string name="confirm_placeholder_title">Xác thực giao dịch</string>
 </resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <stroke
+        android:width="@dimen/mav_stroke_strong"
+        android:color="@color/mav_overlay_card_border" />
+    <gradient
+        android:angle="270"
+        android:endColor="@color/mav_bg_ink"
+        android:startColor="@color/mav_bg_brand_deep" />
+</shape>

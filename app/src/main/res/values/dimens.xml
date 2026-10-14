@@ -107,6 +107,16 @@
     <dimen name="mav_size_icon_search">20dp</dimen>
     <dimen name="mav_size_icon_xs">16dp</dimen>
 
+    <!-- Xác thực và kết quả chuyển tiền -->
+    <dimen name="mav_size_face_camera">248dp</dimen>
+    <dimen name="mav_size_face_ring">264dp</dimen>
+    <dimen name="mav_size_face_scan_icon">120dp</dimen>
+    <dimen name="mav_size_step_dot">22dp</dimen>
+    <dimen name="mav_size_result_outer">96dp</dimen>
+    <dimen name="mav_size_result_inner">64dp</dimen>
+    <dimen name="mav_size_hero_small">64dp</dimen>
+    <dimen name="mav_size_icon_result">32dp</dimen>
+
     <!-- Cỡ chữ (sp) -->
     <dimen name="text_size_36">36sp</dimen>
     <dimen name="text_size_24">24sp</dimen>

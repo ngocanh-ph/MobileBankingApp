@@ -20,11 +20,11 @@ import com.example.mobilebanking.databinding.ViewPageHeaderBinding;
 
 /**
  * Header trang: nút quay lại, tiêu đề giữa, ô phải để đặt icon (Figma: Page Header).
- * Dark dùng trên nền tím. Mặc định nút back gọi onBackPressed của Activity; có thể ghi đè bằng listener.
+ * Dark dùng trên nền tím, Glass dùng trên nền tối có gradient (nền trong suốt). Mặc định nút back gọi onBackPressed của Activity; có thể ghi đè bằng listener.
  */
 public class PageHeaderView extends LinearLayout {
 
-    public enum Style { LIGHT, DARK }
+    public enum Style { LIGHT, DARK, GLASS }
 
     private final ViewPageHeaderBinding binding;
     private OnClickListener backClickListener;
@@ -60,7 +60,7 @@ public class PageHeaderView extends LinearLayout {
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.MavPageHeaderView, defStyleAttr, 0);
             try {
-                style = a.getInt(R.styleable.MavPageHeaderView_mavHeaderStyle, 0) == 1 ? Style.DARK : Style.LIGHT;
+                style = Style.values()[a.getInt(R.styleable.MavPageHeaderView_mavHeaderStyle, 0)];
                 binding.tvHeaderTitle.setText(a.getString(R.styleable.MavPageHeaderView_mavHeaderTitle));
             } finally {
                 a.recycle();
@@ -70,8 +70,10 @@ public class PageHeaderView extends LinearLayout {
     }
 
     public void setHeaderStyle(@NonNull Style style) {
-        boolean dark = style == Style.DARK;
-        setBackgroundResource(dark ? R.color.mav_bg_brand_deep : android.R.color.transparent);
+        // GLASS: nền trong suốt chữ sáng, dùng trên nền tối có gradient (màn xác thực khuôn mặt)
+        boolean glass = style == Style.GLASS;
+        boolean dark = style == Style.DARK || glass;
+        setBackgroundResource(style == Style.DARK ? R.color.mav_bg_brand_deep : android.R.color.transparent);
         binding.btnBack.setBackgroundResource(dark ? R.drawable.bg_page_back_dark : R.drawable.bg_page_back_light);
         ImageViewCompat.setImageTintList(binding.ivBack, dark
                 ? ContextCompat.getColorStateList(getContext(), R.color.mav_text_on_brand)

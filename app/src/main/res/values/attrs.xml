@@ -48,6 +48,7 @@
         <attr name="mavHeaderStyle" format="enum">
             <enum name="light" value="0" />
             <enum name="dark" value="1" />
+            <enum name="glass" value="2" />
         </attr>
         <attr name="mavHeaderTitle" format="string" />
     </declare-styleable>

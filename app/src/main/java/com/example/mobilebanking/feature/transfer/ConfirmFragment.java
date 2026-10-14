@@ -17,12 +17,11 @@ import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.Recipient;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
-import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Xác nhận giao dịch: tóm tắt người gửi, người nhận, số tiền, phí, tổng và nội dung; nêu rõ phương thức xác thực
- * phải dùng (chỉ Smart OTP, hay Smart OTP và khuôn mặt) theo BiometricRule. Xác thực thật làm ở Khối 4b.
+ * phải dùng (chỉ Smart OTP, hay Smart OTP và khuôn mặt) theo BiometricRule. Bấm Xác nhận thì sang khuôn mặt (nếu cần) rồi Smart OTP.
  */
 public class ConfirmFragment extends TransferFragment {
 
@@ -72,10 +71,12 @@ public class ConfirmFragment extends TransferFragment {
         binding.tvAuthInfo.setText(authMessage(auth));
         binding.btnConfirm.setText(biometric ? R.string.confirm_button_biometric : R.string.confirm_button_otp);
 
-        binding.btnConfirm.setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(
-                R.id.action_global_placeholder,
-                PlaceholderFragment.args(getString(R.string.confirm_placeholder_title), true,
-                        getString(R.string.confirm_placeholder_message))));
+        binding.btnConfirm.setOnClickListener(v -> {
+            // Mỗi lần xác nhận là một lượt xác thực mới (txnId mới), kể cả khi bấm Thử lại sau thất bại
+            viewModel.beginAuthentication();
+            NavHostFragment.findNavController(this).navigate(
+                    biometric ? R.id.action_confirm_to_face : R.id.action_confirm_to_smart_otp);
+        });
         binding.btnBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
     }
 

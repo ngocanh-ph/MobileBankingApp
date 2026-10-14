@@ -151,4 +151,22 @@
     <style name="MAV.ProgressIndicator.OnBrand" parent="Widget.Material3.CircularProgressIndicator.ExtraSmall">
         <item name="indicatorColor">@color/mav_text_on_brand</item>
     </style>
+
+    <!-- ===== Nút kính mờ trên nền tối (Hủy ở màn xác thực khuôn mặt) ===== -->
+    <style name="MAV.Button.Glass" parent="MAV.Button">
+        <item name="backgroundTint">@color/mav_overlay_on_brand_fill</item>
+        <item name="android:textColor">@color/mav_text_on_brand</item>
+        <item name="android:minHeight">@dimen/mav_size_button_large</item>
+        <item name="android:paddingStart">@dimen/mav_space_xl</item>
+        <item name="android:paddingEnd">@dimen/mav_space_xl</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
+    </style>
+
+    <!-- ===== Vòng tiến trình quanh khung camera ===== -->
+    <style name="MAV.ProgressIndicator.Face" parent="Widget.Material3.CircularProgressIndicator">
+        <item name="indicatorSize">@dimen/mav_size_face_ring</item>
+        <item name="trackThickness">@dimen/mav_space_2xs</item>
+        <item name="indicatorColor">@color/mav_text_on_brand_muted</item>
+        <item name="trackColor">@color/mav_glow_light_clear</item>
+    </style>
 </resources>
