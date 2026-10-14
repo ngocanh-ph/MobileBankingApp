@@ -5,6 +5,7 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.data.MockAccountDirectoryRepository;
 import com.example.mobilebanking.data.MockAccountRepository;
@@ -42,6 +43,7 @@ public final class ServiceLocator {
     private static AccountDirectoryRepository accountDirectoryRepository;
     private static PolicyRepository policyRepository;
     private static TransferDeviceRepository transferDeviceRepository;
+    private static DebugSettings debugSettings;
 
     private ServiceLocator() {
     }
@@ -122,9 +124,18 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransferDeviceRepository transferDeviceRepository() {
         if (transferDeviceRepository == null) {
-            transferDeviceRepository = new MockTransferDeviceRepository();
+            transferDeviceRepository = new MockTransferDeviceRepository(debugSettings());
         }
         return transferDeviceRepository;
+    }
+
+    /** Cài đặt chỉ dùng khi phát triển (giả lập thiết bị mới...). */
+    @NonNull
+    public static synchronized DebugSettings debugSettings() {
+        if (debugSettings == null) {
+            debugSettings = new DebugSettings(application);
+        }
+        return debugSettings;
     }
 
     @NonNull

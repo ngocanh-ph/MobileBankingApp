@@ -179,6 +179,24 @@ public class TransferLimitRuleTest {
         ValidationResult.error(ValidationResult.Code.OK, 0);
     }
 
+    // ---- tài khoản mock 150 triệu, hạn mức mặc định 500 triệu/giao dịch và 1 tỷ/ngày ----
+
+    @Test
+    public void thirdMockAccount_canSendAboveBiometricThreshold() {
+        Account a = Account.checking("5588776611", "uid", "Thanh toán dự phòng", 150_000_000L);
+        assertEquals(500_000_000L, a.getPerTxnLimit());
+        assertEquals(1_000_000_000L, a.getDailyLimit());
+        assertCode(ValidationResult.Code.OK, rule.validate(a, 12_000_000L, 5_500L, true, TODAY));
+        assertCode(ValidationResult.Code.OK, rule.validate(a, 50_000_000L, 0, false, TODAY));
+    }
+
+    @Test
+    public void thirdMockAccount_cannotSpendWholeBalanceAsInterbankBecauseOfFee() {
+        Account a = Account.checking("5588776611", "uid", "Thanh toán dự phòng", 150_000_000L);
+        assertCode(ValidationResult.Code.OK, rule.validate(a, 150_000_000L, 0, false, TODAY));
+        assertCode(ValidationResult.Code.INSUFFICIENT_BALANCE, rule.validate(a, 150_000_000L, 5_500L, true, TODAY));
+    }
+
     // ---- Account: hạn mức ngày ----
 
     @Test

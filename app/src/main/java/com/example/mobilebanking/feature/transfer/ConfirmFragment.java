@@ -91,12 +91,18 @@ public class ConfirmFragment extends TransferFragment {
         if (auth == null || !auth.biometric) {
             return getString(R.string.confirm_auth_otp_only);
         }
+        String message;
         if (auth.reasons.contains(BiometricRule.Reason.AMOUNT_OVER_PER_TXN)) {
-            return getString(R.string.confirm_auth_amount, Money.format(auth.perTxnThreshold));
+            message = getString(R.string.confirm_auth_amount, Money.format(auth.perTxnThreshold));
+        } else if (auth.reasons.contains(BiometricRule.Reason.DAILY_TOTAL_EXCEEDED)) {
+            message = getString(R.string.confirm_auth_daily, Money.format(auth.dailyThreshold));
+        } else {
+            return getString(R.string.confirm_auth_new_device);
         }
-        if (auth.reasons.contains(BiometricRule.Reason.DAILY_TOTAL_EXCEEDED)) {
-            return getString(R.string.confirm_auth_daily, Money.format(auth.dailyThreshold));
+        // Thiết bị mới đồng thời với lý do khác: vẫn ghi rõ để người dùng biết
+        if (auth.reasons.contains(BiometricRule.Reason.NEW_DEVICE)) {
+            message = message + " " + getString(R.string.confirm_auth_also_new_device);
         }
-        return getString(R.string.confirm_auth_new_device);
+        return message;
     }
 }
