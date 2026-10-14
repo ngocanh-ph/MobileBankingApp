@@ -11,8 +11,13 @@ import java.time.LocalDate;
  * Tài khoản của khách hàng. Bất biến. {@code balance} là số tiền chính của loại tài khoản:
  * số dư khả dụng (CHECKING), tiền gốc gửi (SAVING), dư nợ gốc còn lại (MORTGAGE). Tiền là long (VND).
  * Các trường lãi suất, ngày đáo hạn, kỳ trả nợ chỉ có ở loại tương ứng, loại khác để null.
+ * Hạn mức mỗi giao dịch / mỗi ngày và số đã dùng trong ngày nằm ngay trong tài khoản (xem Architecture mục 4).
  */
 public final class Account {
+
+    /** Hạn mức mặc định khi tạo tài khoản (theo Product Definition: 500 triệu/giao dịch, 1 tỷ/ngày). */
+    public static final long DEFAULT_PER_TXN_LIMIT = 500_000_000L;
+    public static final long DEFAULT_DAILY_LIMIT = 1_000_000_000L;
 
     private final String number;
     private final String ownerUid;
@@ -24,11 +29,18 @@ public final class Account {
     private final LocalDate maturityDate;
     private final LocalDate nextDueDate;
     private final Long nextDueAmount;
+    private final AccountStatus status;
+    private final long perTxnLimit;
+    private final long dailyLimit;
+    private final long dailyUsed;
+    private final LocalDate dailyDate;
 
     private Account(@NonNull String number, @NonNull String ownerUid, @NonNull AccountType type,
                     @NonNull String name, long balance, @Nullable Double annualRatePercent,
                     @Nullable Integer termMonths, @Nullable LocalDate maturityDate,
-                    @Nullable LocalDate nextDueDate, @Nullable Long nextDueAmount) {
+                    @Nullable LocalDate nextDueDate, @Nullable Long nextDueAmount,
+                    @NonNull AccountStatus status, long perTxnLimit, long dailyLimit, long dailyUsed,
+                    @Nullable LocalDate dailyDate) {
         if (!AccountNumberRule.isValidInternal(number)) {
             throw new IllegalArgumentException("Số tài khoản nội bộ phải đúng 10 chữ số: " + number);
         }
@@ -42,25 +54,45 @@ public final class Account {
         this.maturityDate = maturityDate;
         this.nextDueDate = nextDueDate;
         this.nextDueAmount = nextDueAmount;
+        this.status = status;
+        this.perTxnLimit = perTxnLimit;
+        this.dailyLimit = dailyLimit;
+        this.dailyUsed = dailyUsed;
+        this.dailyDate = dailyDate;
     }
 
+    /** Tài khoản thanh toán với hạn mức mặc định, đang hoạt động, chưa dùng hạn mức ngày nào. */
     public static Account checking(@NonNull String number, @NonNull String ownerUid,
                                    @NonNull String name, long balance) {
-        return new Account(number, ownerUid, AccountType.CHECKING, name, balance, null, null, null, null, null);
+        return checking(number, ownerUid, name, balance, AccountStatus.ACTIVE,
+                DEFAULT_PER_TXN_LIMIT, DEFAULT_DAILY_LIMIT, 0, null);
+    }
+
+    /**
+     * Tài khoản thanh toán với trạng thái và hạn mức tùy chỉnh (Customer tự đặt, không vượt policy).
+     * {@code dailyUsed} chỉ có hiệu lực nếu {@code dailyDate} là hôm nay.
+     */
+    public static Account checking(@NonNull String number, @NonNull String ownerUid, @NonNull String name,
+                                   long balance, @NonNull AccountStatus status, long perTxnLimit,
+                                   long dailyLimit, long dailyUsed, @Nullable LocalDate dailyDate) {
+        return new Account(number, ownerUid, AccountType.CHECKING, name, balance, null, null, null, null, null,
+                status, perTxnLimit, dailyLimit, dailyUsed, dailyDate);
     }
 
     public static Account saving(@NonNull String number, @NonNull String ownerUid, @NonNull String name,
                                  long principal, double annualRatePercent, int termMonths,
                                  @NonNull LocalDate maturityDate) {
         return new Account(number, ownerUid, AccountType.SAVING, name, principal,
-                annualRatePercent, termMonths, maturityDate, null, null);
+                annualRatePercent, termMonths, maturityDate, null, null,
+                AccountStatus.ACTIVE, DEFAULT_PER_TXN_LIMIT, DEFAULT_DAILY_LIMIT, 0, null);
     }
 
     public static Account mortgage(@NonNull String number, @NonNull String ownerUid, @NonNull String name,
                                    long outstanding, double annualRatePercent,
                                    @NonNull LocalDate nextDueDate, long nextDueAmount) {
         return new Account(number, ownerUid, AccountType.MORTGAGE, name, outstanding,
-                annualRatePercent, null, null, nextDueDate, nextDueAmount);
+                annualRatePercent, null, null, nextDueDate, nextDueAmount,
+                AccountStatus.ACTIVE, DEFAULT_PER_TXN_LIMIT, DEFAULT_DAILY_LIMIT, 0, null);
     }
 
     @NonNull
@@ -117,5 +149,40 @@ public final class Account {
     @Nullable
     public Long getNextDueAmount() {
         return nextDueAmount;
+    }
+
+    @NonNull
+    public AccountStatus getStatus() {
+        return status;
+    }
+
+    /** Hạn mức tối đa cho một giao dịch. */
+    public long getPerTxnLimit() {
+        return perTxnLimit;
+    }
+
+    /** Hạn mức tối đa trong một ngày. */
+    public long getDailyLimit() {
+        return dailyLimit;
+    }
+
+    /** Số đã dùng trong {@link #getDailyDate()} (giá trị lưu trong tài khoản, chưa quy đổi theo hôm nay). */
+    public long getDailyUsed() {
+        return dailyUsed;
+    }
+
+    @Nullable
+    public LocalDate getDailyDate() {
+        return dailyDate;
+    }
+
+    /** Số đã dùng trong ngày {@code today}: tự đặt lại về 0 khi {@code dailyDate} khác hôm nay. */
+    public long getEffectiveDailyUsed(@NonNull LocalDate today) {
+        return today.equals(dailyDate) ? dailyUsed : 0;
+    }
+
+    /** Hạn mức ngày còn lại của ngày {@code today}, không bao giờ âm. */
+    public long getDailyRemaining(@NonNull LocalDate today) {
+        return Math.max(0, dailyLimit - getEffectiveDailyUsed(today));
     }
 }

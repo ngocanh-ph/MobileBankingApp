@@ -37,6 +37,13 @@ public class MoneyTest {
     }
 
     @Test
+    public void formatPlain_hasNoCurrencySymbol() {
+        assertEquals("0", Money.formatPlain(0));
+        assertEquals("12.000.000", Money.formatPlain(12_000_000L));
+        assertEquals("−500", Money.formatPlain(-500L));
+    }
+
+    @Test
     public void sum_addsExactly() {
         assertEquals(55_255_000L, Money.sum(4_055_000L, 1_200_000L, 50_000_000L));
     }

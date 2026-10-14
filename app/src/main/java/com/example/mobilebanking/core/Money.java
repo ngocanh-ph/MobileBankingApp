@@ -26,6 +26,17 @@ public final class Money {
         return (negative ? String.valueOf(MINUS) : "") + group(digits) + " " + CURRENCY_SYMBOL;
     }
 
+    /** Số tiền dương chỉ có dấu chấm phân cách, không ký hiệu: "12.000.000" (dùng khi người dùng đang gõ). */
+    @NonNull
+    public static String formatPlain(long vnd) {
+        String digits = Long.toString(vnd);
+        boolean negative = digits.startsWith("-");
+        if (negative) {
+            digits = digits.substring(1);
+        }
+        return (negative ? String.valueOf(MINUS) : "") + group(digits);
+    }
+
     /** Số tiền dương kèm dấu theo chiều: "+5.500.000 ₫" (vào) hoặc "−2.000.000 ₫" (ra). */
     @NonNull
     public static String formatSigned(long amount, boolean incoming) {
