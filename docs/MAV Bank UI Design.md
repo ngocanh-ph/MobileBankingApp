@@ -32,6 +32,7 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 - Nút Gọi ở bản đồ dùng ACTION_DIAL (mở bàn phím gọi, không cần permission, người dùng tự bấm gọi).
 - Chuyển liên ngân hàng (kiểu Napas) là mô phỏng: danh sách ngân hàng, tra tên người nhận từ tài khoản mock, số lạ trả "Không tìm thấy tài khoản", chỉ trừ tiền bên gửi, phí theo bảng trong config.
 - Sao kê: chọn kỳ và định dạng, xuất PDF cục bộ bằng PdfDocument, chia sẻ qua FileProvider (ưu tiên thấp). Dữ liệu dùng fromBalanceAfter/toBalanceAfter lưu trong transactions.
+- Chi tiết tài khoản (Section 02) dùng Account Card kiểu Dark cho mọi loại tài khoản (Checking, Saving, Mortgage), theo frame Figma. Glass chỉ dùng ở Home và thẻ trong danh sách; mô tả component Account Card ("Glass cho Checking, Dark cho Saving/Mortgage") áp dụng cho Home, không áp dụng cho màn Chi tiết (quyết định 14/10/2026).
 ## Prototype
 - 133 liên kết: login, chuyển tiền (Face 2.5s, Smart OTP 2s tự chuyển), tiện ích, luồng cán bộ, bản đồ, sao kê, liên ngân hàng.
 - Flow starting points: Splash (Khách hàng), Officer Home, Fail, Map. Màn Map chưa có nút back, dùng Restart.

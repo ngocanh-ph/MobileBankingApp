@@ -1,6 +1,6 @@
 # MAV Bank: Backlog (việc đã hoãn)
 
-Cập nhật: 14/10/2026. Danh sách các việc cố ý để lại khi làm khối Auth (Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP) với dữ liệu mock.
+Cập nhật: 14/10/2026. Danh sách các việc cố ý để lại khi làm các khối Auth (Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP) và Khối 3 (Home, Tài khoản, Thông báo, Cá nhân) với dữ liệu mock.
 
 ## Auth
 
@@ -11,6 +11,15 @@ Cập nhật: 14/10/2026. Danh sách các việc cố ý để lại khi làm kh
 | 3 | Lưu PIN Smart OTP vào Android Keystore | PIN chỉ băm SHA-256 có salt lưu trong SharedPreferences; chưa có TOTP | Sinh khóa trong Keystore, mở bằng PIN hoặc vân tay, sinh mã TOTP theo RFC 6238; secret không bao giờ lên Firestore | Architecture mục 3 (bảng OTP) và mục 7; rủi ro T7, T10 |
 | 4 | Đăng nhập sinh trắc | Nút "Đăng nhập bằng khuôn mặt" chỉ hiện thông báo placeholder | Quyết định phương thức: khuôn mặt (CameraX + ML Kit + TFLite, xem eKYC) hoặc vân tay `BiometricPrompt` làm dự phòng; gắn với thiết bị đã tin cậy | Architecture mục 5 (eKYC), UI Design (Login) |
 | 5 | Nối Firebase Auth thay `MockAuthRepository` | Toàn bộ xác thực là mock (khách `0901234567`, cán bộ `officer01`, OTP cố định `123456`) | Viết `FirebaseAuthRepository` cùng interface `AuthRepository`, đổi lớp cài đặt trong `ServiceLocator`; thiết bị tin cậy lưu ở `users/{uid}/devices/{deviceId}`; khách hàng không tự đăng ký | Architecture mục 3, Security and Data Model (users, devices) |
+
+## Home, Tài khoản, Thông báo, Cá nhân (Khối 3)
+
+| # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
+|---|---|---|---|---|
+| 6 | Tính thu/chi trong tháng từ giao dịch thật | `MockTransactionRepository.getMonthlySummary` trả số cố định theo Figma (thu 18.548.990 ₫, chi 9.230.000 ₫) | Tính tổng thu/chi của tháng hiện tại từ các giao dịch SUCCESS của tài khoản (truy vấn `accountIds` array-contains + `createdAt`), tiền là long | Security and Data Model B4 (transactions) |
+| 7 | Thông báo điều hướng theo deepLink | Bấm thông báo chỉ đánh dấu đã đọc; `deepLink` (ví dụ `account/3344345334`) chưa được dùng | Khi đã có màn đích, ánh xạ `deepLink` sang destination trong nav_graph và điều hướng sau khi đánh dấu đã đọc | Security and Data Model B1 (notifications.deepLink) |
+| 8 | Lưu công tắc "Đăng nhập sinh trắc học" | Công tắc ở màn Cá nhân chỉ đổi hiển thị, không lưu | Lưu trạng thái theo thiết bị và dùng khi làm đăng nhập sinh trắc (xem mục 4) | UI Design (Cá nhân) |
+| 9 | Home riêng cho cán bộ (Khối 5) | Cán bộ đăng nhập vào `OfficerHomePlaceholderFragment` ("Trang cán bộ, làm ở Khối 5") chỉ có nút Đăng xuất | Làm Tổng quan, tạo khách hàng, eKYC, mở tài khoản, tạo khoản vay theo Section 04 | UI Design (Cán bộ, Section 04) |
 
 ## Ghi chú liên quan
 
