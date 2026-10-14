@@ -5,6 +5,7 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.data.MockAuthRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.feature.auth.AuthViewModelFactory;
@@ -17,6 +18,7 @@ public final class ServiceLocator {
 
     private static Application application;
     private static AuthRepository authRepository;
+    private static LoginPreferences loginPreferences;
 
     private ServiceLocator() {
     }
@@ -36,6 +38,14 @@ public final class ServiceLocator {
     /** Dùng cho test hoặc khi chuyển sang bản Firebase. */
     public static synchronized void overrideAuthRepository(@NonNull AuthRepository repository) {
         authRepository = repository;
+    }
+
+    @NonNull
+    public static synchronized LoginPreferences loginPreferences() {
+        if (loginPreferences == null) {
+            loginPreferences = new LoginPreferences(application);
+        }
+        return loginPreferences;
     }
 
     @NonNull

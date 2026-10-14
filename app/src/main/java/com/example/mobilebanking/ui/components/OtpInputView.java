@@ -7,13 +7,17 @@ import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
-import android.view.inputmethod.InputMethodManager;
+import android.view.View;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ViewOtpInputBinding;
@@ -29,6 +33,7 @@ public class OtpInputView extends FrameLayout {
     }
 
     private static final int DEFAULT_LENGTH = 6;
+    private static final long SHOW_KEYBOARD_DELAY_MS = 300;
 
     private final ViewOtpInputBinding binding;
     private final TextView[] boxes;
@@ -112,15 +117,34 @@ public class OtpInputView extends FrameLayout {
         this.listener = listener;
     }
 
-    /** Đưa focus vào ô nhập và mở bàn phím số. */
+    /**
+     * Đưa focus vào ô nhập (ô đầu sáng viền tím) và mở bàn phím số. Lệnh mở IME gọi quá sớm khi
+     * màn vừa tạo thường bị hệ thống bỏ qua, nên chờ view gắn vào cửa sổ rồi mới mở, có trễ ngắn.
+     */
     public void requestInputFocus() {
-        binding.etOtpInput.requestFocus();
-        binding.etOtpInput.post(() -> {
-            InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) {
-                imm.showSoftInput(binding.etOtpInput, InputMethodManager.SHOW_IMPLICIT);
+        final EditText input = binding.etOtpInput;
+        input.requestFocus();
+        Runnable showKeyboard = () -> {
+            WindowInsetsControllerCompat controller = ViewCompat.getWindowInsetsController(input);
+            if (controller != null) {
+                controller.show(WindowInsetsCompat.Type.ime());
             }
-        });
+        };
+        if (ViewCompat.isAttachedToWindow(input)) {
+            input.postDelayed(showKeyboard, SHOW_KEYBOARD_DELAY_MS);
+        } else {
+            input.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(@NonNull View v) {
+                    v.removeOnAttachStateChangeListener(this);
+                    v.postDelayed(showKeyboard, SHOW_KEYBOARD_DELAY_MS);
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(@NonNull View v) {
+                }
+            });
+        }
     }
 
     private void render() {

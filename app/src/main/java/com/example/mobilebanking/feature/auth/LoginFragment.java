@@ -19,7 +19,9 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.ButtonLoading;
+import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
 import com.example.mobilebanking.domain.model.LoginResult;
@@ -44,6 +46,15 @@ public class LoginFragment extends AuthFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = authViewModel();
+
+        // Ghi nhớ đăng nhập: điền sẵn số điện thoại đã nhớ (không bao giờ có mật khẩu)
+        LoginPreferences loginPrefs = ServiceLocator.loginPreferences();
+        binding.cbRemember.setChecked(loginPrefs.isRememberEnabled());
+        String rememberedPhone = loginPrefs.getRememberedPhone();
+        if (savedInstanceState == null && rememberedPhone != null) {
+            binding.etLoginId.setText(rememberedPhone);
+            binding.etPassword.requestFocus();
+        }
 
         setupPasswordToggle();
         clearErrorOnEdit(binding.etLoginId, () -> binding.tilLoginId.setError(null));
@@ -93,6 +104,8 @@ public class LoginFragment extends AuthFragment {
                 binding.tilPassword.setError(resource.message);
                 break;
             case SUCCESS:
+                ServiceLocator.loginPreferences().onLoginSucceeded(
+                        binding.cbRemember.isChecked(), textOf(binding.etLoginId));
                 navigateAfterLogin(resource.data);
                 break;
             default:
