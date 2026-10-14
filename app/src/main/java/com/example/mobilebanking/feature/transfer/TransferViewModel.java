@@ -32,8 +32,19 @@ import com.example.mobilebanking.domain.rules.FeeCalculator;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
+import com.example.mobilebanking.domain.model.TransferFailure;
+import com.example.mobilebanking.domain.model.TransferRequest;
+import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.domain.security.FaceVerifier;
+import com.example.mobilebanking.domain.security.LivenessChallenge;
+import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.TransferUseCase;
 
 import java.time.LocalDate;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -81,10 +92,21 @@ public class TransferViewModel extends ViewModel {
         }
     }
 
+    /** Kết quả nhập mã Smart OTP. */
+    public enum OtpOutcome { ACCEPTED, WRONG, TOO_MANY }
+
     private static final int RECENT_LIMIT = 4;
     public static final int NOTE_MAX_LENGTH = 120;
+    /** Sai mã Smart OTP quá số lần này thì giao dịch thất bại. */
+    public static final int MAX_OTP_ATTEMPTS = 3;
+    /** Độ trễ giả lập xử lý của hệ thống để thấy trạng thái loading. */
+    private static final long PROCESSING_DELAY_MS = 700;
 
     private final TransferDeviceRepository devices;
+    private final TransferUseCase useCase;
+    private final OtpVerifier otpVerifier;
+    private final FaceVerifier faceVerifier;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final AccountDirectoryRepository directory;
     private final BeneficiaryRepository beneficiaryRepository;
     private final User user;
@@ -112,6 +134,14 @@ public class TransferViewModel extends ViewModel {
     private long amount;
     private String note = "";
 
+    private final MutableLiveData<Boolean> processing = new MutableLiveData<>(false);
+    private final MutableLiveData<Event<TransferResult>> resultEvents = new MutableLiveData<>();
+    private final MutableLiveData<TransferResult> lastResult = new MutableLiveData<>();
+    private String txnId = UUID.randomUUID().toString();
+    private boolean otpVerified;
+    private boolean faceVerified;
+    private int otpFailures;
+
     private final Observer<Resource<Policy>> policyObserver;
     private final Observer<Resource<List<Account>>> accountsObserver;
     private final Observer<Resource<List<Bank>>> banksObserver;
@@ -122,8 +152,12 @@ public class TransferViewModel extends ViewModel {
     public TransferViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accountRepository,
                              @NonNull BeneficiaryRepository beneficiaryRepository, @NonNull BankRepository bankRepository,
                              @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policyRepository,
-                             @NonNull TransferDeviceRepository devices) {
+                             @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase useCase,
+                             @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier) {
         this.devices = devices;
+        this.useCase = useCase;
+        this.otpVerifier = otpVerifier;
+        this.faceVerifier = faceVerifier;
         this.directory = directory;
         this.beneficiaryRepository = beneficiaryRepository;
         this.user = auth.getCurrentUser();
@@ -150,8 +184,17 @@ public class TransferViewModel extends ViewModel {
                     }
                 }
                 checkingAccounts.setValue(checking);
-                if (source.getValue() == null && !checking.isEmpty()) {
+                Account current = source.getValue();
+                if (current == null && !checking.isEmpty()) {
                     source.setValue(checking.get(0));
+                } else if (current != null) {
+                    // Giữ tài khoản nguồn đang chọn nhưng lấy số dư/hạn mức mới nhất (sau khi chuyển tiền)
+                    for (Account account : checking) {
+                        if (account.getNumber().equals(current.getNumber())) {
+                            source.setValue(account);
+                            break;
+                        }
+                    }
                 }
             } else if (resource.status == Resource.Status.ERROR && resource.message != null) {
                 loadErrors.setValue(new Event<>(resource.message));
@@ -185,6 +228,7 @@ public class TransferViewModel extends ViewModel {
 
     @Override
     protected void onCleared() {
+        executor.shutdown();
         policySource.removeObserver(policyObserver);
         accountsSource.removeObserver(accountsObserver);
         banksSource.removeObserver(banksObserver);
@@ -517,5 +561,96 @@ public class TransferViewModel extends ViewModel {
         boolean newDevice = user != null && devices.isNewDeviceForTransfer(user.getId());
         Set<BiometricRule.Reason> reasons = rule.reasons(forAmount, account.getEffectiveDailyUsed(today()), newDevice);
         return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
+    }
+
+    // ---- Xác thực và thực hiện giao dịch (Khối 4b) ----
+
+    /** Bắt đầu một lượt xác thực mới: sinh txnId mới (idempotency key) và xóa kết quả các bước trước. */
+    public void beginAuthentication() {
+        txnId = UUID.randomUUID().toString();
+        otpVerified = false;
+        faceVerified = false;
+        otpFailures = 0;
+        lastResult.setValue(null);
+    }
+
+    /** Các bước liveness hiển thị ở màn khuôn mặt. */
+    @NonNull
+    public List<LivenessChallenge> livenessChallenges() {
+        return faceVerifier.challenges();
+    }
+
+    /** Gọi khi người dùng đã hoàn thành các thử thách liveness; trả true nếu xác thực khuôn mặt đạt. */
+    public boolean completeFaceVerification() {
+        faceVerified = user != null && faceVerifier.verify(user.getId());
+        return faceVerified;
+    }
+
+    public int remainingOtpAttempts() {
+        return Math.max(0, MAX_OTP_ATTEMPTS - otpFailures);
+    }
+
+    /**
+     * Kiểm tra mã Smart OTP người dùng nhập. Đúng thì thực hiện chuyển tiền (kết quả qua {@link #getResultEvents()});
+     * sai thì đếm, quá {@link #MAX_OTP_ATTEMPTS} lần thì ghi nhận giao dịch thất bại.
+     */
+    @NonNull
+    public OtpOutcome onOtpEntered(@NonNull String code) {
+        if (user == null || Boolean.TRUE.equals(processing.getValue())) {
+            return OtpOutcome.WRONG;
+        }
+        if (otpVerifier.verify(user.getId(), code)) {
+            otpVerified = true;
+            runAsync(() -> useCase.execute(buildRequest(), policy.getValue()));
+            return OtpOutcome.ACCEPTED;
+        }
+        otpFailures++;
+        if (otpFailures >= MAX_OTP_ATTEMPTS) {
+            runAsync(() -> useCase.fail(buildRequest(), policy.getValue(), TransferFailure.OTP_ATTEMPTS_EXCEEDED));
+            return OtpOutcome.TOO_MANY;
+        }
+        return OtpOutcome.WRONG;
+    }
+
+    /** true khi đang gửi giao dịch (khóa nút Back và bàn phím). */
+    public LiveData<Boolean> getProcessing() {
+        return processing;
+    }
+
+    /** Kết quả cuối (thành công hoặc thất bại), phát một lần để điều hướng. */
+    public LiveData<Event<TransferResult>> getResultEvents() {
+        return resultEvents;
+    }
+
+    /** Kết quả gần nhất, để màn Thành công/Thất bại hiển thị (giữ qua xoay màn hình). */
+    public LiveData<TransferResult> getLastResult() {
+        return lastResult;
+    }
+
+    @NonNull
+    private TransferRequest buildRequest() {
+        Account account = source.getValue();
+        Recipient to = recipient.getValue();
+        return new TransferRequest(txnId, user.getId(), user.getDisplayName(), account.getNumber(), to, amount, note,
+                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()));
+    }
+
+    /** Chạy tác vụ trên luồng nền sau một độ trễ ngắn giả lập mạng; xong thì phát kết quả về luồng chính. */
+    private void runAsync(@NonNull Supplier<TransferResult> task) {
+        if (policy.getValue() == null || source.getValue() == null || recipient.getValue() == null) {
+            return;
+        }
+        processing.setValue(true);
+        executor.execute(() -> {
+            try {
+                Thread.sleep(PROCESSING_DELAY_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            TransferResult result = task.get();
+            lastResult.postValue(result);
+            processing.postValue(false);
+            resultEvents.postValue(new Event<>(result));
+        });
     }
 }

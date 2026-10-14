@@ -61,6 +61,7 @@
     <string name="profile_devices">Thiết bị đã đăng nhập</string>
     <string name="profile_group_debug">Chỉ bản debug</string>
     <string name="profile_simulate_new_device">Giả lập thiết bị mới</string>
+    <string name="profile_simulate_transfer_error">Giả lập lỗi giao dịch</string>
     <string name="profile_logout">Đăng xuất</string>
     <string name="profile_cd_edit">Chỉnh sửa hồ sơ</string>
     <!-- trạng thái giao dịch -->

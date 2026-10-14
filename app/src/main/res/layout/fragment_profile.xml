@@ -239,6 +239,15 @@
                 app:mavRowIcon="@drawable/ic_smartphone"
                 app:mavRowTitle="@string/profile_simulate_new_device"
                 app:mavRowTrailing="switcher" />
+
+            <com.example.mobilebanking.ui.components.SettingsRowView
+                android:id="@+id/rowSimulateTransferError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:mavRowIcon="@drawable/ic_x"
+                app:mavRowStyle="danger"
+                app:mavRowTitle="@string/profile_simulate_transfer_error"
+                app:mavRowTrailing="switcher" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

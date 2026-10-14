@@ -2,21 +2,18 @@ package com.example.mobilebanking.data;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Transformations;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
- * Tài khoản mock khớp Figma (Section 02): thanh toán chính, thanh toán phụ, tiết kiệm 6 tháng,
- * vay thế chấp. Chỉ khách hàng mock có tài khoản; cán bộ không có.
+ * Tài khoản mock lấy từ {@link MockBankStore} (dữ liệu khớp Figma Section 02) nên tự cập nhật khi số dư đổi
+ * sau chuyển tiền. Chỉ khách hàng mock có tài khoản; cán bộ không có.
  */
 public class MockAccountRepository implements AccountRepository {
 
@@ -26,24 +23,18 @@ public class MockAccountRepository implements AccountRepository {
     /** Tài khoản thanh toán thứ ba (số dư 150 triệu) dùng để thử chuyển khoản lớn. */
     public static final String THIRD_CHECKING_NUMBER = "5588776611";
 
-    private final List<Account> accounts = Collections.unmodifiableList(Arrays.asList(
-            // Hạn mức do khách tự đặt thấp hơn mặc định của policy: 50 triệu/giao dịch, 100 triệu/ngày
-            Account.checking(PRIMARY_ACCOUNT_NUMBER, CUSTOMER_UID, "Thanh toán chính", 4_055_000L,
-                    AccountStatus.ACTIVE, 50_000_000L, 100_000_000L, 0L, null),
-            Account.checking("7788120944", CUSTOMER_UID, "Thanh toán phụ", 1_200_000L),
-            // Tài khoản đủ tiền để thử luồng chuyển tiền lớn (sinh trắc học): hạn mức mặc định 500 triệu/1 tỷ
-            Account.checking(THIRD_CHECKING_NUMBER, CUSTOMER_UID, "Thanh toán dự phòng", 150_000_000L),
-            Account.saving("5566001122", CUSTOMER_UID, "Tiết kiệm 6 tháng", 50_000_000L,
-                    5.2, 6, LocalDate.of(2026, 10, 15)),
-            Account.mortgage("9900112233", CUSTOMER_UID, "Vay thế chấp", 850_000_000L,
-                    8.5, LocalDate.of(2026, 11, 15), 9_820_000L)));
+    private final MockBankStore store;
+
+    public MockAccountRepository(@NonNull MockBankStore store) {
+        this.store = store;
+    }
 
     @NonNull
     @Override
     public LiveData<Resource<List<Account>>> getAccounts(@NonNull String ownerUid) {
-        return MockAsync.run(() -> {
+        return Transformations.map(store.accountsLive(), all -> {
             List<Account> result = new ArrayList<>();
-            for (Account account : accounts) {
+            for (Account account : all) {
                 if (account.getOwnerUid().equals(ownerUid)) {
                     result.add(account);
                 }
@@ -55,8 +46,8 @@ public class MockAccountRepository implements AccountRepository {
     @NonNull
     @Override
     public LiveData<Resource<Account>> getAccount(@NonNull String accountNumber) {
-        return MockAsync.run(() -> {
-            for (Account account : accounts) {
+        return Transformations.map(store.accountsLive(), all -> {
+            for (Account account : all) {
                 if (account.getNumber().equals(accountNumber)) {
                     return Resource.success(account);
                 }

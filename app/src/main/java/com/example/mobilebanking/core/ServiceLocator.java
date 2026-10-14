@@ -8,6 +8,10 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.data.MockAccountDirectoryRepository;
+import com.example.mobilebanking.data.MockBankStore;
+import com.example.mobilebanking.data.MockFaceVerifier;
+import com.example.mobilebanking.data.MockOtpVerifier;
+import com.example.mobilebanking.data.MockTransferFaultInjector;
 import com.example.mobilebanking.data.MockAccountRepository;
 import com.example.mobilebanking.data.MockBankRepository;
 import com.example.mobilebanking.data.MockBeneficiaryRepository;
@@ -21,7 +25,14 @@ import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.BankRepository;
 import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
+import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
+import com.example.mobilebanking.domain.rules.TransferLimitRule;
+import com.example.mobilebanking.domain.security.FaceVerifier;
+import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.TransactionService;
+import com.example.mobilebanking.domain.usecase.TransferUseCase;
+import java.time.Clock;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
@@ -44,6 +55,10 @@ public final class ServiceLocator {
     private static PolicyRepository policyRepository;
     private static TransferDeviceRepository transferDeviceRepository;
     private static DebugSettings debugSettings;
+    private static MockBankStore bankStore;
+    private static TransferUseCase transferUseCase;
+    private static OtpVerifier otpVerifier;
+    private static FaceVerifier faceVerifier;
 
     private ServiceLocator() {
     }
@@ -68,7 +83,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized AccountRepository accountRepository() {
         if (accountRepository == null) {
-            accountRepository = new MockAccountRepository();
+            accountRepository = new MockAccountRepository(bankStore());
         }
         return accountRepository;
     }
@@ -76,7 +91,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransactionRepository transactionRepository() {
         if (transactionRepository == null) {
-            transactionRepository = new MockTransactionRepository();
+            transactionRepository = new MockTransactionRepository(bankStore());
         }
         return transactionRepository;
     }
@@ -84,7 +99,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized NotificationRepository notificationRepository() {
         if (notificationRepository == null) {
-            notificationRepository = new MockNotificationRepository();
+            notificationRepository = new MockNotificationRepository(bankStore());
         }
         return notificationRepository;
     }
@@ -129,7 +144,44 @@ public final class ServiceLocator {
         return transferDeviceRepository;
     }
 
-    /** Cài đặt chỉ dùng khi phát triển (giả lập thiết bị mới...). */
+    /** Kho dữ liệu mock dùng chung và cũng là sổ cái chuyển tiền; thay bằng Firestore khi nối Firebase. */
+    @NonNull
+    public static synchronized MockBankStore bankStore() {
+        if (bankStore == null) {
+            bankStore = new MockBankStore();
+        }
+        return bankStore;
+    }
+
+    @NonNull
+    public static synchronized TransferUseCase transferUseCase() {
+        if (transferUseCase == null) {
+            Clock clock = Clock.systemUTC();
+            TransactionService service = new TransactionService(bankStore(), clock,
+                    new TransferLimitRule(Policy.simulatedDefault()));
+            transferUseCase = new TransferUseCase(bankStore(), service, clock,
+                    new MockTransferFaultInjector(debugSettings()));
+        }
+        return transferUseCase;
+    }
+
+    @NonNull
+    public static synchronized OtpVerifier otpVerifier() {
+        if (otpVerifier == null) {
+            otpVerifier = new MockOtpVerifier();
+        }
+        return otpVerifier;
+    }
+
+    @NonNull
+    public static synchronized FaceVerifier faceVerifier() {
+        if (faceVerifier == null) {
+            faceVerifier = new MockFaceVerifier();
+        }
+        return faceVerifier;
+    }
+
+    /** Cài đặt chỉ dùng khi phát triển (giả lập thiết bị mới, lỗi giao dịch...). */
     @NonNull
     public static synchronized DebugSettings debugSettings() {
         if (debugSettings == null) {
@@ -151,6 +203,6 @@ public final class ServiceLocator {
     public static ViewModelProvider.Factory viewModelFactory() {
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
                 notificationRepository(), beneficiaryRepository(), bankRepository(), accountDirectoryRepository(),
-                policyRepository(), transferDeviceRepository());
+                policyRepository(), transferDeviceRepository(), transferUseCase(), otpVerifier(), faceVerifier());
     }
 }

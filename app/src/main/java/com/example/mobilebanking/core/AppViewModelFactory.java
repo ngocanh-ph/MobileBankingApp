@@ -10,6 +10,9 @@ import com.example.mobilebanking.domain.repository.BankRepository;
 import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
+import com.example.mobilebanking.domain.security.FaceVerifier;
+import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.TransferUseCase;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
@@ -33,13 +36,17 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final AccountDirectoryRepository directory;
     private final PolicyRepository policy;
     private final TransferDeviceRepository devices;
+    private final TransferUseCase transferUseCase;
+    private final OtpVerifier otpVerifier;
+    private final FaceVerifier faceVerifier;
 
     public AppViewModelFactory(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions,
                                @NonNull NotificationRepository notifications,
                                @NonNull BeneficiaryRepository beneficiaries, @NonNull BankRepository banks,
                                @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policy,
-                               @NonNull TransferDeviceRepository devices) {
+                               @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase transferUseCase,
+                               @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier) {
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -49,6 +56,9 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         this.directory = directory;
         this.policy = policy;
         this.devices = devices;
+        this.transferUseCase = transferUseCase;
+        this.otpVerifier = otpVerifier;
+        this.faceVerifier = faceVerifier;
     }
 
     @NonNull
@@ -74,7 +84,8 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
             return (T) new ProfileViewModel(auth);
         }
         if (modelClass.isAssignableFrom(TransferViewModel.class)) {
-            return (T) new TransferViewModel(auth, accounts, beneficiaries, banks, directory, policy, devices);
+            return (T) new TransferViewModel(auth, accounts, beneficiaries, banks, directory, policy, devices,
+                    transferUseCase, otpVerifier, faceVerifier);
         }
         throw new IllegalArgumentException("ViewModel không được hỗ trợ: " + modelClass.getName());
     }

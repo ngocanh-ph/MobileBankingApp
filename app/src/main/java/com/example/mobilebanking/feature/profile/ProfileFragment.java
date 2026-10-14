@@ -91,6 +91,11 @@ public class ProfileFragment extends Fragment {
         toggle.setChecked(settings.isSimulateNewDevice());
         toggle.setOnCheckedChangeListener((button, checked) -> settings.setSimulateNewDevice(checked));
         binding.rowSimulateNewDevice.setOnClickListener(v -> toggle.toggle());
+
+        MaterialSwitch errorToggle = binding.rowSimulateTransferError.getSwitch();
+        errorToggle.setChecked(settings.isSimulateTransferError());
+        errorToggle.setOnCheckedChangeListener((button, checked) -> settings.setSimulateTransferError(checked));
+        binding.rowSimulateTransferError.setOnClickListener(v -> errorToggle.toggle());
     }
 
     private void open(@NonNull View row, @StringRes int titleRes) {
