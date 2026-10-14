@@ -5,6 +5,8 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/splashFragment">
 
+    <!-- Toàn bộ app đi qua đây: Splash -> Login -> (NewDevice -> SmartOtpSetup) -> tab_home -->
+
     <!-- Splash: tự chuyển sau ~2s hoặc bấm "Bắt đầu" -->
     <fragment
         android:id="@+id/splashFragment"
@@ -35,7 +37,7 @@
             app:destination="@id/smartOtpSetupFragment" />
         <action
             android:id="@+id/action_login_to_home"
-            app:destination="@id/homeFragment"
+            app:destination="@id/tab_home"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
@@ -59,7 +61,7 @@
             app:popUpToInclusive="true" />
         <action
             android:id="@+id/action_new_device_to_home"
-            app:destination="@id/homeFragment"
+            app:destination="@id/tab_home"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
@@ -72,14 +74,99 @@
         tools:layout="@layout/fragment_smart_otp_setup">
         <action
             android:id="@+id/action_smart_otp_setup_to_home"
-            app:destination="@id/homeFragment"
+            app:destination="@id/tab_home"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
 
+    <!--
+        4 tab của thanh BottomNav, mỗi tab là một nested graph để giữ riêng back stack và trạng thái.
+        MainActivity chuyển tab bằng popUpTo(tab_home, saveState) + restoreState.
+    -->
+    <navigation
+        android:id="@+id/tab_home"
+        app:startDestination="@id/homeFragment">
+        <fragment
+            android:id="@+id/homeFragment"
+            android:name="com.example.mobilebanking.feature.home.HomeFragment"
+            android:label="HomeFragment"
+            tools:layout="@layout/fragment_home" />
+    </navigation>
+
+    <navigation
+        android:id="@+id/tab_accounts"
+        app:startDestination="@id/accountListFragment">
+        <fragment
+            android:id="@+id/accountListFragment"
+            android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
+            android:label="AccountListFragment"
+            tools:layout="@layout/fragment_placeholder">
+            <argument
+                android:name="title"
+                android:defaultValue="@string/placeholder_coming_soon"
+                app:argType="string" />
+            <argument
+                android:name="showBack"
+                android:defaultValue="false"
+                app:argType="boolean" />
+        </fragment>
+    </navigation>
+
+    <navigation
+        android:id="@+id/tab_stats"
+        app:startDestination="@id/statsFragment">
+        <fragment
+            android:id="@+id/statsFragment"
+            android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
+            android:label="StatsFragment"
+            tools:layout="@layout/fragment_placeholder">
+            <argument
+                android:name="title"
+                android:defaultValue="@string/placeholder_title_stats"
+                app:argType="string" />
+            <argument
+                android:name="showBack"
+                android:defaultValue="false"
+                app:argType="boolean" />
+        </fragment>
+    </navigation>
+
+    <navigation
+        android:id="@+id/tab_profile"
+        app:startDestination="@id/profileFragment">
+        <fragment
+            android:id="@+id/profileFragment"
+            android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
+            android:label="ProfileFragment"
+            tools:layout="@layout/fragment_placeholder">
+            <argument
+                android:name="title"
+                android:defaultValue="@string/placeholder_coming_soon"
+                app:argType="string" />
+            <argument
+                android:name="showBack"
+                android:defaultValue="false"
+                app:argType="boolean" />
+        </fragment>
+    </navigation>
+
+    <!-- Tính năng chưa làm (FAB Chuyển tiền, tiện ích, bản đồ, cài đặt...) dẫn tới màn tạm -->
     <fragment
-        android:id="@+id/homeFragment"
-        android:name="com.example.mobilebanking.feature.home.HomeFragment"
-        android:label="HomeFragment"
-        tools:layout="@layout/fragment_home" />
+        android:id="@+id/placeholderFragment"
+        android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
+        android:label="PlaceholderFragment"
+        tools:layout="@layout/fragment_placeholder">
+        <argument
+            android:name="title"
+            android:defaultValue="@string/placeholder_coming_soon"
+            app:argType="string" />
+        <argument
+            android:name="showBack"
+            android:defaultValue="true"
+            app:argType="boolean" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_placeholder"
+        app:destination="@id/placeholderFragment" />
 </navigation>
