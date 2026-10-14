@@ -21,7 +21,7 @@ public abstract class AuthFragment extends Fragment {
     protected AuthViewModel authViewModel() {
         return new ViewModelProvider(
                 NavHostFragment.findNavController(this).getViewModelStoreOwner(R.id.nav_graph),
-                ServiceLocator.authViewModelFactory()).get(AuthViewModel.class);
+                ServiceLocator.viewModelFactory()).get(AuthViewModel.class);
     }
 
     @Nullable

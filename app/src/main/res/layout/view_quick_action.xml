@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/flQuickTile"
+        android:layout_width="@dimen/mav_size_quick_tile_lg"
+        android:layout_height="@dimen/mav_size_quick_tile_lg">
+
+        <ImageView
+            android:id="@+id/ivQuickIcon"
+            android:layout_width="@dimen/mav_size_icon"
+            android:layout_height="@dimen/mav_size_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/mav_icon_brand" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvQuickLabel"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_xs"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textColor="@color/mav_text_primary" />
+</merge>

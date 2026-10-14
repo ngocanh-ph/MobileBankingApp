@@ -124,4 +124,8 @@
     <!-- Glow nhẹ cho Splash -->
     <color name="prim_pink_400_a35">#59E879F9</color>
     <color name="mav_glow_soft_pink">@color/prim_pink_400_a35</color>
+
+    <!-- Shadow/Card (Figma: #3D0DA61A) -->
+    <color name="prim_violet_800_a10">#1A3D0DA6</color>
+    <color name="mav_shadow_card">@color/prim_violet_800_a10</color>
 </resources>

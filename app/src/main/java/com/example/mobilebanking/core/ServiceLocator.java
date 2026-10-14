@@ -14,7 +14,6 @@ import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
-import com.example.mobilebanking.feature.auth.AuthViewModelFactory;
 
 /**
  * Nơi duy nhất tạo và cấp phát các phụ thuộc (thay cho Hilt). Hiện dùng bản mock;
@@ -81,8 +80,10 @@ public final class ServiceLocator {
         return loginPreferences;
     }
 
+    /** Factory dùng chung cho mọi ViewModel. */
     @NonNull
-    public static ViewModelProvider.Factory authViewModelFactory() {
-        return new AuthViewModelFactory(authRepository());
+    public static ViewModelProvider.Factory viewModelFactory() {
+        return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
+                notificationRepository());
     }
 }

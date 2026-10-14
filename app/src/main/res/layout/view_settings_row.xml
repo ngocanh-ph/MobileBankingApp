@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/flRowTile"
+        android:layout_width="@dimen/mav_size_row_tile"
+        android:layout_height="@dimen/mav_size_row_tile"
+        android:background="@drawable/bg_icon_tile_brand">
+
+        <ImageView
+            android:id="@+id/ivRowIcon"
+            android:layout_width="@dimen/mav_size_icon_sm"
+            android:layout_height="@dimen/mav_size_icon_sm"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/mav_icon_brand" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvRowTitle"
+        style="@style/MAV.TextAppearance.BodyDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:textColor="@color/mav_text_primary" />
+
+    <ImageView
+        android:id="@+id/ivRowChevron"
+        android:layout_width="@dimen/mav_size_icon_sm"
+        android:layout_height="@dimen/mav_size_icon_sm"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/mav_icon_muted" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchRow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:visibility="gone" />
+</merge>

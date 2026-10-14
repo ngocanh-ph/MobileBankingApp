@@ -21,6 +21,14 @@ public final class SystemBars {
      * Mỗi Fragment gọi cho view gốc để nền vẫn tràn viền còn nội dung không bị che.
      */
     public static void applyInsetsPadding(@NonNull View root) {
+        applyInsetsPadding(root, true, true);
+    }
+
+    /**
+     * Như trên nhưng chọn cạnh trên/dưới áp inset. Dùng khi nền phải tràn qua status bar
+     * (ví dụ header tím của Home chỉ cộng inset ở view nội dung bên trong).
+     */
+    public static void applyInsetsPadding(@NonNull View root, boolean applyTop, boolean applyBottom) {
         final int left = root.getPaddingLeft();
         final int top = root.getPaddingTop();
         final int right = root.getPaddingRight();
@@ -29,8 +37,8 @@ public final class SystemBars {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(left + bars.left, top + bars.top, right + bars.right,
-                    bottom + Math.max(bars.bottom, ime.bottom));
+            v.setPadding(left + bars.left, top + (applyTop ? bars.top : 0), right + bars.right,
+                    bottom + (applyBottom ? Math.max(bars.bottom, ime.bottom) : 0));
             return insets;
         });
         ViewCompat.requestApplyInsets(root);

@@ -73,4 +73,27 @@
     <declare-styleable name="MavPinDotsView">
         <attr name="mavPinLength" format="integer" />
     </declare-styleable>
+
+    <declare-styleable name="MavQuickActionView">
+        <attr name="mavQuickIcon" format="reference" />
+        <attr name="mavQuickLabel" format="string" />
+        <attr name="mavQuickStyle" format="enum">
+            <enum name="surface" value="0" />
+            <enum name="tint" value="1" />
+        </attr>
+    </declare-styleable>
+
+    <declare-styleable name="MavSettingsRowView">
+        <attr name="mavRowIcon" format="reference" />
+        <attr name="mavRowTitle" format="string" />
+        <attr name="mavRowStyle" format="enum">
+            <enum name="normal" value="0" />
+            <enum name="danger" value="1" />
+        </attr>
+        <attr name="mavRowTrailing" format="enum">
+            <enum name="chevron" value="0" />
+            <enum name="switcher" value="1" />
+            <enum name="none" value="2" />
+        </attr>
+    </declare-styleable>
 </resources>

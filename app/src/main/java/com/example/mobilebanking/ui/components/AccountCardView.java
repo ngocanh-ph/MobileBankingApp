@@ -80,6 +80,11 @@ public class AccountCardView extends LinearLayout {
         binding.tvAccountType.setText(accountType);
     }
 
+    /** Nhãn phía trên số tiền: "Số dư khả dụng", "Số tiền gửi", "Dư nợ gốc". */
+    public void setBalanceLabel(@Nullable CharSequence label) {
+        binding.tvBalanceLabel.setText(label);
+    }
+
     public void setAccountNumber(@Nullable CharSequence accountNumber) {
         binding.tvAccountNumber.setText(accountNumber);
     }

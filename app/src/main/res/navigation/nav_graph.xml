@@ -90,7 +90,16 @@
             android:id="@+id/homeFragment"
             android:name="com.example.mobilebanking.feature.home.HomeFragment"
             android:label="HomeFragment"
-            tools:layout="@layout/fragment_home" />
+            tools:layout="@layout/fragment_home">
+            <action
+                android:id="@+id/action_home_to_notifications"
+                app:destination="@id/notificationFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/notificationFragment"
+            android:name="com.example.mobilebanking.feature.notification.NotificationFragment"
+            android:label="NotificationFragment"
+            tools:layout="@layout/fragment_notification" />
     </navigation>
 
     <navigation
@@ -98,17 +107,21 @@
         app:startDestination="@id/accountListFragment">
         <fragment
             android:id="@+id/accountListFragment"
-            android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
+            android:name="com.example.mobilebanking.feature.account.AccountListFragment"
             android:label="AccountListFragment"
-            tools:layout="@layout/fragment_placeholder">
+            tools:layout="@layout/fragment_account_list">
+            <action
+                android:id="@+id/action_account_list_to_detail"
+                app:destination="@id/accountDetailFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/accountDetailFragment"
+            android:name="com.example.mobilebanking.feature.account.AccountDetailFragment"
+            android:label="AccountDetailFragment"
+            tools:layout="@layout/fragment_account_detail">
             <argument
-                android:name="title"
-                android:defaultValue="@string/placeholder_coming_soon"
+                android:name="accountNumber"
                 app:argType="string" />
-            <argument
-                android:name="showBack"
-                android:defaultValue="false"
-                app:argType="boolean" />
         </fragment>
     </navigation>
 
@@ -136,18 +149,9 @@
         app:startDestination="@id/profileFragment">
         <fragment
             android:id="@+id/profileFragment"
-            android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
+            android:name="com.example.mobilebanking.feature.profile.ProfileFragment"
             android:label="ProfileFragment"
-            tools:layout="@layout/fragment_placeholder">
-            <argument
-                android:name="title"
-                android:defaultValue="@string/placeholder_coming_soon"
-                app:argType="string" />
-            <argument
-                android:name="showBack"
-                android:defaultValue="false"
-                app:argType="boolean" />
-        </fragment>
+            tools:layout="@layout/fragment_profile" />
     </navigation>
 
     <!-- Tính năng chưa làm (FAB Chuyển tiền, tiện ích, bản đồ, cài đặt...) dẫn tới màn tạm -->
@@ -169,4 +173,11 @@
     <action
         android:id="@+id/action_global_placeholder"
         app:destination="@id/placeholderFragment" />
+
+    <!-- Đăng xuất: về Login và xóa toàn bộ back stack (kể cả AuthViewModel gắn với nav_graph) -->
+    <action
+        android:id="@+id/action_global_logout"
+        app:destination="@id/loginFragment"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
 </navigation>

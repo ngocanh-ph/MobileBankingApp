@@ -48,6 +48,17 @@ public final class User {
         return customerCode;
     }
 
+    /** Chữ cái viết hoa của tên (từ cuối họ tên) để làm avatar: "Phạm Ngọc Anh" thành "A". */
+    @NonNull
+    public String getInitial() {
+        String name = displayName.trim();
+        if (name.isEmpty()) {
+            return "?";
+        }
+        String last = name.substring(name.lastIndexOf(' ') + 1);
+        return last.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+    }
+
     /** Tên gọi trong lời chào: hai từ cuối của họ tên ("Phạm Ngọc Anh" thành "Ngọc Anh"). */
     @NonNull
     public String getGivenName() {

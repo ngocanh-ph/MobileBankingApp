@@ -84,6 +84,22 @@
     <dimen name="mav_glow_splash_br_right">-60dp</dimen>
     <dimen name="mav_glow_splash_br_bottom">60dp</dimen>
 
+    <!-- Home / Tài khoản / Thông báo / Cá nhân -->
+    <dimen name="mav_home_header_overlap">80dp</dimen>
+    <dimen name="mav_home_header_overlap_neg">-80dp</dimen>
+    <dimen name="mav_size_avatar_md">44dp</dimen>
+    <dimen name="mav_size_avatar_lg">48dp</dimen>
+    <dimen name="mav_size_quick_tile_lg">56dp</dimen>
+    <dimen name="mav_size_quick_tile_sm">48dp</dimen>
+    <dimen name="mav_size_quick_action_min_width">72dp</dimen>
+    <dimen name="mav_size_list_icon">44dp</dimen>
+    <dimen name="mav_size_icon_md">22dp</dimen>
+    <dimen name="mav_size_icon_sm">18dp</dimen>
+    <dimen name="mav_size_row_tile">34dp</dimen>
+    <dimen name="mav_size_dot">8dp</dimen>
+    <dimen name="mav_size_nav_clearance">108dp</dimen>
+    <dimen name="mav_elevation_card">6dp</dimen>
+
     <!-- Cỡ chữ (sp) -->
     <dimen name="text_size_36">36sp</dimen>
     <dimen name="text_size_24">24sp</dimen>

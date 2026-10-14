@@ -7,8 +7,11 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentPlaceholderBinding;
 
@@ -27,6 +30,12 @@ public class PlaceholderFragment extends Fragment {
         bundle.putString(ARG_TITLE, title);
         bundle.putBoolean(ARG_SHOW_BACK, showBack);
         return bundle;
+    }
+
+    /** Mở màn "Sẽ có ở khối sau" với tiêu đề của tính năng chưa làm. */
+    public static void open(@NonNull Fragment from, @StringRes int titleRes) {
+        NavHostFragment.findNavController(from).navigate(R.id.action_global_placeholder,
+                args(from.getString(titleRes), true));
     }
 
     private FragmentPlaceholderBinding binding;
