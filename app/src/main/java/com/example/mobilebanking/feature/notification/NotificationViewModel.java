@@ -57,7 +57,8 @@ public class NotificationViewModel extends ViewModel {
     private static boolean matches(Filter filter, Notification.Type type) {
         switch (filter) {
             case TRANSACTIONS:
-                return type == Notification.Type.TRANSFER_RECEIVED || type == Notification.Type.TRANSFER_SENT;
+                return type == Notification.Type.TRANSFER_RECEIVED || type == Notification.Type.TRANSFER_SENT
+                        || type == Notification.Type.PAYMENT_SENT || type == Notification.Type.DEPOSIT_RECEIVED;
             case SECURITY:
                 return type == Notification.Type.SECURITY_ALERT || type == Notification.Type.ACCOUNT_LOCKED;
             default:

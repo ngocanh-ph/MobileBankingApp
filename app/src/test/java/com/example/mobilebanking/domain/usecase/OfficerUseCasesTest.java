@@ -363,6 +363,7 @@ public class OfficerUseCasesTest {
 
         List<Notification> notifications = accounts.getNotifications(customer.getUid());
         assertEquals(1, notifications.size());
+        assertEquals(Notification.Type.DEPOSIT_RECEIVED, notifications.get(0).getType());
         assertEquals("account/" + account.getNumber(), notifications.get(0).getDeepLink());
         assertFalse(notifications.get(0).isRead());
 

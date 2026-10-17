@@ -77,11 +77,13 @@ public class NotificationAdapter extends ListAdapter<Notification, NotificationA
             int tint;
             switch (notification.getType()) {
                 case TRANSFER_RECEIVED:
+                case DEPOSIT_RECEIVED:
                     icon = R.drawable.ic_receive;
                     circleBg = R.drawable.bg_circle_success;
                     tint = R.color.mav_state_success;
                     break;
                 case TRANSFER_SENT:
+                case PAYMENT_SENT:
                     icon = R.drawable.ic_send;
                     circleBg = R.drawable.bg_circle_danger;
                     tint = R.color.mav_state_danger;

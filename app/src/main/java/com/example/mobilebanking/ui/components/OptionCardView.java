@@ -12,22 +12,22 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.databinding.ViewOfficerOptionBinding;
+import com.example.mobilebanking.databinding.ViewOptionCardBinding;
 
-/** Thẻ chọn một loại (loại tài khoản ở màn Mở tài khoản): icon, tiêu đề, mô tả và vòng chọn bên phải. */
-public class OfficerOptionView extends LinearLayout {
+/** Thẻ chọn một loại (loại tài khoản, phương thức nạp tiền): icon, tiêu đề, mô tả và vòng chọn bên phải. */
+public class OptionCardView extends LinearLayout {
 
-    private final ViewOfficerOptionBinding binding;
+    private final ViewOptionCardBinding binding;
 
-    public OfficerOptionView(@NonNull Context context) {
+    public OptionCardView(@NonNull Context context) {
         this(context, null);
     }
 
-    public OfficerOptionView(@NonNull Context context, @Nullable AttributeSet attrs) {
+    public OptionCardView(@NonNull Context context, @Nullable AttributeSet attrs) {
         this(context, attrs, 0);
     }
 
-    public OfficerOptionView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+    public OptionCardView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
@@ -38,7 +38,7 @@ public class OfficerOptionView extends LinearLayout {
         setElevation(getResources().getDimension(R.dimen.mav_elevation_card));
         setClickable(true);
         setFocusable(true);
-        binding = ViewOfficerOptionBinding.inflate(LayoutInflater.from(context), this);
+        binding = ViewOptionCardBinding.inflate(LayoutInflater.from(context), this);
     }
 
     public void setContent(@DrawableRes int icon, @StringRes int title, @StringRes int subtitle) {

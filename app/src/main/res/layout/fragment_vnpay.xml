@@ -86,19 +86,19 @@
                 android:text="@string/vnpay_methods_title"
                 android:textColor="@color/mav_text_primary" />
 
-            <com.example.mobilebanking.ui.components.OfficerOptionView
+            <com.example.mobilebanking.ui.components.OptionCardView
                 android:id="@+id/optionQr"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_sm" />
 
-            <com.example.mobilebanking.ui.components.OfficerOptionView
+            <com.example.mobilebanking.ui.components.OptionCardView
                 android:id="@+id/optionAtm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_sm" />
 
-            <com.example.mobilebanking.ui.components.OfficerOptionView
+            <com.example.mobilebanking.ui.components.OptionCardView
                 android:id="@+id/optionCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

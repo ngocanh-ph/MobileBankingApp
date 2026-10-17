@@ -87,6 +87,8 @@ public class GatewayDepositUseCaseTest {
         assertEquals("Nạp tiền qua VNPay", deposit.getDescription());
         assertNotNull(deposit.getRefCode());
         assertEquals(1, ledger.getNotifications(OWNER).size());
+        assertEquals(com.example.mobilebanking.domain.model.Notification.Type.DEPOSIT_RECEIVED,
+                ledger.getNotifications(OWNER).get(0).getType());
     }
 
     @Test

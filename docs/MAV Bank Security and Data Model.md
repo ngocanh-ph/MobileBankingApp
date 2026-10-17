@@ -50,7 +50,7 @@ Subcollection users/{uid}/devices/{deviceId}: deviceModel, registeredAt, trusted
 Subcollection users/{uid}/beneficiaries/{id} (danh bạ người nhận, bắt buộc): bankCode, accountNumber, name (tên chủ tài khoản đã xác minh lúc lưu), alias (tên gợi nhớ), createdAt.
 
 Subcollection users/{uid}/notifications/{id} (thông báo, bắt buộc): type, title, body, deepLink (đích điều hướng trong app), read (bool), createdAt.
-- type gồm: TRANSFER_RECEIVED, TRANSFER_SENT, ACCOUNT_LOCKED, RATE_CHANGED, LOAN_DUE_SOON, LOAN_OVERDUE, KYC_ENROLLED, SECURITY_ALERT, SAVING_MATURED.
+- type gồm: TRANSFER_RECEIVED, TRANSFER_SENT, PAYMENT_SENT (thanh toán tiện ích: hóa đơn, nạp điện thoại, mua vé/hàng), DEPOSIT_RECEIVED (tiền vào từ nạp ban đầu, giải ngân hoặc cổng thanh toán, không phải chuyển khoản), ACCOUNT_LOCKED, RATE_CHANGED, LOAN_DUE_SOON, LOAN_OVERDUE, KYC_ENROLLED, SECURITY_ALERT, SAVING_MATURED.
 - Ai ghi: TransactionService ghi thông báo cho người nhận trong cùng batch với giao dịch; Officer ghi khi khóa tài khoản hoặc đổi lãi suất; app tự sinh (ở máy người dùng) cho LOAN_DUE_SOON, LOAN_OVERDUE, SAVING_MATURED khi mở app.
 - Rules: chỉ chủ nhân đọc; chủ nhân chỉ được sửa trường read; người khác chỉ được create và chỉ với type, field hợp lệ.
 ## B2. kyc/{uid}

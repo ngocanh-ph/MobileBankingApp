@@ -129,7 +129,7 @@ public class PayUtilityUseCaseTest {
 
         List<Notification> notifications = ledger.getNotifications(OWNER);
         assertEquals(1, notifications.size());
-        assertEquals(Notification.Type.TRANSFER_SENT, notifications.get(0).getType());
+        assertEquals(Notification.Type.PAYMENT_SENT, notifications.get(0).getType());
         // Hạn mức ngày bị dùng như mọi dòng tiền chuẩn
         assertEquals(842_000L, ledger.findAccount(ACCOUNT).getEffectiveDailyUsed(TODAY));
     }

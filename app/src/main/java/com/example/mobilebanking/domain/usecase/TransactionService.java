@@ -149,7 +149,7 @@ public final class TransactionService {
                     .toBalanceAfter(credited.getBalance()).build();
             ledger.addTransaction(transaction);
             ledger.addNotification(credited.getOwnerUid(), new Notification("ntf-" + txnId + "-deposit",
-                    Notification.Type.TRANSFER_RECEIVED, "Nhận tiền thành công",
+                    Notification.Type.DEPOSIT_RECEIVED, "Nhận tiền thành công",
                     "Tài khoản " + mask(accountNumber) + " " + Money.formatSigned(amount, true) + ": "
                             + description + ".", now, false, "account/" + accountNumber));
             return transaction;
@@ -200,7 +200,7 @@ public final class TransactionService {
                     .fromBalanceAfter(debited.getBalance()).build();
             ledger.addTransaction(transaction);
             ledger.addNotification(source.getOwnerUid(), new Notification("ntf-" + command.getTxnId() + "-paid",
-                    Notification.Type.TRANSFER_SENT, "Thanh toán thành công",
+                    Notification.Type.PAYMENT_SENT, "Thanh toán thành công",
                     "Bạn đã thanh toán " + Money.format(command.getAmount()) + ": " + command.getDescription() + ".",
                     now, false, "account/" + source.getNumber()));
             return PaymentResult.success(transaction, value);

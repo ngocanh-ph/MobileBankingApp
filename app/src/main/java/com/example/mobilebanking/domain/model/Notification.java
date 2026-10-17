@@ -11,7 +11,11 @@ public final class Notification {
     /** Các loại theo tài liệu dữ liệu. */
     public enum Type {
         TRANSFER_RECEIVED, TRANSFER_SENT, ACCOUNT_LOCKED, RATE_CHANGED, LOAN_DUE_SOON,
-        LOAN_OVERDUE, KYC_ENROLLED, SECURITY_ALERT, SAVING_MATURED
+        LOAN_OVERDUE, KYC_ENROLLED, SECURITY_ALERT, SAVING_MATURED,
+        /** Thanh toán tiện ích (hóa đơn, nạp điện thoại, mua vé/hàng). */
+        PAYMENT_SENT,
+        /** Tiền vào từ nạp ban đầu, giải ngân hoặc cổng thanh toán (không phải chuyển khoản). */
+        DEPOSIT_RECEIVED
     }
 
     private final String id;
