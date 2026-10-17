@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/optionTile"
+        android:layout_width="@dimen/mav_size_list_icon"
+        android:layout_height="@dimen/mav_size_list_icon"
+        android:background="@drawable/bg_icon_tile_brand">
+
+        <ImageView
+            android:id="@+id/ivOptionIcon"
+            android:layout_width="@dimen/mav_size_icon_md"
+            android:layout_height="@dimen/mav_size_icon_md"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/mav_icon_brand" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvOptionTitle"
+            style="@style/MAV.TextAppearance.BodyDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mav_text_primary" />
+
+        <TextView
+            android:id="@+id/tvOptionSub"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mav_text_secondary" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/radio"
+        android:layout_width="@dimen/mav_size_radio"
+        android:layout_height="@dimen/mav_size_radio"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:background="@drawable/bg_radio_off">
+
+        <ImageView
+            android:id="@+id/ivRadioCheck"
+            android:layout_width="@dimen/mav_size_icon_xs"
+            android:layout_height="@dimen/mav_size_icon_xs"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_check"
+            android:visibility="gone"
+            app:tint="@color/mav_text_on_brand" />
+    </FrameLayout>
+</merge>

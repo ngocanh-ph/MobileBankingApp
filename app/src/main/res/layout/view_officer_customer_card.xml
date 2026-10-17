@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:layout_width="@dimen/mav_size_avatar_md"
+        android:layout_height="@dimen/mav_size_avatar_md"
+        android:background="@drawable/bg_circle_brand_tint">
+
+        <TextView
+            android:id="@+id/tvCardInitial"
+            style="@style/MAV.TextAppearance.BodyLarge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@color/mav_text_brand" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvCardName"
+            style="@style/MAV.TextAppearance.BodyLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mav_text_primary" />
+
+        <TextView
+            android:id="@+id/tvCardSub"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mav_text_secondary" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivCardTrailing"
+        android:layout_width="@dimen/mav_size_icon_md"
+        android:layout_height="@dimen/mav_size_icon_md"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_down"
+        app:tint="@color/mav_icon_muted" />
+</merge>

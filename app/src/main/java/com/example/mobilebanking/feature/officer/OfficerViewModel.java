@@ -1,0 +1,667 @@
+package com.example.mobilebanking.feature.officer;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
+import androidx.lifecycle.ViewModel;
+
+import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.core.Event;
+import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.loan.LoanSchedulers;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.AuditAction;
+import com.example.mobilebanking.domain.model.AuditLog;
+import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.CustomerDraft;
+import com.example.mobilebanking.domain.model.Installment;
+import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.LoanTerms;
+import com.example.mobilebanking.domain.model.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.RepaymentMethod;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.AuthRepository;
+import com.example.mobilebanking.domain.repository.CustomerRepository;
+import com.example.mobilebanking.domain.repository.InterestRateRepository;
+import com.example.mobilebanking.domain.rules.CustomerValidator;
+import com.example.mobilebanking.domain.rules.LoanInputRule;
+import com.example.mobilebanking.domain.rules.RoleGuard;
+import com.example.mobilebanking.domain.rules.ValidationError;
+import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.CreateLoanUseCase;
+import com.example.mobilebanking.domain.usecase.OfficerError;
+import com.example.mobilebanking.domain.usecase.OfficerResult;
+import com.example.mobilebanking.domain.usecase.OpenAccountUseCase;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * ViewModel dùng chung cho cả khu vực cán bộ (gắn với officer_graph): tổng quan, tạo khách hàng (thông tin, CCCD,
+ * khuôn mặt), mở tài khoản, lập khoản vay và màn kết quả. Quy tắc nghiệp vụ và audit log nằm ở các use case; lớp này
+ * giữ trạng thái màn hình và chạy thao tác ghi ở luồng nền.
+ */
+public class OfficerViewModel extends ViewModel {
+
+    private static final int RECENT_LIMIT = 5;
+    /** Thời gian xử lý giả lập để thấy trạng thái loading. */
+    private static final long PROCESSING_DELAY_MS = 600;
+
+    public enum CccdSide { FRONT, BACK }
+
+    /** Lỗi từng ô của form khách hàng; null là ô hợp lệ. */
+    public static final class CustomerFormErrors {
+        @Nullable
+        public final ValidationError fullName;
+        @Nullable
+        public final ValidationError nationalId;
+        @Nullable
+        public final ValidationError dateOfBirth;
+        @Nullable
+        public final ValidationError phone;
+        @Nullable
+        public final ValidationError email;
+        @Nullable
+        public final ValidationError address;
+
+        CustomerFormErrors(@Nullable ValidationError fullName, @Nullable ValidationError nationalId,
+                           @Nullable ValidationError dateOfBirth, @Nullable ValidationError phone,
+                           @Nullable ValidationError email, @Nullable ValidationError address) {
+            this.fullName = fullName;
+            this.nationalId = nationalId;
+            this.dateOfBirth = dateOfBirth;
+            this.phone = phone;
+            this.email = email;
+            this.address = address;
+        }
+
+        public boolean hasErrors() {
+            return fullName != null || nationalId != null || dateOfBirth != null || phone != null
+                    || email != null || address != null;
+        }
+    }
+
+    /** Lỗi từng ô của form khoản vay. */
+    public static final class LoanFormErrors {
+        @Nullable
+        public final ValidationError principal;
+        @Nullable
+        public final ValidationError years;
+        @Nullable
+        public final ValidationError rate;
+
+        LoanFormErrors(@Nullable ValidationError principal, @Nullable ValidationError years,
+                       @Nullable ValidationError rate) {
+            this.principal = principal;
+            this.years = years;
+            this.rate = rate;
+        }
+
+        public boolean hasErrors() {
+            return principal != null || years != null || rate != null;
+        }
+    }
+
+    /** Số liệu hôm nay ở màn Tổng quan. */
+    public static final class Stats {
+        public final int newCustomers;
+        public final int accountsOpened;
+
+        Stats(int newCustomers, int accountsOpened) {
+            this.newCustomers = newCustomers;
+            this.accountsOpened = accountsOpened;
+        }
+    }
+
+    /** Một dòng "khách hàng gần đây" kèm việc đã có tài khoản chưa. */
+    public static final class RecentCustomer {
+        @NonNull
+        public final Customer customer;
+        public final boolean hasAccount;
+
+        RecentCustomer(@NonNull Customer customer, boolean hasAccount) {
+            this.customer = customer;
+            this.hasAccount = hasAccount;
+        }
+    }
+
+    /** Kết quả tính thử khoản vay: kỳ đầu, tổng lãi và toàn bộ lịch trả nợ. */
+    public static final class LoanPreview {
+        @NonNull
+        public final LoanTerms terms;
+        @NonNull
+        public final List<Installment> schedule;
+        public final long firstPayment;
+        public final long totalInterest;
+
+        LoanPreview(@NonNull LoanTerms terms, @NonNull List<Installment> schedule) {
+            this.terms = terms;
+            this.schedule = schedule;
+            this.firstPayment = schedule.get(0).getTotal();
+            this.totalInterest = LoanSchedulers.totalInterest(schedule);
+        }
+    }
+
+    /** Nội dung màn Thành công. */
+    public static final class Summary {
+        public enum Kind { CUSTOMER, ACCOUNT, LOAN }
+
+        @NonNull
+        public final Kind kind;
+        @NonNull
+        public final Customer customer;
+        /** Chỉ có khi vừa tạo khách mới. */
+        @Nullable
+        public final String tempPassword;
+        /** Có khi vừa mở tài khoản hoặc lập khoản vay. */
+        @Nullable
+        public final Account account;
+
+        Summary(@NonNull Kind kind, @NonNull Customer customer, @Nullable String tempPassword,
+                @Nullable Account account) {
+            this.kind = kind;
+            this.customer = customer;
+            this.tempPassword = tempPassword;
+            this.account = account;
+        }
+    }
+
+    /** Kết quả một lần gửi: thành công kèm tóm tắt hoặc lỗi nghiệp vụ. */
+    public static final class SubmitResult {
+        @Nullable
+        public final Summary summary;
+        @Nullable
+        public final OfficerError error;
+
+        SubmitResult(@Nullable Summary summary, @Nullable OfficerError error) {
+            this.summary = summary;
+            this.error = error;
+        }
+    }
+
+    private final AuthRepository auth;
+    private final CustomerRepository customers;
+    private final AccountRepository accounts;
+    private final CreateCustomerUseCase createCustomerUseCase;
+    private final OpenAccountUseCase openAccountUseCase;
+    private final CreateLoanUseCase createLoanUseCase;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private final LiveData<Stats> stats;
+    private final LiveData<List<RecentCustomer>> recentCustomers;
+    private final LiveData<List<Customer>> eligibleCustomers;
+    private final LiveData<List<InterestRate>> rates;
+    private final LiveData<List<Account>> repayCandidates;
+
+    private final MutableLiveData<Customer> selectedCustomer = new MutableLiveData<>();
+    private final MutableLiveData<AccountType> openType = new MutableLiveData<>(AccountType.CHECKING);
+    private final MutableLiveData<Integer> termMonths = new MutableLiveData<>(6);
+    private final MutableLiveData<RepaymentMethod> method = new MutableLiveData<>(RepaymentMethod.REDUCING_BALANCE);
+    private final MutableLiveData<RepaymentFrequency> frequency = new MutableLiveData<>(RepaymentFrequency.MONTHLY);
+    private final MutableLiveData<Account> repayAccount = new MutableLiveData<>();
+    private final MutableLiveData<LoanPreview> loanPreview = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> frontCaptured = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> backCaptured = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
+    private final MutableLiveData<Summary> summary = new MutableLiveData<>();
+    private final MutableLiveData<Event<SubmitResult>> submitEvents = new MutableLiveData<>();
+
+    private CustomerDraft draft;
+
+    public OfficerViewModel(@NonNull AuthRepository auth, @NonNull CustomerRepository customers,
+                            @NonNull AccountRepository accounts, @NonNull InterestRateRepository interestRates,
+                            @NonNull AuditLogRepository auditLogs,
+                            @NonNull CreateCustomerUseCase createCustomerUseCase,
+                            @NonNull OpenAccountUseCase openAccountUseCase,
+                            @NonNull CreateLoanUseCase createLoanUseCase) {
+        this.auth = auth;
+        this.customers = customers;
+        this.accounts = accounts;
+        this.createCustomerUseCase = createCustomerUseCase;
+        this.openAccountUseCase = openAccountUseCase;
+        this.createLoanUseCase = createLoanUseCase;
+        this.rates = interestRates.ratesLive();
+
+        MediatorLiveData<Stats> statsMediator = new MediatorLiveData<>();
+        Runnable updateStats = () -> statsMediator.setValue(computeStats(customers.customersLive().getValue(),
+                auditLogs.logsLive().getValue()));
+        statsMediator.addSource(customers.customersLive(), list -> updateStats.run());
+        statsMediator.addSource(auditLogs.logsLive(), list -> updateStats.run());
+        stats = statsMediator;
+
+        MediatorLiveData<List<RecentCustomer>> recentMediator = new MediatorLiveData<>();
+        Runnable updateRecent = () -> recentMediator.setValue(computeRecent(customers.customersLive().getValue(),
+                accounts.accountsLive().getValue()));
+        recentMediator.addSource(customers.customersLive(), list -> updateRecent.run());
+        recentMediator.addSource(accounts.accountsLive(), list -> updateRecent.run());
+        recentCustomers = recentMediator;
+
+        eligibleCustomers = Transformations.map(customers.customersLive(), list -> {
+            List<Customer> result = new ArrayList<>();
+            for (Customer customer : list) {
+                if (customer.isEligibleForAccounts()) {
+                    result.add(customer);
+                }
+            }
+            return result;
+        });
+
+        LiveData<Resource<List<Account>>> ownerAccounts = Transformations.switchMap(selectedCustomer,
+                customer -> customer == null ? new MutableLiveData<>(Resource.<List<Account>>success(
+                        new ArrayList<>())) : accounts.getAccounts(customer.getUid()));
+        repayCandidates = Transformations.map(ownerAccounts, resource -> {
+            List<Account> result = new ArrayList<>();
+            if (resource.data != null) {
+                for (Account account : resource.data) {
+                    if (account.getType() == AccountType.CHECKING && account.getStatus() == AccountStatus.ACTIVE) {
+                        result.add(account);
+                    }
+                }
+            }
+            return result;
+        });
+    }
+
+    // ---- Tổng quan ----
+
+    @Nullable
+    public User getOfficer() {
+        return auth.getCurrentUser();
+    }
+
+    /** Hôm nay theo giờ Việt Nam. */
+    @NonNull
+    public LocalDate today() {
+        return createLoanUseCase.today();
+    }
+
+    @NonNull
+    public LiveData<Stats> getStats() {
+        return stats;
+    }
+
+    @NonNull
+    public LiveData<List<RecentCustomer>> getRecentCustomers() {
+        return recentCustomers;
+    }
+
+    private Stats computeStats(@Nullable List<Customer> customerList, @Nullable List<AuditLog> logs) {
+        LocalDate today = today();
+        int newCustomers = 0;
+        if (customerList != null) {
+            for (Customer customer : customerList) {
+                if (DateUtils.toLocalDate(customer.getCreatedAt()).equals(today)) {
+                    newCustomers++;
+                }
+            }
+        }
+        int opened = 0;
+        if (logs != null) {
+            for (AuditLog log : logs) {
+                boolean accountAction = log.getAction() == AuditAction.CREATE_ACCOUNT
+                        || log.getAction() == AuditAction.CREATE_LOAN;
+                if (accountAction && DateUtils.toLocalDate(log.getAt()).equals(today)) {
+                    opened++;
+                }
+            }
+        }
+        return new Stats(newCustomers, opened);
+    }
+
+    private List<RecentCustomer> computeRecent(@Nullable List<Customer> customerList,
+                                               @Nullable List<Account> accountList) {
+        List<RecentCustomer> result = new ArrayList<>();
+        if (customerList == null) {
+            return result;
+        }
+        for (Customer customer : customerList) {
+            if (result.size() == RECENT_LIMIT) {
+                break;
+            }
+            boolean hasAccount = false;
+            if (accountList != null) {
+                for (Account account : accountList) {
+                    if (account.getOwnerUid().equals(customer.getUid())) {
+                        hasAccount = true;
+                        break;
+                    }
+                }
+            }
+            result.add(new RecentCustomer(customer, hasAccount));
+        }
+        return result;
+    }
+
+    // ---- Tạo khách hàng: thông tin ----
+
+    /**
+     * Kiểm tra form; nếu hợp lệ thì giữ thông tin làm nháp để đi tiếp bước CCCD và khuôn mặt. Trả về lỗi từng ô.
+     */
+    @NonNull
+    public CustomerFormErrors submitCustomerForm(@Nullable String fullName, @Nullable String nationalId,
+                                                 @Nullable String dateOfBirth, @Nullable String phone,
+                                                 @Nullable String email, @Nullable String address) {
+        LocalDate today = today();
+        CustomerFormErrors errors = new CustomerFormErrors(
+                CustomerValidator.validateFullName(fullName),
+                CustomerValidator.validateNationalId(nationalId),
+                CustomerValidator.validateDateOfBirth(dateOfBirth, today),
+                CustomerValidator.validatePhone(phone),
+                CustomerValidator.validateEmail(email),
+                CustomerValidator.validateAddress(address));
+        if (!errors.hasErrors()) {
+            draft = new CustomerDraft(CustomerValidator.normalizeName(fullName),
+                    CustomerValidator.normalizeDigits(nationalId), CustomerValidator.normalizeDigits(phone),
+                    CustomerValidator.parseDate(dateOfBirth), CustomerValidator.normalizeName(address),
+                    CustomerValidator.normalizeDigits(email));
+            frontCaptured.setValue(false);
+            backCaptured.setValue(false);
+        }
+        return errors;
+    }
+
+    public boolean hasCustomerDraft() {
+        return draft != null;
+    }
+
+    @Nullable
+    public CustomerDraft getCustomerDraft() {
+        return draft;
+    }
+
+    // ---- Tạo khách hàng: CCCD (giả lập) ----
+
+    @NonNull
+    public LiveData<Boolean> getFrontCaptured() {
+        return frontCaptured;
+    }
+
+    @NonNull
+    public LiveData<Boolean> getBackCaptured() {
+        return backCaptured;
+    }
+
+    /** Chụp (giả lập) mặt kế tiếp: mặt trước trước, rồi mặt sau. Trả mặt vừa chụp, null nếu đã đủ cả hai. */
+    @Nullable
+    public CccdSide captureCccd() {
+        if (!Boolean.TRUE.equals(frontCaptured.getValue())) {
+            frontCaptured.setValue(true);
+            return CccdSide.FRONT;
+        }
+        if (!Boolean.TRUE.equals(backCaptured.getValue())) {
+            backCaptured.setValue(true);
+            return CccdSide.BACK;
+        }
+        return null;
+    }
+
+    public boolean isCccdComplete() {
+        return Boolean.TRUE.equals(frontCaptured.getValue()) && Boolean.TRUE.equals(backCaptured.getValue());
+    }
+
+    // ---- Tạo khách hàng: khuôn mặt xong thì lưu hồ sơ ----
+
+    /** Hoàn tất eKYC khuôn mặt (giả lập): lưu khách, ghi audit log và phát kết quả. */
+    public void finishFaceEnrollment() {
+        CustomerDraft current = draft;
+        User officer = auth.getCurrentUser();
+        if (current == null || officer == null || !isCccdComplete()) {
+            submitEvents.setValue(new Event<>(new SubmitResult(null, OfficerError.FORBIDDEN)));
+            return;
+        }
+        runSubmit(() -> {
+            OfficerResult<CreateCustomerUseCase.Created> result = createCustomerUseCase.execute(officer, current);
+            if (!result.isSuccess()) {
+                return new SubmitResult(null, result.getError());
+            }
+            CreateCustomerUseCase.Created created = result.getValue();
+            return new SubmitResult(new Summary(Summary.Kind.CUSTOMER, created.getCustomer(),
+                    created.getTempPassword(), null), null);
+        });
+    }
+
+    /** Bỏ nháp và ảnh đã chụp giả lập (hủy giữa chừng hoặc đã xong). */
+    public void resetCustomerFlow() {
+        draft = null;
+        frontCaptured.setValue(false);
+        backCaptured.setValue(false);
+    }
+
+    // ---- Chọn khách hàng, dùng cho mở tài khoản và khoản vay ----
+
+    @NonNull
+    public LiveData<List<Customer>> getEligibleCustomers() {
+        return eligibleCustomers;
+    }
+
+    @NonNull
+    public LiveData<Customer> getSelectedCustomer() {
+        return selectedCustomer;
+    }
+
+    public void selectCustomer(@Nullable Customer customer) {
+        Customer previous = selectedCustomer.getValue();
+        selectedCustomer.setValue(customer);
+        if (previous == null || customer == null || !previous.getUid().equals(customer.getUid())) {
+            repayAccount.setValue(null);
+        }
+    }
+
+    /** Chọn khách theo uid (vừa tạo xong, mở tài khoản tiếp). */
+    public void selectCustomerByUid(@NonNull String uid) {
+        selectCustomer(customers.findByUid(uid));
+    }
+
+    // ---- Mở tài khoản ----
+
+    @NonNull
+    public LiveData<AccountType> getOpenType() {
+        return openType;
+    }
+
+    public void setOpenType(@NonNull AccountType type) {
+        openType.setValue(type);
+    }
+
+    @NonNull
+    public LiveData<List<InterestRate>> getRates() {
+        return rates;
+    }
+
+    @NonNull
+    public LiveData<Integer> getTermMonths() {
+        return termMonths;
+    }
+
+    public void setTermMonths(int months) {
+        if (!Integer.valueOf(months).equals(termMonths.getValue())) {
+            termMonths.setValue(months);
+        }
+    }
+
+    /** Lãi suất của kỳ hạn đang chọn, null nếu chưa có. */
+    @Nullable
+    public InterestRate selectedRate() {
+        List<InterestRate> list = rates.getValue();
+        Integer months = termMonths.getValue();
+        if (list == null || months == null) {
+            return null;
+        }
+        for (InterestRate rate : list) {
+            if (rate.getTermMonths() == months) {
+                return rate;
+            }
+        }
+        return null;
+    }
+
+    /** Mở tài khoản thanh toán hoặc tiết kiệm cho khách đang chọn. */
+    public void openAccount(long initialAmount) {
+        Customer customer = selectedCustomer.getValue();
+        AccountType type = openType.getValue();
+        User officer = auth.getCurrentUser();
+        Integer months = termMonths.getValue();
+        if (customer == null || type == null || officer == null) {
+            submitEvents.setValue(new Event<>(new SubmitResult(null, OfficerError.CUSTOMER_NOT_FOUND)));
+            return;
+        }
+        runSubmit(() -> {
+            OfficerResult<Account> result = openAccountUseCase.execute(officer, new OpenAccountUseCase.Request(
+                    customer.getUid(), type, initialAmount, months == null ? 0 : months));
+            if (!result.isSuccess()) {
+                return new SubmitResult(null, result.getError());
+            }
+            return new SubmitResult(new Summary(Summary.Kind.ACCOUNT, customer, null, result.getValue()), null);
+        });
+    }
+
+    // ---- Khoản vay ----
+
+    @NonNull
+    public LiveData<RepaymentMethod> getMethod() {
+        return method;
+    }
+
+    public void setMethod(@NonNull RepaymentMethod value) {
+        method.setValue(value);
+    }
+
+    @NonNull
+    public LiveData<RepaymentFrequency> getFrequency() {
+        return frequency;
+    }
+
+    public void setFrequency(@NonNull RepaymentFrequency value) {
+        frequency.setValue(value);
+    }
+
+    /** Các tài khoản thanh toán đang hoạt động của khách đang chọn (để chọn tài khoản trả nợ). */
+    @NonNull
+    public LiveData<List<Account>> getRepayCandidates() {
+        return repayCandidates;
+    }
+
+    @NonNull
+    public LiveData<Account> getRepayAccount() {
+        return repayAccount;
+    }
+
+    public void setRepayAccount(@Nullable Account account) {
+        repayAccount.setValue(account);
+    }
+
+    @NonNull
+    public LiveData<LoanPreview> getLoanPreview() {
+        return loanPreview;
+    }
+
+    /** Lỗi từng ô của form khoản vay ({@code principal} 0 và {@code years} 0 là chưa nhập, {@code rate} âm là chưa nhập). */
+    @NonNull
+    public LoanFormErrors validateLoan(long principal, int years, double ratePercent) {
+        return new LoanFormErrors(LoanInputRule.validatePrincipal(principal), LoanInputRule.validateYears(years),
+                LoanInputRule.validateRate(ratePercent));
+    }
+
+    /**
+     * Tính thử khoản vay với phương pháp và kỳ trả đang chọn rồi phát qua {@link #getLoanPreview()}; null nếu
+     * chưa đủ dữ liệu hợp lệ.
+     */
+    public void updateLoanPreview(long principal, int years, double ratePercent) {
+        RepaymentMethod currentMethod = method.getValue();
+        RepaymentFrequency currentFrequency = frequency.getValue();
+        if (currentMethod == null || currentFrequency == null
+                || validateLoan(principal, years, ratePercent).hasErrors()) {
+            loanPreview.setValue(null);
+            return;
+        }
+        LoanTerms terms = new LoanTerms(principal, ratePercent, years, currentMethod, currentFrequency, today());
+        loanPreview.setValue(new LoanPreview(terms, LoanSchedulers.generate(terms)));
+    }
+
+    /** Lập khoản vay theo bản xem trước hiện tại cho khách đang chọn. */
+    public void createLoan() {
+        Customer customer = selectedCustomer.getValue();
+        Account repay = repayAccount.getValue();
+        LoanPreview preview = loanPreview.getValue();
+        User officer = auth.getCurrentUser();
+        if (customer == null || preview == null || officer == null) {
+            submitEvents.setValue(new Event<>(new SubmitResult(null, OfficerError.CUSTOMER_NOT_FOUND)));
+            return;
+        }
+        if (repay == null) {
+            submitEvents.setValue(new Event<>(new SubmitResult(null, OfficerError.REPAY_ACCOUNT_INVALID)));
+            return;
+        }
+        runSubmit(() -> {
+            OfficerResult<CreateLoanUseCase.Result> result = createLoanUseCase.execute(officer, customer.getUid(),
+                    preview.terms, repay.getNumber());
+            if (!result.isSuccess()) {
+                return new SubmitResult(null, result.getError());
+            }
+            return new SubmitResult(new Summary(Summary.Kind.LOAN, customer, null,
+                    result.getValue().getAccount()), null);
+        });
+    }
+
+    // ---- Kết quả ----
+
+    @NonNull
+    public LiveData<Boolean> getBusy() {
+        return busy;
+    }
+
+    @NonNull
+    public LiveData<Event<SubmitResult>> getSubmitEvents() {
+        return submitEvents;
+    }
+
+    /** Tóm tắt của lần thao tác thành công gần nhất, cho màn Thành công. */
+    @NonNull
+    public LiveData<Summary> getSummary() {
+        return summary;
+    }
+
+    /** Quyền cán bộ của phiên hiện tại. */
+    public boolean isOfficerSession() {
+        return RoleGuard.canAccessOfficer(auth.getCurrentUser());
+    }
+
+    private interface Work {
+        SubmitResult run();
+    }
+
+    private void runSubmit(@NonNull Work work) {
+        if (Boolean.TRUE.equals(busy.getValue())) {
+            return;
+        }
+        busy.setValue(true);
+        executor.execute(() -> {
+            try {
+                Thread.sleep(PROCESSING_DELAY_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            SubmitResult result = work.run();
+            if (result.summary != null) {
+                summary.postValue(result.summary);
+            }
+            busy.postValue(false);
+            submitEvents.postValue(new Event<>(result));
+        });
+    }
+
+    @Override
+    protected void onCleared() {
+        executor.shutdownNow();
+    }
+}

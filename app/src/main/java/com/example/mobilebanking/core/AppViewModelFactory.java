@@ -21,8 +21,11 @@ import com.example.mobilebanking.feature.account.AccountListViewModel;
 import com.example.mobilebanking.feature.auth.AuthViewModel;
 import com.example.mobilebanking.feature.home.HomeViewModel;
 import com.example.mobilebanking.feature.notification.NotificationViewModel;
+import com.example.mobilebanking.feature.officer.OfficerViewModel;
 import com.example.mobilebanking.feature.profile.ProfileViewModel;
 import com.example.mobilebanking.feature.transfer.TransferViewModel;
+
+import java.util.function.Supplier;
 
 /** Factory duy nhất cho mọi ViewModel của app (ServiceLocator cấp các repository). */
 public class AppViewModelFactory implements ViewModelProvider.Factory {
@@ -39,6 +42,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final TransferUseCase transferUseCase;
     private final OtpVerifier otpVerifier;
     private final FaceVerifier faceVerifier;
+    private final Supplier<OfficerViewModel> officerViewModel;
 
     public AppViewModelFactory(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions,
@@ -46,7 +50,8 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
                                @NonNull BeneficiaryRepository beneficiaries, @NonNull BankRepository banks,
                                @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policy,
                                @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase transferUseCase,
-                               @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier) {
+                               @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier,
+                               @NonNull Supplier<OfficerViewModel> officerViewModel) {
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -59,6 +64,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         this.transferUseCase = transferUseCase;
         this.otpVerifier = otpVerifier;
         this.faceVerifier = faceVerifier;
+        this.officerViewModel = officerViewModel;
     }
 
     @NonNull
@@ -86,6 +92,9 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         if (modelClass.isAssignableFrom(TransferViewModel.class)) {
             return (T) new TransferViewModel(auth, accounts, beneficiaries, banks, directory, policy, devices,
                     transferUseCase, otpVerifier, faceVerifier);
+        }
+        if (modelClass.isAssignableFrom(OfficerViewModel.class)) {
+            return (T) officerViewModel.get();
         }
         throw new IllegalArgumentException("ViewModel không được hỗ trợ: " + modelClass.getName());
     }

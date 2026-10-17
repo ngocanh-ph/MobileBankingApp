@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mortgageRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mav_bg_app"
+    android:orientation="vertical">
+
+    <com.example.mobilebanking.ui.components.PageHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavHeaderStyle="light"
+        app:mavHeaderTitle="@string/mortgage_title" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/mav_space_lg"
+            android:paddingTop="@dimen/mav_space_xs"
+            android:paddingEnd="@dimen/mav_space_lg"
+            android:paddingBottom="@dimen/mav_space_xl">
+
+            <com.example.mobilebanking.ui.components.OfficerCustomerCardView
+                android:id="@+id/cardCustomer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:text="@string/mortgage_method_label" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipMethod"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="@dimen/mav_space_xs"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipReducing"
+                        style="@style/MAV.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mortgage_method_reducing" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAnnuity"
+                        style="@style/MAV.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mortgage_method_annuity" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:text="@string/mortgage_frequency_label" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipFrequency"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="@dimen/mav_space_xs"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMonthly"
+                        style="@style/MAV.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mortgage_frequency_monthly" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipBiweekly"
+                        style="@style/MAV.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mortgage_frequency_biweekly" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:labelFor="@+id/etPrincipal"
+                android:text="@string/mortgage_principal_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPrincipal"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/mortgage_principal_helper"
+                app:helperTextEnabled="true"
+                app:suffixText="@string/currency_symbol">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPrincipal"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    android:maxLength="16" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/MAV.Input.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/etYears"
+                        android:text="@string/mortgage_years_label" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilYears"
+                        style="@style/MAV.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:suffixText="@string/mortgage_years_suffix">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etYears"
+                            style="@style/MAV.TextInputEditText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionNext"
+                            android:inputType="number"
+                            android:maxLength="2" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/MAV.Input.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:labelFor="@+id/etRate"
+                        android:text="@string/mortgage_rate_label" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilRate"
+                        style="@style/MAV.TextInputLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:suffixText="@string/mortgage_rate_suffix">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etRate"
+                            style="@style/MAV.TextInputEditText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:imeOptions="actionDone"
+                            android:inputType="numberDecimal"
+                            android:maxLength="5" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:labelFor="@+id/etRepay"
+                android:text="@string/mortgage_repay_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilRepay"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconDrawable="@drawable/ic_chevron_down"
+                app:endIconMode="custom"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etRepay"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:hint="@string/mortgage_repay_placeholder"
+                    android:inputType="none"
+                    android:longClickable="false" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_loan_summary"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mortgage_first_payment"
+                    android:textColor="@color/mav_text_on_brand_muted" />
+
+                <TextView
+                    android:id="@+id/tvFirstPayment"
+                    style="@style/MAV.TextAppearance.DisplayBalance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_2xs"
+                    android:maxLines="1"
+                    android:textColor="@color/mav_text_on_brand"
+                    app:autoSizeMaxTextSize="@dimen/text_size_36"
+                    app:autoSizeMinTextSize="@dimen/text_size_18"
+                    app:autoSizeTextType="uniform" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/mav_stroke_default"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:background="@color/mav_overlay_glass_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyRegular"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/mortgage_total_interest"
+                        android:textColor="@color/mav_text_on_brand_muted" />
+
+                    <TextView
+                        android:id="@+id/tvTotalInterest"
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/mav_text_on_brand" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSchedule"
+                style="@style/MAV.Button.Soft.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:text="@string/mortgage_view_schedule" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubmit"
+                style="@style/MAV.Button.Primary.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xl"
+                android:text="@string/mortgage_submit" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

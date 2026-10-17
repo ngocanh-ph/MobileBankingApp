@@ -1,0 +1,249 @@
+package com.example.mobilebanking.domain.usecase;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+
+import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AuditLog;
+import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.CustomerDraft;
+import com.example.mobilebanking.domain.model.CustomerStatus;
+import com.example.mobilebanking.domain.model.Installment;
+import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.domain.model.Role;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.CustomerRepository;
+import com.example.mobilebanking.domain.repository.InterestRateRepository;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Bản giả trong bộ nhớ của các repository cho test use case. Các hàm trả LiveData không dùng trong test nên trả null
+ * (LiveData cần Looper của Android).
+ */
+final class Fakes {
+
+    static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-17T03:00:00Z"), ZoneOffset.UTC);
+    static final LocalDate TODAY = LocalDate.of(2026, 10, 17);
+
+    static final User OFFICER = new User("off-officer01", "Trần Minh Quân", null, Role.OFFICER, null);
+    static final User CUSTOMER_USER = new User("cus-0901234567", "Phạm Ngọc Anh", "0901234567", Role.CUSTOMER,
+            "0012345");
+
+    private Fakes() {
+    }
+
+    static CustomerDraft draft(String phone, String nationalId) {
+        return new CustomerDraft("Phạm Ngọc Anh", nationalId, phone, LocalDate.of(2005, 11, 25), "", "");
+    }
+
+    static Customer customer(String uid, String phone, String nationalId, CustomerStatus status, KycStatus kyc) {
+        return new Customer(uid, "0012345", "Phạm Ngọc Anh", nationalId, phone, LocalDate.of(2005, 11, 25), "", "",
+                status, kyc, Instant.parse("2026-10-01T00:00:00Z"), "off-officer01");
+    }
+
+    static final class FakeCustomers implements CustomerRepository {
+        final List<Customer> list = new ArrayList<>();
+        final Map<String, String> passwords = new HashMap<>();
+        int cif = 12_345;
+
+        @NonNull
+        @Override
+        public LiveData<List<Customer>> customersLive() {
+            return null;
+        }
+
+        @NonNull
+        @Override
+        public List<Customer> getCustomers() {
+            return new ArrayList<>(list);
+        }
+
+        @Nullable
+        @Override
+        public Customer findByUid(@NonNull String uid) {
+            for (Customer c : list) {
+                if (c.getUid().equals(uid)) {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        @Override
+        public Customer findByPhone(@NonNull String phone) {
+            for (Customer c : list) {
+                if (c.getPhone().equals(phone)) {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        @Nullable
+        @Override
+        public Customer findByNationalId(@NonNull String nationalId) {
+            for (Customer c : list) {
+                if (c.getNationalId().equals(nationalId)) {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        @NonNull
+        @Override
+        public String nextCif() {
+            cif++;
+            return String.format("%07d", cif);
+        }
+
+        @Override
+        public void create(@NonNull Customer customer, @NonNull String tempPassword) {
+            list.add(customer);
+            passwords.put(customer.getUid(), tempPassword);
+        }
+    }
+
+    static final class FakeAudit implements AuditLogRepository {
+        final List<AuditLog> logs = new ArrayList<>();
+
+        @Override
+        public void append(@NonNull AuditLog log) {
+            logs.add(0, log);
+        }
+
+        @NonNull
+        @Override
+        public List<AuditLog> getAll() {
+            return new ArrayList<>(logs);
+        }
+
+        @NonNull
+        @Override
+        public LiveData<List<AuditLog>> logsLive() {
+            return null;
+        }
+    }
+
+    static final class FakeRates implements InterestRateRepository {
+        final List<InterestRate> rates = new ArrayList<>();
+
+        FakeRates() {
+            Instant now = CLOCK.instant();
+            rates.add(new InterestRate(3, 4.5, "system", now));
+            rates.add(new InterestRate(6, 5.2, "system", now));
+            rates.add(new InterestRate(12, 5.8, "system", now));
+        }
+
+        @NonNull
+        @Override
+        public LiveData<List<InterestRate>> ratesLive() {
+            return null;
+        }
+
+        @NonNull
+        @Override
+        public List<InterestRate> getRates() {
+            return new ArrayList<>(rates);
+        }
+
+        @Nullable
+        @Override
+        public InterestRate find(int termMonths) {
+            for (InterestRate rate : rates) {
+                if (rate.getTermMonths() == termMonths) {
+                    return rate;
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public boolean update(int termMonths, double annualRatePercent, @NonNull String updatedBy,
+                              @NonNull Instant at) {
+            for (int i = 0; i < rates.size(); i++) {
+                if (rates.get(i).getTermMonths() == termMonths) {
+                    rates.set(i, new InterestRate(termMonths, annualRatePercent, updatedBy, at));
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    static final class FakeAccounts implements AccountRepository {
+        final Map<String, Account> accounts = new LinkedHashMap<>();
+        final Map<String, List<Installment>> installments = new HashMap<>();
+
+        @NonNull
+        @Override
+        public LiveData<Resource<List<Account>>> getAccounts(@NonNull String ownerUid) {
+            return null;
+        }
+
+        @NonNull
+        @Override
+        public LiveData<Resource<Account>> getAccount(@NonNull String accountNumber) {
+            return null;
+        }
+
+        @NonNull
+        @Override
+        public LiveData<List<Account>> accountsLive() {
+            return null;
+        }
+
+        @Nullable
+        @Override
+        public Account findAccountNow(@NonNull String accountNumber) {
+            return accounts.get(accountNumber);
+        }
+
+        @NonNull
+        @Override
+        public List<Account> findAccountsByOwner(@NonNull String ownerUid) {
+            List<Account> result = new ArrayList<>();
+            for (Account account : accounts.values()) {
+                if (account.getOwnerUid().equals(ownerUid)) {
+                    result.add(account);
+                }
+            }
+            return result;
+        }
+
+        @Override
+        public boolean createAccount(@NonNull Account account) {
+            if (accounts.containsKey(account.getNumber())) {
+                return false;
+            }
+            accounts.put(account.getNumber(), account);
+            return true;
+        }
+
+        @Override
+        public void saveInstallments(@NonNull String accountNumber, @NonNull List<Installment> list) {
+            installments.put(accountNumber, new ArrayList<>(list));
+        }
+
+        @NonNull
+        @Override
+        public LiveData<Resource<List<Installment>>> getInstallments(@NonNull String accountNumber) {
+            return null;
+        }
+    }
+}

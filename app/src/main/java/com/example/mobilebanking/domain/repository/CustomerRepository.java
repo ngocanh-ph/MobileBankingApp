@@ -1,0 +1,42 @@
+package com.example.mobilebanking.domain.repository;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+
+import com.example.mobilebanking.domain.model.Customer;
+
+import java.util.List;
+
+/**
+ * Hồ sơ khách hàng (collection users có role CUSTOMER). Các hàm đọc/ghi đồng bộ được gọi từ use case chạy ở luồng
+ * nền; {@link #customersLive()} cho màn hình quan sát thay đổi. Có bản mock trong bộ nhớ, bản Firestore sẽ thay sau.
+ */
+public interface CustomerRepository {
+
+    /** Danh sách khách hàng, mới tạo nhất trước; phát lại mỗi khi có thay đổi. */
+    @NonNull
+    LiveData<List<Customer>> customersLive();
+
+    @NonNull
+    List<Customer> getCustomers();
+
+    @Nullable
+    Customer findByUid(@NonNull String uid);
+
+    @Nullable
+    Customer findByPhone(@NonNull String phone);
+
+    @Nullable
+    Customer findByNationalId(@NonNull String nationalId);
+
+    /** Cấp mã CIF kế tiếp (7 chữ số, tăng dần, không trùng). */
+    @NonNull
+    String nextCif();
+
+    /**
+     * Lưu khách mới cùng mật khẩu tạm để khách đăng nhập lần đầu. Bản Firebase sẽ tạo tài khoản Auth thay vì giữ
+     * mật khẩu ở đây.
+     */
+    void create(@NonNull Customer customer, @NonNull String tempPassword);
+}

@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/createCustomerRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mav_bg_app"
+    android:orientation="vertical">
+
+    <com.example.mobilebanking.ui.components.PageHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavHeaderStyle="light"
+        app:mavHeaderTitle="@string/officer_create_title" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/mav_space_lg"
+            android:paddingTop="@dimen/mav_space_xs"
+            android:paddingEnd="@dimen/mav_space_lg"
+            android:paddingBottom="@dimen/mav_space_xl">
+
+            <!-- Bước 1/3: Thông tin, CCCD, Khuôn mặt -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="@dimen/mav_size_step_badge"
+                    android:layout_height="@dimen/mav_size_step_badge"
+                    android:background="@drawable/bg_step_badge_active"
+                    android:gravity="center"
+                    android:text="@string/officer_step_number_1"
+                    android:textColor="@color/mav_text_on_brand" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:text="@string/officer_step_info"
+                    android:textColor="@color/mav_text_primary" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/mav_stroke_active"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_marginEnd="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:background="@color/mav_border_default" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="@dimen/mav_size_step_badge"
+                    android:layout_height="@dimen/mav_size_step_badge"
+                    android:background="@drawable/bg_step_badge_idle"
+                    android:gravity="center"
+                    android:text="@string/officer_step_number_2"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:text="@string/officer_step_cccd"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/mav_stroke_active"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_marginEnd="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:background="@color/mav_border_default" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="@dimen/mav_size_step_badge"
+                    android:layout_height="@dimen/mav_size_step_badge"
+                    android:background="@drawable/bg_step_badge_idle"
+                    android:gravity="center"
+                    android:text="@string/officer_step_number_3"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:text="@string/officer_step_face"
+                    android:textColor="@color/mav_text_secondary" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:labelFor="@+id/etName"
+                android:text="@string/customer_name_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilName"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/customer_name_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etName"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="80" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:labelFor="@+id/etCccd"
+                android:text="@string/customer_cccd_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCccd"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/customer_cccd_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCccd"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    android:maxLength="14" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:labelFor="@+id/etDob"
+                android:text="@string/customer_dob_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilDob"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/customer_dob_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etDob"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="number"
+                    android:maxLength="10" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:labelFor="@+id/etPhone"
+                android:text="@string/customer_phone_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilPhone"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/customer_phone_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPhone"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="phone"
+                    android:maxLength="13" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:labelFor="@+id/etEmail"
+                android:text="@string/customer_email_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilEmail"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/customer_email_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etEmail"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:labelFor="@+id/etAddress"
+                android:text="@string/customer_address_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilAddress"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/customer_address_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etAddress"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPostalAddress|textCapWords" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnContinue"
+                style="@style/MAV.Button.Primary.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xl"
+                android:text="@string/customer_continue" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountStatus;
+import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.Notification;
 import com.example.mobilebanking.domain.model.Transaction;
 
@@ -14,6 +15,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,10 +30,13 @@ public class MockBankStore extends InMemoryTransferLedger {
     /** Chủ tài khoản của người nhận nội bộ trong danh bạ (Trần Minh Khoa). */
     public static final String RECIPIENT_UID = "cus-minhkhoa";
     public static final String RECIPIENT_ACCOUNT_NUMBER = "1122334455";
+    /** Tài khoản thanh toán của khách mẫu Đỗ Thị Mai (cán bộ đã mở ở quầy, xem MockAuditLogRepository). */
+    public static final String MAI_ACCOUNT_NUMBER = "6677889900";
 
     private final MutableLiveData<List<Account>> accountsLive;
     private final MutableLiveData<List<Transaction>> transactionsLive;
     private final Map<String, MutableLiveData<List<Notification>>> notificationsLive = new HashMap<>();
+    private final Map<String, List<Installment>> installments = new HashMap<>();
 
     public MockBankStore() {
         String customer = MockAuthRepository.CUSTOMER_UID;
@@ -48,6 +53,9 @@ public class MockBankStore extends InMemoryTransferLedger {
                 LocalDate.of(2026, 11, 15), 9_820_000L));
         // Tài khoản của Trần Minh Khoa (người nhận nội bộ trong danh bạ), nhận được tiền khi chuyển nội bộ
         seedAccount(Account.checking(RECIPIENT_ACCOUNT_NUMBER, RECIPIENT_UID, "Thanh toán chính", 8_500_000L));
+
+        // Khách mẫu của cán bộ: Đỗ Thị Mai đã có tài khoản thanh toán (số dư 0)
+        seedAccount(Account.checking(MAI_ACCOUNT_NUMBER, MockCustomerRepository.MAI_UID, "Thanh toán", 0L));
 
         // Giao dịch của tài khoản thanh toán chính (khớp Figma)
         String primary = MockAccountRepository.PRIMARY_ACCOUNT_NUMBER;
@@ -88,6 +96,22 @@ public class MockBankStore extends InMemoryTransferLedger {
 
     private static Instant vn(int year, int month, int day, int hour, int minute) {
         return at(LocalDate.of(year, month, day), hour, minute);
+    }
+
+    /** Lưu lịch trả nợ của khoản vay (tạo một lần lúc cán bộ lập khoản vay). */
+    public void putInstallments(@NonNull String accountNumber, @NonNull List<Installment> schedule) {
+        synchronized (installments) {
+            installments.put(accountNumber, new ArrayList<>(schedule));
+        }
+    }
+
+    /** Lịch trả nợ của khoản vay; rỗng nếu không có. */
+    @NonNull
+    public List<Installment> getInstallments(@NonNull String accountNumber) {
+        synchronized (installments) {
+            List<Installment> list = installments.get(accountNumber);
+            return list == null ? new ArrayList<>() : new ArrayList<>(list);
+        }
     }
 
     /** Danh sách tài khoản của mọi chủ sở hữu; mỗi lần đổi số dư/hạn mức thì phát lại. */

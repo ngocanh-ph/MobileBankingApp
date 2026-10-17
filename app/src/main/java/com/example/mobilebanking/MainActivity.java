@@ -15,7 +15,9 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.databinding.ActivityMainBinding;
+import com.example.mobilebanking.domain.rules.RoleGuard;
 import com.example.mobilebanking.ui.components.BottomNavView;
 
 /**
@@ -54,12 +56,32 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void onDestinationChanged(@NonNull NavDestination destination) {
+        // Customer (hoặc phiên đã mất) không được ở lại khu vực cán bộ: đưa về Home khách hoặc Login
+        if (isInOfficerGraph(destination) && !RoleGuard.canAccessOfficer(ServiceLocator.authRepository().getCurrentUser())) {
+            redirectFromOfficerArea();
+            return;
+        }
         boolean showNav = isTabRoot(destination.getId());
         binding.bottomNav.setVisibility(showNav ? android.view.View.VISIBLE : android.view.View.GONE);
         BottomNavView.Tab tab = tabOf(destination);
         if (tab != null) {
             binding.bottomNav.setActiveTab(tab);
         }
+    }
+
+    private static boolean isInOfficerGraph(@NonNull NavDestination destination) {
+        for (NavDestination node = destination; node != null; node = node.getParent()) {
+            if (node.getId() == R.id.officer_graph) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void redirectFromOfficerArea() {
+        boolean signedIn = ServiceLocator.authRepository().getCurrentUser() != null;
+        NavOptions options = new NavOptions.Builder().setPopUpTo(R.id.officer_graph, true).build();
+        navController.navigate(signedIn ? R.id.tab_home : R.id.loginFragment, null, options);
     }
 
     /** Chỉ 4 màn gốc của tab mới hiện thanh nav (khớp Figma: màn chi tiết, thông báo không có nav). */

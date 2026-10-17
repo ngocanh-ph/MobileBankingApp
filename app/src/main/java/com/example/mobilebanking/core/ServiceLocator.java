@@ -8,6 +8,9 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.data.MockAccountDirectoryRepository;
+import com.example.mobilebanking.data.MockAuditLogRepository;
+import com.example.mobilebanking.data.MockCustomerRepository;
+import com.example.mobilebanking.data.MockInterestRateRepository;
 import com.example.mobilebanking.data.MockBankStore;
 import com.example.mobilebanking.data.MockFaceVerifier;
 import com.example.mobilebanking.data.MockOtpVerifier;
@@ -21,6 +24,9 @@ import com.example.mobilebanking.data.MockAuthRepository;
 import com.example.mobilebanking.data.MockNotificationRepository;
 import com.example.mobilebanking.data.MockTransactionRepository;
 import com.example.mobilebanking.domain.repository.AccountDirectoryRepository;
+import com.example.mobilebanking.domain.repository.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.CustomerRepository;
+import com.example.mobilebanking.domain.repository.InterestRateRepository;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.BankRepository;
 import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
@@ -30,8 +36,14 @@ import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.CreateLoanUseCase;
+import com.example.mobilebanking.domain.usecase.OpenAccountUseCase;
 import com.example.mobilebanking.domain.usecase.TransactionService;
+import com.example.mobilebanking.domain.usecase.UpdateInterestRateUseCase;
+import com.example.mobilebanking.feature.officer.OfficerViewModel;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
+import java.security.SecureRandom;
 import java.time.Clock;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
@@ -59,6 +71,14 @@ public final class ServiceLocator {
     private static TransferUseCase transferUseCase;
     private static OtpVerifier otpVerifier;
     private static FaceVerifier faceVerifier;
+    private static MockCustomerRepository customerRepository;
+    private static AuditLogRepository auditLogRepository;
+    private static InterestRateRepository interestRateRepository;
+    private static CreateCustomerUseCase createCustomerUseCase;
+    private static OpenAccountUseCase openAccountUseCase;
+    private static CreateLoanUseCase createLoanUseCase;
+    private static UpdateInterestRateUseCase updateInterestRateUseCase;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private ServiceLocator() {
     }
@@ -70,9 +90,75 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized AuthRepository authRepository() {
         if (authRepository == null) {
-            authRepository = new MockAuthRepository(application);
+            authRepository = new MockAuthRepository(application, mockCustomers());
         }
         return authRepository;
+    }
+
+    /** Bản mock cụ thể vì MockAuthRepository cần kiểm tra mật khẩu tạm của khách do cán bộ tạo. */
+    @NonNull
+    private static synchronized MockCustomerRepository mockCustomers() {
+        if (customerRepository == null) {
+            customerRepository = new MockCustomerRepository(Clock.systemUTC());
+        }
+        return customerRepository;
+    }
+
+    @NonNull
+    public static CustomerRepository customerRepository() {
+        return mockCustomers();
+    }
+
+    @NonNull
+    public static synchronized AuditLogRepository auditLogRepository() {
+        if (auditLogRepository == null) {
+            auditLogRepository = new MockAuditLogRepository(Clock.systemUTC());
+        }
+        return auditLogRepository;
+    }
+
+    @NonNull
+    public static synchronized InterestRateRepository interestRateRepository() {
+        if (interestRateRepository == null) {
+            interestRateRepository = new MockInterestRateRepository(Clock.systemUTC());
+        }
+        return interestRateRepository;
+    }
+
+    @NonNull
+    public static synchronized CreateCustomerUseCase createCustomerUseCase() {
+        if (createCustomerUseCase == null) {
+            createCustomerUseCase = new CreateCustomerUseCase(customerRepository(), auditLogRepository(),
+                    Clock.systemUTC(), SECURE_RANDOM);
+        }
+        return createCustomerUseCase;
+    }
+
+    @NonNull
+    public static synchronized OpenAccountUseCase openAccountUseCase() {
+        if (openAccountUseCase == null) {
+            openAccountUseCase = new OpenAccountUseCase(accountRepository(), customerRepository(),
+                    interestRateRepository(), auditLogRepository(), Clock.systemUTC(), SECURE_RANDOM);
+        }
+        return openAccountUseCase;
+    }
+
+    @NonNull
+    public static synchronized CreateLoanUseCase createLoanUseCase() {
+        if (createLoanUseCase == null) {
+            createLoanUseCase = new CreateLoanUseCase(accountRepository(), customerRepository(),
+                    auditLogRepository(), Clock.systemUTC(), SECURE_RANDOM);
+        }
+        return createLoanUseCase;
+    }
+
+    @NonNull
+    public static synchronized UpdateInterestRateUseCase updateInterestRateUseCase() {
+        if (updateInterestRateUseCase == null) {
+            updateInterestRateUseCase = new UpdateInterestRateUseCase(interestRateRepository(),
+                    auditLogRepository(), Clock.systemUTC());
+        }
+        return updateInterestRateUseCase;
     }
 
     /** Dùng cho test hoặc khi chuyển sang bản Firebase. */
@@ -203,6 +289,9 @@ public final class ServiceLocator {
     public static ViewModelProvider.Factory viewModelFactory() {
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
                 notificationRepository(), beneficiaryRepository(), bankRepository(), accountDirectoryRepository(),
-                policyRepository(), transferDeviceRepository(), transferUseCase(), otpVerifier(), faceVerifier());
+                policyRepository(), transferDeviceRepository(), transferUseCase(), otpVerifier(), faceVerifier(),
+                () -> new OfficerViewModel(authRepository(), customerRepository(), accountRepository(),
+                        interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
+                        openAccountUseCase(), createLoanUseCase()));
     }
 }

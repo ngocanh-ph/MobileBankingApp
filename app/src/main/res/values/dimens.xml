@@ -136,4 +136,15 @@
     <dimen name="text_line_20">20sp</dimen>
     <dimen name="text_line_16">16sp</dimen>
     <dimen name="text_line_14">14sp</dimen>
+    <!-- Cán bộ: eKYC giả lập, thẻ nghiệp vụ, danh sách khách hàng -->
+    <dimen name="mav_size_shutter">72dp</dimen>
+    <dimen name="mav_size_shutter_inner">56dp</dimen>
+    <dimen name="mav_size_slot_icon">36dp</dimen>
+    <dimen name="mav_size_radio">22dp</dimen>
+    <dimen name="mav_size_step_badge">26dp</dimen>
+    <dimen name="mav_size_avatar_sm">40dp</dimen>
+    <dimen name="mav_radius_frame">20dp</dimen>
+    <dimen name="mav_stroke_dash_width">6dp</dimen>
+    <dimen name="mav_stroke_dash_gap">4dp</dimen>
+    <item name="mav_ratio_id_card" type="dimen" format="float">1.586</item>
 </resources>

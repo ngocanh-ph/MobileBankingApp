@@ -1,0 +1,148 @@
+package com.example.mobilebanking.domain.usecase;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.AuditAction;
+import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.CustomerRepository;
+import com.example.mobilebanking.domain.repository.InterestRateRepository;
+import com.example.mobilebanking.domain.rules.AccountNumberGenerator;
+import com.example.mobilebanking.domain.rules.RoleGuard;
+import com.example.mobilebanking.domain.rules.SavingInterestRule;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Cán bộ mở tài khoản thanh toán hoặc tiết kiệm cho khách đã eKYC. Sinh số tài khoản 10 chữ số duy nhất, lãi suất
+ * tiết kiệm lấy từ {@link InterestRateRepository} và chốt tại ngày gửi. Số tiền ban đầu là tiền mặt nộp ở quầy
+ * (không trừ tài khoản nào). Ghi audit log CREATE_ACCOUNT. Khoản vay đi qua {@link CreateLoanUseCase}.
+ */
+public class OpenAccountUseCase {
+
+    private static final int NUMBER_RETRIES = 5;
+
+    /** Yêu cầu mở tài khoản. {@code termMonths} chỉ dùng cho tiết kiệm. */
+    public static final class Request {
+        private final String customerUid;
+        private final AccountType type;
+        private final long initialAmount;
+        private final int termMonths;
+
+        public Request(@NonNull String customerUid, @NonNull AccountType type, long initialAmount, int termMonths) {
+            this.customerUid = customerUid;
+            this.type = type;
+            this.initialAmount = initialAmount;
+            this.termMonths = termMonths;
+        }
+
+        @NonNull
+        public String getCustomerUid() {
+            return customerUid;
+        }
+
+        @NonNull
+        public AccountType getType() {
+            return type;
+        }
+
+        public long getInitialAmount() {
+            return initialAmount;
+        }
+
+        public int getTermMonths() {
+            return termMonths;
+        }
+    }
+
+    private final AccountRepository accounts;
+    private final CustomerRepository customers;
+    private final InterestRateRepository rates;
+    private final AuditTrail audit;
+    private final Clock clock;
+    private final Random random;
+
+    public OpenAccountUseCase(@NonNull AccountRepository accounts, @NonNull CustomerRepository customers,
+                              @NonNull InterestRateRepository rates, @NonNull AuditLogRepository auditLogs,
+                              @NonNull Clock clock, @NonNull Random random) {
+        this.accounts = accounts;
+        this.customers = customers;
+        this.rates = rates;
+        this.audit = new AuditTrail(auditLogs, clock);
+        this.clock = clock;
+        this.random = random;
+    }
+
+    @NonNull
+    public OfficerResult<Account> execute(@NonNull User actor, @NonNull Request request) {
+        if (!RoleGuard.canAccessOfficer(actor)) {
+            return OfficerResult.fail(OfficerError.FORBIDDEN);
+        }
+        Customer customer = customers.findByUid(request.getCustomerUid());
+        if (customer == null) {
+            return OfficerResult.fail(OfficerError.CUSTOMER_NOT_FOUND);
+        }
+        if (!customer.isEligibleForAccounts()) {
+            return OfficerResult.fail(OfficerError.CUSTOMER_NOT_ELIGIBLE);
+        }
+        if (request.getInitialAmount() < 0) {
+            return OfficerResult.fail(OfficerError.INVALID_AMOUNT);
+        }
+
+        LocalDate today = DateUtils.toLocalDate(clock.instant());
+        Map<String, String> after = new LinkedHashMap<>();
+        after.put("ownerCif", customer.getCif());
+        after.put("type", request.getType().name());
+        after.put("balance", Long.toString(request.getInitialAmount()));
+
+        switch (request.getType()) {
+            case CHECKING:
+                return create(actor, after, request, customer, "Thanh toán", today, null);
+            case SAVING:
+                if (request.getInitialAmount() < SavingInterestRule.MIN_DEPOSIT) {
+                    return OfficerResult.fail(OfficerError.BELOW_MIN_DEPOSIT);
+                }
+                InterestRate rate = rates.find(request.getTermMonths());
+                if (rate == null) {
+                    return OfficerResult.fail(OfficerError.RATE_NOT_FOUND);
+                }
+                after.put("termMonths", Integer.toString(request.getTermMonths()));
+                after.put("annualRatePercent", Double.toString(rate.getAnnualRatePercent()));
+                return create(actor, after, request, customer, "Tiết kiệm " + request.getTermMonths() + " tháng",
+                        today, rate);
+            default:
+                return OfficerResult.fail(OfficerError.INVALID_ACCOUNT_TYPE);
+        }
+    }
+
+    @NonNull
+    private OfficerResult<Account> create(@NonNull User actor, @NonNull Map<String, String> after,
+                                          @NonNull Request request, @NonNull Customer customer,
+                                          @NonNull String name, @NonNull LocalDate today,
+                                          @Nullable InterestRate rate) {
+        for (int attempt = 0; attempt < NUMBER_RETRIES; attempt++) {
+            String number = AccountNumberGenerator.generate(random, n -> accounts.findAccountNow(n) != null);
+            Account account = rate == null
+                    ? Account.checking(number, customer.getUid(), name, request.getInitialAmount())
+                    : Account.saving(number, customer.getUid(), name, request.getInitialAmount(),
+                            rate.getAnnualRatePercent(), request.getTermMonths(),
+                            SavingInterestRule.maturityDate(today, request.getTermMonths()));
+            if (accounts.createAccount(account)) {
+                audit.recordCreate(actor.getId(), AuditAction.CREATE_ACCOUNT, number, after);
+                return OfficerResult.ok(account);
+            }
+        }
+        return OfficerResult.fail(OfficerError.ACCOUNT_NUMBER_UNAVAILABLE);
+    }
+}

@@ -13,6 +13,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.LoginResult;
 import com.example.mobilebanking.domain.model.Role;
 import com.example.mobilebanking.domain.model.User;
@@ -35,6 +36,7 @@ import java.util.function.Supplier;
  * <ul>
  *   <li>Khách hàng: 0901234567 (hoặc CCCD 079201001234) / Mav@12345</li>
  *   <li>Cán bộ: officer01 / Mav@12345 (không phải xác thực thiết bị và Smart OTP)</li>
+ *   <li>Khách do cán bộ tạo trong phiên: số điện thoại (hoặc CCCD) / mật khẩu tạm hiện ở màn Thành công</li>
  *   <li>OTP thiết bị mới và OTP đặt lại mật khẩu cố định: 123456</li>
  * </ul>
  * Thiết bị tin cậy và PIN Smart OTP (chỉ lưu băm có salt) giữ trong SharedPreferences nên
@@ -64,6 +66,7 @@ public class MockAuthRepository implements AuthRepository {
     }
 
     private final Context context;
+    private final MockCustomerRepository customers;
     private final SharedPreferences prefs;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<Account> accounts = Arrays.asList(
@@ -73,8 +76,9 @@ public class MockAuthRepository implements AuthRepository {
                     "officer01"));
     private User sessionUser;
 
-    public MockAuthRepository(@NonNull Context context) {
+    public MockAuthRepository(@NonNull Context context, @NonNull MockCustomerRepository customers) {
         this.context = context.getApplicationContext();
+        this.customers = customers;
         this.prefs = this.context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
@@ -82,11 +86,10 @@ public class MockAuthRepository implements AuthRepository {
     @Override
     public LiveData<Resource<LoginResult>> login(@NonNull String loginId, @NonNull String password) {
         return async(() -> {
-            Account account = findAccount(loginId);
-            if (account == null || !MOCK_PASSWORD.equals(password)) {
+            User user = authenticate(loginId, password);
+            if (user == null) {
                 return Resource.error(MSG_WRONG_CREDENTIALS);
             }
-            User user = account.user;
             LoginResult result;
             if (user.getRole() == Role.OFFICER) {
                 result = new LoginResult(user, false, false);
@@ -184,6 +187,17 @@ public class MockAuthRepository implements AuthRepository {
         return null;
     }
 
+    /** Tài khoản mẫu dùng mật khẩu cố định; khách do cán bộ tạo dùng mật khẩu tạm của họ. */
+    @Nullable
+    private User authenticate(String loginId, String password) {
+        Account account = findAccount(loginId);
+        if (account != null && MOCK_PASSWORD.equals(password)) {
+            return account.user;
+        }
+        Customer customer = customers.verifyTempCredentials(loginId, password);
+        return customer == null ? null : toUser(customer);
+    }
+
     @Nullable
     private User findUser(String userId) {
         for (Account account : accounts) {
@@ -191,7 +205,13 @@ public class MockAuthRepository implements AuthRepository {
                 return account.user;
             }
         }
-        return null;
+        Customer customer = customers.findByUid(userId);
+        return customer == null || !customer.isEligibleForAccounts() ? null : toUser(customer);
+    }
+
+    private static User toUser(Customer customer) {
+        return new User(customer.getUid(), customer.getFullName(), customer.getPhone(), Role.CUSTOMER,
+                customer.getCif());
     }
 
     private String trustedKey(String userId) {

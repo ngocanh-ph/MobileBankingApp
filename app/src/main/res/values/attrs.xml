@@ -105,4 +105,8 @@
     <declare-styleable name="MavInfoRowView">
         <attr name="mavInfoLabel" format="string" />
     </declare-styleable>
+    <declare-styleable name="MavOfficerActionView">
+        <attr name="mavQuickIcon" />
+        <attr name="mavQuickLabel" />
+    </declare-styleable>
 </resources>

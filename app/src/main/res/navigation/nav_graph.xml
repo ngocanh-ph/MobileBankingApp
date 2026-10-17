@@ -5,7 +5,7 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/splashFragment">
 
-    <!-- Toàn bộ app đi qua đây: Splash -> Login -> (NewDevice -> SmartOtpSetup) -> tab_home (khách) / officerHomeFragment (cán bộ) -->
+    <!-- Toàn bộ app đi qua đây: Splash -> Login -> (NewDevice -> SmartOtpSetup) -> tab_home (khách) / officer_graph (cán bộ) -->
 
     <!-- Splash: tự chuyển sau ~2s hoặc bấm "Bắt đầu" -->
     <fragment
@@ -42,17 +42,103 @@
             app:popUpToInclusive="true" />
         <action
             android:id="@+id/action_login_to_officer_home"
-            app:destination="@id/officerHomeFragment"
+            app:destination="@id/officer_graph"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
 
-    <!-- Cán bộ đăng nhập vào trang cán bộ (tạm), không vào Home khách hàng; Khối 5 làm thật -->
-    <fragment
-        android:id="@+id/officerHomeFragment"
-        android:name="com.example.mobilebanking.feature.officer.OfficerHomePlaceholderFragment"
-        android:label="OfficerHomePlaceholderFragment"
-        tools:layout="@layout/fragment_officer_home" />
+    <!--
+        Khu vực cán bộ (Khối 5): Tổng quan, tạo khách hàng (thông tin -> CCCD -> khuôn mặt), mở tài khoản, lập khoản vay,
+        lịch trả nợ, kết quả. OfficerViewModel gắn với graph này. Chỉ Officer vào được (MainActivity kiểm tra vai trò).
+    -->
+    <navigation
+        android:id="@+id/officer_graph"
+        app:startDestination="@id/officerHomeFragment">
+        <fragment
+            android:id="@+id/officerHomeFragment"
+            android:name="com.example.mobilebanking.feature.officer.OfficerHomeFragment"
+            android:label="OfficerHomeFragment"
+            tools:layout="@layout/fragment_officer_home">
+            <action
+                android:id="@+id/action_officer_home_to_create_customer"
+                app:destination="@id/createCustomerFragment" />
+            <action
+                android:id="@+id/action_officer_home_to_open_account"
+                app:destination="@id/openAccountFragment" />
+            <action
+                android:id="@+id/action_officer_home_to_mortgage"
+                app:destination="@id/mortgageFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/createCustomerFragment"
+            android:name="com.example.mobilebanking.feature.officer.CreateCustomerFragment"
+            android:label="CreateCustomerFragment"
+            tools:layout="@layout/fragment_create_customer">
+            <action
+                android:id="@+id/action_create_customer_to_cccd"
+                app:destination="@id/cccdCaptureFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/cccdCaptureFragment"
+            android:name="com.example.mobilebanking.feature.officer.CccdCaptureFragment"
+            android:label="CccdCaptureFragment"
+            tools:layout="@layout/fragment_cccd_capture">
+            <action
+                android:id="@+id/action_cccd_to_face_enroll"
+                app:destination="@id/faceEnrollFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/faceEnrollFragment"
+            android:name="com.example.mobilebanking.feature.officer.FaceEnrollFragment"
+            android:label="FaceEnrollFragment"
+            tools:layout="@layout/fragment_face_enroll">
+            <action
+                android:id="@+id/action_face_enroll_to_success"
+                app:destination="@id/officerSuccessFragment"
+                app:popUpTo="@id/officerHomeFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/openAccountFragment"
+            android:name="com.example.mobilebanking.feature.officer.OpenAccountFragment"
+            android:label="OpenAccountFragment"
+            tools:layout="@layout/fragment_open_account">
+            <action
+                android:id="@+id/action_open_account_to_mortgage"
+                app:destination="@id/mortgageFragment" />
+            <action
+                android:id="@+id/action_open_account_to_success"
+                app:destination="@id/officerSuccessFragment"
+                app:popUpTo="@id/officerHomeFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/mortgageFragment"
+            android:name="com.example.mobilebanking.feature.officer.MortgageFragment"
+            android:label="MortgageFragment"
+            tools:layout="@layout/fragment_mortgage">
+            <action
+                android:id="@+id/action_mortgage_to_schedule"
+                app:destination="@id/loanScheduleFragment" />
+            <action
+                android:id="@+id/action_mortgage_to_success"
+                app:destination="@id/officerSuccessFragment"
+                app:popUpTo="@id/officerHomeFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/loanScheduleFragment"
+            android:name="com.example.mobilebanking.feature.officer.LoanScheduleFragment"
+            android:label="LoanScheduleFragment"
+            tools:layout="@layout/fragment_loan_schedule" />
+        <fragment
+            android:id="@+id/officerSuccessFragment"
+            android:name="com.example.mobilebanking.feature.officer.OfficerSuccessFragment"
+            android:label="OfficerSuccessFragment"
+            tools:layout="@layout/fragment_officer_success">
+            <action
+                android:id="@+id/action_success_to_open_account"
+                app:destination="@id/openAccountFragment"
+                app:popUpTo="@id/officerHomeFragment" />
+        </fragment>
+    </navigation>
 
     <fragment
         android:id="@+id/forgotPasswordFragment"

@@ -1,0 +1,20 @@
+package com.example.mobilebanking.domain.usecase;
+
+/** Lý do một thao tác của cán bộ bị từ chối. Lớp UI ánh xạ sang câu tiếng Việt. */
+public enum OfficerError {
+    /** Người thực hiện không phải cán bộ. */
+    FORBIDDEN,
+    CUSTOMER_NOT_FOUND,
+    /** Khách chưa eKYC xong hoặc không hoạt động nên chưa được mở tài khoản. */
+    CUSTOMER_NOT_ELIGIBLE,
+    DUPLICATE_PHONE,
+    DUPLICATE_NATIONAL_ID,
+    INVALID_AMOUNT,
+    BELOW_MIN_DEPOSIT,
+    RATE_NOT_FOUND,
+    INVALID_RATE,
+    INVALID_ACCOUNT_TYPE,
+    /** Tài khoản trả nợ không tồn tại, không thuộc khách, không phải tài khoản thanh toán hoặc không hoạt động. */
+    REPAY_ACCOUNT_INVALID,
+    ACCOUNT_NUMBER_UNAVAILABLE
+}

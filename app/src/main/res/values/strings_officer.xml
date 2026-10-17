@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Khối 5: Cán bộ (Tổng quan, tạo khách hàng, eKYC, mở tài khoản, khoản vay) -->
+
+    <!-- Tổng quan -->
+    <string name="officer_home_role">Cán bộ giao dịch</string>
+    <string name="officer_home_branch">Chi nhánh Q.7</string>
+    <string name="officer_stat_new_customers">Khách hàng mới</string>
+    <string name="officer_stat_accounts_opened">Tài khoản đã mở</string>
+    <string name="officer_home_services">Nghiệp vụ</string>
+    <string name="officer_action_create_customer">Tạo khách hàng</string>
+    <string name="officer_action_open_account">Mở tài khoản</string>
+    <string name="officer_action_create_loan">Tạo khoản vay</string>
+    <string name="officer_action_lookup">Tra cứu khách hàng</string>
+    <string name="officer_recent_title">Khách hàng gần đây</string>
+    <string name="officer_recent_see_more">Xem thêm</string>
+    <string name="officer_recent_empty">Chưa có khách hàng nào.</string>
+    <string name="officer_customer_sub_pending">CIF %1$s · Chờ eKYC</string>
+    <string name="officer_customer_sub_has_account">CIF %1$s · Đã mở TK</string>
+    <string name="officer_customer_sub_verified">CIF %1$s · Đã eKYC</string>
+    <string name="officer_cd_logout">Đăng xuất</string>
+    <string name="placeholder_title_customer_lookup">Tra cứu khách hàng</string>
+
+    <!-- Tạo khách hàng: thông tin -->
+    <string name="officer_create_title">Tạo khách hàng</string>
+    <string name="officer_step_number_1">1</string>
+    <string name="officer_step_number_2">2</string>
+    <string name="officer_step_number_3">3</string>
+    <string name="officer_step_info">Thông tin</string>
+    <string name="officer_step_cccd">CCCD</string>
+    <string name="officer_step_face">Khuôn mặt</string>
+    <string name="customer_name_label">Họ và tên</string>
+    <string name="customer_name_helper">Như trên CCCD</string>
+    <string name="customer_cccd_label">Số CCCD</string>
+    <string name="customer_cccd_helper">12 chữ số</string>
+    <string name="customer_dob_label">Ngày sinh</string>
+    <string name="customer_dob_helper">dd/mm/yyyy</string>
+    <string name="customer_phone_label">Số điện thoại</string>
+    <string name="customer_phone_helper">Dùng để nhận OTP</string>
+    <string name="customer_email_label">Email</string>
+    <string name="customer_email_helper">Không bắt buộc</string>
+    <string name="customer_address_label">Địa chỉ</string>
+    <string name="customer_address_helper">Không bắt buộc</string>
+    <string name="customer_continue">Tiếp tục: chụp CCCD</string>
+    <string name="customer_error_name_empty">Vui lòng nhập họ và tên.</string>
+    <string name="customer_error_name_invalid">Nhập đủ họ và tên, không chứa chữ số.</string>
+    <string name="customer_error_cccd_empty">Vui lòng nhập số CCCD.</string>
+    <string name="customer_error_cccd_invalid">CCCD gồm đúng 12 chữ số.</string>
+    <string name="customer_error_dob_empty">Vui lòng nhập ngày sinh.</string>
+    <string name="customer_error_dob_invalid">Ngày sinh không đúng định dạng dd/mm/yyyy.</string>
+    <string name="customer_error_dob_range">Ngày sinh không hợp lệ hoặc khách chưa đủ 18 tuổi.</string>
+    <string name="customer_error_phone_empty">Vui lòng nhập số điện thoại.</string>
+    <string name="customer_error_phone_invalid">Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.</string>
+    <string name="customer_error_email_invalid">Email không hợp lệ.</string>
+    <string name="customer_error_address_invalid">Địa chỉ quá dài, tối đa 200 ký tự.</string>
+
+    <!-- eKYC: chụp CCCD (giả lập) -->
+    <string name="cccd_title">Chụp CCCD</string>
+    <string name="cccd_frame_front">Đặt mặt trước CCCD vào khung</string>
+    <string name="cccd_frame_back">Đặt mặt sau CCCD vào khung</string>
+    <string name="cccd_frame_done">Đã chụp đủ hai mặt</string>
+    <string name="cccd_hint">Chụp rõ nét, không lóa, đủ 4 góc thẻ.</string>
+    <string name="cccd_side_front">Mặt trước</string>
+    <string name="cccd_side_back">Mặt sau</string>
+    <string name="cccd_captured">Đã chụp</string>
+    <string name="cccd_not_captured">Chưa chụp</string>
+    <string name="cccd_simulated">Ảnh mô phỏng</string>
+    <string name="cccd_cd_shutter">Chụp ảnh</string>
+    <string name="cccd_cd_frame">Khung chụp CCCD (mô phỏng)</string>
+
+    <!-- eKYC: đăng ký khuôn mặt (giả lập) -->
+    <string name="face_enroll_title">Đăng ký khuôn mặt</string>
+    <string name="face_enroll_headline">Khách hàng nhìn thẳng camera</string>
+    <string name="face_enroll_body">Ảnh khuôn mặt được so khớp với ảnh trên CCCD và dùng để xác thực giao dịch lớn sau này.</string>
+    <string name="face_enroll_match_checking">Độ khớp CCCD: đang kiểm tra…</string>
+    <string name="face_enroll_match_done">Độ khớp CCCD: %1$d%%</string>
+    <string name="face_enroll_saving">Đang lưu hồ sơ khách hàng…</string>
+    <string name="officer_processing">Đang xử lý…</string>
+    <string name="officer_cancel">Hủy</string>
+    <string name="face_enroll_cd_camera">Khung camera khuôn mặt (mô phỏng)</string>
+
+    <!-- Chọn khách hàng -->
+    <string name="officer_pick_customer_title">Chọn khách hàng</string>
+    <string name="officer_pick_customer_empty">Chưa có khách hàng nào đã xác minh eKYC.</string>
+    <string name="officer_customer_placeholder">Chọn khách hàng</string>
+    <string name="officer_customer_placeholder_sub">Chạm để chọn khách đã xác minh eKYC</string>
+    <string name="officer_customer_card_sub">CIF %1$s · eKYC đã xác minh</string>
+    <string name="officer_customer_option">%1$s · CIF %2$s</string>
+    <string name="officer_error_no_customer">Vui lòng chọn khách hàng.</string>
+
+    <!-- Mở tài khoản -->
+    <string name="open_title">Mở tài khoản</string>
+    <string name="open_type_title">Chọn loại tài khoản</string>
+    <string name="open_type_checking">Tài khoản thanh toán</string>
+    <string name="open_type_checking_sub">Giao dịch hằng ngày, không kỳ hạn</string>
+    <string name="open_type_saving">Tài khoản tiết kiệm</string>
+    <string name="open_type_saving_sub">Gửi có kỳ hạn, hưởng lãi suất</string>
+    <string name="open_type_mortgage">Khoản vay thế chấp</string>
+    <string name="open_type_mortgage_sub">Giải ngân theo hồ sơ vay</string>
+    <string name="open_term_months">%1$d tháng</string>
+    <string name="open_amount_label_checking">Số tiền nạp ban đầu</string>
+    <string name="open_amount_label_saving">Số tiền gửi ban đầu</string>
+    <string name="open_amount_helper_checking">Không bắt buộc, có thể để trống</string>
+    <string name="open_amount_helper_saving">Lãi suất %1$s/năm · tối thiểu %2$s</string>
+    <string name="open_estimate">Lãi ước tính %1$s sau %2$d tháng (khoảng %3$s mỗi tháng), tính theo tiền gửi x lãi suất x số ngày / 365.</string>
+    <string name="open_submit">Mở tài khoản</string>
+    <string name="open_continue_loan">Tiếp tục: lập hồ sơ vay</string>
+    <string name="open_error_min_deposit">Số tiền gửi tối thiểu %1$s.</string>
+    <string name="open_error_no_rate">Chưa có lãi suất cho kỳ hạn này.</string>
+
+    <!-- Khoản vay -->
+    <string name="mortgage_title">Khoản vay thế chấp</string>
+    <string name="mortgage_method_label">Phương pháp tính lãi</string>
+    <string name="mortgage_method_reducing">Dư nợ giảm dần</string>
+    <string name="mortgage_method_annuity">Niên kim</string>
+    <string name="mortgage_frequency_label">Kỳ trả nợ</string>
+    <string name="mortgage_frequency_monthly">Hàng tháng</string>
+    <string name="mortgage_frequency_biweekly">2 tuần/lần</string>
+    <string name="mortgage_principal_label">Số tiền vay</string>
+    <string name="mortgage_principal_helper">Tối đa 70% giá trị tài sản bảo đảm</string>
+    <string name="mortgage_years_label">Kỳ hạn</string>
+    <string name="mortgage_years_suffix">năm</string>
+    <string name="mortgage_rate_label">Lãi suất</string>
+    <string name="mortgage_rate_suffix">%/năm</string>
+    <string name="mortgage_repay_label">Tài khoản trả nợ</string>
+    <string name="mortgage_repay_placeholder">Chọn tài khoản trả nợ</string>
+    <string name="mortgage_repay_option">%1$s · %2$s</string>
+    <string name="mortgage_repay_none">Khách chưa có tài khoản thanh toán. Hãy mở tài khoản thanh toán trước.</string>
+    <string name="mortgage_first_payment">Kỳ trả đầu tiên (ước tính)</string>
+    <string name="mortgage_total_interest">Tổng lãi dự kiến</string>
+    <string name="mortgage_first_payment_empty">Nhập số tiền, kỳ hạn và lãi suất để xem</string>
+    <string name="mortgage_view_schedule">Xem lịch trả nợ</string>
+    <string name="mortgage_submit">Giải ngân khoản vay</string>
+    <string name="mortgage_error_principal_empty">Vui lòng nhập số tiền vay.</string>
+    <string name="mortgage_error_principal_range">Số tiền vay từ %1$s đến %2$s.</string>
+    <string name="mortgage_error_years_empty">Vui lòng nhập số năm.</string>
+    <string name="mortgage_error_years_range">Kỳ hạn từ %1$d đến %2$d năm.</string>
+    <string name="mortgage_error_rate_empty">Vui lòng nhập lãi suất.</string>
+    <string name="mortgage_error_rate_range">Lãi suất lớn hơn 0 và tối đa %1$s/năm.</string>
+    <string name="mortgage_error_no_repay">Vui lòng chọn tài khoản trả nợ.</string>
+
+    <!-- Lịch trả nợ -->
+    <string name="schedule_title">Lịch trả nợ</string>
+    <string name="schedule_summary">%1$d kỳ · tổng lãi %2$s</string>
+    <string name="schedule_item_title">Kỳ %1$d · %2$s</string>
+    <string name="schedule_item_parts">Gốc %1$s · Lãi %2$s</string>
+    <string name="schedule_item_balance">Dư nợ %1$s</string>
+    <string name="schedule_empty">Chưa có lịch trả nợ. Hãy nhập đủ thông tin khoản vay.</string>
+
+    <!-- Thành công -->
+    <string name="officer_success_customer_title">Đã tạo khách hàng</string>
+    <string name="officer_success_customer_body">Hồ sơ eKYC đã xác minh. Đưa thông tin đăng nhập tạm cho khách hàng, khách sẽ phải đổi mật khẩu ở lần đăng nhập đầu.</string>
+    <string name="officer_success_account_title">Đã mở tài khoản</string>
+    <string name="officer_success_account_body">Tài khoản đã sẵn sàng, khách hàng thấy ngay trong ứng dụng.</string>
+    <string name="officer_success_loan_title">Đã lập khoản vay</string>
+    <string name="officer_success_loan_body">Lịch trả nợ đã được tạo cho khách hàng.</string>
+    <string name="officer_success_customer">Khách hàng</string>
+    <string name="officer_success_cif">Mã CIF</string>
+    <string name="officer_success_login">Tên đăng nhập</string>
+    <string name="officer_success_temp_password">Mật khẩu tạm</string>
+    <string name="officer_success_account_type">Loại tài khoản</string>
+    <string name="officer_success_account_number">Số tài khoản</string>
+    <string name="officer_success_amount">Số tiền ban đầu</string>
+    <string name="officer_success_term">Kỳ hạn</string>
+    <string name="officer_success_rate">Lãi suất</string>
+    <string name="officer_success_loan_number">Số tài khoản vay</string>
+    <string name="officer_success_loan_amount">Số tiền vay</string>
+    <string name="officer_success_loan_term">Kỳ hạn vay</string>
+    <string name="officer_success_loan_method">Phương pháp</string>
+    <string name="officer_success_loan_frequency">Kỳ trả</string>
+    <string name="officer_success_loan_first">Kỳ trả đầu tiên</string>
+    <string name="officer_success_loan_repay">Tài khoản trả nợ</string>
+    <string name="officer_success_open_account">Mở tài khoản cho khách</string>
+    <string name="officer_success_home">Về tổng quan</string>
+    <string name="officer_account_type_checking">Thanh toán</string>
+    <string name="officer_account_type_saving">Tiết kiệm</string>
+    <string name="officer_rate_value">%1$s/năm</string>
+    <string name="officer_first_payment_value">%1$s · %2$s</string>
+    <string name="officer_term_months">%1$d tháng</string>
+    <string name="officer_term_years">%1$d năm</string>
+
+    <!-- Lỗi nghiệp vụ -->
+    <string name="officer_error_forbidden">Bạn không có quyền thực hiện thao tác này.</string>
+    <string name="officer_error_customer_not_found">Không tìm thấy khách hàng.</string>
+    <string name="officer_error_not_eligible">Khách hàng chưa hoàn tất eKYC.</string>
+    <string name="officer_error_duplicate_phone">Số điện thoại này đã thuộc về một khách hàng khác.</string>
+    <string name="officer_error_duplicate_cccd">Số CCCD này đã thuộc về một khách hàng khác.</string>
+    <string name="officer_error_invalid_amount">Số tiền không hợp lệ.</string>
+    <string name="officer_error_rate_not_found">Chưa có lãi suất cho kỳ hạn này.</string>
+    <string name="officer_error_invalid_rate">Lãi suất không hợp lệ.</string>
+    <string name="officer_error_invalid_account_type">Loại tài khoản này được tạo ở màn khoản vay.</string>
+    <string name="officer_error_repay_invalid">Tài khoản trả nợ không hợp lệ.</string>
+    <string name="officer_error_number_unavailable">Không sinh được số tài khoản, vui lòng thử lại.</string>
+</resources>

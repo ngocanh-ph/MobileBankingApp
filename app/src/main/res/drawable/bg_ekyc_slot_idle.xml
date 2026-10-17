@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_overlay_decor" />
+    <corners android:radius="@dimen/mav_radius_lg" />
+    <stroke
+        android:width="@dimen/mav_stroke_default"
+        android:color="@color/mav_overlay_glass_border"
+        android:dashGap="@dimen/mav_stroke_dash_gap"
+        android:dashWidth="@dimen/mav_stroke_dash_width" />
+</shape>

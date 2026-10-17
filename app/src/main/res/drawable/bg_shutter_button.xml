@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/mav_overlay_glass_fill" />
+            <stroke
+                android:width="@dimen/mav_stroke_fab"
+                android:color="@color/mav_overlay_card_border" />
+        </shape>
+    </item>
+    <item
+        android:bottom="@dimen/mav_space_xs"
+        android:left="@dimen/mav_space_xs"
+        android:right="@dimen/mav_space_xs"
+        android:top="@dimen/mav_space_xs">
+        <shape android:shape="oval">
+            <solid android:color="@color/mav_bg_surface" />
+        </shape>
+    </item>
+</layer-list>
