@@ -1,6 +1,6 @@
 # MAV Bank: Backlog (việc đã hoãn)
 
-Cập nhật: 17/10/2026. Danh sách các việc cố ý để lại khi làm các khối Auth (Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP), Khối 3 (Home, Tài khoản, Thông báo, Cá nhân), Khối 4 (Chuyển tiền) và Khối 5 (Cán bộ) với dữ liệu mock.
+Cập nhật: 18/10/2026. Danh sách các việc cố ý để lại khi làm các khối Auth (Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP), Khối 3 (Home, Tài khoản, Thông báo, Cá nhân), Khối 4 (Chuyển tiền), Khối 5 (Cán bộ) và Khối 6 (Tiện ích) với dữ liệu mock.
 
 ## Auth
 
@@ -60,6 +60,21 @@ Khối 5 đã làm: Tổng quan, Tạo khách hàng (thông tin, CCCD, khuôn m�
 | 28 | Ưu đãi cố định N tháng rồi thả nổi | Chỉ có lãi suất cố định cả kỳ hạn | Tùy chọn ưu đãi trong `LoanTerms` và `LoanScheduler` (làm sau nếu còn thời gian theo Product Definition) | Product Definition mục 6 |
 | 29 | Mật khẩu tạm đang giữ thô trong bộ nhớ mock | `MockCustomerRepository` lưu mật khẩu tạm dạng chuỗi để `MockAuthRepository` so khớp; không ghi log, không lưu đĩa | Bỏ khi dùng Firebase Auth thật (Auth giữ băm); không bao giờ ghi mật khẩu tạm vào Firestore hay audit log | Security and Data Model, Phần A |
 
+## Tiện ích (Khối 6)
+
+Khối 6 đã làm: màn Tiện ích, hóa đơn điện nước, nạp điện thoại, vé máy bay, vé phim, khách sạn, mua sắm, xác nhận đơn hàng và nạp tiền qua VNPay giả lập, trên dữ liệu mock trong bộ nhớ. Thanh toán đi qua đúng `TransactionService.pay` (cùng hạn mức, `BiometricRule`, Smart OTP, idempotency theo `txnId` như chuyển tiền); nạp qua cổng tạo giao dịch DEPOSIT chỉ khi chữ ký HMAC SHA512 hợp lệ. Các việc còn hoãn:
+
+| # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
+|---|---|---|---|---|
+| 30 | Thay `MockPaymentGateway` bằng VNPay sandbox thật | Trang thanh toán là HTML giả trong `assets/mock_vnpay`; `MockVnPayServer` (phía "máy chủ VNPay") ký kết quả ngay trong app để mô phỏng; khóa `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` tự sinh trong `local.properties` | Đăng ký tài khoản sandbox VNPay lấy `tmnCode` và `hashSecret` thật; `VnPayGateway` cài `PaymentGateway`: tạo URL tới `sandbox.vnpayment.vn`, mở bằng WebView hoặc trình duyệt, nhận return URL và kiểm chữ ký bằng `verifyReturn`. Không có IPN vì không có server nên tiền chỉ cộng dựa vào return URL (rủi ro T13 mức trung bình); bỏ `MockVnPayServer`, `GatewayReturnSimulator` và trang giả | Architecture mục 2; Security and Data Model T13, T10 |
+| 31 | Lịch sử đơn hàng | `OrderRepository.findByOwner` đã có, chưa có màn; mã vé và mã đơn chỉ hiện ở màn Thành công | Màn "Đơn của tôi" xem lại vé, ghế, mã đơn, trạng thái; mở từ Trang chủ hoặc Cá nhân | Security and Data Model B5 |
+| 32 | Tồn kho thật trên Firestore | Tồn kho vé, phòng, sản phẩm giữ trong bộ nhớ (`MockCatalogProvider`), mất khi tắt app; ngày bay và suất chiếu tính từ hôm nay | `catalog/{itemId}` trên Firestore; trừ tồn kho trong cùng `runTransaction` với trừ tiền để không bán quá số lượng; Officer quản lý danh mục | Security and Data Model B6 |
+| 33 | Hủy và hoàn tiền đơn | `OrderStatus.REFUNDED` và `Transaction.Status.REVERSED` đã có nhưng chưa dùng; không có đường hủy đơn | Hủy đơn theo luật từng loại (vé máy bay, khách sạn, sản phẩm), giao dịch hoàn tiền qua pipeline có audit, trả lại tồn kho | Product Definition mục 5 (trạng thái giao dịch) |
+| 34 | Provider thật cho hóa đơn, nạp điện thoại, vé | `MockBillProvider` giữ trạng thái "đã thanh toán" trong bộ nhớ; mã khách hàng mẫu `PE0123456789` (điện) và `WA0123456789` (nước) chỉ trả được một lần mỗi lần mở app | Cài `UtilityProvider` gọi API thật hoặc sandbox, đổi lớp trong `ServiceLocator.payUtilityUseCase` | Architecture mục 2 (nguyên tắc 3) |
+| 35 | Mua nhiều mặt hàng, chọn ghế cụ thể | Mỗi đơn một mặt hàng; ghế phim tự xếp liên tiếp theo số ghế đã bán; ngày, số đêm, số khách của khách sạn cố định theo Figma ("Đà Nẵng · 1 đêm · 2 khách") | Giỏ hàng nhiều dòng, sơ đồ ghế, form chọn ngày và số khách | Figma Section 05 |
+| 36 | Mục Tiện ích ở thanh điều hướng dưới | Bottom nav chỉ có 4 tab và nút Chuyển tiền; Tiện ích mở từ lối tắt ở Trang chủ | Quyết định có thêm lối vào ở thanh dưới hay không (Figma chưa có) | UI Design (Bottom Nav) |
+| 37 | Thiết lập khóa cổng thanh toán cho thành viên mới | `local.properties` không được commit nên máy khác không có khóa: màn Nạp tiền báo "chưa được cấu hình" | Mỗi người thêm `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` (giá trị bất kỳ cho bản mock) vào `local.properties`; khi dùng sandbox thật dùng khóa VNPay cấp | CLAUDE.md (key không commit) |
+
 ## Ghi chú liên quan
 
 - Quên mật khẩu hiện chỉ báo "đã gửi OTP" rồi quay về Login; chưa có màn nhập OTP và đặt mật khẩu mới (Figma chưa có).
@@ -67,3 +82,4 @@ Khối 5 đã làm: Tổng quan, Tạo khách hàng (thông tin, CCCD, khuôn m�
 - Bàn phím màn OTP tự mở bằng `WindowInsetsController` sau 300ms; chưa kiểm chứng trên máy thật, cần test trên 3 cỡ máy.
 - Khối 5: các màn cán bộ chưa kiểm tra trên Pixel 4a và Pixel 8 Pro (máy ảo có sẵn là Medium Phone, Pixel 7, Pixel 10 Pro); cần test đủ 3 cỡ theo CLAUDE.md.
 - Khối 5: mã CIF của khách mẫu Võ Quốc Bảo là 0012347 (Figma ghi 0012345 trùng với Phạm Ngọc Anh).
+- Khối 6: các màn Tiện ích chưa kiểm tra trên Pixel 4a và Pixel 8 Pro (máy ảo có sẵn là Medium Phone, Pixel 7, Pixel 10 Pro); cần test đủ 3 cỡ theo CLAUDE.md.
