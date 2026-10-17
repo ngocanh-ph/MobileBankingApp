@@ -1,0 +1,192 @@
+package com.example.mobilebanking.domain.usecase;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.AuthMethod;
+import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.domain.payment.GatewayResult;
+import com.example.mobilebanking.domain.payment.PaymentGateway;
+import com.example.mobilebanking.domain.repository.TransferLedger;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Nạp tiền vào tài khoản thanh toán qua cổng (VNPay mock hoặc thật). {@link #start} kiểm tra yêu cầu, sinh txnId và
+ * trả URL của cổng. {@link #complete} nhận tham số cổng trả về: CHỈ khi chữ ký hợp lệ, mã phản hồi "00", txnId đã
+ * khởi tạo, đúng chủ tài khoản và số tiền khớp với lúc khởi tạo thì mới cộng tiền (Security and Data Model, T13), bằng
+ * giao dịch DEPOSIT không có tài khoản nguồn. Gửi lại cùng kết quả không cộng hai lần.
+ */
+public final class GatewayDepositUseCase {
+
+    public static final long MIN_AMOUNT = 10_000L;
+    public static final long MAX_AMOUNT = 50_000_000L;
+    public static final String DESCRIPTION = "Nạp tiền qua VNPay";
+
+    public enum Error {
+        INVALID_AMOUNT,
+        ACCOUNT_INVALID,
+        /** Chữ ký sai: kết quả có thể bị sửa hoặc giả mạo, không cộng tiền. */
+        SIGNATURE_INVALID,
+        /** Cổng báo thanh toán không thành công (khách hủy, ngân hàng từ chối). */
+        PAYMENT_DECLINED,
+        UNKNOWN_TRANSACTION,
+        /** Số tiền hoặc chủ tài khoản không khớp lúc khởi tạo. */
+        MISMATCH,
+        /** Cổng chưa được cấu hình (thiếu khóa trong local.properties). */
+        NOT_CONFIGURED
+    }
+
+    /** Khoản nạp đã khởi tạo, chờ khách thanh toán ở cổng. */
+    public static final class Pending {
+        private final String txnId;
+        private final String ownerUid;
+        private final String accountNumber;
+        private final long amount;
+        private final String paymentUrl;
+
+        Pending(@NonNull String txnId, @NonNull String ownerUid, @NonNull String accountNumber, long amount,
+                @NonNull String paymentUrl) {
+            this.txnId = txnId;
+            this.ownerUid = ownerUid;
+            this.accountNumber = accountNumber;
+            this.amount = amount;
+            this.paymentUrl = paymentUrl;
+        }
+
+        @NonNull
+        public String getTxnId() {
+            return txnId;
+        }
+
+        @NonNull
+        public String getAccountNumber() {
+            return accountNumber;
+        }
+
+        public long getAmount() {
+            return amount;
+        }
+
+        @NonNull
+        public String getPaymentUrl() {
+            return paymentUrl;
+        }
+    }
+
+    /** Kết quả khi cổng trả về: thành công kèm giao dịch DEPOSIT, hoặc lỗi. */
+    public static final class Outcome {
+        private final Transaction transaction;
+        private final Error error;
+
+        private Outcome(@Nullable Transaction transaction, @Nullable Error error) {
+            this.transaction = transaction;
+            this.error = error;
+        }
+
+        public boolean isSuccess() {
+            return error == null;
+        }
+
+        @Nullable
+        public Transaction getTransaction() {
+            return transaction;
+        }
+
+        @Nullable
+        public Error getError() {
+            return error;
+        }
+    }
+
+    /** Kết quả {@link #start}: khoản nạp chờ thanh toán hoặc lỗi. */
+    public static final class StartResult {
+        private final Pending pending;
+        private final Error error;
+
+        private StartResult(@Nullable Pending pending, @Nullable Error error) {
+            this.pending = pending;
+            this.error = error;
+        }
+
+        @Nullable
+        public Pending getPending() {
+            return pending;
+        }
+
+        @Nullable
+        public Error getError() {
+            return error;
+        }
+    }
+
+    private final PaymentGateway gateway;
+    private final TransactionService service;
+    private final TransferLedger ledger;
+    private final Map<String, Pending> pendings = new HashMap<>();
+
+    public GatewayDepositUseCase(@NonNull PaymentGateway gateway, @NonNull TransactionService service,
+                                 @NonNull TransferLedger ledger) {
+        this.gateway = gateway;
+        this.service = service;
+        this.ledger = ledger;
+    }
+
+    @NonNull
+    public StartResult start(@NonNull String ownerUid, @NonNull String accountNumber, long amount) {
+        if (amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
+            return new StartResult(null, Error.INVALID_AMOUNT);
+        }
+        Account account = ledger.findAccount(accountNumber);
+        if (account == null || !account.getOwnerUid().equals(ownerUid) || account.getType() != AccountType.CHECKING
+                || account.getStatus() != AccountStatus.ACTIVE) {
+            return new StartResult(null, Error.ACCOUNT_INVALID);
+        }
+        String txnId = UUID.randomUUID().toString();
+        String url;
+        try {
+            url = gateway.createPaymentUrl(amount, txnId);
+        } catch (IllegalStateException e) {
+            return new StartResult(null, Error.NOT_CONFIGURED);
+        }
+        Pending pending = new Pending(txnId, ownerUid, accountNumber, amount, url);
+        synchronized (pendings) {
+            pendings.put(txnId, pending);
+        }
+        return new StartResult(pending, null);
+    }
+
+    @NonNull
+    public Outcome complete(@NonNull String ownerUid, @NonNull Map<String, String> returnParams) {
+        GatewayResult result;
+        try {
+            result = gateway.verifyReturn(returnParams);
+        } catch (IllegalStateException e) {
+            return new Outcome(null, Error.NOT_CONFIGURED);
+        }
+        if (!result.isSignatureValid() || result.getTxnRef() == null) {
+            return new Outcome(null, Error.SIGNATURE_INVALID);
+        }
+        Pending pending;
+        synchronized (pendings) {
+            pending = pendings.get(result.getTxnRef());
+        }
+        if (pending == null) {
+            return new Outcome(null, Error.UNKNOWN_TRANSACTION);
+        }
+        if (!pending.ownerUid.equals(ownerUid) || pending.amount != result.getAmount()) {
+            return new Outcome(null, Error.MISMATCH);
+        }
+        if (!result.isSuccess()) {
+            return new Outcome(null, Error.PAYMENT_DECLINED);
+        }
+        Transaction deposit = service.deposit(pending.txnId, pending.accountNumber, pending.amount, DESCRIPTION,
+                AuthMethod.GATEWAY);
+        return new Outcome(deposit, null);
+    }
+}

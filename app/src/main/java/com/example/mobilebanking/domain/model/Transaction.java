@@ -34,6 +34,7 @@ public final class Transaction {
     private final Long fromBalanceAfter;
     private final Long toBalanceAfter;
     private final TransferFailure failure;
+    private final String orderId;
 
     private Transaction(@NonNull Builder b) {
         if (b.amount < 0) {
@@ -54,6 +55,7 @@ public final class Transaction {
         this.fromBalanceAfter = b.fromBalanceAfter;
         this.toBalanceAfter = b.toBalanceAfter;
         this.failure = b.failure;
+        this.orderId = b.orderId;
     }
 
     /** Dòng giao dịch đơn giản (dữ liệu có sẵn), không có thông tin xác thực/phí. */
@@ -144,6 +146,12 @@ public final class Transaction {
         return failure;
     }
 
+    /** Id đơn tiện ích (orders) nếu đây là thanh toán hóa đơn, nạp điện thoại hoặc mua vé/hàng; null với loại khác. */
+    @Nullable
+    public String getOrderId() {
+        return orderId;
+    }
+
     /** Bộ dựng cho dòng giao dịch đầy đủ thông tin. */
     public static final class Builder {
         private final String id;
@@ -161,6 +169,7 @@ public final class Transaction {
         private Long fromBalanceAfter;
         private Long toBalanceAfter;
         private TransferFailure failure;
+        private String orderId;
 
         public Builder(@NonNull String id, @NonNull String accountNumber, @NonNull Type type,
                        @NonNull Direction direction, @NonNull String description, long amount,
@@ -207,6 +216,11 @@ public final class Transaction {
 
         public Builder failure(@Nullable TransferFailure value) {
             failure = value;
+            return this;
+        }
+
+        public Builder orderId(@Nullable String value) {
+            orderId = value;
             return this;
         }
 

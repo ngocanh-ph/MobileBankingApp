@@ -5,5 +5,7 @@ public enum AuthMethod {
     OTP,
     OTP_FACE,
     /** Giao dịch do cán bộ thực hiện tại quầy (nạp tiền ban đầu, giải ngân), không qua OTP của khách. */
-    OFFICER
+    OFFICER,
+    /** Nạp tiền qua cổng thanh toán (VNPay): xác thực bởi cổng, chữ ký kết quả được kiểm tra. */
+    GATEWAY
 }

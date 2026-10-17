@@ -1,0 +1,274 @@
+package com.example.mobilebanking.data;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import com.example.mobilebanking.domain.model.CatalogItem;
+import com.example.mobilebanking.domain.model.Order;
+import com.example.mobilebanking.domain.model.OrderStatus;
+import com.example.mobilebanking.domain.model.Quote;
+import com.example.mobilebanking.domain.model.Receipt;
+import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.UtilityRequest;
+import com.example.mobilebanking.domain.provider.ProviderException;
+import com.example.mobilebanking.domain.rules.TicketCodeGenerator;
+
+import org.junit.Test;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+public class MockProvidersTest {
+
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-17T03:00:00Z"), ZoneOffset.UTC);
+
+    private static UtilityRequest bill(ServiceType type, String code) {
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.CUSTOMER_CODE, code);
+        return new UtilityRequest(type, params);
+    }
+
+    private static UtilityRequest topup(String carrier, String phone, String denomination) {
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.CARRIER, carrier);
+        params.put(UtilityRequest.PHONE, phone);
+        params.put(UtilityRequest.DENOMINATION, denomination);
+        return new UtilityRequest(ServiceType.PHONE_TOPUP, params);
+    }
+
+    private static UtilityRequest item(ServiceType type, String id, int qty) {
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.ITEM_ID, id);
+        params.put(UtilityRequest.QTY, Integer.toString(qty));
+        return new UtilityRequest(type, params);
+    }
+
+    private static Order orderOf(Quote quote, String id) {
+        return new Order(id, quote.getServiceType(), quote.getProviderId(), "cus-1", quote.getPayload(),
+                quote.getAmount(), "txn-" + id, OrderStatus.PENDING, null, CLOCK.instant());
+    }
+
+    private static ProviderException.Reason reasonOf(Runnable action) {
+        try {
+            action.run();
+        } catch (ProviderException e) {
+            return e.getReason();
+        }
+        fail("Phải bị nhà cung cấp từ chối");
+        return null;
+    }
+
+    // ---- Hóa đơn điện, nước ----
+
+    @Test
+    public void bill_lookupReturnsCustomerPeriodDueDateAndAmountMatchingFigma() {
+        Quote quote = new MockBillProvider().lookup(bill(ServiceType.ELECTRICITY, "PE0123456789"));
+        assertEquals(842_000L, quote.getAmount());
+        assertEquals("Điện lực TP.HCM (EVN)", quote.getTitle());
+        assertEquals("Phạm Ngọc Anh", quote.getPayload().get("customerName"));
+        assertEquals("09/2026", quote.getPayload().get("period"));
+        assertEquals("2026-10-20", quote.getPayload().get("dueDate"));
+        assertEquals("Tiền điện EVN", quote.getPayload().get(Quote.DESCRIPTION));
+    }
+
+    @Test
+    public void bill_codeIsNormalized() {
+        Quote quote = new MockBillProvider().lookup(bill(ServiceType.ELECTRICITY, " pe0123 456 789 "));
+        assertEquals(842_000L, quote.getAmount());
+    }
+
+    @Test
+    public void bill_unknownCodeIsNotFound() {
+        MockBillProvider provider = new MockBillProvider();
+        assertEquals(ProviderException.Reason.NOT_FOUND,
+                reasonOf(() -> provider.lookup(bill(ServiceType.ELECTRICITY, "PE9999999999"))));
+    }
+
+    @Test
+    public void bill_badFormatIsInvalid() {
+        MockBillProvider provider = new MockBillProvider();
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(bill(ServiceType.ELECTRICITY, "12"))));
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(bill(ServiceType.ELECTRICITY, ""))));
+    }
+
+    @Test
+    public void bill_waterCodeIsNotFoundAsElectricity() {
+        MockBillProvider provider = new MockBillProvider();
+        assertEquals(215_000L, provider.lookup(bill(ServiceType.WATER, "WA0123456789")).getAmount());
+        assertEquals(ProviderException.Reason.NOT_FOUND,
+                reasonOf(() -> provider.lookup(bill(ServiceType.ELECTRICITY, "WA0123456789"))));
+    }
+
+    @Test
+    public void bill_afterFulfillLookupReportsAlreadyPaid() {
+        MockBillProvider provider = new MockBillProvider();
+        Quote quote = provider.lookup(bill(ServiceType.ELECTRICITY, "PE0123456789"));
+        Receipt receipt = provider.fulfill(orderOf(quote, "o1"));
+        assertNull(receipt.getCode());
+        assertEquals(ProviderException.Reason.ALREADY_PAID,
+                reasonOf(() -> provider.lookup(bill(ServiceType.ELECTRICITY, "PE0123456789"))));
+        assertEquals(ProviderException.Reason.ALREADY_PAID, reasonOf(() -> provider.fulfill(orderOf(quote, "o2"))));
+    }
+
+    // ---- Nạp điện thoại ----
+
+    @Test
+    public void topup_quoteIsDenominationMinusDiscount() {
+        Quote quote = new MockTopupProvider().lookup(topup("VIETTEL", "0901 234 567", "100000"));
+        assertEquals(100_000L, quote.getAmount());
+        assertEquals("0901234567", quote.getPayload().get(UtilityRequest.PHONE));
+        assertEquals("Nạp tiền Viettel 0901234567", quote.getPayload().get(Quote.DESCRIPTION));
+        assertEquals("0", quote.getPayload().get("discount"));
+    }
+
+    @Test
+    public void topup_rejectsBadPhoneCarrierAndDenomination() {
+        MockTopupProvider provider = new MockTopupProvider();
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(topup("VIETTEL", "123", "100000"))));
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(topup("VIETTEL", "1901234567", "100000"))));
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(topup("UNKNOWN", "0901234567", "100000"))));
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(topup("VIETTEL", "0901234567", "15000"))));
+    }
+
+    @Test
+    public void topup_offersFigmaCarriersAndDenominations() {
+        MockTopupProvider provider = new MockTopupProvider();
+        assertEquals(3, provider.carriers().size());
+        assertEquals(6, provider.denominations().size());
+        assertEquals(Long.valueOf(10_000L), provider.denominations().get(0));
+        assertEquals(Long.valueOf(500_000L), provider.denominations().get(5));
+    }
+
+    // ---- Danh mục: vé máy bay, suất chiếu, khách sạn, sản phẩm ----
+
+    @Test
+    public void catalog_hasFigmaDataForEveryCategory() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        List<CatalogItem> flights = provider.getItems(ServiceType.FLIGHT);
+        assertEquals(6, flights.size()); // 3 chuyến x 2 ngày
+        assertEquals(1_250_000L, flights.get(0).getUnitPrice());
+        assertEquals("08:30", flights.get(0).detail(CatalogItem.DEPART));
+        assertEquals("2026-10-18", flights.get(0).detail(CatalogItem.DATE));
+        assertEquals(27, provider.getItems(ServiceType.MOVIE).size()); // 3 phim x 3 ngày x 3 suất
+        List<CatalogItem> hotels = provider.getItems(ServiceType.HOTEL);
+        assertEquals(3, hotels.size());
+        assertEquals(1_350_000L, hotels.get(0).getUnitPrice());
+        List<CatalogItem> products = provider.getItems(ServiceType.ECOMMERCE);
+        assertEquals(4, products.size());
+        assertEquals(890_000L, products.get(0).getUnitPrice());
+        assertTrue(provider.getItems(ServiceType.WATER).isEmpty());
+    }
+
+    @Test
+    public void catalog_lookupPricesByQuantityAndChecksStock() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        Quote quote = provider.lookup(item(ServiceType.ECOMMERCE, "PR-TAINGHE", 2));
+        assertEquals(1_780_000L, quote.getAmount());
+        assertEquals("Mua Tai nghe không dây", quote.getPayload().get(Quote.DESCRIPTION));
+        assertEquals(ProviderException.Reason.OUT_OF_STOCK,
+                reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-OCEANPEARL", 4))));
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(item(ServiceType.ECOMMERCE, "PR-TAINGHE", 10))));
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(item(ServiceType.ECOMMERCE, "PR-TAINGHE", 0))));
+        assertEquals(ProviderException.Reason.NOT_FOUND,
+                reasonOf(() -> provider.lookup(item(ServiceType.ECOMMERCE, "PR-NONE", 1))));
+        // Sai loại: mã sản phẩm không phải vé máy bay
+        assertEquals(ProviderException.Reason.NOT_FOUND,
+                reasonOf(() -> provider.lookup(item(ServiceType.FLIGHT, "PR-TAINGHE", 1))));
+    }
+
+    @Test
+    public void catalog_fulfillDecrementsStockAndIssuesTicketCode() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        Quote quote = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BALO", 3));
+        Receipt receipt = provider.fulfill(orderOf(quote, "o1"));
+        assertNotNull(receipt.getCode());
+        assertTrue(receipt.getCode().startsWith("OD-"));
+        assertEquals(7, provider.getItems(ServiceType.ECOMMERCE).get(3).getStock());
+    }
+
+    @Test
+    public void catalog_fulfillRejectsWhenStockRunOutBetweenQuoteAndFulfill() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        Quote first = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BALO", 9));
+        Quote second = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BALO", 2));
+        provider.fulfill(orderOf(first, "o1"));
+        assertEquals(ProviderException.Reason.OUT_OF_STOCK, reasonOf(() -> provider.fulfill(orderOf(second, "o2"))));
+        assertEquals(1, provider.getItems(ServiceType.ECOMMERCE).get(3).getStock());
+    }
+
+    @Test
+    public void catalog_movieSeatsFollowSoldCountSoNextTwoAreD5D6() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        String id = "MV-hanh-trinh-sao-1930-20261018";
+        Quote quote = provider.lookup(item(ServiceType.MOVIE, id, 2));
+        assertEquals(190_000L, quote.getAmount());
+        Receipt receipt = provider.fulfill(orderOf(quote, "o1"));
+        assertEquals("D5, D6", receipt.getDetails().get("seats"));
+        assertTrue(receipt.getCode().startsWith("MV-"));
+        // Hai vé kế tiếp tiếp tục từ D7
+        Receipt next = provider.fulfill(orderOf(provider.lookup(item(ServiceType.MOVIE, id, 2)), "o2"));
+        assertEquals("D7, D8", next.getDetails().get("seats"));
+    }
+
+    @Test
+    public void catalog_prefixesByCategory() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        assertTrue(provider.fulfill(orderOf(provider.lookup(
+                item(ServiceType.FLIGHT, "FL-MAVAIR-0830-20261018", 1)), "f")).getCode().startsWith("FL-"));
+        assertTrue(provider.fulfill(orderOf(provider.lookup(
+                item(ServiceType.HOTEL, "HT-SUNRISE", 1)), "h")).getCode().startsWith("HT-"));
+    }
+
+    @Test
+    public void catalog_ticketCodesNeverRepeat() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(5));
+        Set<String> codes = new HashSet<>();
+        for (int i = 0; i < 40; i++) {
+            Quote quote = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BINHGIUNHIET", 1));
+            assertTrue(codes.add(provider.fulfill(orderOf(quote, "o" + i)).getCode()));
+        }
+        assertEquals(codes, provider.issuedCodes());
+        assertFalse(provider.getItems(ServiceType.ECOMMERCE).get(2).getStock() > 0);
+    }
+
+    @Test
+    public void ticketCodeGenerator_retriesOnCollisionAndFailsWhenExhausted() {
+        String first = TicketCodeGenerator.generate("FL", new Random(1), c -> false);
+        String second = TicketCodeGenerator.generate("FL", new Random(1), c -> c.equals(first));
+        assertFalse(first.equals(second));
+        assertTrue(first.matches("FL-[A-Z2-9]{6}"));
+        try {
+            TicketCodeGenerator.generate("FL", new Random(1), c -> true);
+            fail("Phải báo hết lượt thử");
+        } catch (IllegalStateException expected) {
+            // đúng
+        }
+    }
+
+    @Test
+    public void catalog_flightDatesStartTomorrowRelativeToClock() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        LocalDate first = LocalDate.parse(provider.getItems(ServiceType.FLIGHT).get(0).detail(CatalogItem.DATE));
+        assertEquals(LocalDate.of(2026, 10, 18), first);
+    }
+}

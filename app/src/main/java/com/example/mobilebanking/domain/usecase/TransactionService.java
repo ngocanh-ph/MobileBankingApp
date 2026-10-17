@@ -14,6 +14,7 @@ import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.TransferFailure;
 import com.example.mobilebanking.domain.model.TransferRequest;
 import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.domain.provider.ProviderException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
@@ -23,6 +24,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.function.Supplier;
 
 /**
  * TransactionService duy nhất cho mọi dòng tiền chuyển đi (Architecture mục 4, bước 5): trong một khối nguyên tử
@@ -152,6 +154,88 @@ public final class TransactionService {
                             + description + ".", now, false, "account/" + accountNumber));
             return transaction;
         });
+    }
+
+    /**
+     * Thanh toán một khoản cho tiện ích (hóa đơn, nạp điện thoại, mua vé/hàng) qua đúng luồng chuẩn: trong một khối
+     * nguyên tử đọc lại tài khoản nguồn, kiểm tra số dư và hạn mức bằng {@link TransferLimitRule}, gọi
+     * {@code fulfill} của nhà cung cấp, rồi trừ tiền (tăng dailyUsed), ghi giao dịch kèm orderId và thông báo.
+     * {@code fulfill} chạy SAU khi kiểm tra hợp lệ và TRƯỚC khi trừ tiền; nó ném {@link ProviderException} (hết hàng...)
+     * thì không trừ tiền. Thất bại có tài khoản nguồn hợp lệ được ghi thành giao dịch FAILED. Gửi lại cùng txnId trả
+     * kết quả cũ, không trừ lần hai.
+     */
+    @NonNull
+    public <T> PaymentResult<T> pay(@NonNull PaymentCommand command, @NonNull Supplier<T> fulfill) {
+        return ledger.atomically(() -> {
+            Transaction existing = ledger.findTransaction(command.getTxnId() + "-out");
+            if (existing != null) {
+                return PaymentResult.<T>replay(existing);
+            }
+            Instant now = clock.instant();
+            LocalDate today = DateUtils.toLocalDate(now);
+            Account source = ledger.findAccount(command.getFromAccountNumber());
+            if (source == null || !source.getOwnerUid().equals(command.getSenderUid())) {
+                return failPayment(command, TransferFailure.ACCOUNT_NOT_FOUND, now, today, null);
+            }
+            ValidationResult validation = limitRule.validate(source, command.getAmount(), command.getFee(), false,
+                    today);
+            if (!validation.isValid()) {
+                return failPayment(command, TransferFailure.fromValidation(validation.getCode()), now, today, source);
+            }
+            T value;
+            try {
+                value = fulfill.get();
+            } catch (ProviderException e) {
+                return failPayment(command, e.toFailure(), now, today, source);
+            }
+
+            Account debited = source.afterDebit(command.getAmount(), command.getFee(), today);
+            ledger.saveAccount(debited);
+            String refCode = nextRefCode(today);
+            Transaction transaction = new Transaction.Builder(command.getTxnId() + "-out", source.getNumber(),
+                    command.getType(), Transaction.Direction.OUT, command.getDescription(), command.getAmount(),
+                    Transaction.Status.SUCCESS, now)
+                    .txnId(command.getTxnId()).fee(command.getFee()).refCode(refCode)
+                    .authMethod(command.getAuthMethod()).orderId(command.getOrderId())
+                    .fromBalanceAfter(debited.getBalance()).build();
+            ledger.addTransaction(transaction);
+            ledger.addNotification(source.getOwnerUid(), new Notification("ntf-" + command.getTxnId() + "-paid",
+                    Notification.Type.TRANSFER_SENT, "Thanh toán thành công",
+                    "Bạn đã thanh toán " + Money.format(command.getAmount()) + ": " + command.getDescription() + ".",
+                    now, false, "account/" + source.getNumber()));
+            return PaymentResult.success(transaction, value);
+        });
+    }
+
+    /** Ghi nhận thanh toán thất bại ở bước xác thực (chưa chạm đến tiền); gửi lại cùng txnId trả kết quả cũ. */
+    @NonNull
+    public <T> PaymentResult<T> recordPaymentFailure(@NonNull PaymentCommand command,
+                                                     @NonNull TransferFailure failure) {
+        return ledger.atomically(() -> {
+            Transaction existing = ledger.findTransaction(command.getTxnId() + "-out");
+            if (existing != null) {
+                return PaymentResult.<T>replay(existing);
+            }
+            Instant now = clock.instant();
+            Account source = ledger.findAccount(command.getFromAccountNumber());
+            if (source != null && !source.getOwnerUid().equals(command.getSenderUid())) {
+                source = null;
+            }
+            return failPayment(command, failure, now, DateUtils.toLocalDate(now), source);
+        });
+    }
+
+    private <T> PaymentResult<T> failPayment(PaymentCommand command, TransferFailure failure, Instant now,
+                                             LocalDate today, @Nullable Account source) {
+        Transaction recorded = null;
+        if (source != null) {
+            recorded = new Transaction.Builder(command.getTxnId() + "-out", source.getNumber(), command.getType(),
+                    Transaction.Direction.OUT, command.getDescription(), Math.max(command.getAmount(), 0),
+                    Transaction.Status.FAILED, now)
+                    .txnId(command.getTxnId()).refCode(nextRefCode(today)).failure(failure).build();
+            ledger.addTransaction(recorded);
+        }
+        return PaymentResult.failed(failure, recorded);
     }
 
     /**
