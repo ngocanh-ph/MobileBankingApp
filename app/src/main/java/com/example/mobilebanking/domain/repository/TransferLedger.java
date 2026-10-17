@@ -34,6 +34,10 @@ public interface TransferLedger {
 
     void addTransaction(@NonNull Transaction transaction);
 
+    /** Dòng giao dịch theo id dòng (ví dụ "<txnId>-in"), null nếu chưa có; chống ghi trùng khi nạp tiền. */
+    @Nullable
+    Transaction findTransaction(@NonNull String id);
+
     void addNotification(@NonNull String ownerUid, @NonNull Notification notification);
 
     /** Số thứ tự kế tiếp trong ngày (bắt đầu từ 1) để tạo mã tham chiếu duy nhất. */

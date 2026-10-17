@@ -6,5 +6,6 @@ public enum AuditAction {
     ENROLL_KYC,
     CREATE_ACCOUNT,
     CREATE_LOAN,
+    DEPOSIT,
     UPDATE_INTEREST_RATE
 }

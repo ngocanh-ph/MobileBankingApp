@@ -69,6 +69,7 @@ public final class ServiceLocator {
     private static DebugSettings debugSettings;
     private static MockBankStore bankStore;
     private static TransferUseCase transferUseCase;
+    private static TransactionService transactionService;
     private static OtpVerifier otpVerifier;
     private static FaceVerifier faceVerifier;
     private static MockCustomerRepository customerRepository;
@@ -138,7 +139,8 @@ public final class ServiceLocator {
     public static synchronized OpenAccountUseCase openAccountUseCase() {
         if (openAccountUseCase == null) {
             openAccountUseCase = new OpenAccountUseCase(accountRepository(), customerRepository(),
-                    interestRateRepository(), auditLogRepository(), Clock.systemUTC(), SECURE_RANDOM);
+                    interestRateRepository(), auditLogRepository(), transactionService(), Clock.systemUTC(),
+                    SECURE_RANDOM);
         }
         return openAccountUseCase;
     }
@@ -147,7 +149,7 @@ public final class ServiceLocator {
     public static synchronized CreateLoanUseCase createLoanUseCase() {
         if (createLoanUseCase == null) {
             createLoanUseCase = new CreateLoanUseCase(accountRepository(), customerRepository(),
-                    auditLogRepository(), Clock.systemUTC(), SECURE_RANDOM);
+                    auditLogRepository(), transactionService(), Clock.systemUTC(), SECURE_RANDOM);
         }
         return createLoanUseCase;
     }
@@ -239,13 +241,20 @@ public final class ServiceLocator {
         return bankStore;
     }
 
+    /** TransactionService duy nhất cho mọi dòng tiền: chuyển tiền, nạp ban đầu, giải ngân. */
+    @NonNull
+    public static synchronized TransactionService transactionService() {
+        if (transactionService == null) {
+            transactionService = new TransactionService(bankStore(), Clock.systemUTC(),
+                    new TransferLimitRule(Policy.simulatedDefault()));
+        }
+        return transactionService;
+    }
+
     @NonNull
     public static synchronized TransferUseCase transferUseCase() {
         if (transferUseCase == null) {
-            Clock clock = Clock.systemUTC();
-            TransactionService service = new TransactionService(bankStore(), clock,
-                    new TransferLimitRule(Policy.simulatedDefault()));
-            transferUseCase = new TransferUseCase(bankStore(), service, clock,
+            transferUseCase = new TransferUseCase(bankStore(), transactionService(), Clock.systemUTC(),
                     new MockTransferFaultInjector(debugSettings()));
         }
         return transferUseCase;

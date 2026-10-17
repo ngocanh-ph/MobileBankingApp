@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.data.InMemoryTransferLedger;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
@@ -26,7 +27,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -186,8 +186,8 @@ final class Fakes {
         }
     }
 
-    static final class FakeAccounts implements AccountRepository {
-        final Map<String, Account> accounts = new LinkedHashMap<>();
+    /** Kho tài khoản giả đồng thời là sổ cái (như MockBankStore), để use case nạp tiền thật sự cộng số dư. */
+    static final class FakeAccounts extends InMemoryTransferLedger implements AccountRepository {
         final Map<String, List<Installment>> installments = new HashMap<>();
 
         @NonNull
@@ -211,14 +211,14 @@ final class Fakes {
         @Nullable
         @Override
         public Account findAccountNow(@NonNull String accountNumber) {
-            return accounts.get(accountNumber);
+            return findAccount(accountNumber);
         }
 
         @NonNull
         @Override
         public List<Account> findAccountsByOwner(@NonNull String ownerUid) {
             List<Account> result = new ArrayList<>();
-            for (Account account : accounts.values()) {
+            for (Account account : getAccounts()) {
                 if (account.getOwnerUid().equals(ownerUid)) {
                     result.add(account);
                 }
@@ -228,11 +228,13 @@ final class Fakes {
 
         @Override
         public boolean createAccount(@NonNull Account account) {
-            if (accounts.containsKey(account.getNumber())) {
-                return false;
-            }
-            accounts.put(account.getNumber(), account);
-            return true;
+            return atomically(() -> {
+                if (findAccount(account.getNumber()) != null) {
+                    return false;
+                }
+                saveAccount(account);
+                return true;
+            });
         }
 
         @Override

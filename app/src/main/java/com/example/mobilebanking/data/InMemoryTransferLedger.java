@@ -78,6 +78,19 @@ public class InMemoryTransferLedger implements TransferLedger {
         }
     }
 
+    @Nullable
+    @Override
+    public Transaction findTransaction(@NonNull String id) {
+        synchronized (lock) {
+            for (Transaction transaction : transactions) {
+                if (transaction.getId().equals(id)) {
+                    return transaction;
+                }
+            }
+            return null;
+        }
+    }
+
     @Override
     public void addNotification(@NonNull String ownerUid, @NonNull Notification notification) {
         synchronized (lock) {

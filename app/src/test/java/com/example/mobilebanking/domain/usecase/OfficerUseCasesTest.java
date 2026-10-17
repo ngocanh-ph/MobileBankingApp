@@ -4,27 +4,36 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuditLog;
+import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.domain.model.Notification;
+import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.LoanTerms;
 import com.example.mobilebanking.domain.model.RepaymentFrequency;
 import com.example.mobilebanking.domain.model.RepaymentMethod;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.domain.rules.AuthValidator;
+import com.example.mobilebanking.domain.rules.TransferLimitRule;
 
 import org.junit.Before;
 import org.junit.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Random;
 
 public class OfficerUseCasesTest {
@@ -40,6 +49,7 @@ public class OfficerUseCasesTest {
     private OpenAccountUseCase openAccount;
     private CreateLoanUseCase createLoan;
     private UpdateInterestRateUseCase updateRate;
+    private TransactionService transactionService;
 
     @Before
     public void setUp() {
@@ -49,9 +59,31 @@ public class OfficerUseCasesTest {
         audit = new Fakes.FakeAudit();
         Random random = new Random(11);
         createCustomer = new CreateCustomerUseCase(customers, audit, Fakes.CLOCK, random);
-        openAccount = new OpenAccountUseCase(accounts, customers, rates, audit, Fakes.CLOCK, random);
-        createLoan = new CreateLoanUseCase(accounts, customers, audit, Fakes.CLOCK, random);
+        transactionService = new TransactionService(accounts, Fakes.CLOCK,
+                new TransferLimitRule(Policy.simulatedDefault()));
+        openAccount = new OpenAccountUseCase(accounts, customers, rates, audit, transactionService, Fakes.CLOCK,
+                random);
+        createLoan = new CreateLoanUseCase(accounts, customers, audit, transactionService, Fakes.CLOCK, random);
         updateRate = new UpdateInterestRateUseCase(rates, audit, Fakes.CLOCK);
+    }
+
+    private AuditLog auditOf(AuditAction action) {
+        for (AuditLog log : audit.logs) {
+            if (log.getAction() == action) {
+                return log;
+            }
+        }
+        throw new AssertionError("Không có audit log " + action);
+    }
+
+    private List<Transaction> historyOf(String accountNumber) {
+        List<Transaction> result = new ArrayList<>();
+        for (Transaction transaction : accounts.getTransactions()) {
+            if (transaction.getAccountNumber().equals(accountNumber)) {
+                result.add(transaction);
+            }
+        }
+        return result;
     }
 
     private Customer addEligibleCustomer() {
@@ -133,7 +165,7 @@ public class OfficerUseCasesTest {
                 .getError());
         assertEquals(OfficerError.FORBIDDEN, updateRate.execute(Fakes.CUSTOMER_USER, 6, 5.0).getError());
         assertTrue(audit.logs.isEmpty());
-        assertTrue(accounts.accounts.isEmpty());
+        assertTrue(accounts.getAccounts().isEmpty());
     }
 
     // ---- Mở tài khoản ----
@@ -151,7 +183,7 @@ public class OfficerUseCasesTest {
         assertEquals(customer.getUid(), account.getOwnerUid());
         assertNotNull(accounts.findAccountNow(account.getNumber()));
 
-        AuditLog log = audit.logs.get(0);
+        AuditLog log = auditOf(AuditAction.CREATE_ACCOUNT);
         assertEquals(AuditAction.CREATE_ACCOUNT, log.getAction());
         assertEquals(account.getNumber(), log.getTargetId());
         assertEquals("CHECKING", log.getAfter().get("type"));
@@ -167,7 +199,7 @@ public class OfficerUseCasesTest {
         assertEquals(Integer.valueOf(6), account.getTermMonths());
         assertEquals(LocalDate.of(2027, 4, 17), account.getMaturityDate());
         assertEquals(50_000_000L, account.getBalance());
-        assertEquals("5.2", audit.logs.get(0).getAfter().get("annualRatePercent"));
+        assertEquals("5.2", auditOf(AuditAction.CREATE_ACCOUNT).getAfter().get("annualRatePercent"));
     }
 
     @Test
@@ -188,7 +220,7 @@ public class OfficerUseCasesTest {
                 new OpenAccountUseCase.Request(customer.getUid(), AccountType.SAVING, 5_000_000L, 9)).getError());
         assertEquals(OfficerError.INVALID_AMOUNT, openAccount.execute(Fakes.OFFICER,
                 new OpenAccountUseCase.Request(customer.getUid(), AccountType.CHECKING, -1, 0)).getError());
-        assertTrue(accounts.accounts.isEmpty());
+        assertTrue(accounts.getAccounts().isEmpty());
         assertTrue(audit.logs.isEmpty());
     }
 
@@ -212,7 +244,7 @@ public class OfficerUseCasesTest {
             assertTrue(openAccount.execute(Fakes.OFFICER,
                     new OpenAccountUseCase.Request(customer.getUid(), AccountType.CHECKING, 0, 0)).isSuccess());
         }
-        assertEquals(300, accounts.accounts.size());
+        assertEquals(300, accounts.getAccounts().size());
     }
 
     // ---- Khoản vay ----
@@ -247,7 +279,7 @@ public class OfficerUseCasesTest {
         assertEquals(120, schedule.size());
         assertEquals(schedule, accounts.installments.get(loan.getNumber()));
 
-        AuditLog log = audit.logs.get(0);
+        AuditLog log = auditOf(AuditAction.CREATE_LOAN);
         assertEquals(AuditAction.CREATE_LOAN, log.getAction());
         assertEquals(loan.getNumber(), log.getTargetId());
         assertEquals("500000000", log.getAfter().get("principal"));
@@ -305,5 +337,154 @@ public class OfficerUseCasesTest {
         assertEquals(OfficerError.RATE_NOT_FOUND, updateRate.execute(Fakes.OFFICER, 9, 5.0).getError());
         assertEquals(5.2, rates.find(6).getAnnualRatePercent(), 0.0);
         assertTrue(audit.logs.isEmpty());
+    }
+
+    // ---- Nạp tiền ban đầu và giải ngân qua TransactionService ----
+
+    @Test
+    public void openChecking_recordsInitialDepositTransactionNotificationAndAudit() {
+        Customer customer = addEligibleCustomer();
+        Account account = openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(customer.getUid(), AccountType.CHECKING, 2_000_000L, 0)).getValue();
+        assertEquals(2_000_000L, accounts.findAccountNow(account.getNumber()).getBalance());
+
+        List<Transaction> history = historyOf(account.getNumber());
+        assertEquals(1, history.size());
+        Transaction deposit = history.get(0);
+        assertEquals(Transaction.Type.DEPOSIT, deposit.getType());
+        assertEquals(Transaction.Direction.IN, deposit.getDirection());
+        assertEquals(Transaction.Status.SUCCESS, deposit.getStatus());
+        assertEquals("Nạp tiền ban đầu tại quầy", deposit.getDescription());
+        assertEquals(2_000_000L, deposit.getAmount());
+        assertEquals(Long.valueOf(2_000_000L), deposit.getToBalanceAfter());
+        assertNull(deposit.getFromBalanceAfter());
+        assertEquals(AuthMethod.OFFICER, deposit.getAuthMethod());
+        assertNotNull(deposit.getRefCode());
+
+        List<Notification> notifications = accounts.getNotifications(customer.getUid());
+        assertEquals(1, notifications.size());
+        assertEquals("account/" + account.getNumber(), notifications.get(0).getDeepLink());
+        assertFalse(notifications.get(0).isRead());
+
+        AuditLog log = auditOf(AuditAction.DEPOSIT);
+        assertEquals(account.getNumber(), log.getTargetId());
+        assertEquals("0", log.getBefore().get("balance"));
+        assertEquals("2000000", log.getAfter().get("balance"));
+        assertEquals(deposit.getRefCode(), log.getAfter().get("refCode"));
+    }
+
+    @Test
+    public void openChecking_withZeroAmountWritesNoDeposit() {
+        Customer customer = addEligibleCustomer();
+        Account account = openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(customer.getUid(), AccountType.CHECKING, 0, 0)).getValue();
+        assertEquals(0L, accounts.findAccountNow(account.getNumber()).getBalance());
+        assertTrue(accounts.getTransactions().isEmpty());
+        assertTrue(accounts.getNotifications(customer.getUid()).isEmpty());
+    }
+
+    @Test
+    public void openSaving_principalComesFromDepositTransaction() {
+        Customer customer = addEligibleCustomer();
+        Account account = openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(customer.getUid(), AccountType.SAVING, 50_000_000L, 6)).getValue();
+        assertEquals(50_000_000L, account.getBalance());
+        Transaction deposit = historyOf(account.getNumber()).get(0);
+        assertEquals(Transaction.Type.DEPOSIT, deposit.getType());
+        assertEquals(Long.valueOf(50_000_000L), deposit.getToBalanceAfter());
+    }
+
+    @Test
+    public void createLoan_disbursesPrincipalIntoRepayAccountWithTransactionNotificationAndAudit() {
+        Customer customer = addEligibleCustomer();
+        String repay = addRepayAccount(customer); // nạp ban đầu 1.000.000
+        CreateLoanUseCase.Result result = createLoan.execute(Fakes.OFFICER, customer.getUid(), terms(), repay)
+                .getValue();
+        String loanNumber = result.getAccount().getNumber();
+
+        assertEquals(501_000_000L, accounts.findAccountNow(repay).getBalance());
+        // Dư nợ vay giữ nguyên bằng số tiền vay, không bị cộng thêm
+        assertEquals(500_000_000L, accounts.findAccountNow(loanNumber).getBalance());
+
+        Transaction disbursement = result.getDisbursement();
+        assertEquals(Transaction.Type.DEPOSIT, disbursement.getType());
+        assertEquals(Transaction.Direction.IN, disbursement.getDirection());
+        assertEquals(Transaction.Status.SUCCESS, disbursement.getStatus());
+        assertEquals("Giải ngân khoản vay " + loanNumber, disbursement.getDescription());
+        assertEquals(repay, disbursement.getAccountNumber());
+        assertEquals(500_000_000L, disbursement.getAmount());
+        assertEquals(Long.valueOf(501_000_000L), disbursement.getToBalanceAfter());
+        assertNull(disbursement.getFromBalanceAfter());
+        assertEquals(AuthMethod.OFFICER, disbursement.getAuthMethod());
+        assertTrue(historyOf(repay).contains(disbursement));
+
+        List<Notification> notifications = accounts.getNotifications(customer.getUid());
+        assertEquals(2, notifications.size()); // nạp ban đầu và giải ngân
+        assertEquals("account/" + repay, notifications.get(0).getDeepLink());
+
+        AuditLog log = auditOf(AuditAction.DEPOSIT);
+        assertEquals(repay, log.getTargetId());
+        assertEquals("1000000", log.getBefore().get("balance"));
+        assertEquals("501000000", log.getAfter().get("balance"));
+        assertEquals(disbursement.getRefCode(), log.getAfter().get("refCode"));
+    }
+
+    @Test
+    public void everyDepositGetsAUniqueRefCode() {
+        Customer customer = addEligibleCustomer();
+        Set<String> refCodes = new HashSet<>();
+        for (int i = 0; i < 20; i++) {
+            Account account = openAccount.execute(Fakes.OFFICER,
+                    new OpenAccountUseCase.Request(customer.getUid(), AccountType.CHECKING, 1_000L + i, 0)).getValue();
+            assertTrue(refCodes.add(historyOf(account.getNumber()).get(0).getRefCode()));
+        }
+    }
+
+    @Test
+    public void deposit_sameTxnIdTwiceCreditsOnlyOnce() {
+        Customer customer = addEligibleCustomer();
+        String number = addRepayAccount(customer); // số dư 1.000.000 sau nạp ban đầu
+        int transactionsBefore = accounts.getTransactions().size();
+        int notificationsBefore = accounts.getNotifications(customer.getUid()).size();
+
+        Transaction first = transactionService.deposit("txn-dup", number, 5_000_000L, "Giải ngân thử",
+                AuthMethod.OFFICER);
+        Transaction second = transactionService.deposit("txn-dup", number, 5_000_000L, "Giải ngân thử",
+                AuthMethod.OFFICER);
+
+        assertSame(first, second);
+        assertEquals(6_000_000L, accounts.findAccountNow(number).getBalance());
+        assertEquals(transactionsBefore + 1, accounts.getTransactions().size());
+        assertEquals(notificationsBefore + 1, accounts.getNotifications(customer.getUid()).size());
+    }
+
+    @Test
+    public void deposit_differentTxnIdsEachCredit() {
+        Customer customer = addEligibleCustomer();
+        String number = addRepayAccount(customer);
+        transactionService.deposit("txn-a", number, 1_000L, "a", AuthMethod.OFFICER);
+        transactionService.deposit("txn-b", number, 2_000L, "b", AuthMethod.OFFICER);
+        assertEquals(1_003_000L, accounts.findAccountNow(number).getBalance());
+    }
+
+    @Test
+    public void deposit_rejectsNonPositiveAmountAndUnusableAccountWithoutChangingAnything() {
+        Customer customer = addEligibleCustomer();
+        String number = addRepayAccount(customer);
+        int transactionsBefore = accounts.getTransactions().size();
+        try {
+            transactionService.deposit("txn-zero", number, 0, "x", AuthMethod.OFFICER);
+            org.junit.Assert.fail("Số tiền 0 phải bị từ chối");
+        } catch (IllegalArgumentException expected) {
+            // đúng
+        }
+        try {
+            transactionService.deposit("txn-missing", "9999999999", 1_000L, "x", AuthMethod.OFFICER);
+            org.junit.Assert.fail("Tài khoản không tồn tại phải bị từ chối");
+        } catch (IllegalStateException expected) {
+            // đúng
+        }
+        assertEquals(1_000_000L, accounts.findAccountNow(number).getBalance());
+        assertEquals(transactionsBefore, accounts.getTransactions().size());
     }
 }

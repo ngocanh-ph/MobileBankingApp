@@ -7,8 +7,10 @@ import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuditAction;
+import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
@@ -27,9 +29,13 @@ import java.util.Random;
 /**
  * Cán bộ mở tài khoản thanh toán hoặc tiết kiệm cho khách đã eKYC. Sinh số tài khoản 10 chữ số duy nhất, lãi suất
  * tiết kiệm lấy từ {@link InterestRateRepository} và chốt tại ngày gửi. Số tiền ban đầu là tiền mặt nộp ở quầy
- * (không trừ tài khoản nào). Ghi audit log CREATE_ACCOUNT. Khoản vay đi qua {@link CreateLoanUseCase}.
+ * qua {@link TransactionService#deposit}: tài khoản tạo với số dư 0 rồi được cộng tiền bằng giao dịch DEPOSIT
+ * "Nạp tiền ban đầu tại quầy" (có lịch sử và thông báo). Ghi audit log CREATE_ACCOUNT và DEPOSIT. Khoản vay đi
+ * qua {@link CreateLoanUseCase}.
  */
 public class OpenAccountUseCase {
+
+    public static final String INITIAL_DEPOSIT_DESCRIPTION = "Nạp tiền ban đầu tại quầy";
 
     private static final int NUMBER_RETRIES = 5;
 
@@ -69,16 +75,19 @@ public class OpenAccountUseCase {
     private final AccountRepository accounts;
     private final CustomerRepository customers;
     private final InterestRateRepository rates;
+    private final TransactionService transactions;
     private final AuditTrail audit;
     private final Clock clock;
     private final Random random;
 
     public OpenAccountUseCase(@NonNull AccountRepository accounts, @NonNull CustomerRepository customers,
                               @NonNull InterestRateRepository rates, @NonNull AuditLogRepository auditLogs,
-                              @NonNull Clock clock, @NonNull Random random) {
+                              @NonNull TransactionService transactions, @NonNull Clock clock,
+                              @NonNull Random random) {
         this.accounts = accounts;
         this.customers = customers;
         this.rates = rates;
+        this.transactions = transactions;
         this.audit = new AuditTrail(auditLogs, clock);
         this.clock = clock;
         this.random = random;
@@ -133,13 +142,20 @@ public class OpenAccountUseCase {
                                           @Nullable InterestRate rate) {
         for (int attempt = 0; attempt < NUMBER_RETRIES; attempt++) {
             String number = AccountNumberGenerator.generate(random, n -> accounts.findAccountNow(n) != null);
+            // Tạo với số dư 0; tiền nạp ban đầu vào bằng giao dịch DEPOSIT để có lịch sử và dấu vết
             Account account = rate == null
-                    ? Account.checking(number, customer.getUid(), name, request.getInitialAmount())
-                    : Account.saving(number, customer.getUid(), name, request.getInitialAmount(),
+                    ? Account.checking(number, customer.getUid(), name, 0)
+                    : Account.saving(number, customer.getUid(), name, 0,
                             rate.getAnnualRatePercent(), request.getTermMonths(),
                             SavingInterestRule.maturityDate(today, request.getTermMonths()));
             if (accounts.createAccount(account)) {
                 audit.recordCreate(actor.getId(), AuditAction.CREATE_ACCOUNT, number, after);
+                if (request.getInitialAmount() > 0) {
+                    Transaction deposit = transactions.deposit("init-" + number, number,
+                            request.getInitialAmount(), INITIAL_DEPOSIT_DESCRIPTION, AuthMethod.OFFICER);
+                    audit.recordDeposit(actor.getId(), deposit);
+                    account = accounts.findAccountNow(number);
+                }
                 return OfficerResult.ok(account);
             }
         }

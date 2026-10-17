@@ -8,9 +8,11 @@ import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuditAction;
+import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.LoanTerms;
+import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
@@ -28,20 +30,32 @@ import java.util.Random;
 /**
  * Cán bộ lập khoản vay thế chấp cho khách đã eKYC: sinh lịch trả nợ theo phương pháp đã chọn (Strategy), tạo
  * tài khoản MORTGAGE với dư nợ bằng số tiền vay và lưu danh sách {@link Installment} một lần. Ngày bắt đầu là hôm
- * nay. Hiện chỉ mô phỏng, không chuyển tiền giải ngân vào tài khoản nào. Ghi audit log CREATE_LOAN.
+ * nay. Giải ngân: cộng số tiền vay vào tài khoản trả nợ bằng giao dịch DEPOSIT "Giải ngân khoản vay <số tài khoản
+ * vay>" (có lịch sử, thông báo cho khách). Ghi audit log CREATE_LOAN và DEPOSIT.
  */
 public class CreateLoanUseCase {
 
     private static final int NUMBER_RETRIES = 5;
 
-    /** Khoản vay vừa lập: tài khoản và lịch trả nợ. */
+    public static final String DISBURSEMENT_DESCRIPTION_PREFIX = "Giải ngân khoản vay ";
+
+    /** Khoản vay vừa lập: tài khoản, lịch trả nợ và giao dịch giải ngân. */
     public static final class Result {
         private final Account account;
         private final List<Installment> installments;
+        private final Transaction disbursement;
 
-        Result(@NonNull Account account, @NonNull List<Installment> installments) {
+        Result(@NonNull Account account, @NonNull List<Installment> installments,
+               @NonNull Transaction disbursement) {
             this.account = account;
             this.installments = installments;
+            this.disbursement = disbursement;
+        }
+
+        /** Giao dịch DEPOSIT cộng tiền giải ngân vào tài khoản trả nợ. */
+        @NonNull
+        public Transaction getDisbursement() {
+            return disbursement;
         }
 
         @NonNull
@@ -57,14 +71,17 @@ public class CreateLoanUseCase {
 
     private final AccountRepository accounts;
     private final CustomerRepository customers;
+    private final TransactionService transactions;
     private final AuditTrail audit;
     private final Clock clock;
     private final Random random;
 
     public CreateLoanUseCase(@NonNull AccountRepository accounts, @NonNull CustomerRepository customers,
-                             @NonNull AuditLogRepository auditLogs, @NonNull Clock clock, @NonNull Random random) {
+                             @NonNull AuditLogRepository auditLogs, @NonNull TransactionService transactions,
+                             @NonNull Clock clock, @NonNull Random random) {
         this.accounts = accounts;
         this.customers = customers;
+        this.transactions = transactions;
         this.audit = new AuditTrail(auditLogs, clock);
         this.clock = clock;
         this.random = random;
@@ -114,7 +131,10 @@ public class CreateLoanUseCase {
                 after.put("frequency", actual.getFrequency().name());
                 after.put("repayAccount", repayAccountNumber);
                 audit.recordCreate(actor.getId(), AuditAction.CREATE_LOAN, number, after);
-                return OfficerResult.ok(new Result(loan, schedule));
+                Transaction disbursement = transactions.deposit("disb-" + number, repayAccountNumber,
+                        actual.getPrincipal(), DISBURSEMENT_DESCRIPTION_PREFIX + number, AuthMethod.OFFICER);
+                audit.recordDeposit(actor.getId(), disbursement);
+                return OfficerResult.ok(new Result(loan, schedule, disbursement));
             }
         }
         return OfficerResult.fail(OfficerError.ACCOUNT_NUMBER_UNAVAILABLE);

@@ -114,6 +114,47 @@ public final class TransactionService {
     }
 
     /**
+     * Nạp tiền vào một tài khoản từ quầy (nạp ban đầu, giải ngân khoản vay): không có tài khoản nguồn. Trong một khối
+     * nguyên tử cộng tiền vào tài khoản đích, ghi giao dịch DEPOSIT (SUCCESS, mã tham chiếu duy nhất, số dư sau) và
+     * thông báo cho chủ tài khoản. Gửi lại cùng {@code txnId} trả đúng giao dịch cũ, không cộng lần hai.
+     *
+     * @throws IllegalArgumentException nếu số tiền không dương
+     * @throws IllegalStateException    nếu tài khoản đích không tồn tại hoặc không hoạt động
+     */
+    @NonNull
+    public Transaction deposit(@NonNull String txnId, @NonNull String accountNumber, long amount,
+                               @NonNull String description, @NonNull AuthMethod authMethod) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Số tiền nạp phải lớn hơn 0");
+        }
+        return ledger.atomically(() -> {
+            Transaction existing = ledger.findTransaction(txnId + "-in");
+            if (existing != null) {
+                return existing;
+            }
+            Account target = ledger.findAccount(accountNumber);
+            if (target == null || target.getStatus() != AccountStatus.ACTIVE) {
+                throw new IllegalStateException("Tài khoản nhận tiền không hợp lệ: " + accountNumber);
+            }
+            Instant now = clock.instant();
+            Account credited = target.afterCredit(amount);
+            ledger.saveAccount(credited);
+            String refCode = nextRefCode(DateUtils.toLocalDate(now));
+            Transaction transaction = new Transaction.Builder(txnId + "-in", accountNumber,
+                    Transaction.Type.DEPOSIT, Transaction.Direction.IN, description, amount,
+                    Transaction.Status.SUCCESS, now)
+                    .txnId(txnId).refCode(refCode).authMethod(authMethod)
+                    .toBalanceAfter(credited.getBalance()).build();
+            ledger.addTransaction(transaction);
+            ledger.addNotification(credited.getOwnerUid(), new Notification("ntf-" + txnId + "-deposit",
+                    Notification.Type.TRANSFER_RECEIVED, "Nhận tiền thành công",
+                    "Tài khoản " + mask(accountNumber) + " " + Money.formatSigned(amount, true) + ": "
+                            + description + ".", now, false, "account/" + accountNumber));
+            return transaction;
+        });
+    }
+
+    /**
      * Ghi nhận một giao dịch thất bại (kèm mã tham chiếu) mà không động đến tiền. Dùng cho lỗi nghiệp vụ, thiếu xác
      * thực, sai OTP quá số lần và lỗi hệ thống. Gửi lại cùng txnId trả kết quả cũ.
      */
