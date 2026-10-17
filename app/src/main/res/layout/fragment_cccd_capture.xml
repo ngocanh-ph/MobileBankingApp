@@ -41,7 +41,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="@dimen/mav_space_md"
-                    app:layout_constraintDimensionRatio="@dimen/mav_ratio_id_card"
+                    app:layout_constraintDimensionRatio="1.586:1"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">

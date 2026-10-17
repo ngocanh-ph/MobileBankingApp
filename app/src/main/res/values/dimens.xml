@@ -146,5 +146,4 @@
     <dimen name="mav_radius_frame">20dp</dimen>
     <dimen name="mav_stroke_dash_width">6dp</dimen>
     <dimen name="mav_stroke_dash_gap">4dp</dimen>
-    <item name="mav_ratio_id_card" type="dimen" format="float">1.586</item>
 </resources>

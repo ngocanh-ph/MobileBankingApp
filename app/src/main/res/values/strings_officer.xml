@@ -117,7 +117,7 @@
     <string name="mortgage_frequency_monthly">Hàng tháng</string>
     <string name="mortgage_frequency_biweekly">2 tuần/lần</string>
     <string name="mortgage_principal_label">Số tiền vay</string>
-    <string name="mortgage_principal_helper">Tối đa 70% giá trị tài sản bảo đảm</string>
+    <string name="mortgage_principal_helper">Tối đa 70%% giá trị tài sản bảo đảm</string>
     <string name="mortgage_years_label">Kỳ hạn</string>
     <string name="mortgage_years_suffix">năm</string>
     <string name="mortgage_rate_label">Lãi suất</string>

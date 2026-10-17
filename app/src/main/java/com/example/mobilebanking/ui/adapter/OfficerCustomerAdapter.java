@@ -27,8 +27,8 @@ public class OfficerCustomerAdapter extends ListAdapter<RecentCustomer, OfficerC
         @Override
         public boolean areContentsTheSame(@NonNull RecentCustomer oldItem, @NonNull RecentCustomer newItem) {
             return oldItem.hasAccount == newItem.hasAccount
-                    && oldItem.customer.getStatus() == newItem.customer.getStatus()
-                    && oldItem.customer.getKycStatus() == newItem.customer.getKycStatus();
+                    && oldItem.customer.getStatus().equals(newItem.customer.getStatus())
+                    && oldItem.customer.getKycStatus().equals(newItem.customer.getKycStatus());
         }
     };
 
