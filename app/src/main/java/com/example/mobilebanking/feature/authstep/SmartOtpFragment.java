@@ -1,4 +1,4 @@
-package com.example.mobilebanking.feature.transfer;
+package com.example.mobilebanking.feature.authstep;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -12,26 +12,23 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSmartOtpBinding;
-import com.example.mobilebanking.domain.model.Recipient;
-import com.example.mobilebanking.domain.model.TransferResult;
 import com.example.mobilebanking.data.MockOtpVerifier;
 import com.example.mobilebanking.ui.components.PinKeypadView;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Nhập PIN Smart OTP 6 số để xác nhận chuyển tiền. Đúng thì gửi giao dịch (hiện loading, khóa Back);
- * sai quá {@link TransferViewModel#MAX_OTP_ATTEMPTS} lần thì sang màn Thất bại.
+ * Nhập PIN Smart OTP 6 số để xác nhận một giao dịch (chuyển tiền hoặc thanh toán tiện ích, qua {@link AuthStepHost}).
+ * Đúng thì gửi giao dịch (hiện loading, khóa Back); sai quá số lần cho phép thì sang màn Thất bại.
  */
-public class SmartOtpFragment extends TransferFragment {
+public class SmartOtpFragment extends AuthStepFragment {
 
     private static final int PIN_LENGTH = 6;
 
     private FragmentSmartOtpBinding binding;
-    private TransferViewModel viewModel;
+    private AuthStepHost viewModel;
     private final StringBuilder pin = new StringBuilder();
     private boolean processing;
 
@@ -47,14 +44,13 @@ public class SmartOtpFragment extends TransferFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        viewModel = transferViewModel();
-        Recipient recipient = viewModel.getSelectedRecipient();
-        if (recipient == null || viewModel.getAmount() <= 0) {
-            view.post(() -> NavHostFragment.findNavController(this).popBackStack(R.id.recipientFragment, false));
+        viewModel = authHost();
+        if (!viewModel.isReadyForAuthentication()) {
+            int fallback = viewModel.fallbackDestination();
+            view.post(() -> NavHostFragment.findNavController(this).popBackStack(fallback, false));
             return;
         }
-        binding.tvOtpBody.setText(getString(R.string.transfer_otp_body,
-                Money.format(viewModel.getAmount()), recipient.getName()));
+        binding.tvOtpBody.setText(viewModel.otpPrompt(requireContext()));
 
         // Đang xử lý thì chặn Back để tránh bỏ dở giữa chừng
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
@@ -94,10 +90,10 @@ public class SmartOtpFragment extends TransferFragment {
             processing = Boolean.TRUE.equals(value);
             binding.processingOverlay.setVisibility(processing ? View.VISIBLE : View.GONE);
         });
-        viewModel.getResultEvents().observe(getViewLifecycleOwner(), event -> {
-            TransferResult result = event.getContentIfNotHandled();
-            if (result != null) {
-                NavHostFragment.findNavController(this).navigate(result.isSuccess()
+        viewModel.getAuthResultEvents().observe(getViewLifecycleOwner(), event -> {
+            Boolean success = event.getContentIfNotHandled();
+            if (success != null) {
+                NavHostFragment.findNavController(this).navigate(success
                         ? R.id.action_smart_otp_to_success : R.id.action_smart_otp_to_fail);
             }
         });
@@ -112,9 +108,9 @@ public class SmartOtpFragment extends TransferFragment {
     private void submit() {
         String code = pin.toString();
         pin.setLength(0);
-        TransferViewModel.OtpOutcome outcome = viewModel.onOtpEntered(code);
+        AuthStepHost.OtpOutcome outcome = viewModel.onOtpEntered(code);
         binding.pinDots.setFilledCount(0);
-        if (outcome == TransferViewModel.OtpOutcome.WRONG) {
+        if (outcome == AuthStepHost.OtpOutcome.WRONG) {
             binding.tvOtpError.setText(getString(R.string.transfer_otp_wrong, viewModel.remainingOtpAttempts()));
             binding.tvOtpError.setVisibility(View.VISIBLE);
         }

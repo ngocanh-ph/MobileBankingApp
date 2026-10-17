@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.core.DateUtils;
@@ -39,6 +40,8 @@ import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.LivenessChallenge;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
+import com.example.mobilebanking.feature.authstep.AuthStepHost;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -57,7 +60,7 @@ import java.util.Set;
  * chọn ngân hàng, nhập số tiền, xác nhận. Quy tắc nghiệp vụ nằm ở domain (TransferLimitRule, BiometricRule,
  * FeeCalculator); lớp này chỉ ghép dữ liệu và trạng thái màn hình.
  */
-public class TransferViewModel extends ViewModel {
+public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     public enum RecipientTab { CONTACTS, RECENT }
 
@@ -75,25 +78,6 @@ public class TransferViewModel extends ViewModel {
             this.recipient = recipient;
         }
     }
-
-    /** Phương thức xác thực phải dùng cho giao dịch: chỉ Smart OTP hay cả sinh trắc học. */
-    public static final class AuthRequirement {
-        public final boolean biometric;
-        @NonNull
-        public final Set<BiometricRule.Reason> reasons;
-        public final long perTxnThreshold;
-        public final long dailyThreshold;
-
-        AuthRequirement(@NonNull Set<BiometricRule.Reason> reasons, long perTxnThreshold, long dailyThreshold) {
-            this.biometric = !reasons.isEmpty();
-            this.reasons = reasons;
-            this.perTxnThreshold = perTxnThreshold;
-            this.dailyThreshold = dailyThreshold;
-        }
-    }
-
-    /** Kết quả nhập mã Smart OTP. */
-    public enum OtpOutcome { ACCEPTED, WRONG, TOO_MANY }
 
     private static final int RECENT_LIMIT = 4;
     public static final int NOTE_MAX_LENGTH = 120;
@@ -136,6 +120,8 @@ public class TransferViewModel extends ViewModel {
 
     private final MutableLiveData<Boolean> processing = new MutableLiveData<>(false);
     private final MutableLiveData<Event<TransferResult>> resultEvents = new MutableLiveData<>();
+    private final LiveData<Event<Boolean>> authResultEvents =
+            Transformations.map(resultEvents, event -> new Event<>(event.peekContent().isSuccess()));
     private final MutableLiveData<TransferResult> lastResult = new MutableLiveData<>();
     private String txnId = UUID.randomUUID().toString();
     private boolean otpVerified;
@@ -581,11 +567,13 @@ public class TransferViewModel extends ViewModel {
     }
 
     /** Gọi khi người dùng đã hoàn thành các thử thách liveness; trả true nếu xác thực khuôn mặt đạt. */
+    @Override
     public boolean completeFaceVerification() {
         faceVerified = user != null && faceVerifier.verify(user.getId());
         return faceVerified;
     }
 
+    @Override
     public int remainingOtpAttempts() {
         return Math.max(0, MAX_OTP_ATTEMPTS - otpFailures);
     }
@@ -595,6 +583,7 @@ public class TransferViewModel extends ViewModel {
      * sai thì đếm, quá {@link #MAX_OTP_ATTEMPTS} lần thì ghi nhận giao dịch thất bại.
      */
     @NonNull
+    @Override
     public OtpOutcome onOtpEntered(@NonNull String code) {
         if (user == null || Boolean.TRUE.equals(processing.getValue())) {
             return OtpOutcome.WRONG;
@@ -613,8 +602,36 @@ public class TransferViewModel extends ViewModel {
     }
 
     /** true khi đang gửi giao dịch (khóa nút Back và bàn phím). */
+    @NonNull
+    @Override
     public LiveData<Boolean> getProcessing() {
         return processing;
+    }
+
+    // ---- AuthStepHost: màn khuôn mặt và Smart OTP dùng chung ----
+
+    @Override
+    public boolean isReadyForAuthentication() {
+        return recipient.getValue() != null && amount > 0;
+    }
+
+    @Override
+    public int fallbackDestination() {
+        return com.example.mobilebanking.R.id.recipientFragment;
+    }
+
+    @NonNull
+    @Override
+    public CharSequence otpPrompt(@NonNull android.content.Context context) {
+        Recipient to = recipient.getValue();
+        return context.getString(com.example.mobilebanking.R.string.transfer_otp_body,
+                com.example.mobilebanking.core.Money.format(amount), to == null ? "" : to.getName());
+    }
+
+    @NonNull
+    @Override
+    public LiveData<Event<Boolean>> getAuthResultEvents() {
+        return authResultEvents;
     }
 
     /** Kết quả cuối (thành công hoặc thất bại), phát một lần để điều hướng. */

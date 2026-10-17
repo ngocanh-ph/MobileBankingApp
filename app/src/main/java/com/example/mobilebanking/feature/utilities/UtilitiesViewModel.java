@@ -1,0 +1,509 @@
+package com.example.mobilebanking.feature.utilities;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
+import androidx.lifecycle.Transformations;
+import androidx.lifecycle.ViewModel;
+
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.core.Event;
+import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.CatalogItem;
+import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.Quote;
+import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.TransferFailure;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.UtilityRequest;
+import com.example.mobilebanking.domain.payment.GatewayReturnSimulator;
+import com.example.mobilebanking.domain.provider.ProviderException;
+import com.example.mobilebanking.domain.provider.TopupOptions;
+import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.AuthRepository;
+import com.example.mobilebanking.domain.repository.CatalogRepository;
+import com.example.mobilebanking.domain.repository.PolicyRepository;
+import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
+import com.example.mobilebanking.domain.rules.BiometricRule;
+import com.example.mobilebanking.domain.security.FaceVerifier;
+import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
+import com.example.mobilebanking.domain.usecase.PayUtilityUseCase;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
+import com.example.mobilebanking.feature.authstep.AuthStepHost;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Supplier;
+
+/**
+ * ViewModel dùng chung cho cả luồng Tiện ích (gắn với utilities_graph): tra hóa đơn, chọn nhà mạng và mệnh giá, chọn
+ * vé hoặc hàng, xác nhận, xác thực (cài {@link AuthStepHost} nên dùng chung màn khuôn mặt và Smart OTP với chuyển
+ * tiền) và nạp tiền qua cổng. Mọi dòng tiền đi qua {@link PayUtilityUseCase} và {@link GatewayDepositUseCase}; lớp này
+ * chỉ ghép dữ liệu và trạng thái màn hình.
+ */
+public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
+
+    public static final int MAX_OTP_ATTEMPTS = 3;
+    /** Độ trễ giả lập mạng để thấy trạng thái loading. */
+    private static final long PROCESSING_DELAY_MS = 700;
+    private static final long LOOKUP_DELAY_MS = 500;
+
+    /** Trạng thái tra cứu hóa đơn. */
+    public static final class BillLookup {
+        public enum Status { IDLE, LOADING, FOUND, ERROR }
+
+        @NonNull
+        public final Status status;
+        @Nullable
+        public final Quote quote;
+        @Nullable
+        public final ProviderException.Reason reason;
+
+        BillLookup(@NonNull Status status, @Nullable Quote quote, @Nullable ProviderException.Reason reason) {
+            this.status = status;
+            this.quote = quote;
+            this.reason = reason;
+        }
+    }
+
+    /** Thứ đang mua: yêu cầu gửi nhà cung cấp và báo giá (số tiền do nhà cung cấp tính). */
+    public static final class Purchase {
+        @NonNull
+        public final UtilityRequest request;
+        @NonNull
+        public final Quote quote;
+
+        Purchase(@NonNull UtilityRequest request, @NonNull Quote quote) {
+            this.request = request;
+            this.quote = quote;
+        }
+    }
+
+    /** Trạng thái nạp tiền qua cổng. */
+    public static final class TopUpState {
+        public enum Status { IDLE, PROCESSING, SUCCESS, FAILED }
+
+        @NonNull
+        public final Status status;
+        @Nullable
+        public final GatewayDepositUseCase.Error error;
+        public final long amount;
+        @Nullable
+        public final String refCode;
+        @Nullable
+        public final Long balanceAfter;
+
+        TopUpState(@NonNull Status status, @Nullable GatewayDepositUseCase.Error error, long amount,
+                   @Nullable String refCode, @Nullable Long balanceAfter) {
+            this.status = status;
+            this.error = error;
+            this.amount = amount;
+            this.refCode = refCode;
+            this.balanceAfter = balanceAfter;
+        }
+    }
+
+    private final AuthRepository auth;
+    private final TransferDeviceRepository devices;
+    private final PayUtilityUseCase payUseCase;
+    private final GatewayDepositUseCase depositUseCase;
+    private final CatalogRepository catalog;
+    private final TopupOptions topupOptions;
+    private final OtpVerifier otpVerifier;
+    private final FaceVerifier faceVerifier;
+    private final GatewayReturnSimulator returnSimulator;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final User user;
+
+    private final MutableLiveData<Policy> policy = new MutableLiveData<>();
+    private final MutableLiveData<List<Account>> checkingAccounts = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<Account> source = new MutableLiveData<>();
+    private final MutableLiveData<Event<String>> loadErrors = new MutableLiveData<>();
+
+    private final MutableLiveData<BillLookup> billLookup =
+            new MutableLiveData<>(new BillLookup(BillLookup.Status.IDLE, null, null));
+    private final MutableLiveData<Purchase> purchase = new MutableLiveData<>();
+
+    private final MutableLiveData<Boolean> processing = new MutableLiveData<>(false);
+    private final MutableLiveData<Event<PayUtilityUseCase.Outcome>> outcomeEvents = new MutableLiveData<>();
+    private final LiveData<Event<Boolean>> authResultEvents =
+            Transformations.map(outcomeEvents, event -> new Event<>(event.peekContent().isSuccess()));
+    private final MutableLiveData<PayUtilityUseCase.Outcome> lastOutcome = new MutableLiveData<>();
+    private String txnId = UUID.randomUUID().toString();
+    private boolean otpVerified;
+    private boolean faceVerified;
+    private int otpFailures;
+
+    private final MutableLiveData<TopUpState> topUpState =
+            new MutableLiveData<>(new TopUpState(TopUpState.Status.IDLE, null, 0, null, null));
+
+    private final LiveData<Resource<Policy>> policySource;
+    private final LiveData<Resource<List<Account>>> accountsSource;
+    private final Observer<Resource<Policy>> policyObserver;
+    private final Observer<Resource<List<Account>>> accountsObserver;
+
+    public UtilitiesViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
+                              @NonNull PolicyRepository policyRepository, @NonNull TransferDeviceRepository devices,
+                              @NonNull PayUtilityUseCase payUseCase, @NonNull GatewayDepositUseCase depositUseCase,
+                              @NonNull CatalogRepository catalog, @NonNull TopupOptions topupOptions,
+                              @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier,
+                              @NonNull GatewayReturnSimulator returnSimulator) {
+        this.auth = auth;
+        this.devices = devices;
+        this.payUseCase = payUseCase;
+        this.depositUseCase = depositUseCase;
+        this.catalog = catalog;
+        this.topupOptions = topupOptions;
+        this.otpVerifier = otpVerifier;
+        this.faceVerifier = faceVerifier;
+        this.returnSimulator = returnSimulator;
+        this.user = auth.getCurrentUser();
+        String uid = user == null ? "" : user.getId();
+
+        policySource = policyRepository.getPolicy();
+        policyObserver = resource -> {
+            if (resource.status == Resource.Status.SUCCESS) {
+                policy.setValue(resource.data);
+            } else if (resource.status == Resource.Status.ERROR && resource.message != null) {
+                loadErrors.setValue(new Event<>(resource.message));
+            }
+        };
+        policySource.observeForever(policyObserver);
+
+        accountsSource = accounts.getAccounts(uid);
+        accountsObserver = resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                List<Account> checking = new ArrayList<>();
+                for (Account account : resource.data) {
+                    if (account.getType() == AccountType.CHECKING) {
+                        checking.add(account);
+                    }
+                }
+                checkingAccounts.setValue(checking);
+                Account current = source.getValue();
+                if (current == null && !checking.isEmpty()) {
+                    source.setValue(checking.get(0));
+                } else if (current != null) {
+                    // Giữ tài khoản đang chọn nhưng lấy số dư và hạn mức mới nhất
+                    for (Account account : checking) {
+                        if (account.getNumber().equals(current.getNumber())) {
+                            source.setValue(account);
+                            break;
+                        }
+                    }
+                }
+            } else if (resource.status == Resource.Status.ERROR && resource.message != null) {
+                loadErrors.setValue(new Event<>(resource.message));
+            }
+        };
+        accountsSource.observeForever(accountsObserver);
+    }
+
+    @Override
+    protected void onCleared() {
+        executor.shutdown();
+        policySource.removeObserver(policyObserver);
+        accountsSource.removeObserver(accountsObserver);
+    }
+
+    // ---- dữ liệu nền ----
+
+    @Nullable
+    public User getUser() {
+        return user;
+    }
+
+    @NonNull
+    public LiveData<List<Account>> getCheckingAccounts() {
+        return checkingAccounts;
+    }
+
+    @NonNull
+    public LiveData<Account> getSourceAccount() {
+        return source;
+    }
+
+    public void setSourceAccount(@NonNull Account account) {
+        source.setValue(account);
+    }
+
+    @NonNull
+    public LiveData<Event<String>> getLoadErrors() {
+        return loadErrors;
+    }
+
+    @NonNull
+    public TopupOptions getTopupOptions() {
+        return topupOptions;
+    }
+
+    /** Các mục danh mục của một loại dịch vụ với tồn kho hiện tại. */
+    @NonNull
+    public List<CatalogItem> catalogItems(@NonNull ServiceType type) {
+        return catalog.getItems(type);
+    }
+
+    /** Hôm nay theo giờ Việt Nam. */
+    @NonNull
+    public LocalDate today() {
+        return LocalDate.now(DateUtils.VIETNAM);
+    }
+
+    // ---- Tra hóa đơn ----
+
+    @NonNull
+    public LiveData<BillLookup> getBillLookup() {
+        return billLookup;
+    }
+
+    public void resetBillLookup() {
+        billLookup.setValue(new BillLookup(BillLookup.Status.IDLE, null, null));
+    }
+
+    /** Tra cứu hóa đơn theo mã khách hàng (có độ trễ giả lập mạng); kết quả qua {@link #getBillLookup()}. */
+    public void lookupBill(@NonNull ServiceType type, @NonNull String customerCode) {
+        billLookup.setValue(new BillLookup(BillLookup.Status.LOADING, null, null));
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.CUSTOMER_CODE, customerCode);
+        UtilityRequest request = new UtilityRequest(type, params);
+        executor.execute(() -> {
+            sleep(LOOKUP_DELAY_MS);
+            try {
+                Quote quote = payUseCase.quote(request);
+                billLookup.postValue(new BillLookup(BillLookup.Status.FOUND, quote, null));
+                purchase.postValue(new Purchase(request, quote));
+            } catch (ProviderException e) {
+                billLookup.postValue(new BillLookup(BillLookup.Status.ERROR, null, e.getReason()));
+            }
+        });
+    }
+
+    // ---- Chọn thứ mua ----
+
+    @NonNull
+    public LiveData<Purchase> getPurchase() {
+        return purchase;
+    }
+
+    /**
+     * Báo giá cho yêu cầu rồi giữ làm thứ đang mua. Trả null khi thành công, hoặc lý do nhà cung cấp từ chối (hết hàng,
+     * sai số điện thoại...).
+     */
+    @Nullable
+    public ProviderException.Reason preparePurchase(@NonNull UtilityRequest request) {
+        try {
+            purchase.setValue(new Purchase(request, payUseCase.quote(request)));
+            return null;
+        } catch (ProviderException e) {
+            return e.getReason();
+        }
+    }
+
+    // ---- Xác nhận và xác thực ----
+
+    /** Kiểm tra tài khoản nguồn đủ tiền cho thứ đang mua; null khi chưa đủ dữ liệu. */
+    @Nullable
+    public TransferFailure checkAffordable() {
+        Account account = source.getValue();
+        Purchase current = purchase.getValue();
+        if (account == null || current == null) {
+            return null;
+        }
+        return account.getBalance() < current.quote.getAmount() ? TransferFailure.INSUFFICIENT_BALANCE : null;
+    }
+
+    /** Phương thức xác thực cho thứ đang mua (theo BiometricRule và ngưỡng trong Policy). */
+    @Nullable
+    public AuthRequirement authRequirement() {
+        Policy p = policy.getValue();
+        Account account = source.getValue();
+        Purchase current = purchase.getValue();
+        if (p == null || account == null || current == null) {
+            return null;
+        }
+        BiometricRule rule = new BiometricRule(p);
+        boolean newDevice = user != null && devices.isNewDeviceForTransfer(user.getId());
+        Set<BiometricRule.Reason> reasons = rule.reasons(current.quote.getAmount(),
+                account.getEffectiveDailyUsed(today()), newDevice);
+        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
+    }
+
+    /** Bắt đầu một lượt xác thực mới: sinh txnId mới (idempotency key) và xóa kết quả các bước trước. */
+    public void beginAuthentication() {
+        txnId = UUID.randomUUID().toString();
+        otpVerified = false;
+        faceVerified = false;
+        otpFailures = 0;
+        lastOutcome.setValue(null);
+    }
+
+    @Override
+    public boolean isReadyForAuthentication() {
+        return purchase.getValue() != null && source.getValue() != null && user != null;
+    }
+
+    @Override
+    public int fallbackDestination() {
+        return R.id.utilitiesFragment;
+    }
+
+    @NonNull
+    @Override
+    public CharSequence otpPrompt(@NonNull Context context) {
+        Purchase current = purchase.getValue();
+        return current == null ? "" : context.getString(R.string.utilities_otp_body,
+                Money.format(current.quote.getAmount()), current.quote.getTitle());
+    }
+
+    @Override
+    public boolean completeFaceVerification() {
+        faceVerified = user != null && faceVerifier.verify(user.getId());
+        return faceVerified;
+    }
+
+    @Override
+    public int remainingOtpAttempts() {
+        return Math.max(0, MAX_OTP_ATTEMPTS - otpFailures);
+    }
+
+    @NonNull
+    @Override
+    public OtpOutcome onOtpEntered(@NonNull String code) {
+        if (user == null || Boolean.TRUE.equals(processing.getValue()) || !isReadyForAuthentication()) {
+            return OtpOutcome.WRONG;
+        }
+        if (otpVerifier.verify(user.getId(), code)) {
+            otpVerified = true;
+            run(() -> payUseCase.execute(buildRequest(), policy.getValue()));
+            return OtpOutcome.ACCEPTED;
+        }
+        otpFailures++;
+        if (otpFailures >= MAX_OTP_ATTEMPTS) {
+            run(() -> payUseCase.fail(buildRequest(), TransferFailure.OTP_ATTEMPTS_EXCEEDED));
+            return OtpOutcome.TOO_MANY;
+        }
+        return OtpOutcome.WRONG;
+    }
+
+    @NonNull
+    @Override
+    public LiveData<Boolean> getProcessing() {
+        return processing;
+    }
+
+    @NonNull
+    @Override
+    public LiveData<Event<Boolean>> getAuthResultEvents() {
+        return authResultEvents;
+    }
+
+    /** Kết quả gần nhất (thành công hoặc thất bại), để màn Thành công/Thất bại hiển thị (giữ qua xoay màn hình). */
+    @NonNull
+    public LiveData<PayUtilityUseCase.Outcome> getLastOutcome() {
+        return lastOutcome;
+    }
+
+    @NonNull
+    private PayUtilityUseCase.Request buildRequest() {
+        Purchase current = purchase.getValue();
+        return new PayUtilityUseCase.Request(txnId, user.getId(), source.getValue().getNumber(), current.request,
+                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()));
+    }
+
+    /** Chạy trên luồng nền sau một độ trễ ngắn giả lập mạng; xong thì phát kết quả về luồng chính. */
+    private void run(@NonNull Supplier<PayUtilityUseCase.Outcome> task) {
+        if (policy.getValue() == null || !isReadyForAuthentication()) {
+            return;
+        }
+        processing.setValue(true);
+        executor.execute(() -> {
+            sleep(PROCESSING_DELAY_MS);
+            PayUtilityUseCase.Outcome outcome = task.get();
+            lastOutcome.postValue(outcome);
+            processing.postValue(false);
+            outcomeEvents.postValue(new Event<>(outcome));
+        });
+    }
+
+    // ---- Nạp tiền qua cổng (VNPay) ----
+
+    @NonNull
+    public LiveData<TopUpState> getTopUpState() {
+        return topUpState;
+    }
+
+    /** Khởi tạo khoản nạp cho tài khoản thanh toán đang chọn; lỗi thì trả mã lỗi, thành công thì trả URL của cổng. */
+    @NonNull
+    public GatewayDepositUseCase.StartResult startTopUp(long amount) {
+        Account account = source.getValue();
+        if (user == null || account == null) {
+            return depositUseCase.start("", "", amount);
+        }
+        topUpState.setValue(new TopUpState(TopUpState.Status.IDLE, null, amount, null, null));
+        return depositUseCase.start(user.getId(), account.getNumber(), amount);
+    }
+
+    /**
+     * Nhận tham số kết quả từ return URL của cổng. Cổng mock ký giùm (như máy chủ VNPay) rồi use case kiểm tra chữ ký;
+     * chỉ khi hợp lệ mới cộng tiền. Kết quả qua {@link #getTopUpState()}.
+     */
+    public void onGatewayReturn(@NonNull Map<String, String> rawParams, long expectedAmount) {
+        if (user == null) {
+            return;
+        }
+        topUpState.setValue(new TopUpState(TopUpState.Status.PROCESSING, null, expectedAmount, null, null));
+        executor.execute(() -> {
+            sleep(LOOKUP_DELAY_MS);
+            GatewayDepositUseCase.Outcome outcome;
+            try {
+                outcome = depositUseCase.complete(user.getId(), returnSimulator.signReturn(rawParams));
+            } catch (IllegalStateException e) {
+                topUpState.postValue(new TopUpState(TopUpState.Status.FAILED,
+                        GatewayDepositUseCase.Error.NOT_CONFIGURED, expectedAmount, null, null));
+                return;
+            }
+            if (outcome.isSuccess() && outcome.getTransaction() != null) {
+                topUpState.postValue(new TopUpState(TopUpState.Status.SUCCESS, null,
+                        outcome.getTransaction().getAmount(), outcome.getTransaction().getRefCode(),
+                        outcome.getTransaction().getToBalanceAfter()));
+            } else {
+                topUpState.postValue(new TopUpState(TopUpState.Status.FAILED, outcome.getError(), expectedAmount,
+                        null, null));
+            }
+        });
+    }
+
+    /** Khách đóng trang cổng mà chưa thanh toán. */
+    public void onGatewayCancelled(long expectedAmount) {
+        topUpState.setValue(new TopUpState(TopUpState.Status.FAILED, GatewayDepositUseCase.Error.PAYMENT_DECLINED,
+                expectedAmount, null, null));
+    }
+
+    public void resetTopUp() {
+        topUpState.setValue(new TopUpState(TopUpState.Status.IDLE, null, 0, null, null));
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}

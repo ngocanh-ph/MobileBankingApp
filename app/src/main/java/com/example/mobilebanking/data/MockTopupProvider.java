@@ -8,6 +8,7 @@ import com.example.mobilebanking.domain.model.Receipt;
 import com.example.mobilebanking.domain.model.ServiceType;
 import com.example.mobilebanking.domain.model.UtilityRequest;
 import com.example.mobilebanking.domain.provider.ProviderException;
+import com.example.mobilebanking.domain.provider.TopupOptions;
 import com.example.mobilebanking.domain.provider.UtilityProvider;
 
 import java.util.Arrays;
@@ -21,7 +22,7 @@ import java.util.regex.Pattern;
  * Nhà cung cấp nạp điện thoại mock (topupProviders, Security and Data Model B6): ba nhà mạng và sáu mệnh giá theo Figma.
  * Số tiền phải trả = mệnh giá trừ chiết khấu (hiện 0 ₫). Số điện thoại phải 10 số bắt đầu bằng 0.
  */
-public class MockTopupProvider implements UtilityProvider {
+public class MockTopupProvider implements UtilityProvider, TopupOptions {
 
     public static final String VIETTEL = "VIETTEL";
     public static final String VINAPHONE = "VINAPHONE";
@@ -34,17 +35,20 @@ public class MockTopupProvider implements UtilityProvider {
 
     /** Nhà mạng hỗ trợ theo thứ tự hiển thị. */
     @NonNull
+    @Override
     public List<String> carriers() {
         return CARRIERS;
     }
 
     /** Mệnh giá hỗ trợ (VND) theo thứ tự hiển thị. */
     @NonNull
+    @Override
     public List<Long> denominations() {
         return DENOMINATIONS;
     }
 
     /** Chiết khấu cho mệnh giá này (VND); hiện luôn 0 theo Figma. */
+    @Override
     public long discountFor(long denomination) {
         return 0;
     }

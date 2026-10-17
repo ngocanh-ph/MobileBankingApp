@@ -11,6 +11,8 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.feature.authstep.AuthMessages;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentConfirmBinding;
 import com.example.mobilebanking.domain.model.Account;
@@ -66,7 +68,7 @@ public class ConfirmFragment extends TransferFragment {
         binding.rowTotal.setValue(Money.format(Money.sum(amount, fee)));
         binding.rowNote.setValue(viewModel.getNote());
 
-        TransferViewModel.AuthRequirement auth = viewModel.authRequirement(amount);
+        AuthRequirement auth = viewModel.authRequirement(amount);
         boolean biometric = auth != null && auth.biometric;
         binding.tvAuthInfo.setText(authMessage(auth));
         binding.btnConfirm.setText(biometric ? R.string.confirm_button_biometric : R.string.confirm_button_otp);
@@ -86,24 +88,8 @@ public class ConfirmFragment extends TransferFragment {
         binding = null;
     }
 
-    /** Giải thích vì sao cần (hoặc không cần) sinh trắc học, ưu tiên lý do theo số tiền, tổng ngày, thiết bị mới. */
     @NonNull
-    private String authMessage(@Nullable TransferViewModel.AuthRequirement auth) {
-        if (auth == null || !auth.biometric) {
-            return getString(R.string.confirm_auth_otp_only);
-        }
-        String message;
-        if (auth.reasons.contains(BiometricRule.Reason.AMOUNT_OVER_PER_TXN)) {
-            message = getString(R.string.confirm_auth_amount, Money.format(auth.perTxnThreshold));
-        } else if (auth.reasons.contains(BiometricRule.Reason.DAILY_TOTAL_EXCEEDED)) {
-            message = getString(R.string.confirm_auth_daily, Money.format(auth.dailyThreshold));
-        } else {
-            return getString(R.string.confirm_auth_new_device);
-        }
-        // Thiết bị mới đồng thời với lý do khác: vẫn ghi rõ để người dùng biết
-        if (auth.reasons.contains(BiometricRule.Reason.NEW_DEVICE)) {
-            message = message + " " + getString(R.string.confirm_auth_also_new_device);
-        }
-        return message;
+    private String authMessage(@Nullable AuthRequirement auth) {
+        return AuthMessages.describe(requireContext(), auth);
     }
 }

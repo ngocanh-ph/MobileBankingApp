@@ -1,0 +1,51 @@
+package com.example.mobilebanking.feature.authstep;
+
+import android.content.Context;
+
+import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
+import androidx.lifecycle.LiveData;
+
+import com.example.mobilebanking.core.Event;
+
+/**
+ * Hợp đồng giữa các màn xác thực dùng chung (khuôn mặt, Smart OTP) và luồng nghiệp vụ đang chạy (chuyển tiền, thanh
+ * toán tiện ích): màn xác thực không biết gì về tiền, chỉ gọi các hàm này. Luồng nghiệp vụ tự quyết định làm gì khi
+ * mã OTP đúng (thực hiện giao dịch) và báo kết quả qua {@link #getAuthResultEvents()}.
+ */
+public interface AuthStepHost {
+
+    /** Kết quả nhập mã Smart OTP. */
+    enum OtpOutcome { ACCEPTED, WRONG, TOO_MANY }
+
+    /** false khi mất trạng thái (tiến trình bị hệ thống hủy): màn xác thực quay về {@link #fallbackDestination()}. */
+    boolean isReadyForAuthentication();
+
+    /** Màn gốc của luồng để quay về khi {@link #isReadyForAuthentication()} là false. */
+    @IdRes
+    int fallbackDestination();
+
+    /** Câu hiển thị trên màn Smart OTP ("Xác nhận chuyển 5.000.000 ₫ cho Minh Khoa."). */
+    @NonNull
+    CharSequence otpPrompt(@NonNull Context context);
+
+    /** Gọi khi người dùng đã hoàn thành các thử thách liveness; true nếu xác thực khuôn mặt đạt. */
+    boolean completeFaceVerification();
+
+    int remainingOtpAttempts();
+
+    /**
+     * Kiểm tra mã Smart OTP. Đúng thì luồng nghiệp vụ thực hiện giao dịch (kết quả qua
+     * {@link #getAuthResultEvents()}); sai quá số lần thì luồng ghi nhận thất bại.
+     */
+    @NonNull
+    OtpOutcome onOtpEntered(@NonNull String code);
+
+    /** true khi đang gửi giao dịch (khóa nút Back và bàn phím). */
+    @NonNull
+    LiveData<Boolean> getProcessing();
+
+    /** Kết quả cuối, phát một lần để điều hướng: true là thành công, false là thất bại. */
+    @NonNull
+    LiveData<Event<Boolean>> getAuthResultEvents();
+}

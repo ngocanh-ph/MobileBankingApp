@@ -311,7 +311,7 @@
         </fragment>
         <fragment
             android:id="@+id/faceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.transfer.FaceVerifyFragment"
+            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
             android:label="FaceVerifyFragment"
             tools:layout="@layout/fragment_face_verify">
             <action
@@ -322,7 +322,7 @@
         </fragment>
         <fragment
             android:id="@+id/smartOtpFragment"
-            android:name="com.example.mobilebanking.feature.transfer.SmartOtpFragment"
+            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -346,6 +346,172 @@
             android:name="com.example.mobilebanking.feature.transfer.TransferFailFragment"
             android:label="TransferFailFragment"
             tools:layout="@layout/fragment_transfer_fail" />
+    </navigation>
+
+    <!--
+        Luồng Tiện ích (Khối 6): lưới dịch vụ -> hóa đơn / nạp ĐT / vé máy bay / vé phim / khách sạn / mua sắm -> xác nhận
+        -> (khuôn mặt) -> Smart OTP -> thành công hoặc thất bại; hoặc Nạp tiền qua VNPay -> cổng giả lập (WebView).
+        Màn khuôn mặt và Smart OTP là CÙNG lớp Fragment với luồng chuyển tiền (feature/authstep); UtilitiesViewModel
+        cài AuthStepHost nên dùng chung. Các action smart_otp_to_success / smart_otp_to_fail trùng tên với transfer_graph.
+    -->
+    <navigation
+        android:id="@+id/utilities_graph"
+        app:startDestination="@id/utilitiesFragment">
+        <fragment
+            android:id="@+id/utilitiesFragment"
+            android:name="com.example.mobilebanking.feature.utilities.UtilitiesFragment"
+            android:label="UtilitiesFragment"
+            tools:layout="@layout/fragment_utilities">
+            <action
+                android:id="@+id/action_utilities_to_bill"
+                app:destination="@id/billPaymentFragment" />
+            <action
+                android:id="@+id/action_utilities_to_topup"
+                app:destination="@id/topUpFragment" />
+            <action
+                android:id="@+id/action_utilities_to_flight"
+                app:destination="@id/flightFragment" />
+            <action
+                android:id="@+id/action_utilities_to_movie"
+                app:destination="@id/movieFragment" />
+            <action
+                android:id="@+id/action_utilities_to_hotel"
+                app:destination="@id/hotelFragment" />
+            <action
+                android:id="@+id/action_utilities_to_shop"
+                app:destination="@id/shopFragment" />
+            <action
+                android:id="@+id/action_utilities_to_vnpay"
+                app:destination="@id/vnPayFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/billPaymentFragment"
+            android:name="com.example.mobilebanking.feature.utilities.BillPaymentFragment"
+            android:label="BillPaymentFragment"
+            tools:layout="@layout/fragment_bill_payment">
+            <argument
+                android:name="serviceType"
+                android:defaultValue="ELECTRICITY"
+                app:argType="string" />
+            <action
+                android:id="@+id/action_bill_to_checkout"
+                app:destination="@id/checkoutFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/topUpFragment"
+            android:name="com.example.mobilebanking.feature.utilities.TopUpFragment"
+            android:label="TopUpFragment"
+            tools:layout="@layout/fragment_topup">
+            <action
+                android:id="@+id/action_topup_to_checkout"
+                app:destination="@id/checkoutFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/flightFragment"
+            android:name="com.example.mobilebanking.feature.utilities.FlightFragment"
+            android:label="FlightFragment"
+            tools:layout="@layout/fragment_flight">
+            <action
+                android:id="@+id/action_flight_to_checkout"
+                app:destination="@id/checkoutFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/movieFragment"
+            android:name="com.example.mobilebanking.feature.utilities.MovieFragment"
+            android:label="MovieFragment"
+            tools:layout="@layout/fragment_movie">
+            <action
+                android:id="@+id/action_movie_to_checkout"
+                app:destination="@id/checkoutFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/hotelFragment"
+            android:name="com.example.mobilebanking.feature.utilities.HotelFragment"
+            android:label="HotelFragment"
+            tools:layout="@layout/fragment_hotel">
+            <action
+                android:id="@+id/action_hotel_to_checkout"
+                app:destination="@id/checkoutFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/shopFragment"
+            android:name="com.example.mobilebanking.feature.utilities.ShopFragment"
+            android:label="ShopFragment"
+            tools:layout="@layout/fragment_shop">
+            <action
+                android:id="@+id/action_shop_to_checkout"
+                app:destination="@id/checkoutFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/checkoutFragment"
+            android:name="com.example.mobilebanking.feature.utilities.CheckoutFragment"
+            android:label="CheckoutFragment"
+            tools:layout="@layout/fragment_checkout">
+            <action
+                android:id="@+id/action_checkout_to_face"
+                app:destination="@id/utilFaceVerifyFragment" />
+            <action
+                android:id="@+id/action_checkout_to_smart_otp"
+                app:destination="@id/utilSmartOtpFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/utilFaceVerifyFragment"
+            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:label="FaceVerifyFragment"
+            tools:layout="@layout/fragment_face_verify">
+            <action
+                android:id="@+id/action_face_to_smart_otp"
+                app:destination="@id/utilSmartOtpFragment"
+                app:popUpTo="@id/utilFaceVerifyFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
+        <fragment
+            android:id="@+id/utilSmartOtpFragment"
+            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:label="SmartOtpFragment"
+            tools:layout="@layout/fragment_smart_otp">
+            <action
+                android:id="@+id/action_smart_otp_to_success"
+                app:destination="@id/utilitySuccessFragment"
+                app:popUpTo="@id/utilSmartOtpFragment"
+                app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_smart_otp_to_fail"
+                app:destination="@id/utilityFailFragment"
+                app:popUpTo="@id/utilSmartOtpFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
+        <fragment
+            android:id="@+id/utilitySuccessFragment"
+            android:name="com.example.mobilebanking.feature.utilities.UtilitySuccessFragment"
+            android:label="UtilitySuccessFragment"
+            tools:layout="@layout/fragment_utility_success" />
+        <fragment
+            android:id="@+id/utilityFailFragment"
+            android:name="com.example.mobilebanking.feature.utilities.UtilityFailFragment"
+            android:label="UtilityFailFragment"
+            tools:layout="@layout/fragment_utility_fail" />
+        <fragment
+            android:id="@+id/vnPayFragment"
+            android:name="com.example.mobilebanking.feature.utilities.VnPayFragment"
+            android:label="VnPayFragment"
+            tools:layout="@layout/fragment_vnpay">
+            <action
+                android:id="@+id/action_vnpay_to_web"
+                app:destination="@id/vnPayWebFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/vnPayWebFragment"
+            android:name="com.example.mobilebanking.feature.utilities.VnPayWebFragment"
+            android:label="VnPayWebFragment"
+            tools:layout="@layout/fragment_vnpay_web">
+            <argument
+                android:name="paymentUrl"
+                app:argType="string" />
+            <argument
+                android:name="amount"
+                app:argType="long" />
+        </fragment>
     </navigation>
 
     <!-- Tính năng chưa làm (FAB Chuyển tiền, tiện ích, bản đồ, cài đặt...) dẫn tới màn tạm -->

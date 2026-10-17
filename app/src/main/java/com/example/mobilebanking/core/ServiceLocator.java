@@ -7,7 +7,14 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.data.LoginPreferences;
+import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.data.MockAccountDirectoryRepository;
+import com.example.mobilebanking.data.MockBillProvider;
+import com.example.mobilebanking.data.MockCatalogProvider;
+import com.example.mobilebanking.data.MockOrderRepository;
+import com.example.mobilebanking.data.MockPaymentGateway;
+import com.example.mobilebanking.data.MockTopupProvider;
+import com.example.mobilebanking.data.MockVnPayServer;
 import com.example.mobilebanking.data.MockAuditLogRepository;
 import com.example.mobilebanking.data.MockCustomerRepository;
 import com.example.mobilebanking.data.MockInterestRateRepository;
@@ -24,7 +31,11 @@ import com.example.mobilebanking.data.MockAuthRepository;
 import com.example.mobilebanking.data.MockNotificationRepository;
 import com.example.mobilebanking.data.MockTransactionRepository;
 import com.example.mobilebanking.domain.repository.AccountDirectoryRepository;
+import com.example.mobilebanking.domain.payment.PaymentGateway;
+import com.example.mobilebanking.domain.provider.UtilityProviders;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.CatalogRepository;
+import com.example.mobilebanking.domain.repository.OrderRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 import com.example.mobilebanking.domain.repository.InterestRateRepository;
 import com.example.mobilebanking.domain.repository.AccountRepository;
@@ -37,11 +48,14 @@ import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
+import com.example.mobilebanking.domain.usecase.PayUtilityUseCase;
 import com.example.mobilebanking.domain.usecase.CreateLoanUseCase;
 import com.example.mobilebanking.domain.usecase.OpenAccountUseCase;
 import com.example.mobilebanking.domain.usecase.TransactionService;
 import com.example.mobilebanking.domain.usecase.UpdateInterestRateUseCase;
 import com.example.mobilebanking.feature.officer.OfficerViewModel;
+import com.example.mobilebanking.feature.utilities.UtilitiesViewModel;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -80,6 +94,13 @@ public final class ServiceLocator {
     private static CreateLoanUseCase createLoanUseCase;
     private static UpdateInterestRateUseCase updateInterestRateUseCase;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static MockTopupProvider topupProvider;
+    private static MockCatalogProvider catalogProvider;
+    private static OrderRepository orderRepository;
+    private static PayUtilityUseCase payUtilityUseCase;
+    private static MockPaymentGateway paymentGateway;
+    private static MockVnPayServer vnPayServer;
+    private static GatewayDepositUseCase gatewayDepositUseCase;
 
     private ServiceLocator() {
     }
@@ -241,6 +262,73 @@ public final class ServiceLocator {
         return bankStore;
     }
 
+    @NonNull
+    public static synchronized MockTopupProvider topupProvider() {
+        if (topupProvider == null) {
+            topupProvider = new MockTopupProvider();
+        }
+        return topupProvider;
+    }
+
+    /** Danh mục mock (vé máy bay, suất chiếu, khách sạn, sản phẩm): vừa là nhà cung cấp vừa là kho tồn. */
+    @NonNull
+    public static synchronized MockCatalogProvider catalogProvider() {
+        if (catalogProvider == null) {
+            catalogProvider = new MockCatalogProvider(Clock.systemUTC(), SECURE_RANDOM);
+        }
+        return catalogProvider;
+    }
+
+    @NonNull
+    public static CatalogRepository catalogRepository() {
+        return catalogProvider();
+    }
+
+    @NonNull
+    public static synchronized OrderRepository orderRepository() {
+        if (orderRepository == null) {
+            orderRepository = new MockOrderRepository();
+        }
+        return orderRepository;
+    }
+
+    /** Thanh toán tiện ích đi qua đúng TransactionService dùng chung, không có đường tiền riêng. */
+    @NonNull
+    public static synchronized PayUtilityUseCase payUtilityUseCase() {
+        if (payUtilityUseCase == null) {
+            payUtilityUseCase = new PayUtilityUseCase(bankStore(), transactionService(),
+                    new UtilityProviders(new MockBillProvider(), topupProvider(), catalogProvider()),
+                    orderRepository(), Clock.systemUTC());
+        }
+        return payUtilityUseCase;
+    }
+
+    /** Cổng nạp tiền: mock giả lập VNPay, khóa đọc từ local.properties qua BuildConfig (không hardcode). */
+    @NonNull
+    public static synchronized PaymentGateway paymentGateway() {
+        if (paymentGateway == null) {
+            paymentGateway = new MockPaymentGateway(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET,
+                    Clock.systemUTC());
+        }
+        return paymentGateway;
+    }
+
+    @NonNull
+    public static synchronized MockVnPayServer vnPayServer() {
+        if (vnPayServer == null) {
+            vnPayServer = new MockVnPayServer(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET);
+        }
+        return vnPayServer;
+    }
+
+    @NonNull
+    public static synchronized GatewayDepositUseCase gatewayDepositUseCase() {
+        if (gatewayDepositUseCase == null) {
+            gatewayDepositUseCase = new GatewayDepositUseCase(paymentGateway(), transactionService(), bankStore());
+        }
+        return gatewayDepositUseCase;
+    }
+
     /** TransactionService duy nhất cho mọi dòng tiền: chuyển tiền, nạp ban đầu, giải ngân. */
     @NonNull
     public static synchronized TransactionService transactionService() {
@@ -301,6 +389,9 @@ public final class ServiceLocator {
                 policyRepository(), transferDeviceRepository(), transferUseCase(), otpVerifier(), faceVerifier(),
                 () -> new OfficerViewModel(authRepository(), customerRepository(), accountRepository(),
                         interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
-                        openAccountUseCase(), createLoanUseCase()));
+                        openAccountUseCase(), createLoanUseCase()),
+                () -> new UtilitiesViewModel(authRepository(), accountRepository(), policyRepository(),
+                        transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
+                        catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()));
     }
 }

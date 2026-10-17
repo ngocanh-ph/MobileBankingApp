@@ -86,7 +86,7 @@ public final class CatalogItem {
         return stock;
     }
 
-    /** Chỉ số bảng màu ảnh minh họa (0 đến 5). */
+    /** Chỉ số bảng màu ảnh minh họa (0 đến 8). */
     public int getArt() {
         return art;
     }

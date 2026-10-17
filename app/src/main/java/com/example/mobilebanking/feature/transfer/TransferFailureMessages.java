@@ -7,13 +7,13 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.domain.model.TransferFailure;
 
 /** Đổi lý do thất bại của giao dịch sang chuỗi tiếng Việt: câu đầy đủ (mô tả) và câu ngắn (dòng "Lý do"). */
-final class TransferFailureMessages {
+public final class TransferFailureMessages {
 
     private TransferFailureMessages() {
     }
 
     @StringRes
-    static int message(@NonNull TransferFailure failure) {
+    public static int message(@NonNull TransferFailure failure) {
         switch (failure) {
             case INSUFFICIENT_BALANCE:
                 return R.string.fail_msg_insufficient;
@@ -38,6 +38,12 @@ final class TransferFailureMessages {
                 return R.string.fail_msg_face_required;
             case OTP_ATTEMPTS_EXCEEDED:
                 return R.string.fail_msg_otp_attempts;
+            case ITEM_NOT_FOUND:
+                return R.string.fail_msg_not_found;
+            case OUT_OF_STOCK:
+                return R.string.fail_msg_out_of_stock;
+            case ALREADY_PAID:
+                return R.string.fail_msg_already_paid;
             case SYSTEM_ERROR:
             default:
                 return R.string.fail_msg_system;
@@ -45,7 +51,7 @@ final class TransferFailureMessages {
     }
 
     @StringRes
-    static int shortReason(@NonNull TransferFailure failure) {
+    public static int shortReason(@NonNull TransferFailure failure) {
         switch (failure) {
             case INSUFFICIENT_BALANCE:
                 return R.string.fail_short_insufficient;
@@ -70,6 +76,12 @@ final class TransferFailureMessages {
                 return R.string.fail_short_face_required;
             case OTP_ATTEMPTS_EXCEEDED:
                 return R.string.fail_short_otp_attempts;
+            case ITEM_NOT_FOUND:
+                return R.string.fail_short_not_found;
+            case OUT_OF_STOCK:
+                return R.string.fail_short_out_of_stock;
+            case ALREADY_PAID:
+                return R.string.fail_short_already_paid;
             case SYSTEM_ERROR:
             default:
                 return R.string.fail_short_system;

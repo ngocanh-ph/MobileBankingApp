@@ -24,6 +24,7 @@ import com.example.mobilebanking.feature.notification.NotificationViewModel;
 import com.example.mobilebanking.feature.officer.OfficerViewModel;
 import com.example.mobilebanking.feature.profile.ProfileViewModel;
 import com.example.mobilebanking.feature.transfer.TransferViewModel;
+import com.example.mobilebanking.feature.utilities.UtilitiesViewModel;
 
 import java.util.function.Supplier;
 
@@ -43,6 +44,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final OtpVerifier otpVerifier;
     private final FaceVerifier faceVerifier;
     private final Supplier<OfficerViewModel> officerViewModel;
+    private final Supplier<UtilitiesViewModel> utilitiesViewModel;
 
     public AppViewModelFactory(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions,
@@ -51,7 +53,8 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
                                @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policy,
                                @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase transferUseCase,
                                @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier,
-                               @NonNull Supplier<OfficerViewModel> officerViewModel) {
+                               @NonNull Supplier<OfficerViewModel> officerViewModel,
+                               @NonNull Supplier<UtilitiesViewModel> utilitiesViewModel) {
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -65,6 +68,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         this.otpVerifier = otpVerifier;
         this.faceVerifier = faceVerifier;
         this.officerViewModel = officerViewModel;
+        this.utilitiesViewModel = utilitiesViewModel;
     }
 
     @NonNull
@@ -95,6 +99,9 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(OfficerViewModel.class)) {
             return (T) officerViewModel.get();
+        }
+        if (modelClass.isAssignableFrom(UtilitiesViewModel.class)) {
+            return (T) utilitiesViewModel.get();
         }
         throw new IllegalArgumentException("ViewModel không được hỗ trợ: " + modelClass.getName());
     }

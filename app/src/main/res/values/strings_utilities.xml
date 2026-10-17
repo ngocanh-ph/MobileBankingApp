@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Khối 6: Tiện ích (hóa đơn, nạp điện thoại, vé và mua sắm, nạp tiền qua VNPay) -->
+
+    <!-- Màn Tiện ích -->
+    <string name="utilities_title">Tiện ích</string>
+    <string name="utilities_search_hint">Tìm dịch vụ</string>
+    <string name="utilities_section_bills">Thanh toán hóa đơn</string>
+    <string name="utilities_section_shop">Đặt vé và mua sắm</string>
+    <string name="utilities_vnpay_title">Nạp tiền qua VNPay</string>
+    <string name="utilities_vnpay_sub">Nạp từ thẻ hoặc QR vào tài khoản thanh toán</string>
+    <string name="utilities_pay_placeholder">Thanh toán</string>
+    <string name="bill_provider_electricity">Điện lực TP.HCM (EVN)</string>
+    <string name="bill_provider_water">Cấp nước Sài Gòn (SAWACO)</string>
+    <string name="movie_cinema">Rạp MAV Cinema · Quận 7</string>
+    <string name="movie_stepper_minus">−</string>
+    <string name="movie_stepper_plus">+</string>
+    <string name="utilities_search_empty">Không tìm thấy dịch vụ phù hợp.</string>
+    <string name="utilities_otp_body">Xác nhận thanh toán %1$s cho %2$s.</string>
+
+    <!-- Hóa đơn điện, nước -->
+    <string name="bill_title_electricity">Tiền điện</string>
+    <string name="bill_title_water">Tiền nước</string>
+    <string name="bill_provider_label">Nhà cung cấp</string>
+    <string name="bill_code_label">Mã khách hàng</string>
+    <string name="bill_code_helper_electricity">Xem trên hóa đơn tiền điện</string>
+    <string name="bill_code_helper_water">Xem trên hóa đơn tiền nước</string>
+    <string name="bill_lookup">Tra cứu hóa đơn</string>
+    <string name="bill_looking_up">Đang tra cứu…</string>
+    <string name="bill_info_title">Thông tin hóa đơn</string>
+    <string name="bill_row_customer">Khách hàng</string>
+    <string name="bill_row_period">Kỳ cước</string>
+    <string name="bill_row_due">Hạn thanh toán</string>
+    <string name="bill_row_amount">Số tiền</string>
+    <string name="bill_pay">Thanh toán %1$s</string>
+    <string name="bill_error_empty">Vui lòng nhập mã khách hàng.</string>
+    <string name="bill_error_invalid">Mã khách hàng không hợp lệ.</string>
+    <string name="bill_error_not_found">Không tìm thấy hóa đơn cho mã này.</string>
+    <string name="bill_error_paid">Hóa đơn này đã được thanh toán.</string>
+    <string name="bill_error_lookup_first">Hãy tra cứu hóa đơn trước khi thanh toán.</string>
+
+    <!-- Nạp điện thoại -->
+    <string name="topup_title">Nạp tiền điện thoại</string>
+    <string name="topup_carrier_label">Nhà mạng</string>
+    <string name="topup_carrier_viettel">Viettel</string>
+    <string name="topup_carrier_vinaphone">Vinaphone</string>
+    <string name="topup_carrier_mobifone">Mobifone</string>
+    <string name="topup_phone_label">Số điện thoại</string>
+    <string name="topup_phone_helper">Số thuê bao cần nạp</string>
+    <string name="topup_denomination_label">Mệnh giá</string>
+    <string name="topup_row_discount">Chiết khấu</string>
+    <string name="topup_row_pay">Thanh toán</string>
+    <string name="topup_pay">Nạp %1$s</string>
+    <string name="topup_error_phone">Số điện thoại gồm 10 số, bắt đầu bằng 0.</string>
+    <string name="topup_error_denomination">Vui lòng chọn mệnh giá.</string>
+
+    <!-- Vé máy bay -->
+    <string name="flight_title">Vé máy bay</string>
+    <string name="flight_from_label">Đi từ</string>
+    <string name="flight_to_label">Đến</string>
+    <string name="flight_from_value">TP.HCM (SGN)</string>
+    <string name="flight_to_value">Hà Nội (HAN)</string>
+    <string name="flight_section">Chuyến bay phù hợp</string>
+    <string name="flight_item_meta">%1$s · %2$s</string>
+    <string name="flight_sold_out">Hết chỗ</string>
+    <string name="flight_empty">Chưa có chuyến bay cho ngày này.</string>
+
+    <!-- Vé xem phim -->
+    <string name="movie_title">Vé xem phim</string>
+    <string name="movie_now_showing">Đang chiếu</string>
+    <string name="movie_pick_date">Chọn ngày</string>
+    <string name="movie_row_price">Giá vé</string>
+    <string name="movie_row_price_value">%1$s / ghế</string>
+    <string name="movie_row_seats">Số ghế</string>
+    <string name="movie_row_seats_value">%1$d</string>
+    <string name="movie_continue">Tiếp tục thanh toán</string>
+    <string name="movie_cd_more">Thêm một ghế</string>
+    <string name="movie_cd_less">Bớt một ghế</string>
+    <string name="movie_sold_out">Suất chiếu đã hết chỗ.</string>
+    <string name="movie_empty">Chưa có suất chiếu.</string>
+
+    <!-- Khách sạn -->
+    <string name="hotel_title">Khách sạn</string>
+    <string name="hotel_search_summary">Đà Nẵng · 1 đêm · 2 khách</string>
+    <string name="hotel_chip_popular">Phổ biến</string>
+    <string name="hotel_chip_deal">Giá tốt</string>
+    <string name="hotel_chip_sea">Gần biển</string>
+    <string name="hotel_per_night">/ đêm</string>
+    <string name="hotel_rating">%1$s · %2$s</string>
+    <string name="hotel_sold_out">Hết phòng</string>
+    <string name="hotel_empty">Không có khách sạn phù hợp.</string>
+
+    <!-- Mua sắm -->
+    <string name="shop_title">Mua sắm</string>
+    <string name="shop_search_hint">Tìm sản phẩm</string>
+    <string name="shop_chip_all">Tất cả</string>
+    <string name="shop_chip_accessories">Phụ kiện</string>
+    <string name="shop_chip_home">Gia dụng</string>
+    <string name="shop_sold_out">Hết hàng</string>
+    <string name="shop_empty">Không có sản phẩm phù hợp.</string>
+
+    <!-- Xác nhận đơn hàng -->
+    <string name="checkout_title">Xác nhận đơn hàng</string>
+    <string name="checkout_quantity">Số lượng: %1$d</string>
+    <string name="checkout_pay_from">Thanh toán từ</string>
+    <string name="checkout_available">Khả dụng %1$s</string>
+    <string name="checkout_row_subtotal">Tạm tính</string>
+    <string name="checkout_row_fee">Phí giao dịch</string>
+    <string name="checkout_row_total">Tổng thanh toán</string>
+    <string name="checkout_pay">Thanh toán %1$s</string>
+    <string name="checkout_pick_account">Chọn tài khoản nguồn</string>
+    <string name="checkout_account_option">%1$s · %2$s</string>
+    <string name="checkout_insufficient">Số dư không đủ để thanh toán %1$s.</string>
+
+    <!-- Kết quả -->
+    <string name="util_success_title">Thanh toán thành công</string>
+    <string name="util_success_ref">Mã tham chiếu</string>
+    <string name="util_success_service">Dịch vụ</string>
+    <string name="util_success_code">Mã vé / mã đơn</string>
+    <string name="util_success_seats">Ghế</string>
+    <string name="util_success_source">Tài khoản nguồn</string>
+    <string name="util_success_balance">Số dư còn lại</string>
+    <string name="util_fail_title">Thanh toán thất bại</string>
+    <string name="util_fail_service">Dịch vụ</string>
+    <string name="fail_msg_not_found">Không tìm thấy hóa đơn hoặc mặt hàng này. Tiền chưa bị trừ.</string>
+    <string name="fail_msg_out_of_stock">Mặt hàng đã hết. Tiền chưa bị trừ.</string>
+    <string name="fail_msg_already_paid">Hóa đơn này đã được thanh toán. Tiền chưa bị trừ.</string>
+    <string name="fail_short_not_found">Không tìm thấy</string>
+    <string name="fail_short_out_of_stock">Hết hàng</string>
+    <string name="fail_short_already_paid">Đã thanh toán</string>
+
+    <!-- Nạp tiền qua VNPay -->
+    <string name="vnpay_title">Nạp tiền qua VNPay</string>
+    <string name="vnpay_amount_label">Số tiền nạp</string>
+    <string name="vnpay_amount_helper">Tối thiểu %1$s, tối đa %2$s</string>
+    <string name="vnpay_target">Nạp vào %1$s · %2$s</string>
+    <string name="vnpay_methods_title">Phương thức thanh toán</string>
+    <string name="vnpay_method_qr">VNPay QR</string>
+    <string name="vnpay_method_qr_sub">Quét mã bằng ứng dụng ngân hàng</string>
+    <string name="vnpay_method_atm">Thẻ ATM nội địa</string>
+    <string name="vnpay_method_atm_sub">Qua cổng VNPay</string>
+    <string name="vnpay_method_card">Thẻ quốc tế (Stripe)</string>
+    <string name="vnpay_method_card_sub">Visa, Mastercard</string>
+    <string name="vnpay_sandbox_note">Môi trường thử nghiệm (sandbox). Không phát sinh tiền thật.</string>
+    <string name="vnpay_continue">Tiếp tục tới cổng thanh toán</string>
+    <string name="vnpay_error_amount">Nhập số tiền từ %1$s đến %2$s.</string>
+    <string name="vnpay_error_account">Chưa có tài khoản thanh toán để nạp tiền.</string>
+    <string name="vnpay_error_not_configured">Cổng thanh toán chưa được cấu hình. Thêm VNPAY_TMN_CODE và VNPAY_HASH_SECRET vào local.properties rồi build lại.</string>
+    <string name="vnpay_web_title">Cổng thanh toán VNPay</string>
+    <string name="vnpay_web_processing">Đang xác minh kết quả…</string>
+    <string name="vnpay_web_success_title">Nạp tiền thành công</string>
+    <string name="vnpay_web_success_body">Đã cộng %1$s vào tài khoản. Số dư mới %2$s. Mã tham chiếu %3$s.</string>
+    <string name="vnpay_web_failed_title">Nạp tiền không thành công</string>
+    <string name="vnpay_web_fail_signature">Chữ ký kết quả không hợp lệ. Không có khoản tiền nào được cộng.</string>
+    <string name="vnpay_web_fail_declined">Giao dịch đã bị hủy hoặc không thành công. Chưa có khoản tiền nào được cộng.</string>
+    <string name="vnpay_web_fail_mismatch">Kết quả không khớp với yêu cầu nạp tiền. Không có khoản tiền nào được cộng.</string>
+    <string name="vnpay_web_fail_unknown">Không tìm thấy yêu cầu nạp tiền tương ứng. Không có khoản tiền nào được cộng.</string>
+    <string name="vnpay_web_fail_other">Không thể hoàn tất nạp tiền. Không có khoản tiền nào được cộng.</string>
+    <string name="vnpay_web_home">Về Trang chủ</string>
+    <string name="vnpay_web_retry">Thử lại</string>
+    <string name="vnpay_web_cd_page">Trang thanh toán thử nghiệm của cổng VNPay</string>
+
+    <!-- Ngày trong tuần: T2 đến CN (Thứ 2 = index 0) -->
+    <string-array name="weekday_short">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
+    <string-array name="weekday_long">
+        <item>Thứ 2</item>
+        <item>Thứ 3</item>
+        <item>Thứ 4</item>
+        <item>Thứ 5</item>
+        <item>Thứ 6</item>
+        <item>Thứ 7</item>
+        <item>Chủ nhật</item>
+    </string-array>
+    <string name="date_with_weekday">%1$s, %2$s</string>
+    <string name="date_short_with_weekday">%1$s %2$s</string>
+</resources>

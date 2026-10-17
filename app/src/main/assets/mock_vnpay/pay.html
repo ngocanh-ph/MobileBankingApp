@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cổng thanh toán VNPay (thử nghiệm)</title>
+<style>
+  :root { --brand:#6d2fe8; --ink:#1a0833; --muted:#8a8ca3; --line:#e6e7f0; --bg:#f0f1f7; --tint:#efe8ff; --ok:#1f9d6b; --bad:#e5383b; }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  header { background: linear-gradient(180deg, #3d0ca6, #6d2fe8); color: #fff; padding: 18px 20px 22px; }
+  header .tag { font-size: 12px; opacity: .8; letter-spacing: .4px; }
+  header h1 { margin: 4px 0 0; font-size: 18px; }
+  main { padding: 16px 20px 28px; }
+  .card { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(61,13,166,.10); }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; }
+  .row span:first-child { color: var(--muted); }
+  .row span:last-child { text-align: right; word-break: break-all; font-weight: 600; }
+  .amount { font-size: 28px; font-weight: 700; margin: 2px 0 4px; }
+  h2 { font-size: 15px; margin: 6px 0 10px; }
+  .banks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  button { font: inherit; }
+  .bank { border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 14px 8px; font-weight: 600; font-size: 14px; color: var(--ink); }
+  .bank.sel { border-color: var(--brand); background: var(--tint); }
+  input { width: 100%; font-size: 22px; letter-spacing: 6px; text-align: center; padding: 12px; border: 1.5px solid var(--line); border-radius: 14px; background: #f6f6fb; }
+  input:focus { outline: none; border-color: var(--brand); }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
+  .err { font-size: 13px; color: var(--bad); margin: 8px 2px 0; min-height: 18px; }
+  .btn { width: 100%; border: 0; border-radius: 999px; padding: 15px; font-weight: 700; font-size: 16px; }
+  .btn.primary { background: var(--brand); color: #fff; box-shadow: 0 8px 10px rgba(110,46,232,.35); }
+  .btn.primary:disabled { opacity: .4; box-shadow: none; }
+  .btn.ghost { background: transparent; color: var(--muted); margin-top: 8px; }
+  .sandbox { background: #fef3dc; border-radius: 14px; padding: 10px 12px; font-size: 12px; margin-top: 4px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">VNPAY · MÔI TRƯỜNG THỬ NGHIỆM</div>
+  <h1>Cổng thanh toán</h1>
+</header>
+<main>
+  <div class="card">
+    <div class="amount" id="amount">0 ₫</div>
+    <div class="row"><span>Mã tham chiếu</span><span id="txnRef">-</span></div>
+    <div class="row"><span>Nội dung</span><span id="orderInfo">-</span></div>
+  </div>
+
+  <div class="card" id="stepBank">
+    <h2>1. Chọn ngân hàng</h2>
+    <div class="banks" id="banks"></div>
+  </div>
+
+  <div class="card hidden" id="stepOtp">
+    <h2>2. Nhập mã OTP</h2>
+    <input id="otp" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Mã OTP">
+    <div class="hint">Mã OTP thử nghiệm cố định: 123456</div>
+    <div class="err" id="otpError"></div>
+  </div>
+
+  <button class="btn primary" id="pay" disabled>Thanh toán</button>
+  <button class="btn ghost" id="cancel">Hủy giao dịch</button>
+  <div class="sandbox">Đây là trang giả lập của ứng dụng học tập. Không có tiền thật nào được chuyển.</div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var FIXED_OTP = "123456";
+  var BANKS = [["NCB", "Ngân hàng NCB"], ["VCB", "Vietcombank"], ["TCB", "Techcombank"], ["MB", "MB Bank"]];
+  var q = {};
+  location.search.replace(/^\?/, "").split("&").forEach(function (pair) {
+    if (!pair) { return; }
+    var kv = pair.split("=");
+    q[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || "").replace(/\+/g, " "));
+  });
+
+  var amountVnd = Math.round(Number(q.vnp_Amount || 0) / 100);
+  document.getElementById("amount").textContent = amountVnd.toLocaleString("vi-VN") + " ₫";
+  document.getElementById("txnRef").textContent = q.vnp_TxnRef || "-";
+  document.getElementById("orderInfo").textContent = q.vnp_OrderInfo || "-";
+
+  var selected = null;
+  var banksEl = document.getElementById("banks");
+  BANKS.forEach(function (b) {
+    var el = document.createElement("button");
+    el.className = "bank";
+    el.textContent = b[1];
+    el.addEventListener("click", function () {
+      selected = b[0];
+      Array.prototype.forEach.call(banksEl.children, function (c) { c.classList.remove("sel"); });
+      el.classList.add("sel");
+      document.getElementById("stepOtp").classList.remove("hidden");
+      refresh();
+    });
+    banksEl.appendChild(el);
+  });
+
+  var otpEl = document.getElementById("otp");
+  var payEl = document.getElementById("pay");
+  function refresh() { payEl.disabled = !(selected && otpEl.value.length === 6); }
+  otpEl.addEventListener("input", function () {
+    otpEl.value = otpEl.value.replace(/\D/g, "");
+    document.getElementById("otpError").textContent = "";
+    refresh();
+  });
+
+  // Trả kết quả về app qua return URL tùy chỉnh; chữ ký do phía "máy chủ VNPay" của app thêm vào
+  function giveBack(code) {
+    var now = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    var payDate = "" + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate()) + p(now.getHours()) + p(now.getMinutes()) + p(now.getSeconds());
+    var params = {
+      vnp_Amount: q.vnp_Amount || "0",
+      vnp_TxnRef: q.vnp_TxnRef || "",
+      vnp_ResponseCode: code,
+      vnp_TransactionNo: String(Math.floor(10000000 + Math.random() * 89999999)),
+      vnp_BankCode: selected || "",
+      vnp_PayDate: payDate,
+      vnp_OrderInfo: q.vnp_OrderInfo || ""
+    };
+    var query = Object.keys(params).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    location.href = (q.vnp_ReturnUrl || "mavbank://vnpay/return") + "?" + query;
+  }
+
+  payEl.addEventListener("click", function () {
+    if (otpEl.value !== FIXED_OTP) {
+      document.getElementById("otpError").textContent = "Mã OTP không đúng. Vui lòng thử lại.";
+      return;
+    }
+    giveBack("00");
+  });
+  document.getElementById("cancel").addEventListener("click", function () { giveBack("24"); });
+})();
+</script>
+</body>
+</html>

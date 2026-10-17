@@ -89,6 +89,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
                 {"hanh-trinh-sao", "Hành trình sao", "Khoa học viễn tưởng · 2D · 112 phút"},
                 {"mua-dem", "Mưa đêm", "Tâm lý · 2D · 98 phút"},
                 {"nang-ha", "Nắng hạ", "Tình cảm · 2D · 105 phút"}};
+        int[] movieArt = {6, 7, 2};
         String[] times = {"17:30", "19:30", "21:15"};
         int[] sold = {10, 34, 22};
         for (int day = 1; day <= 3; day++) {
@@ -97,7 +98,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
                 for (int t = 0; t < times.length; t++) {
                     add(new CatalogItem("MV-" + movies[m][0] + "-" + times[t].replace(":", "") + "-"
                             + COMPACT.format(date), ServiceType.MOVIE, "MAVCINEMA", movies[m][1], movies[m][2],
-                            95_000L, MOVIE_CAPACITY - sold[t], m,
+                            95_000L, MOVIE_CAPACITY - sold[t], movieArt[m],
                             map(CatalogItem.DATE, date.toString(), CatalogItem.TIME, times[t],
                                     CatalogItem.MOVIE_ID, movies[m][0], CatalogItem.CINEMA, CINEMA)));
                 }
@@ -124,7 +125,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
                 map(CatalogItem.CATEGORY, "Gia dụng")));
         add(new CatalogItem("PR-BINHGIUNHIET", ServiceType.ECOMMERCE, "MAVSHOP", "Bình giữ nhiệt", "", 260_000L, 40, 1,
                 map(CatalogItem.CATEGORY, "Gia dụng")));
-        add(new CatalogItem("PR-BALO", ServiceType.ECOMMERCE, "MAVSHOP", "Balo laptop", "", 720_000L, 10, 5,
+        add(new CatalogItem("PR-BALO", ServiceType.ECOMMERCE, "MAVSHOP", "Balo laptop", "", 720_000L, 10, 8,
                 map(CatalogItem.CATEGORY, "Phụ kiện")));
     }
 
@@ -165,6 +166,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         payload.put(UtilityRequest.QTY, Long.toString(qty));
         payload.put("unitPrice", Long.toString(item.getUnitPrice()));
         payload.putAll(item.getDetails());
+        payload.put("art", Integer.toString(item.getArt()));
         payload.put(Quote.DESCRIPTION, descriptionOf(item));
         return new Quote(item.getServiceType(), item.getProviderId(), item.getTitle(), item.getSubtitle(),
                 Math.multiplyExact(item.getUnitPrice(), qty), payload);

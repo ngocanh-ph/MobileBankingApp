@@ -146,4 +146,12 @@
     <dimen name="mav_radius_frame">20dp</dimen>
     <dimen name="mav_stroke_dash_width">6dp</dimen>
     <dimen name="mav_stroke_dash_gap">4dp</dimen>
+    <!-- Tiện ích: ảnh minh họa, thẻ chọn -->
+    <dimen name="mav_size_poster_width">98dp</dimen>
+    <dimen name="mav_size_poster_height">136dp</dimen>
+    <dimen name="mav_size_thumb_hotel">88dp</dimen>
+    <dimen name="mav_size_thumb_checkout">64dp</dimen>
+    <dimen name="mav_size_product_art">120dp</dimen>
+    <dimen name="mav_size_stepper">36dp</dimen>
+    <dimen name="mav_stroke_poster">3dp</dimen>
 </resources>

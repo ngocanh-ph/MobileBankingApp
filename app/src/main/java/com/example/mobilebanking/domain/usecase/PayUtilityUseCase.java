@@ -198,6 +198,35 @@ public final class PayUtilityUseCase {
         });
     }
 
+    /**
+     * Ghi nhận thất bại ở bước xác thực (ví dụ sai Smart OTP quá số lần) trước khi chạm đến tiền: giao dịch FAILED được
+     * ghi vào lịch sử, không có đơn. Gửi lại cùng txnId trả kết quả cũ.
+     */
+    @NonNull
+    public Outcome fail(@NonNull Request request, @NonNull TransferFailure failure) {
+        return ledger.atomically(() -> {
+            Transaction prior = ledger.findTransaction(request.txnId + "-out");
+            if (prior != null) {
+                TransferFailure old = prior.getFailure() == null ? TransferFailure.SYSTEM_ERROR : prior.getFailure();
+                return new Outcome(null, prior, prior.getStatus() == Transaction.Status.SUCCESS ? null : old);
+            }
+            UtilityProvider provider = providers.forType(request.utility.getServiceType());
+            if (provider == null) {
+                return new Outcome(null, null, failure);
+            }
+            Quote quote;
+            try {
+                quote = provider.lookup(request.utility);
+            } catch (ProviderException e) {
+                return new Outcome(null, null, failure);
+            }
+            PaymentCommand command = new PaymentCommand(request.txnId, request.senderUid, request.fromAccountNumber,
+                    quote.getAmount(), UTILITY_FEE, request.utility.getServiceType().getTransactionType(),
+                    descriptionOf(quote), "ord-" + request.txnId, AuthMethod.OTP);
+            return fromFailure(service.<Receipt>recordPaymentFailure(command, failure));
+        });
+    }
+
     @NonNull
     private static Outcome fromFailure(@NonNull PaymentResult<Receipt> result) {
         TransferFailure failure = result.getFailure() == null ? TransferFailure.SYSTEM_ERROR : result.getFailure();

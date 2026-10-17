@@ -1,4 +1,4 @@
-package com.example.mobilebanking.feature.transfer;
+package com.example.mobilebanking.feature.authstep;
 
 import android.os.Bundle;
 import android.os.Handler;
@@ -18,16 +18,16 @@ import com.example.mobilebanking.databinding.FragmentFaceVerifyBinding;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Xác thực khuôn mặt (chỉ khi BiometricRule yêu cầu). Hiện chỉ mô phỏng liveness: lần lượt "nhìn thẳng", "chớp mắt",
+ * Xác thực khuôn mặt dùng chung cho chuyển tiền và thanh toán tiện ích (chỉ khi BiometricRule yêu cầu). Hiện chỉ mô phỏng liveness: lần lượt "nhìn thẳng", "chớp mắt",
  * "quay đầu" rồi tự chuyển sang Smart OTP. Camera và model thật làm sau (xem BACKLOG).
  */
-public class FaceVerifyFragment extends TransferFragment {
+public class FaceVerifyFragment extends AuthStepFragment {
 
     private static final long[] STEP_DELAYS_MS = {900, 1100, 1000};
     private static final long FINISH_DELAY_MS = 400;
 
     private FragmentFaceVerifyBinding binding;
-    private TransferViewModel viewModel;
+    private AuthStepHost viewModel;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int step;
 
@@ -48,7 +48,7 @@ public class FaceVerifyFragment extends TransferFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        viewModel = transferViewModel();
+        viewModel = authHost();
         rows = new View[]{binding.rowStep1, binding.rowStep2, binding.rowStep3};
         dots = new View[]{binding.dot1, binding.dot2, binding.dot3};
         checks = new View[]{binding.check1, binding.check2, binding.check3};
