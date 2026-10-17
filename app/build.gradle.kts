@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// Khóa cổng thanh toán mock (VNPay) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
+// Khóa dịch vụ ngoài (VNPay mock, OpenRouteService) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) {
@@ -32,6 +32,7 @@ android {
 
         buildConfigField("String", "VNPAY_TMN_CODE", "\"${localProperty("VNPAY_TMN_CODE")}\"")
         buildConfigField("String", "VNPAY_HASH_SECRET", "\"${localProperty("VNPAY_HASH_SECRET")}\"")
+        buildConfigField("String", "ORS_API_KEY", "\"${localProperty("ORS_API_KEY")}\"")
     }
 
     buildTypes {
@@ -58,7 +59,10 @@ dependencies {
     implementation(libs.material)
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
+    implementation(libs.osmdroid)
     testImplementation(libs.junit)
+    // org.json của Android chỉ là stub khi chạy JVM test: cần bản thật để test parser GeoJSON
+    testImplementation(libs.org.json)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 }
