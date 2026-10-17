@@ -5,5 +5,7 @@ public enum ValidationError {
     EMPTY,
     INVALID_FORMAT,
     TOO_SHORT,
-    INCOMPLETE
+    INCOMPLETE,
+    /** Định dạng đúng nhưng giá trị ngoài khoảng cho phép (ví dụ ngày sinh ở tương lai, chưa đủ 18 tuổi). */
+    OUT_OF_RANGE
 }
