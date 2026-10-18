@@ -16,9 +16,20 @@ public final class Policy {
     private final FeeTable feeTable;
     private final int otpMaxAttempts;
     private final int lockMinutes;
+    private final double demandRatePercent;
+
+    /** Lãi suất không kỳ hạn mô phỏng (%/năm), dùng khi rút sổ tiết kiệm trước hạn. */
+    public static final double SIMULATED_DEMAND_RATE_PERCENT = 0.5;
 
     public Policy(long biometricPerTxn, long biometricDaily, long defaultPerTxnLimit, long defaultDailyLimit,
                   long interbankMaxPerTxn, @NonNull FeeTable feeTable, int otpMaxAttempts, int lockMinutes) {
+        this(biometricPerTxn, biometricDaily, defaultPerTxnLimit, defaultDailyLimit, interbankMaxPerTxn, feeTable,
+                otpMaxAttempts, lockMinutes, SIMULATED_DEMAND_RATE_PERCENT);
+    }
+
+    public Policy(long biometricPerTxn, long biometricDaily, long defaultPerTxnLimit, long defaultDailyLimit,
+                  long interbankMaxPerTxn, @NonNull FeeTable feeTable, int otpMaxAttempts, int lockMinutes,
+                  double demandRatePercent) {
         this.biometricPerTxn = biometricPerTxn;
         this.biometricDaily = biometricDaily;
         this.defaultPerTxnLimit = defaultPerTxnLimit;
@@ -27,6 +38,7 @@ public final class Policy {
         this.feeTable = feeTable;
         this.otpMaxAttempts = otpMaxAttempts;
         this.lockMinutes = lockMinutes;
+        this.demandRatePercent = demandRatePercent;
     }
 
     /**
@@ -77,5 +89,10 @@ public final class Policy {
 
     public int getLockMinutes() {
         return lockMinutes;
+    }
+
+    /** Lãi suất không kỳ hạn (%/năm) áp cho sổ tiết kiệm rút trước hạn (Product Definition mục 7). */
+    public double getDemandRatePercent() {
+        return demandRatePercent;
     }
 }

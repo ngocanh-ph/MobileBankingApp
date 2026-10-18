@@ -1,6 +1,7 @@
 package com.example.mobilebanking.domain.usecase;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Transaction;
@@ -23,7 +24,7 @@ public final class PaymentCommand {
 
     public PaymentCommand(@NonNull String txnId, @NonNull String senderUid, @NonNull String fromAccountNumber,
                           long amount, long fee, @NonNull Transaction.Type type, @NonNull String description,
-                          @NonNull String orderId, @NonNull AuthMethod authMethod) {
+                          @Nullable String orderId, @NonNull AuthMethod authMethod) {
         this.txnId = txnId;
         this.senderUid = senderUid;
         this.fromAccountNumber = fromAccountNumber;
@@ -68,7 +69,7 @@ public final class PaymentCommand {
         return description;
     }
 
-    @NonNull
+    @Nullable
     public String getOrderId() {
         return orderId;
     }

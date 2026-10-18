@@ -24,6 +24,12 @@ public final class Installment {
         this.status = status;
     }
 
+    /** Bản sao với trạng thái mới (PAID khi đã trả, OVERDUE khi quá hạn). */
+    @NonNull
+    public Installment withStatus(@NonNull InstallmentStatus newStatus) {
+        return new Installment(no, dueDate, principalPart, interestPart, balanceAfter, newStatus);
+    }
+
     /** Số thứ tự kỳ, bắt đầu từ 1. */
     public int getNo() {
         return no;

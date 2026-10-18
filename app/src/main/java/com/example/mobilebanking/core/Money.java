@@ -47,6 +47,34 @@ public final class Money {
         return (incoming ? "+" : String.valueOf(MINUS)) + group(digits) + " " + CURRENCY_SYMBOL;
     }
 
+    /**
+     * Số tiền rút gọn cho biểu đồ: từ 1 triệu hiện "9,23 tr" (2 chữ số thập phân, bỏ số 0 thừa), từ 1 tỷ hiện "1,2 tỷ",
+     * dưới 1 triệu hiện đủ số ("842.000 ₫"). Số âm lấy giá trị tuyệt đối.
+     */
+    @NonNull
+    public static String formatCompact(long vnd) {
+        long abs = Math.abs(vnd);
+        if (abs >= 1_000_000_000L) {
+            return decimal(abs, 1_000_000_000L) + " tỷ";
+        }
+        if (abs >= 1_000_000L) {
+            return decimal(abs, 1_000_000L) + " tr";
+        }
+        return format(abs);
+    }
+
+    private static String decimal(long value, long unit) {
+        // Làm tròn HALF_UP tới 2 chữ số thập phân bằng số nguyên, rồi bỏ số 0 thừa
+        long hundredths = (value * 100 + unit / 2) / unit;
+        long whole = hundredths / 100;
+        long frac = hundredths % 100;
+        if (frac == 0) {
+            return Long.toString(whole);
+        }
+        String fraction = frac % 10 == 0 ? Long.toString(frac / 10) : String.format("%02d", frac);
+        return whole + "," + fraction;
+    }
+
     /** Cộng an toàn, ném ArithmeticException nếu tràn thay vì sai âm thầm. */
     public static long sum(long... amounts) {
         long total = 0;

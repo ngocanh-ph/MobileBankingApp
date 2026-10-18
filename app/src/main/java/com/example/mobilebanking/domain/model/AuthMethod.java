@@ -7,5 +7,7 @@ public enum AuthMethod {
     /** Giao dịch do cán bộ thực hiện tại quầy (nạp tiền ban đầu, giải ngân), không qua OTP của khách. */
     OFFICER,
     /** Nạp tiền qua cổng thanh toán (VNPay): xác thực bởi cổng, chữ ký kết quả được kiểm tra. */
-    GATEWAY
+    GATEWAY,
+    /** Hệ thống tự thực hiện theo quy tắc đã chốt (đáo hạn tiết kiệm khi khách mở app), không cần OTP. */
+    SYSTEM
 }

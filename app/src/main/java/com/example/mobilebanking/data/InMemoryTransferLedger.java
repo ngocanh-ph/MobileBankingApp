@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.Notification;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.TransferResult;
@@ -31,6 +32,7 @@ public class InMemoryTransferLedger implements TransferLedger {
     private final Map<String, List<Notification>> notifications = new HashMap<>();
     private final Map<String, TransferResult> results = new HashMap<>();
     private final Map<LocalDate, Integer> sequences = new HashMap<>();
+    private final Map<String, List<Installment>> installments = new HashMap<>();
 
     @Override
     public <T> T atomically(@NonNull Supplier<T> work) {
@@ -101,6 +103,37 @@ public class InMemoryTransferLedger implements TransferLedger {
             }
             list.add(0, notification);
             onNotificationsChanged(ownerUid);
+        }
+    }
+
+    @Override
+    public boolean hasNotification(@NonNull String ownerUid, @NonNull String notificationId) {
+        synchronized (lock) {
+            List<Notification> list = notifications.get(ownerUid);
+            if (list != null) {
+                for (Notification notification : list) {
+                    if (notification.getId().equals(notificationId)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+    }
+
+    @NonNull
+    @Override
+    public List<Installment> findInstallments(@NonNull String accountNumber) {
+        synchronized (lock) {
+            List<Installment> list = installments.get(accountNumber);
+            return list == null ? new ArrayList<>() : new ArrayList<>(list);
+        }
+    }
+
+    @Override
+    public void saveInstallments(@NonNull String accountNumber, @NonNull List<Installment> schedule) {
+        synchronized (lock) {
+            installments.put(accountNumber, new ArrayList<>(schedule));
         }
     }
 

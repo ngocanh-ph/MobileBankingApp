@@ -240,6 +240,7 @@ final class Fakes {
         @Override
         public void saveInstallments(@NonNull String accountNumber, @NonNull List<Installment> list) {
             installments.put(accountNumber, new ArrayList<>(list));
+            super.saveInstallments(accountNumber, list);
         }
 
         @NonNull

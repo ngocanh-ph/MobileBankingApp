@@ -126,8 +126,26 @@ public final class TransactionService {
     @NonNull
     public Transaction deposit(@NonNull String txnId, @NonNull String accountNumber, long amount,
                                @NonNull String description, @NonNull AuthMethod authMethod) {
+        return credit(txnId, accountNumber, amount, Transaction.Type.DEPOSIT, description, authMethod,
+                Notification.Type.DEPOSIT_RECEIVED, "Nhận tiền thành công");
+    }
+
+    /**
+     * Cộng tiền vào một tài khoản từ ngoài (nạp, giải ngân, trả gốc và lãi khi tiết kiệm đáo hạn hoặc tất toán): trong
+     * một khối nguyên tử cộng tiền, ghi giao dịch {@code type} (SUCCESS, mã tham chiếu duy nhất, số dư sau) và thông báo
+     * {@code notificationType}. Có thể gọi lồng trong {@code ledger.atomically} của use case gọi (khối nguyên tử cho phép
+     * lồng) để đổi trạng thái sổ tiết kiệm cùng lúc. Gửi lại cùng {@code txnId} trả đúng giao dịch cũ, không cộng lần hai.
+     *
+     * @throws IllegalArgumentException nếu số tiền không dương
+     * @throws IllegalStateException    nếu tài khoản đích không tồn tại hoặc không hoạt động
+     */
+    @NonNull
+    public Transaction credit(@NonNull String txnId, @NonNull String accountNumber, long amount,
+                              @NonNull Transaction.Type type, @NonNull String description,
+                              @NonNull AuthMethod authMethod, @NonNull Notification.Type notificationType,
+                              @NonNull String notificationTitle) {
         if (amount <= 0) {
-            throw new IllegalArgumentException("Số tiền nạp phải lớn hơn 0");
+            throw new IllegalArgumentException("Số tiền cộng phải lớn hơn 0");
         }
         return ledger.atomically(() -> {
             Transaction existing = ledger.findTransaction(txnId + "-in");
@@ -142,14 +160,13 @@ public final class TransactionService {
             Account credited = target.afterCredit(amount);
             ledger.saveAccount(credited);
             String refCode = nextRefCode(DateUtils.toLocalDate(now));
-            Transaction transaction = new Transaction.Builder(txnId + "-in", accountNumber,
-                    Transaction.Type.DEPOSIT, Transaction.Direction.IN, description, amount,
-                    Transaction.Status.SUCCESS, now)
+            Transaction transaction = new Transaction.Builder(txnId + "-in", accountNumber, type,
+                    Transaction.Direction.IN, description, amount, Transaction.Status.SUCCESS, now)
                     .txnId(txnId).refCode(refCode).authMethod(authMethod)
                     .toBalanceAfter(credited.getBalance()).build();
             ledger.addTransaction(transaction);
-            ledger.addNotification(credited.getOwnerUid(), new Notification("ntf-" + txnId + "-deposit",
-                    Notification.Type.DEPOSIT_RECEIVED, "Nhận tiền thành công",
+            ledger.addNotification(credited.getOwnerUid(), new Notification("ntf-" + txnId + "-credit",
+                    notificationType, notificationTitle,
                     "Tài khoản " + mask(accountNumber) + " " + Money.formatSigned(amount, true) + ": "
                             + description + ".", now, false, "account/" + accountNumber));
             return transaction;

@@ -4,11 +4,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.Notification;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.TransferResult;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -39,6 +41,16 @@ public interface TransferLedger {
     Transaction findTransaction(@NonNull String id);
 
     void addNotification(@NonNull String ownerUid, @NonNull Notification notification);
+
+    /** Đã có thông báo với id này chưa (để việc tạo thông báo khi mở app không lặp lại). */
+    boolean hasNotification(@NonNull String ownerUid, @NonNull String notificationId);
+
+    /** Lịch trả nợ của khoản vay theo thứ tự kỳ; rỗng nếu không có. */
+    @NonNull
+    List<Installment> findInstallments(@NonNull String accountNumber);
+
+    /** Ghi đè lịch trả nợ (tạo một lần lúc lập khoản vay, cập nhật khi trả nợ hoặc quá hạn). */
+    void saveInstallments(@NonNull String accountNumber, @NonNull List<Installment> schedule);
 
     /** Số thứ tự kế tiếp trong ngày (bắt đầu từ 1) để tạo mã tham chiếu duy nhất. */
     int nextRefSequence(@NonNull LocalDate day);

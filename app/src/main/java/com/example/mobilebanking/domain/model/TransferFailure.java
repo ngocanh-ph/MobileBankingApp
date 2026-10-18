@@ -27,6 +27,10 @@ public enum TransferFailure {
     OUT_OF_STOCK,
     /** Hóa đơn đã được thanh toán trước đó (tiện ích). */
     ALREADY_PAID,
+    /** Khoản vay không tồn tại hoặc không phải của khách (trả nợ). */
+    LOAN_NOT_FOUND,
+    /** Kỳ trả nợ không còn phải trả hoặc không phải kỳ chưa trả sớm nhất. */
+    INSTALLMENT_NOT_PAYABLE,
     SYSTEM_ERROR;
 
     /** Đổi mã lỗi của TransferLimitRule sang lý do thất bại tương ứng. */

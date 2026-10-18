@@ -36,7 +36,6 @@ public class MockBankStore extends InMemoryTransferLedger {
     private final MutableLiveData<List<Account>> accountsLive;
     private final MutableLiveData<List<Transaction>> transactionsLive;
     private final Map<String, MutableLiveData<List<Notification>>> notificationsLive = new HashMap<>();
-    private final Map<String, List<Installment>> installments = new HashMap<>();
 
     public MockBankStore() {
         String customer = MockAuthRepository.CUSTOMER_UID;
@@ -100,18 +99,13 @@ public class MockBankStore extends InMemoryTransferLedger {
 
     /** Lưu lịch trả nợ của khoản vay (tạo một lần lúc cán bộ lập khoản vay). */
     public void putInstallments(@NonNull String accountNumber, @NonNull List<Installment> schedule) {
-        synchronized (installments) {
-            installments.put(accountNumber, new ArrayList<>(schedule));
-        }
+        saveInstallments(accountNumber, schedule);
     }
 
     /** Lịch trả nợ của khoản vay; rỗng nếu không có. */
     @NonNull
     public List<Installment> getInstallments(@NonNull String accountNumber) {
-        synchronized (installments) {
-            List<Installment> list = installments.get(accountNumber);
-            return list == null ? new ArrayList<>() : new ArrayList<>(list);
-        }
+        return findInstallments(accountNumber);
     }
 
     /** Danh sách tài khoản của mọi chủ sở hữu; mỗi lần đổi số dư/hạn mức thì phát lại. */
