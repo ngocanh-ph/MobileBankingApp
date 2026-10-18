@@ -74,6 +74,9 @@
             <action
                 android:id="@+id/action_officer_home_to_lookup"
                 app:destination="@id/customerLookupFragment" />
+            <action
+                android:id="@+id/action_officer_home_to_rates"
+                app:destination="@id/interestRatesFragment" />
         </fragment>
         <fragment
             android:id="@+id/customerLookupFragment"
@@ -81,9 +84,19 @@
             android:label="CustomerLookupFragment"
             tools:layout="@layout/fragment_customer_lookup">
             <action
-                android:id="@+id/action_lookup_to_open_account"
-                app:destination="@id/openAccountFragment" />
+                android:id="@+id/action_lookup_to_edit_customer"
+                app:destination="@id/editCustomerFragment" />
         </fragment>
+        <fragment
+            android:id="@+id/editCustomerFragment"
+            android:name="com.example.mobilebanking.feature.officer.EditCustomerFragment"
+            android:label="EditCustomerFragment"
+            tools:layout="@layout/fragment_edit_customer" />
+        <fragment
+            android:id="@+id/interestRatesFragment"
+            android:name="com.example.mobilebanking.feature.officer.InterestRatesFragment"
+            android:label="InterestRatesFragment"
+            tools:layout="@layout/fragment_interest_rates" />
         <fragment
             android:id="@+id/createCustomerFragment"
             android:name="com.example.mobilebanking.feature.officer.CreateCustomerFragment"

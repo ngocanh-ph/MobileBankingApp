@@ -64,7 +64,7 @@ public class OfficerUseCasesTest {
         openAccount = new OpenAccountUseCase(accounts, customers, rates, audit, transactionService, Fakes.CLOCK,
                 random);
         createLoan = new CreateLoanUseCase(accounts, customers, audit, transactionService, Fakes.CLOCK, random);
-        updateRate = new UpdateInterestRateUseCase(rates, audit, Fakes.CLOCK);
+        updateRate = new UpdateInterestRateUseCase(rates, audit, accounts, accounts, Fakes.CLOCK);
     }
 
     private AuditLog auditOf(AuditAction action) {
@@ -337,6 +337,113 @@ public class OfficerUseCasesTest {
         assertEquals(OfficerError.RATE_NOT_FOUND, updateRate.execute(Fakes.OFFICER, 9, 5.0).getError());
         assertEquals(5.2, rates.find(6).getAnnualRatePercent(), 0.0);
         assertTrue(audit.logs.isEmpty());
+    }
+
+    @Test
+    public void rates_haveFiveTermsFromNoTermToTwelveMonths() {
+        List<Integer> terms = new ArrayList<>();
+        for (com.example.mobilebanking.domain.model.InterestRate rate : rates.getRates()) {
+            terms.add(rate.getTermMonths());
+        }
+        assertEquals(java.util.Arrays.asList(0, 1, 3, 6, 12), terms);
+    }
+
+    @Test
+    public void updateAll_savesOnlyChangedTermsAndAuditsEach() {
+        java.util.Map<Integer, Double> table = new java.util.LinkedHashMap<>();
+        table.put(0, 0.5);
+        table.put(1, 3.6);
+        table.put(3, 4.8);
+        table.put(6, 5.2);
+        table.put(12, 6.0);
+        OfficerResult<List<com.example.mobilebanking.domain.model.InterestRate>> result =
+                updateRate.executeAll(Fakes.OFFICER, table);
+        assertTrue(result.isSuccess());
+        assertEquals(2, result.getValue().size());
+        assertEquals(4.8, rates.find(3).getAnnualRatePercent(), 0.0);
+        assertEquals(6.0, rates.find(12).getAnnualRatePercent(), 0.0);
+        assertEquals(5.2, rates.find(6).getAnnualRatePercent(), 0.0);
+        assertEquals(2, audit.logs.size());
+        for (AuditLog log : audit.logs) {
+            assertEquals(AuditAction.UPDATE_INTEREST_RATE, log.getAction());
+            assertEquals("off-officer01", log.getActorUid());
+        }
+    }
+
+    @Test
+    public void updateAll_changesNothingWhenOneValueIsInvalid() {
+        java.util.Map<Integer, Double> table = new java.util.LinkedHashMap<>();
+        table.put(3, 4.8);
+        table.put(6, 99.0);
+        assertEquals(OfficerError.INVALID_RATE, updateRate.executeAll(Fakes.OFFICER, table).getError());
+        assertEquals(4.6, rates.find(3).getAnnualRatePercent(), 0.0);
+        assertTrue(audit.logs.isEmpty());
+    }
+
+    @Test
+    public void updateAll_withoutChangeWritesNoAuditAndNoNotification() {
+        Customer customer = addEligibleCustomer();
+        openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(customer.getUid(), AccountType.SAVING, 50_000_000L, 6));
+        int auditBefore = audit.logs.size();
+        int notificationsBefore = accounts.getNotifications(customer.getUid()).size();
+        OfficerResult<List<com.example.mobilebanking.domain.model.InterestRate>> result =
+                updateRate.executeAll(Fakes.OFFICER, java.util.Collections.singletonMap(6, 5.2));
+        assertTrue(result.isSuccess());
+        assertTrue(result.getValue().isEmpty());
+        assertEquals(auditBefore, audit.logs.size());
+        assertEquals(notificationsBefore, accounts.getNotifications(customer.getUid()).size());
+    }
+
+    @Test
+    public void updateAll_notifiesOnlyCustomersWithSavingAndKeepsTheirLockedRate() {
+        Customer saver = addEligibleCustomer();
+        Customer checkingOnly = Fakes.customer("cus-checking", "0922222222", "079305007777", CustomerStatus.ACTIVE,
+                KycStatus.ENROLLED);
+        customers.list.add(checkingOnly);
+        Account saving = openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(saver.getUid(), AccountType.SAVING, 50_000_000L, 6)).getValue();
+        openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(checkingOnly.getUid(), AccountType.CHECKING, 0, 0));
+        int before = accounts.getNotifications(saver.getUid()).size();
+
+        java.util.Map<Integer, Double> table = new java.util.LinkedHashMap<>();
+        table.put(6, 5.5);
+        table.put(12, 6.0);
+        assertTrue(updateRate.executeAll(Fakes.OFFICER, table).isSuccess());
+
+        List<Notification> notifications = accounts.getNotifications(saver.getUid());
+        assertEquals(before + 1, notifications.size());
+        Notification rateChanged = null;
+        for (Notification notification : notifications) {
+            if (notification.getType() == Notification.Type.RATE_CHANGED) {
+                rateChanged = notification;
+            }
+        }
+        assertNotNull(rateChanged);
+        assertTrue(rateChanged.getBody().contains("6 tháng: 5,2 → 5,5%/năm"));
+        assertTrue(rateChanged.getBody().contains("12 tháng: 5,8 → 6%/năm"));
+        for (Notification notification : accounts.getNotifications(checkingOnly.getUid())) {
+            assertFalse(notification.getType() == Notification.Type.RATE_CHANGED);
+        }
+        // Sổ đang gửi giữ lãi suất đã chốt; sổ mở sau khi lưu dùng lãi suất mới
+        assertEquals(5.2, accounts.findAccountNow(saving.getNumber()).getAnnualRatePercent(), 0.0);
+        Account later = openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(saver.getUid(), AccountType.SAVING, 50_000_000L, 6)).getValue();
+        assertEquals(5.5, later.getAnnualRatePercent(), 0.0);
+    }
+
+    @Test
+    public void updateAll_refusesNonOfficer() {
+        assertEquals(OfficerError.FORBIDDEN,
+                updateRate.executeAll(Fakes.CUSTOMER_USER, java.util.Collections.singletonMap(6, 5.0)).getError());
+    }
+
+    @Test
+    public void openSaving_refusesNoTermRate() {
+        Customer customer = addEligibleCustomer();
+        assertEquals(OfficerError.RATE_NOT_FOUND, openAccount.execute(Fakes.OFFICER,
+                new OpenAccountUseCase.Request(customer.getUid(), AccountType.SAVING, 50_000_000L, 0)).getError());
     }
 
     // ---- Nạp tiền ban đầu và giải ngân qua TransactionService ----

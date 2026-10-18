@@ -64,6 +64,8 @@ public class OfficerHomeFragment extends OfficerFragment {
         });
         binding.actionLookup.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_lookup));
+        binding.actionRates.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_rates));
         binding.sectionRecent.setOnActionClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_lookup));
 

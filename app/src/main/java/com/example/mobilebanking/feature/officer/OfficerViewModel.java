@@ -35,6 +35,8 @@ import com.example.mobilebanking.domain.rules.LoanInputRule;
 import com.example.mobilebanking.domain.rules.RoleGuard;
 import com.example.mobilebanking.domain.rules.ValidationError;
 import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.UpdateInterestRateUseCase;
+import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.domain.usecase.CreateLoanUseCase;
 import com.example.mobilebanking.domain.usecase.OfficerError;
 import com.example.mobilebanking.domain.usecase.OfficerResult;
@@ -43,6 +45,7 @@ import com.example.mobilebanking.domain.usecase.OpenAccountUseCase;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -195,6 +198,8 @@ public class OfficerViewModel extends ViewModel {
     private final CreateCustomerUseCase createCustomerUseCase;
     private final OpenAccountUseCase openAccountUseCase;
     private final CreateLoanUseCase createLoanUseCase;
+    private final UpdateProfileUseCase updateProfileUseCase;
+    private final UpdateInterestRateUseCase updateInterestRateUseCase;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private final LiveData<Stats> stats;
@@ -216,6 +221,8 @@ public class OfficerViewModel extends ViewModel {
     private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
     private final MutableLiveData<Summary> summary = new MutableLiveData<>();
     private final MutableLiveData<Event<SubmitResult>> submitEvents = new MutableLiveData<>();
+    private final MutableLiveData<Event<UpdateProfileUseCase.Result>> editEvents = new MutableLiveData<>();
+    private final MutableLiveData<Event<OfficerResult<List<InterestRate>>>> rateEvents = new MutableLiveData<>();
 
     private CustomerDraft draft;
 
@@ -224,13 +231,17 @@ public class OfficerViewModel extends ViewModel {
                             @NonNull AuditLogRepository auditLogs,
                             @NonNull CreateCustomerUseCase createCustomerUseCase,
                             @NonNull OpenAccountUseCase openAccountUseCase,
-                            @NonNull CreateLoanUseCase createLoanUseCase) {
+                            @NonNull CreateLoanUseCase createLoanUseCase,
+                            @NonNull UpdateProfileUseCase updateProfileUseCase,
+                            @NonNull UpdateInterestRateUseCase updateInterestRateUseCase) {
         this.auth = auth;
         this.customers = customers;
         this.accounts = accounts;
         this.createCustomerUseCase = createCustomerUseCase;
         this.openAccountUseCase = openAccountUseCase;
         this.createLoanUseCase = createLoanUseCase;
+        this.updateProfileUseCase = updateProfileUseCase;
+        this.updateInterestRateUseCase = updateInterestRateUseCase;
         this.rates = interestRates.ratesLive();
 
         MediatorLiveData<Stats> statsMediator = new MediatorLiveData<>();
@@ -481,6 +492,50 @@ public class OfficerViewModel extends ViewModel {
         selectCustomer(customers.findByUid(uid));
     }
 
+    // ---- Sửa thông tin khách ----
+
+    @NonNull
+    public LiveData<Event<UpdateProfileUseCase.Result>> getEditEvents() {
+        return editEvents;
+    }
+
+    /** Lưu SĐT, email, địa chỉ mới của khách đang chọn kèm lý do (use case ghi audit EDIT_CUSTOMER). */
+    public void saveCustomerEdits(@Nullable String phone, @Nullable String email, @Nullable String address,
+                                  @Nullable String reason) {
+        Customer customer = selectedCustomer.getValue();
+        User officer = auth.getCurrentUser();
+        if (customer == null || officer == null) {
+            editEvents.setValue(new Event<>(new UpdateProfileUseCase.Result(null,
+                    UpdateProfileUseCase.Error.NOT_FOUND, null)));
+            return;
+        }
+        runAsync(() -> {
+            UpdateProfileUseCase.Result result = updateProfileUseCase.execute(officer, customer.getUid(), phone,
+                    email, address, reason);
+            if (result.isSuccess()) {
+                selectedCustomer.postValue(result.getCustomer());
+            }
+            editEvents.postValue(new Event<>(result));
+        });
+    }
+
+    // ---- Lãi suất tiết kiệm ----
+
+    @NonNull
+    public LiveData<Event<OfficerResult<List<InterestRate>>>> getRateEvents() {
+        return rateEvents;
+    }
+
+    /** Lưu cả bảng lãi suất (kỳ hạn tháng, %/năm); chỉ kỳ hạn có giá trị mới khác được ghi. */
+    public void saveRates(@NonNull Map<Integer, Double> newRates) {
+        User officer = auth.getCurrentUser();
+        if (officer == null) {
+            rateEvents.setValue(new Event<>(OfficerResult.<List<InterestRate>>fail(OfficerError.FORBIDDEN)));
+            return;
+        }
+        runAsync(() -> rateEvents.postValue(new Event<>(updateInterestRateUseCase.executeAll(officer, newRates))));
+    }
+
     // ---- Mở tài khoản ----
 
     @NonNull
@@ -657,6 +712,21 @@ public class OfficerViewModel extends ViewModel {
 
     private interface Work {
         SubmitResult run();
+    }
+
+    /** Chạy việc nền không có độ trễ giả lập (lưu chỉnh sửa); bỏ qua nếu đang bận. */
+    private void runAsync(@NonNull Runnable work) {
+        if (Boolean.TRUE.equals(busy.getValue())) {
+            return;
+        }
+        busy.setValue(true);
+        executor.execute(() -> {
+            try {
+                work.run();
+            } finally {
+                busy.postValue(false);
+            }
+        });
     }
 
     private void runSubmit(@NonNull Work work) {

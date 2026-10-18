@@ -190,4 +190,43 @@
     <string name="officer_error_invalid_account_type">Loại tài khoản này được tạo ở màn khoản vay.</string>
     <string name="officer_error_repay_invalid">Tài khoản trả nợ không hợp lệ.</string>
     <string name="officer_error_number_unavailable">Không sinh được số tài khoản, vui lòng thử lại.</string>
+
+    <!-- Tra cứu khách hàng (Figma Section 04: Officer · Tra cứu khách hàng) -->
+    <string name="lookup_field_label">CIF, CCCD hoặc số điện thoại</string>
+    <string name="lookup_found">Tìm thấy %1$d khách hàng</string>
+    <string name="lookup_results">Kết quả</string>
+    <string name="lookup_sub">CIF %1$s · %2$s</string>
+    <string name="lookup_footnote">Chọn khách để xem và sửa thông tin theo yêu cầu. Mọi thay đổi được ghi nhật ký kiểm toán.</string>
+    <string name="lookup_status_active">Hoạt động</string>
+    <string name="lookup_status_pending">Chờ eKYC</string>
+
+    <!-- Sửa thông tin khách (Figma: Officer · Sửa thông tin khách) -->
+    <string name="edit_customer_title">Sửa thông tin khách</string>
+    <string name="edit_customer_phone_helper">Dùng để nhận OTP</string>
+    <string name="edit_customer_email_helper">Thông báo và sao kê gửi về email</string>
+    <string name="edit_customer_address_helper">Theo yêu cầu của khách</string>
+    <string name="edit_customer_reason_label">Lý do thay đổi</string>
+    <string name="edit_customer_reason_helper">Bắt buộc, ghi vào nhật ký kiểm toán</string>
+    <string name="edit_customer_locked_note">Họ tên, CCCD và ngày sinh khớp eKYC nên không sửa ở đây.</string>
+    <string name="edit_customer_save">Lưu thay đổi</string>
+    <string name="edit_customer_saved">Đã lưu thông tin khách hàng.</string>
+    <string name="edit_customer_error_reason_empty">Vui lòng nhập lý do thay đổi.</string>
+    <string name="edit_customer_error_reason_long">Lý do tối đa 200 ký tự.</string>
+    <string name="edit_customer_error_no_change">Chưa có thông tin nào thay đổi.</string>
+    <string name="edit_customer_error_duplicate_phone">Số điện thoại này đã thuộc về một khách hàng khác.</string>
+
+    <!-- Lãi suất tiết kiệm (Figma: Officer · Lãi suất tiết kiệm) -->
+    <string name="officer_action_rates">Lãi suất tiết kiệm</string>
+    <string name="rates_title">Lãi suất tiết kiệm</string>
+    <string name="rates_note">Lãi suất mới chỉ áp dụng cho sổ mở sau khi lưu. Sổ đang gửi giữ lãi suất đã chốt.</string>
+    <string name="rates_col_term">Kỳ hạn</string>
+    <string name="rates_col_rate">Lãi suất (%/năm)</string>
+    <string name="rates_term_none">Không kỳ hạn</string>
+    <string name="rates_term_months">%1$d tháng</string>
+    <string name="rates_footnote">Khách có sổ tiết kiệm sẽ nhận thông báo đổi lãi suất. Thay đổi được ghi nhật ký kiểm toán.</string>
+    <string name="rates_save">Lưu lãi suất</string>
+    <string name="rates_saved">Đã lưu lãi suất.</string>
+    <string name="rates_no_change">Chưa có lãi suất nào thay đổi.</string>
+    <string name="rates_error_invalid">Lãi suất phải lớn hơn 0 và không quá 20 %/năm.</string>
+    <string name="rates_cd_cell">Lãi suất kỳ hạn %1$s</string>
 </resources>

@@ -113,10 +113,11 @@ final class Fakes {
         }
 
         @Override
-        public boolean updateContact(@NonNull String uid, @NonNull String email, @NonNull String address) {
+        public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
+                                     @NonNull String address) {
             for (int i = 0; i < list.size(); i++) {
                 if (list.get(i).getUid().equals(uid)) {
-                    list.set(i, list.get(i).withContact(email, address));
+                    list.set(i, list.get(i).withContact(phone, email, address));
                     return true;
                 }
             }
@@ -156,6 +157,8 @@ final class Fakes {
 
         FakeRates() {
             Instant now = CLOCK.instant();
+            rates.add(new InterestRate(0, 0.5, "system", now));
+            rates.add(new InterestRate(1, 3.6, "system", now));
             rates.add(new InterestRate(3, 4.6, "system", now));
             rates.add(new InterestRate(6, 5.2, "system", now));
             rates.add(new InterestRate(12, 5.8, "system", now));
@@ -223,6 +226,12 @@ final class Fakes {
         @Override
         public Account findAccountNow(@NonNull String accountNumber) {
             return findAccount(accountNumber);
+        }
+
+        @NonNull
+        @Override
+        public List<Account> getAllAccountsNow() {
+            return getAccounts();
         }
 
         @NonNull

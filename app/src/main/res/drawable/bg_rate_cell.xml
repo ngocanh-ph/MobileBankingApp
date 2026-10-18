@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mav_bg_brand_tint" />
+            <corners android:radius="@dimen/mav_radius_md" />
+            <stroke
+                android:width="@dimen/mav_stroke_active"
+                android:color="@color/mav_border_brand" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mav_bg_surface_muted" />
+            <corners android:radius="@dimen/mav_radius_md" />
+            <stroke
+                android:width="@dimen/mav_stroke_default"
+                android:color="@color/mav_border_default" />
+        </shape>
+    </item>
+</selector>

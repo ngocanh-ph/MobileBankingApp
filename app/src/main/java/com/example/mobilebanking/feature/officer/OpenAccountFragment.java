@@ -145,6 +145,9 @@ public class OpenAccountFragment extends OfficerFragment {
         }
         binding.chipTerms.removeAllViews();
         for (InterestRate rate : rates) {
+            if (rate.getTermMonths() <= 0) {
+                continue; // "Không kỳ hạn" chỉ để chỉnh lãi suất, chưa mở được sổ loại này (BACKLOG #64)
+            }
             Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_chip_term, binding.chipTerms, false);
             chip.setId(View.generateViewId());
             chip.setTag(rate.getTermMonths());

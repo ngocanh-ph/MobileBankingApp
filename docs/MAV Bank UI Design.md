@@ -48,7 +48,7 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 - Đổi mật khẩu: điều kiện "Khác 3 mật khẩu gần nhất" thành "Khác mật khẩu hiện tại" (chưa có lịch sử mật khẩu); thêm thanh độ mạnh và điều kiện chữ số.
 - Hạn mức giao dịch: Figma chỉ có một ô hạn mức ngày và ngưỡng 10 triệu; app thêm ô hạn mức mỗi giao dịch, chọn tài khoản, và ràng buộc theo policy (tối thiểu 1 triệu, tối đa 500 triệu mỗi giao dịch và 1 tỷ mỗi ngày). Thẻ "Mỗi giao dịch 10.000.000" của Figma là ngưỡng xác thực khuôn mặt (chỉ đọc).
 - Quản lý Smart OTP: mã TOTP 6 số tự làm mới 30 giây là mã mock; thêm nút "Hủy kích hoạt" (nhập lại mật khẩu).
-- Thông tin cá nhân: hoàn toàn chỉ đọc đúng Figma; khách không tự sửa dữ liệu, kể cả email và địa chỉ (đề bài: chỉ Officer sửa). `UpdateProfileUseCase` phục vụ màn "Sửa thông tin khách" của cán bộ, ghi audit `UPDATE_PROFILE`.
+- Thông tin cá nhân: hoàn toàn chỉ đọc đúng Figma; khách không tự sửa dữ liệu, kể cả email và địa chỉ (đề bài: chỉ Officer sửa). `UpdateProfileUseCase` phục vụ màn "Sửa thông tin khách" của cán bộ, ghi audit `EDIT_CUSTOMER`.
 - Tất toán tiết kiệm trước hạn chỉ cần Smart OTP (không khuôn mặt), xem Product Definition mục 5.
 - Khách mới nhận mật khẩu tạm bị buộc đổi mật khẩu ngay sau đăng nhập đầu tiên: không có nút Back, không vào được Home khi chưa đổi.
 
@@ -57,3 +57,4 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 - Flow starting points: Splash (Khách hàng), Officer Home, Fail, Map. Màn Map chưa có nút back, dùng Restart.
 ## Chưa làm
 - Màn lỗi mạng và trạng thái rỗng riêng, dark mode, hoàn tất eKYC cho khách chờ, QR nhận tiền (xem docs/BACKLOG.md).
+- Section 04 (Figma 115:1432, 115:1487, 115:1536): Tra cứu khách hàng làm lại theo Figma (nhãn "CIF, CCCD hoặc số điện thoại", dòng "Tìm thấy N khách hàng", thẻ khách có SĐT che giữa, huy hiệu Hoạt động / Chờ eKYC, ghi chú cuối); bấm một khách mở Sửa thông tin khách thay vì mở tài khoản (mở tài khoản đi từ Tổng quan). Sửa thông tin khách: chỉ SĐT, email, địa chỉ, lý do bắt buộc. Lãi suất tiết kiệm: 5 kỳ hạn (Không kỳ hạn, 1, 3, 6, 12 tháng), lưu một lần. Lệch Figma: chưa có huy hiệu "Đã khóa" (chưa có trạng thái khóa, BACKLOG #65); Tổng quan trong Figma chỉ có 4 lối tắt, app thêm lối "Lãi suất tiết kiệm" ở hàng thứ ba; hai màn không có trạng thái thành công hay lỗi trong Figma nên dùng Toast và lỗi dưới ô.

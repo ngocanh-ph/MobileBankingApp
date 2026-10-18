@@ -202,6 +202,29 @@
                     app:mavQuickLabel="@string/officer_action_lookup" />
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:clipChildren="false"
+                android:orientation="horizontal">
+
+                <com.example.mobilebanking.ui.components.OfficerActionView
+                    android:id="@+id/actionRates"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    app:mavQuickIcon="@drawable/ic_trending_up"
+                    app:mavQuickLabel="@string/officer_action_rates" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
             <com.example.mobilebanking.ui.components.SectionHeaderView
                 android:id="@+id/sectionRecent"
                 android:layout_width="match_parent"

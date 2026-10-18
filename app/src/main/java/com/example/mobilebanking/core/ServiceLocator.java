@@ -316,7 +316,7 @@ public final class ServiceLocator {
     public static synchronized UpdateInterestRateUseCase updateInterestRateUseCase() {
         if (updateInterestRateUseCase == null) {
             updateInterestRateUseCase = new UpdateInterestRateUseCase(interestRateRepository(),
-                    auditLogRepository(), Clock.systemUTC());
+                    auditLogRepository(), accountRepository(), bankStore(), Clock.systemUTC());
         }
         return updateInterestRateUseCase;
     }
@@ -587,7 +587,7 @@ public final class ServiceLocator {
         Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers = new HashMap<>();
         suppliers.put(OfficerViewModel.class, () -> new OfficerViewModel(authRepository(), customerRepository(),
                 accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
-                openAccountUseCase(), createLoanUseCase()));
+                openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase()));
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
                 catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()));

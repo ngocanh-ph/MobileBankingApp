@@ -429,44 +429,97 @@ public class SettingsUseCasesTest {
         return repo;
     }
 
+    private static final String OFFICER_NAME = "off-officer01";
+
     @Test
-    public void profile_onlyEmailAndAddressAreEditable() {
-        assertEquals(Arrays.asList(UpdateProfileUseCase.EditableField.EMAIL, UpdateProfileUseCase.EditableField.ADDRESS),
-                UpdateProfileUseCase.EDITABLE_FIELDS);
+    public void profile_onlyPhoneEmailAndAddressAreEditable() {
+        assertEquals(Arrays.asList(UpdateProfileUseCase.EditableField.PHONE, UpdateProfileUseCase.EditableField.EMAIL,
+                UpdateProfileUseCase.EditableField.ADDRESS), UpdateProfileUseCase.EDITABLE_FIELDS);
     }
 
     @Test
-    public void profile_updateKeepsReadOnlyFieldsUntouched_andWritesAudit() {
+    public void profile_customerCannotCallIt() {
         Fakes.FakeCustomers repo = customers();
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
-        UpdateProfileUseCase.Result result = useCase.execute(OFFICER, UID, " moi@email.com ", "  45  Lê Lợi,  Q.1 ");
+        assertEquals(UpdateProfileUseCase.Error.FORBIDDEN, useCase.execute(Fakes.CUSTOMER_USER, UID, "0901234567",
+                "moi@email.com", "Quận 1", "Khách yêu cầu").getError());
+        assertEquals("anh.pham@email.com", repo.findByUid(UID).getEmail());
+        assertTrue(audit.logs.isEmpty());
+    }
+
+    @Test
+    public void profile_reasonIsRequired() {
+        Fakes.FakeCustomers repo = customers();
+        UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
+        assertEquals(UpdateProfileUseCase.Error.REASON_REQUIRED,
+                useCase.execute(Fakes.OFFICER, UID, "0901234567", "moi@email.com", "Quận 1", "   ").getError());
+        assertEquals(UpdateProfileUseCase.Error.REASON_REQUIRED,
+                useCase.execute(Fakes.OFFICER, UID, "0901234567", "moi@email.com", "Quận 1", null).getError());
+        String tooLong = new String(new char[UpdateProfileUseCase.MAX_REASON_LENGTH + 1]).replace('\0', 'a');
+        assertEquals(UpdateProfileUseCase.Error.REASON_TOO_LONG,
+                useCase.execute(Fakes.OFFICER, UID, "0901234567", "moi@email.com", "Quận 1", tooLong).getError());
+        assertEquals("anh.pham@email.com", repo.findByUid(UID).getEmail());
+        assertTrue(audit.logs.isEmpty());
+    }
+
+    @Test
+    public void profile_updateKeepsLockedFieldsUntouched_andWritesEditCustomerAudit() {
+        Fakes.FakeCustomers repo = customers();
+        UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
+        UpdateProfileUseCase.Result result = useCase.execute(Fakes.OFFICER, UID, " 0912 345 678 ",
+                " moi@email.com ", "  45  Lê Lợi,  Q.1 ", "  Khách đổi số   tại quầy ");
         assertTrue(result.isSuccess());
         Customer after = repo.findByUid(UID);
+        assertEquals("0912345678", after.getPhone());
         assertEquals("moi@email.com", after.getEmail());
         assertEquals("45 Lê Lợi, Q.1", after.getAddress());
         assertEquals("Phạm Ngọc Anh", after.getFullName());
         assertEquals("079201001234", after.getNationalId());
         assertEquals(java.time.LocalDate.of(2005, 11, 25), after.getDateOfBirth());
-        assertEquals("0901234567", after.getPhone());
         AuditLog log = audit.logs.get(0);
-        assertEquals(AuditAction.UPDATE_PROFILE, log.getAction());
-        assertEquals(OFFICER, log.getActorUid());
+        assertEquals(AuditAction.EDIT_CUSTOMER, log.getAction());
+        assertEquals(OFFICER_NAME, log.getActorUid());
         assertEquals(UID, log.getTargetId());
+        assertEquals("0901234567", log.getBefore().get("phone"));
+        assertEquals("0912345678", log.getAfter().get("phone"));
         assertEquals("anh.pham@email.com", log.getBefore().get("email"));
         assertEquals("moi@email.com", log.getAfter().get("email"));
+        assertEquals("Khách đổi số tại quầy", log.getAfter().get("reason"));
     }
 
     @Test
-    public void profile_rejectsBadEmailTooLongAddressAndNoChange() {
+    public void profile_auditHoldsOnlyTheFieldsThatChanged() {
         Fakes.FakeCustomers repo = customers();
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
-        assertEquals(UpdateProfileUseCase.Error.INVALID_EMAIL, useCase.execute(OFFICER, UID, "không-phải-email", "x").getError());
+        assertTrue(useCase.execute(Fakes.OFFICER, UID, "0901234567", "anh.pham@email.com", "Quận 1",
+                "Khách dọn nhà").isSuccess());
+        AuditLog log = audit.logs.get(0);
+        assertEquals(java.util.Collections.singleton("address"), log.getBefore().keySet());
+        assertEquals("Quận 7, TP.HCM", log.getBefore().get("address"));
+        assertEquals("Quận 1", log.getAfter().get("address"));
+    }
+
+    @Test
+    public void profile_rejectsBadInputDuplicatePhoneAndNoChange() {
+        Fakes.FakeCustomers repo = customers();
+        repo.list.add(Fakes.customer("cus-other", "0922222222", "079305007777",
+                com.example.mobilebanking.domain.model.CustomerStatus.ACTIVE,
+                com.example.mobilebanking.domain.model.KycStatus.ENROLLED));
+        UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
+        assertEquals(UpdateProfileUseCase.Error.INVALID_PHONE,
+                useCase.execute(Fakes.OFFICER, UID, "123", "a@b.co", "x", "Lý do").getError());
+        assertEquals(UpdateProfileUseCase.Error.INVALID_EMAIL,
+                useCase.execute(Fakes.OFFICER, UID, "0901234567", "không-phải-email", "x", "Lý do").getError());
         String longAddress = new String(new char[201]).replace('\0', 'a');
         assertEquals(UpdateProfileUseCase.Error.INVALID_ADDRESS,
-                useCase.execute(OFFICER, UID, "ok@email.com", longAddress).getError());
-        assertEquals(UpdateProfileUseCase.Error.NO_CHANGE,
-                useCase.execute(OFFICER, UID, "anh.pham@email.com", "Quận 7, TP.HCM").getError());
-        assertEquals(UpdateProfileUseCase.Error.NOT_FOUND, useCase.execute(OFFICER, "ai-do", "a@b.co", "x").getError());
+                useCase.execute(Fakes.OFFICER, UID, "0901234567", "ok@email.com", longAddress, "Lý do").getError());
+        assertEquals(UpdateProfileUseCase.Error.DUPLICATE_PHONE,
+                useCase.execute(Fakes.OFFICER, UID, "0922222222", "ok@email.com", "x", "Lý do").getError());
+        assertEquals(UpdateProfileUseCase.Error.NO_CHANGE, useCase.execute(Fakes.OFFICER, UID, "0901234567",
+                "anh.pham@email.com", "Quận 7, TP.HCM", "Lý do").getError());
+        assertEquals(UpdateProfileUseCase.Error.NOT_FOUND,
+                useCase.execute(Fakes.OFFICER, "ai-do", "0901234567", "a@b.co", "x", "Lý do").getError());
         assertTrue(audit.logs.isEmpty());
+        assertEquals("0901234567", repo.findByUid(UID).getPhone());
     }
 }

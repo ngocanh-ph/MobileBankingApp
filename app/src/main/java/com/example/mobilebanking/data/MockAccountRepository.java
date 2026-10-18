@@ -72,6 +72,12 @@ public class MockAccountRepository implements AccountRepository {
 
     @NonNull
     @Override
+    public List<Account> getAllAccountsNow() {
+        return new ArrayList<>(store.getAccounts());
+    }
+
+    @NonNull
+    @Override
     public List<Account> findAccountsByOwner(@NonNull String ownerUid) {
         List<Account> result = new ArrayList<>();
         for (Account account : store.getAccounts()) {

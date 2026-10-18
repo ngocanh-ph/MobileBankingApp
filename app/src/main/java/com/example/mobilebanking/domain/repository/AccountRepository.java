@@ -33,6 +33,10 @@ public interface AccountRepository {
     @NonNull
     List<Account> findAccountsByOwner(@NonNull String ownerUid);
 
+    /** Ảnh chụp hiện tại mọi tài khoản của mọi khách (cán bộ báo thông báo đổi lãi suất). */
+    @NonNull
+    List<Account> getAllAccountsNow();
+
     /** Thêm tài khoản mới (thanh toán, tiết kiệm hoặc vay); trả false nếu số tài khoản đã tồn tại. */
     boolean createAccount(@NonNull Account account);
 

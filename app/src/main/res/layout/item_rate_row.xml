@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/mav_space_2xs"
+    android:paddingBottom="@dimen/mav_space_2xs">
+
+    <TextView
+        android:id="@+id/tvTerm"
+        style="@style/MAV.TextAppearance.BodyDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/mav_text_primary" />
+
+    <EditText
+        android:id="@+id/etRate"
+        style="@style/MAV.TextAppearance.BodyLarge"
+        android:layout_width="@dimen/mav_size_rate_cell_width"
+        android:layout_height="@dimen/mav_size_rate_cell_height"
+        android:background="@drawable/bg_rate_cell"
+        android:digits="0123456789,."
+        android:gravity="center"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal"
+        android:maxLength="5"
+        android:maxLines="1"
+        android:textColor="@color/mav_text_primary" />
+</LinearLayout>

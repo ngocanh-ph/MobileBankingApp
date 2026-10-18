@@ -43,10 +43,10 @@ public final class Customer {
         this.createdBy = createdBy;
     }
 
-    /** Hồ sơ với email và địa chỉ mới; họ tên, CCCD, ngày sinh, số điện thoại giữ nguyên (chỉ cán bộ sửa được). */
+    /** Hồ sơ với số điện thoại, email, địa chỉ mới; họ tên, CCCD, ngày sinh giữ nguyên (khớp eKYC, không sửa). */
     @NonNull
-    public Customer withContact(@Nullable String newEmail, @Nullable String newAddress) {
-        return new Customer(uid, cif, fullName, nationalId, phone, dateOfBirth, newAddress, newEmail, status,
+    public Customer withContact(@NonNull String newPhone, @Nullable String newEmail, @Nullable String newAddress) {
+        return new Customer(uid, cif, fullName, nationalId, newPhone, dateOfBirth, newAddress, newEmail, status,
                 kycStatus, createdAt, createdBy);
     }
 

@@ -184,4 +184,7 @@
     <dimen name="mav_size_route_step_tile">32dp</dimen>
     <dimen name="mav_size_typing_dot">8dp</dimen>
     <dimen name="mav_stroke_route">6dp</dimen>
+    <!-- Ô nhập lãi suất ở màn Lãi suất tiết kiệm (Figma 96x44) -->
+    <dimen name="mav_size_rate_cell_width">96dp</dimen>
+    <dimen name="mav_size_rate_cell_height">44dp</dimen>
 </resources>

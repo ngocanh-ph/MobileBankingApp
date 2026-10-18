@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/mav_space_sm"
+    android:background="@drawable/bg_card_surface"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/mav_space_md"
+    android:paddingTop="@dimen/mav_space_sm"
+    android:paddingEnd="@dimen/mav_space_md"
+    android:paddingBottom="@dimen/mav_space_sm">
+
+    <FrameLayout
+        android:layout_width="@dimen/mav_size_avatar_md"
+        android:layout_height="@dimen/mav_size_avatar_md"
+        android:background="@drawable/bg_circle_brand_tint">
+
+        <TextView
+            android:id="@+id/tvInitial"
+            style="@style/MAV.TextAppearance.BodyLarge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@color/mav_text_brand" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvName"
+            style="@style/MAV.TextAppearance.BodyDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mav_text_primary" />
+
+        <TextView
+            android:id="@+id/tvSub"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mav_text_secondary" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:paddingStart="@dimen/mav_space_xs"
+            android:paddingTop="@dimen/mav_space_2xs"
+            android:paddingEnd="@dimen/mav_space_xs"
+            android:paddingBottom="@dimen/mav_space_2xs" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="@dimen/mav_size_icon"
+        android:layout_height="@dimen/mav_size_icon"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right" />
+</LinearLayout>

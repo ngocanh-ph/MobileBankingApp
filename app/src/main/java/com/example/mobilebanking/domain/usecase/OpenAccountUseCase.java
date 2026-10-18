@@ -122,7 +122,8 @@ public class OpenAccountUseCase {
                 if (request.getInitialAmount() < SavingInterestRule.MIN_DEPOSIT) {
                     return OfficerResult.fail(OfficerError.BELOW_MIN_DEPOSIT);
                 }
-                InterestRate rate = rates.find(request.getTermMonths());
+                // Kỳ hạn 0 là "Không kỳ hạn": chỉ để cán bộ chỉnh lãi suất, chưa mở được sổ loại này
+                InterestRate rate = request.getTermMonths() > 0 ? rates.find(request.getTermMonths()) : null;
                 if (rate == null) {
                     return OfficerResult.fail(OfficerError.RATE_NOT_FOUND);
                 }

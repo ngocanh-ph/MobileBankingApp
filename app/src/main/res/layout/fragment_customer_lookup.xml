@@ -13,33 +13,62 @@
         app:mavHeaderStyle="light"
         app:mavHeaderTitle="@string/lookup_title" />
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/mav_space_lg"
-        android:paddingTop="@dimen/mav_space_xs"
-        android:paddingEnd="@dimen/mav_space_lg">
+        android:clipToPadding="false"
+        android:fillViewport="true">
 
-        <com.example.mobilebanking.ui.components.SearchFieldView
-            android:id="@+id/searchField"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:mavSearchHint="@string/lookup_hint" />
+            android:orientation="vertical"
+            android:paddingStart="@dimen/mav_space_lg"
+            android:paddingTop="@dimen/mav_space_xs"
+            android:paddingEnd="@dimen/mav_space_lg"
+            android:paddingBottom="@dimen/mav_space_xl">
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/mav_space_xs"
-            android:layout_weight="1">
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@+id/etSearch"
+                android:text="@string/lookup_field_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilSearch"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSearch"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/lookup_hint"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:text="@string/lookup_results"
+                android:textColor="@color/mav_text_primary" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvCustomers"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingBottom="@dimen/mav_space_md"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:nestedScrollingEnabled="false"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
             <TextView
@@ -47,12 +76,19 @@
                 style="@style/MAV.TextAppearance.BodyRegular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
                 android:gravity="center"
                 android:padding="@dimen/mav_space_xl"
                 android:text="@string/lookup_empty"
                 android:textColor="@color/mav_text_secondary"
                 android:visibility="gone" />
-        </FrameLayout>
-    </LinearLayout>
+
+            <TextView
+                style="@style/MAV.TextAppearance.CaptionDefault"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:text="@string/lookup_footnote"
+                android:textColor="@color/mav_text_secondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

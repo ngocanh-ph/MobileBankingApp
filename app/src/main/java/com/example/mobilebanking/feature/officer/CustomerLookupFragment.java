@@ -1,6 +1,8 @@
 package com.example.mobilebanking.feature.officer;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,19 +16,19 @@ import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentCustomerLookupBinding;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
-import com.example.mobilebanking.ui.adapter.OfficerCustomerAdapter;
+import com.example.mobilebanking.ui.adapter.CustomerLookupAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tra cứu khách hàng của cán bộ: tìm theo tên (không phân biệt dấu), số điện thoại, CCCD hoặc mã CIF trên mọi khách;
- * bấm một khách để chọn rồi mở tài khoản cho khách đó.
+ * Tra cứu khách hàng của cán bộ (Figma: Officer · Tra cứu khách hàng): tìm theo tên (không phân biệt dấu), CIF, CCCD
+ * hoặc số điện thoại trên mọi khách; bấm một khách để mở màn Sửa thông tin khách.
  */
 public class CustomerLookupFragment extends OfficerFragment {
 
     private FragmentCustomerLookupBinding binding;
-    private final OfficerCustomerAdapter adapter = new OfficerCustomerAdapter();
+    private final CustomerLookupAdapter adapter = new CustomerLookupAdapter();
     private List<OfficerViewModel.RecentCustomer> all = new ArrayList<>();
     private String query = "";
 
@@ -44,13 +46,24 @@ public class CustomerLookupFragment extends OfficerFragment {
         super.onViewCreated(view, savedInstanceState);
         OfficerViewModel viewModel = officerViewModel();
         binding.rvCustomers.setAdapter(adapter);
-        adapter.setOnItemClickListener(item -> {
-            viewModel.selectCustomer(item.customer);
-            NavHostFragment.findNavController(this).navigate(R.id.action_lookup_to_open_account);
+        adapter.setOnItemClickListener(customer -> {
+            viewModel.selectCustomer(customer);
+            NavHostFragment.findNavController(this).navigate(R.id.action_lookup_to_edit_customer);
         });
-        binding.searchField.setOnQueryChangedListener(text -> {
-            query = TextNormalizer.forSearch(text);
-            render();
+        binding.etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                query = TextNormalizer.forSearch(s.toString());
+                render();
+            }
         });
         viewModel.getAllCustomers().observe(getViewLifecycleOwner(), list -> {
             all = list == null ? new ArrayList<>() : list;
@@ -59,16 +72,17 @@ public class CustomerLookupFragment extends OfficerFragment {
     }
 
     private void render() {
-        List<OfficerViewModel.RecentCustomer> shown = new ArrayList<>();
+        List<Customer> shown = new ArrayList<>();
         for (OfficerViewModel.RecentCustomer item : all) {
             Customer customer = item.customer;
             String haystack = TextNormalizer.forSearch(customer.getFullName() + " " + customer.getPhone() + " "
                     + customer.getNationalId() + " " + customer.getCif());
             if (query.isEmpty() || haystack.contains(query)) {
-                shown.add(item);
+                shown.add(customer);
             }
         }
         adapter.submitList(shown);
+        binding.tilSearch.setHelperText(getString(R.string.lookup_found, shown.size()));
         binding.tvEmpty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
