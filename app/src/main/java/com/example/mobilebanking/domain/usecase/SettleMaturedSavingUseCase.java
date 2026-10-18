@@ -61,7 +61,7 @@ public final class SettleMaturedSavingUseCase {
     }
 
     /** Lý do không tất toán được. */
-    public enum Error { NOT_FOUND, ALREADY_SETTLED, NO_PAYOUT_ACCOUNT, NOT_YOUR_ACCOUNT }
+    public enum Error { NOT_FOUND, ALREADY_SETTLED, NO_PAYOUT_ACCOUNT, NOT_YOUR_ACCOUNT, OTP_REQUIRED }
 
     /** Kết quả tất toán trước hạn: thành công hoặc lỗi. */
     public static final class EarlyResult {
@@ -126,13 +126,17 @@ public final class SettleMaturedSavingUseCase {
     }
 
     /**
-     * Tất toán trước hạn: lãi tính theo lãi suất không kỳ hạn của policy trên số ngày đã gửi thực tế. Người gọi phải đã
-     * xác thực Smart OTP (và khuôn mặt nếu BiometricRule yêu cầu) trước khi gọi.
+     * Tất toán trước hạn: lãi tính theo lãi suất không kỳ hạn của policy trên số ngày đã gửi thực tế. Tiền chỉ chuyển từ sổ
+     * về tài khoản thanh toán của CHÍNH khách nên chỉ cần Smart OTP, KHÔNG áp BiometricRule (xem Product Definition mục 5):
+     * thiếu OTP thì từ chối và không động đến tiền.
      */
     @NonNull
     public EarlyResult settleEarly(@NonNull String ownerUid, @NonNull String savingNumber, @NonNull Policy policy,
-                                   @NonNull AuthMethod authMethod) {
-        return settle(ownerUid, savingNumber, true, new EarlyContext(policy, authMethod));
+                                   boolean otpVerified) {
+        if (!otpVerified) {
+            return new EarlyResult(null, Error.OTP_REQUIRED);
+        }
+        return settle(ownerUid, savingNumber, true, new EarlyContext(policy, AuthMethod.OTP));
     }
 
     /** Số tiền nhận được nếu tất toán trước hạn hôm nay (để hiển thị trước khi xác nhận). */

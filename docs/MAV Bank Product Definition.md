@@ -25,6 +25,7 @@ Provider là mock theo interface chuẩn (dữ liệu giả, thanh toán trừ t
 - Tổng giao dịch trong ngày vượt 20 triệu: sinh trắc học; sau mốc này mọi giao dịch tiếp theo trong ngày đều cần sinh trắc học.
 - Giao dịch lần đầu trên mobile banking hoặc trên thiết bị khác lần trước: sinh trắc học.
 - Dưới ngưỡng trên: OTP.
+- Phạm vi của BiometricRule: chỉ áp cho chuyển tiền sang tài khoản khác và thanh toán (hóa đơn, nạp điện thoại, mua hàng, trả nợ), vì tiền rời khỏi tài khoản của khách. Tất toán tiết kiệm trước hạn chỉ chuyển tiền từ sổ về tài khoản thanh toán của CHÍNH khách nên chỉ cần Smart OTP, không bắt khuôn mặt dù trên 10 triệu (lý do: không có người nhận khác, không có rủi ro chuyển tiền cho kẻ gian; vẫn cần OTP để chống người cầm máy tự ý tất toán và mất lãi).
 ### Chính sách MAV Bank (config trong database, Officer chỉnh được)
 - Liên ngân hàng kiểu Napas 24/7, tối đa 500 triệu một giao dịch.
 - Hạn mức mặc định 500 triệu một giao dịch, 1 tỷ một ngày; Customer tự đặt hạn mức thấp hơn.

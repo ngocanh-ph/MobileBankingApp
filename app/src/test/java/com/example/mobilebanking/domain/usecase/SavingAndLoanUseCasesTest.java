@@ -151,7 +151,7 @@ public class SavingAndLoanUseCasesTest {
         assertEquals(1, store.getNotifications(OWNER).size());
 
         // Một lệnh tất toán trực tiếp sau khi đã tất toán cũng bị từ chối
-        SettleMaturedSavingUseCase.EarlyResult again = useCase.settleEarly(OWNER, SAVING, policy, AuthMethod.OTP);
+        SettleMaturedSavingUseCase.EarlyResult again = useCase.settleEarly(OWNER, SAVING, policy, true);
         assertFalse(again.isSuccess());
         assertEquals(SettleMaturedSavingUseCase.Error.ALREADY_SETTLED, again.getError());
         assertEquals(balanceAfterFirst, store.findAccount(CHECKING).getBalance());
@@ -182,7 +182,7 @@ public class SavingAndLoanUseCasesTest {
         SettleMaturedSavingUseCase useCase = savingUseCase();
 
         assertEquals(61_644L, useCase.previewEarlyInterest(store.findAccount(SAVING), policy));
-        SettleMaturedSavingUseCase.EarlyResult result = useCase.settleEarly(OWNER, SAVING, policy, AuthMethod.OTP);
+        SettleMaturedSavingUseCase.EarlyResult result = useCase.settleEarly(OWNER, SAVING, policy, true);
         assertTrue(result.isSuccess());
         assertEquals(61_644L, result.getSettlement().getInterest());
         assertEquals(4_055_000L + 50_061_644L, store.findAccount(CHECKING).getBalance());
@@ -192,8 +192,27 @@ public class SavingAndLoanUseCasesTest {
         assertNotNull(tx.getRefCode());
         assertTrue(store.findAccount(SAVING).isSettled());
 
-        assertFalse(useCase.settleEarly(OWNER, SAVING, policy, AuthMethod.OTP).isSuccess());
+        assertFalse(useCase.settleEarly(OWNER, SAVING, policy, true).isSuccess());
         assertEquals(4_055_000L + 50_061_644L, store.findAccount(CHECKING).getBalance());
+    }
+
+    @Test
+    public void earlySettlement_bigAmountNeedsOnlySmartOtp_notFace() {
+        init(LocalDate.of(2026, 7, 14));
+        seedSaving(LocalDate.of(2026, 4, 15), 6); // 50 triệu: vượt ngưỡng 10 triệu của BiometricRule
+        SettleMaturedSavingUseCase useCase = savingUseCase();
+        assertTrue(50_000_000L > policy.getBiometricPerTxn());
+
+        // Không có OTP thì từ chối, không động đến tiền
+        SettleMaturedSavingUseCase.EarlyResult noOtp = useCase.settleEarly(OWNER, SAVING, policy, false);
+        assertEquals(SettleMaturedSavingUseCase.Error.OTP_REQUIRED, noOtp.getError());
+        assertEquals(4_055_000L, store.findAccount(CHECKING).getBalance());
+        assertFalse(store.findAccount(SAVING).isSettled());
+
+        // Có OTP là đủ, không cần khuôn mặt dù trên 10 triệu
+        SettleMaturedSavingUseCase.EarlyResult ok = useCase.settleEarly(OWNER, SAVING, policy, true);
+        assertTrue(ok.isSuccess());
+        assertEquals(AuthMethod.OTP, ok.getSettlement().getTransaction().getAuthMethod());
     }
 
     @Test
@@ -201,7 +220,7 @@ public class SavingAndLoanUseCasesTest {
         init(LocalDate.of(2026, 7, 14));
         seedSaving(LocalDate.of(2026, 4, 15), 6);
         SettleMaturedSavingUseCase.EarlyResult result =
-                savingUseCase().settleEarly("cus-other", SAVING, policy, AuthMethod.OTP);
+                savingUseCase().settleEarly("cus-other", SAVING, policy, true);
         assertEquals(SettleMaturedSavingUseCase.Error.NOT_YOUR_ACCOUNT, result.getError());
         assertEquals(4_055_000L, store.findAccount(CHECKING).getBalance());
     }

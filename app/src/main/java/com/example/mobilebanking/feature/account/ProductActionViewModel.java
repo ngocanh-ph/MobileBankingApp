@@ -15,7 +15,6 @@ import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.Transaction;
@@ -180,7 +179,8 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         if (kind == Kind.REPAY && account != null) {
             reasons = loans.authReasons(account, amount, p, newDevice);
         } else {
-            reasons = rule.reasons(amount, 0, newDevice);
+            // Tất toán tiết kiệm: tiền về tài khoản của chính khách, chỉ cần Smart OTP
+            reasons = java.util.Collections.emptySet();
         }
         return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
     }
@@ -289,11 +289,8 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
                 result = new Result(runKind, outcome.getTransaction(), outcome.getFailure());
             } else if (attemptsExceeded) {
                 result = new Result(runKind, null, TransferFailure.OTP_ATTEMPTS_EXCEEDED);
-            } else if (needsFaceButMissing(p, face, newDevice)) {
-                result = new Result(runKind, null, TransferFailure.FACE_REQUIRED);
             } else {
-                SettleMaturedSavingUseCase.EarlyResult early = savings.settleEarly(uid, number, p,
-                        face ? AuthMethod.OTP_FACE : AuthMethod.OTP);
+                SettleMaturedSavingUseCase.EarlyResult early = savings.settleEarly(uid, number, p, otp);
                 result = new Result(runKind, early.isSuccess() ? early.getSettlement().getTransaction() : null,
                         early.isSuccess() ? null : TransferFailure.SYSTEM_ERROR);
             }
@@ -301,10 +298,6 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
             processing.postValue(false);
             resultEvents.postValue(new Event<>(result.isSuccess()));
         });
-    }
-
-    private boolean needsFaceButMissing(Policy p, boolean face, boolean newDevice) {
-        return !face && new BiometricRule(p).requiresBiometric(amount, 0, newDevice);
     }
 
     private static void sleep(long millis) {
