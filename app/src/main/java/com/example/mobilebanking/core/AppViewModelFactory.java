@@ -12,6 +12,7 @@ import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.RefreshProductsUseCase;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
@@ -29,6 +30,7 @@ import com.example.mobilebanking.feature.profile.ProfileViewModel;
 import com.example.mobilebanking.feature.transfer.TransferViewModel;
 import com.example.mobilebanking.feature.utilities.UtilitiesViewModel;
 
+import java.util.Map;
 import java.util.function.Supplier;
 
 /** Factory duy nhất cho mọi ViewModel của app (ServiceLocator cấp các repository). */
@@ -46,11 +48,8 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final TransferUseCase transferUseCase;
     private final OtpVerifier otpVerifier;
     private final FaceVerifier faceVerifier;
-    private final Supplier<OfficerViewModel> officerViewModel;
-    private final Supplier<UtilitiesViewModel> utilitiesViewModel;
-    private final Supplier<BranchMapViewModel> mapViewModel;
-    private final Supplier<RouteViewModel> routeViewModel;
-    private final Supplier<ChatViewModel> chatViewModel;
+    private final RefreshProductsUseCase refreshProducts;
+    private final Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers;
 
     public AppViewModelFactory(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions,
@@ -58,12 +57,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
                                @NonNull BeneficiaryRepository beneficiaries, @NonNull BankRepository banks,
                                @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policy,
                                @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase transferUseCase,
-                               @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier,
-                               @NonNull Supplier<OfficerViewModel> officerViewModel,
-                               @NonNull Supplier<UtilitiesViewModel> utilitiesViewModel,
-                               @NonNull Supplier<BranchMapViewModel> mapViewModel,
-                               @NonNull Supplier<RouteViewModel> routeViewModel,
-                               @NonNull Supplier<ChatViewModel> chatViewModel) {
+                               @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier, @NonNull RefreshProductsUseCase refreshProducts,                               @NonNull Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers) {
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -76,11 +70,8 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         this.transferUseCase = transferUseCase;
         this.otpVerifier = otpVerifier;
         this.faceVerifier = faceVerifier;
-        this.officerViewModel = officerViewModel;
-        this.utilitiesViewModel = utilitiesViewModel;
-        this.mapViewModel = mapViewModel;
-        this.routeViewModel = routeViewModel;
-        this.chatViewModel = chatViewModel;
+        this.refreshProducts = refreshProducts;
+        this.suppliers = suppliers;
     }
 
     @NonNull
@@ -91,7 +82,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
             return (T) new AuthViewModel(auth);
         }
         if (modelClass.isAssignableFrom(HomeViewModel.class)) {
-            return (T) new HomeViewModel(auth, accounts, transactions, notifications);
+            return (T) new HomeViewModel(auth, accounts, transactions, notifications, refreshProducts);
         }
         if (modelClass.isAssignableFrom(AccountListViewModel.class)) {
             return (T) new AccountListViewModel(auth, accounts);
@@ -109,20 +100,9 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
             return (T) new TransferViewModel(auth, accounts, beneficiaries, banks, directory, policy, devices,
                     transferUseCase, otpVerifier, faceVerifier);
         }
-        if (modelClass.isAssignableFrom(OfficerViewModel.class)) {
-            return (T) officerViewModel.get();
-        }
-        if (modelClass.isAssignableFrom(UtilitiesViewModel.class)) {
-            return (T) utilitiesViewModel.get();
-        }
-        if (modelClass.isAssignableFrom(BranchMapViewModel.class)) {
-            return (T) mapViewModel.get();
-        }
-        if (modelClass.isAssignableFrom(RouteViewModel.class)) {
-            return (T) routeViewModel.get();
-        }
-        if (modelClass.isAssignableFrom(ChatViewModel.class)) {
-            return (T) chatViewModel.get();
+        Supplier<? extends ViewModel> supplier = suppliers.get(modelClass);
+        if (supplier != null) {
+            return (T) supplier.get();
         }
         throw new IllegalArgumentException("ViewModel không được hỗ trợ: " + modelClass.getName());
     }

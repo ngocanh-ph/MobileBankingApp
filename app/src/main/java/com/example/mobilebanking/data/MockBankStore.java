@@ -5,9 +5,14 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.loan.LoanSchedulers;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.model.Installment;
+import com.example.mobilebanking.domain.model.LoanTerms;
+import com.example.mobilebanking.domain.model.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.RepaymentMethod;
+import com.example.mobilebanking.domain.model.SavingTerms;
 import com.example.mobilebanking.domain.model.Notification;
 import com.example.mobilebanking.domain.model.Transaction;
 
@@ -15,6 +20,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -46,30 +52,66 @@ public class MockBankStore extends InMemoryTransferLedger {
         // Tài khoản đủ tiền để thử chuyển khoản lớn (sinh trắc học): hạn mức mặc định 500 triệu/1 tỷ
         seedAccount(Account.checking(MockAccountRepository.THIRD_CHECKING_NUMBER, customer, "Thanh toán dự phòng",
                 150_000_000L));
-        seedAccount(Account.saving("5566001122", customer, "Tiết kiệm 6 tháng", 50_000_000L, 5.2, 6,
-                LocalDate.of(2026, 10, 15)));
-        seedAccount(Account.mortgage("9900112233", customer, "Vay thế chấp", 850_000_000L, 8.5,
-                LocalDate.of(2026, 11, 15), 9_820_000L));
+        // Sổ tiết kiệm và khoản vay mẫu đặt theo ngày hiện tại để luôn giống Figma ("Còn 6 ngày đến hạn", kỳ 1 sắp tới)
+        LocalDate today = LocalDate.now(DateUtils.VIETNAM);
+        String primaryNumber = MockAccountRepository.PRIMARY_ACCOUNT_NUMBER;
+        LocalDate maturity = today.plusDays(6);
+        seedAccount(Account.saving("5566001122", customer, "Tiết kiệm 6 tháng", 50_000_000L, 5.2, 6, maturity,
+                new SavingTerms(maturity.minusMonths(6), primaryNumber, 50_000_000L, false)));
+        LocalDate firstDue = today.plusDays(28);
+        LoanTerms loanTerms = new LoanTerms(850_000_000L, 8.5, 20, RepaymentMethod.REDUCING_BALANCE,
+                RepaymentFrequency.MONTHLY, firstDue.minusMonths(1));
+        List<Installment> loanSchedule = LoanSchedulers.generate(loanTerms);
+        seedAccount(Account.mortgage("9900112233", customer, "Vay thế chấp", loanTerms, primaryNumber,
+                loanSchedule.get(0).getDueDate(), loanSchedule.get(0).getTotal()));
+        saveInstallments("9900112233", loanSchedule);
         // Tài khoản của Trần Minh Khoa (người nhận nội bộ trong danh bạ), nhận được tiền khi chuyển nội bộ
         seedAccount(Account.checking(RECIPIENT_ACCOUNT_NUMBER, RECIPIENT_UID, "Thanh toán chính", 8_500_000L));
 
         // Khách mẫu của cán bộ: Đỗ Thị Mai đã có tài khoản thanh toán (số dư 0)
         seedAccount(Account.checking(MAI_ACCOUNT_NUMBER, MockCustomerRepository.MAI_UID, "Thanh toán", 0L));
 
-        // Giao dịch của tài khoản thanh toán chính (khớp Figma)
-        String primary = MockAccountRepository.PRIMARY_ACCOUNT_NUMBER;
-        seedTransaction(new Transaction("txn-003", primary, Transaction.Type.TRANSFER_INTERNAL,
-                Transaction.Direction.OUT, "Chuyển cho Minh Khoa", 2_000_000L, Transaction.Status.SUCCESS,
-                vn(2026, 10, 8, 14, 20)));
-        seedTransaction(new Transaction("txn-002", primary, Transaction.Type.TRANSFER_INTERNAL,
-                Transaction.Direction.IN, "Nhận từ Lê Thu Hà", 5_500_000L, Transaction.Status.SUCCESS,
-                vn(2026, 10, 7, 9, 5)));
-        seedTransaction(new Transaction("txn-001", primary, Transaction.Type.BILL_PAYMENT,
-                Transaction.Direction.OUT, "Tiền điện EVN", 842_000L, Transaction.Status.SUCCESS,
-                vn(2026, 10, 5, 19, 2)));
+        // Giao dịch của tài khoản thanh toán chính: tháng này khớp danh sách Figma (Lịch sử giao dịch) và các tháng trước
+        // để biểu đồ 6 tháng có dữ liệu. Số dư hiện tại 4.055.000 luôn khớp (xem StatementBuilder suy ngược số dư).
+        String primary = primaryNumber;
+        YearMonth thisMonth = YearMonth.from(today);
+        seedTx("txn-m0-salary", primary, Transaction.Type.DEPOSIT, Transaction.Direction.IN, "Lương tháng",
+                8_000_000L, thisMonth, 1, 8, 30, today);
+        seedTx("txn-006", primary, Transaction.Type.CHECKOUT, Transaction.Direction.OUT, "Vé phim", 190_000L,
+                thisMonth, 1, 18, 45, today);
+        seedTx("txn-005", primary, Transaction.Type.DEPOSIT, Transaction.Direction.IN, "Nạp qua VNPay", 2_000_000L,
+                thisMonth, 2, 20, 30, today);
+        seedTx("txn-004", primary, Transaction.Type.TOPUP, Transaction.Direction.OUT, "Nạp điện thoại", 100_000L,
+                thisMonth, 3, 8, 12, today);
+        seedTx("txn-m0-shop", primary, Transaction.Type.CHECKOUT, Transaction.Direction.OUT, "Mua sắm trực tuyến",
+                6_500_000L, thisMonth, 4, 21, 5, today);
+        seedTx("txn-001", primary, Transaction.Type.BILL_PAYMENT, Transaction.Direction.OUT, "Tiền điện EVN",
+                842_000L, thisMonth, 5, 19, 2, today);
+        seedTx("txn-m0-net", primary, Transaction.Type.BILL_PAYMENT, Transaction.Direction.OUT, "Internet FPT",
+                1_500_000L, thisMonth, 6, 9, 15, today);
+        seedTx("txn-002", primary, Transaction.Type.TRANSFER_INTERNAL, Transaction.Direction.IN, "Nhận từ Lê Thu Hà",
+                5_500_000L, thisMonth, 7, 9, 5, today);
+        seedTx("txn-003", primary, Transaction.Type.TRANSFER_INTERNAL, Transaction.Direction.OUT,
+                "Chuyển cho Minh Khoa", 2_000_000L, thisMonth, 8, 14, 20, today);
+        seedTx("txn-m0-water", primary, Transaction.Type.BILL_PAYMENT, Transaction.Direction.OUT, "Tiền nước",
+                1_350_000L, thisMonth, 9, 10, 40, today);
+        for (int back = 1; back <= 5; back++) {
+            YearMonth month = thisMonth.minusMonths(back);
+            long bill = 700_000L + 25_000L * back;
+            String key = "txn-h" + back + "-";
+            seedTx(key + "salary", primary, Transaction.Type.DEPOSIT, Transaction.Direction.IN, "Lương tháng",
+                    8_000_000L, month, 1, 8, 30, today);
+            seedTx(key + "rent", primary, Transaction.Type.TRANSFER_INTERNAL, Transaction.Direction.OUT,
+                    "Chuyển cho Minh Khoa", 5_000_000L, month, 10, 14, 20, today);
+            seedTx(key + "bill", primary, Transaction.Type.BILL_PAYMENT, Transaction.Direction.OUT, "Tiền điện EVN",
+                    bill, month, 12, 19, 2, today);
+            seedTx(key + "topup", primary, Transaction.Type.TOPUP, Transaction.Direction.OUT, "Nạp điện thoại",
+                    100_000L, month, 14, 8, 12, today);
+            seedTx(key + "shop", primary, Transaction.Type.CHECKOUT, Transaction.Direction.OUT, "Mua sắm trực tuyến",
+                    2_900_000L - bill, month, 20, 21, 5, today);
+        }
 
         // Thông báo của khách mock: 2 chưa đọc (nhận tiền hôm nay, đăng nhập thiết bị mới hôm qua) và 3 đã đọc
-        LocalDate today = LocalDate.now(DateUtils.VIETNAM);
         seedNotification(customer, new Notification("n1", Notification.Type.TRANSFER_RECEIVED, "Nhận tiền thành công",
                 "Tài khoản 3344 ••• 334 +5.500.000 ₫ từ Lê Thu Hà.", at(today, 9, 5), false,
                 "account/" + primary));
@@ -77,16 +119,33 @@ public class MockBankStore extends InMemoryTransferLedger {
                 "Tài khoản được đăng nhập trên Samsung A54. Nếu không phải bạn, hãy khóa ngay.",
                 at(today.minusDays(1), 20, 30), false, null));
         seedNotification(customer, new Notification("n3", Notification.Type.TRANSFER_SENT, "Chuyển tiền thành công",
-                "Bạn đã chuyển 2.000.000 ₫ cho Trần Minh Khoa.", vn(2026, 10, 8, 14, 20), true, "account/" + primary));
+                "Bạn đã chuyển 2.000.000 ₫ cho Trần Minh Khoa.", at(today.minusDays(2), 14, 20), true,
+                "account/" + primary));
         seedNotification(customer, new Notification("n4", Notification.Type.SAVING_MATURED, "Tiết kiệm sắp đến hạn",
-                "Khoản tiết kiệm 6 tháng đáo hạn ngày 15/10/2026.", vn(2026, 10, 5, 8, 0), true,
-                "account/5566001122"));
+                "Khoản tiết kiệm 6 tháng đáo hạn ngày " + DateUtils.formatDate(maturity) + ".",
+                at(today.minusDays(3), 8, 0), true, "account/5566001122"));
         seedNotification(customer, new Notification("n5", Notification.Type.LOAN_DUE_SOON, "Nhắc kỳ trả nợ vay",
-                "Kỳ thanh toán tiếp theo vào 15/11/2026, số tiền 9.820.000 ₫.", vn(2026, 10, 3, 8, 0), true,
-                "account/9900112233"));
+                "Kỳ thanh toán tiếp theo vào " + DateUtils.formatDate(loanSchedule.get(0).getDueDate())
+                        + ", số tiền " + com.example.mobilebanking.core.Money.format(loanSchedule.get(0).getTotal())
+                        + ".", at(today.minusDays(4), 8, 0), true, "account/9900112233"));
 
         accountsLive = new MutableLiveData<>(getAccounts());
         transactionsLive = new MutableLiveData<>(getTransactions());
+    }
+
+    private int seedRefCounter = 900;
+
+    /** Giao dịch mẫu của tháng {@code month} vào ngày {@code day} (không vượt hôm nay); mã tham chiếu mẫu không trùng mã thật. */
+    private void seedTx(String id, String account, Transaction.Type type, Transaction.Direction direction,
+                        String description, long amount, YearMonth month, int day, int hour, int minute,
+                        LocalDate today) {
+        LocalDate date = month.atDay(Math.min(day, month.lengthOfMonth()));
+        if (date.isAfter(today)) {
+            date = today;
+        }
+        String ref = "MAV" + java.time.format.DateTimeFormatter.BASIC_ISO_DATE.format(date) + (seedRefCounter++);
+        seedTransaction(new Transaction.Builder(id, account, type, direction, description, amount,
+                Transaction.Status.SUCCESS, at(date, hour, minute)).refCode(ref).build());
     }
 
     private static Instant at(LocalDate date, int hour, int minute) {

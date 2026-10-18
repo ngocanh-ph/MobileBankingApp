@@ -3,6 +3,7 @@ package com.example.mobilebanking.core;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.data.AppChatDataProvider;
@@ -16,6 +17,10 @@ import com.example.mobilebanking.domain.map.FallbackRoutingService;
 import com.example.mobilebanking.domain.map.RoutingService;
 import com.example.mobilebanking.domain.map.StraightLineRoutingService;
 import com.example.mobilebanking.domain.repository.BranchRepository;
+import com.example.mobilebanking.domain.stats.StatsUseCase;
+import com.example.mobilebanking.domain.usecase.LoanRepaymentUseCase;
+import com.example.mobilebanking.domain.usecase.RefreshProductsUseCase;
+import com.example.mobilebanking.domain.usecase.SettleMaturedSavingUseCase;
 import com.example.mobilebanking.feature.chatbot.ChatViewModel;
 import com.example.mobilebanking.feature.map.BranchMapViewModel;
 import com.example.mobilebanking.feature.map.RouteViewModel;
@@ -72,6 +77,9 @@ import com.example.mobilebanking.feature.utilities.UtilitiesViewModel;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
@@ -112,6 +120,10 @@ public final class ServiceLocator {
     private static OrderRepository orderRepository;
     private static PayUtilityUseCase payUtilityUseCase;
     private static BranchRepository branchRepository;
+    private static StatsUseCase statsUseCase;
+    private static SettleMaturedSavingUseCase settleSavingUseCase;
+    private static LoanRepaymentUseCase loanRepaymentUseCase;
+    private static RefreshProductsUseCase refreshProductsUseCase;
     private static RoutingService routingService;
     private static UserLocationHolder userLocationHolder;
     private static MockPaymentGateway paymentGateway;
@@ -216,7 +228,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransactionRepository transactionRepository() {
         if (transactionRepository == null) {
-            transactionRepository = new MockTransactionRepository(bankStore());
+            transactionRepository = new MockTransactionRepository(bankStore(), statsUseCase());
         }
         return transactionRepository;
     }
@@ -398,6 +410,42 @@ public final class ServiceLocator {
     }
 
     @NonNull
+    public static synchronized StatsUseCase statsUseCase() {
+        if (statsUseCase == null) {
+            statsUseCase = new StatsUseCase(Clock.systemUTC());
+        }
+        return statsUseCase;
+    }
+
+    /** Đáo hạn lười và tất toán trước hạn sổ tiết kiệm: tiền đi qua TransactionService.credit. */
+    @NonNull
+    public static synchronized SettleMaturedSavingUseCase settleSavingUseCase() {
+        if (settleSavingUseCase == null) {
+            settleSavingUseCase = new SettleMaturedSavingUseCase(bankStore(), accountRepository(),
+                    transactionService(), Clock.systemUTC());
+        }
+        return settleSavingUseCase;
+    }
+
+    /** Trả nợ khoản vay qua TransactionService.pay, kèm đánh dấu quá hạn và nhắc nợ khi mở app. */
+    @NonNull
+    public static synchronized LoanRepaymentUseCase loanRepaymentUseCase() {
+        if (loanRepaymentUseCase == null) {
+            loanRepaymentUseCase = new LoanRepaymentUseCase(bankStore(), accountRepository(), transactionService(),
+                    Clock.systemUTC());
+        }
+        return loanRepaymentUseCase;
+    }
+
+    @NonNull
+    public static synchronized RefreshProductsUseCase refreshProductsUseCase() {
+        if (refreshProductsUseCase == null) {
+            refreshProductsUseCase = new RefreshProductsUseCase(settleSavingUseCase(), loanRepaymentUseCase());
+        }
+        return refreshProductsUseCase;
+    }
+
+    @NonNull
     public static synchronized BranchRepository branchRepository() {
         if (branchRepository == null) {
             branchRepository = new MockBranchRepository();
@@ -427,19 +475,27 @@ public final class ServiceLocator {
     /** Factory dùng chung cho mọi ViewModel. */
     @NonNull
     public static ViewModelProvider.Factory viewModelFactory() {
+        Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers = new HashMap<>();
+        suppliers.put(OfficerViewModel.class, () -> new OfficerViewModel(authRepository(), customerRepository(),
+                accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
+                openAccountUseCase(), createLoanUseCase()));
+        suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
+                policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
+                catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()));
+        suppliers.put(BranchMapViewModel.class,
+                () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC()));
+        suppliers.put(RouteViewModel.class, () -> new RouteViewModel(branchRepository(), routingService()));
+        suppliers.put(ChatViewModel.class, () -> new ChatViewModel(new ChatbotEngine(new AppChatDataProvider(
+                authRepository(), accountRepository(), bankStore(), interestRateRepository(), branchRepository(),
+                userLocationHolder()), new NoopLlmClient())));
+        registerProductViewModels(suppliers);
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
                 notificationRepository(), beneficiaryRepository(), bankRepository(), accountDirectoryRepository(),
                 policyRepository(), transferDeviceRepository(), transferUseCase(), otpVerifier(), faceVerifier(),
-                () -> new OfficerViewModel(authRepository(), customerRepository(), accountRepository(),
-                        interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
-                        openAccountUseCase(), createLoanUseCase()),
-                () -> new UtilitiesViewModel(authRepository(), accountRepository(), policyRepository(),
-                        transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
-                        catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()),
-                () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC()),
-                () -> new RouteViewModel(branchRepository(), routingService()),
-                () -> new ChatViewModel(new ChatbotEngine(new AppChatDataProvider(authRepository(),
-                        accountRepository(), bankStore(), interestRateRepository(), branchRepository(),
-                        userLocationHolder()), new NoopLlmClient())));
+                refreshProductsUseCase(), suppliers);
+    }
+
+    private static void registerProductViewModels(Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers) {
+        // (đăng ký ViewModel của Thống kê, Tiết kiệm, Khoản vay, Lịch sử, Sao kê ở bước giao diện)
     }
 }

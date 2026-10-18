@@ -17,6 +17,7 @@ import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
+import com.example.mobilebanking.domain.usecase.RefreshProductsUseCase;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,8 +35,14 @@ public class HomeViewModel extends ViewModel {
 
     public HomeViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accountRepository,
                          @NonNull TransactionRepository transactionRepository,
-                         @NonNull NotificationRepository notificationRepository) {
+                         @NonNull NotificationRepository notificationRepository,
+                         @NonNull RefreshProductsUseCase refreshProducts) {
         user = auth.getCurrentUser();
+        if (user != null) {
+            // Mở app: đáo hạn lười sổ tiết kiệm, đánh dấu kỳ nợ quá hạn và nhắc nợ (idempotent, chạy nền)
+            final String uid = user.getId();
+            new Thread(() -> refreshProducts.run(uid), "refresh-products").start();
+        }
         MutableLiveData<String> ownerUid = new MutableLiveData<>();
         if (user != null) {
             ownerUid.setValue(user.getId());
