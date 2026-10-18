@@ -50,6 +50,14 @@ public class MockTransactionRepository implements TransactionRepository {
 
     @NonNull
     @Override
+    public List<Transaction> findTransactionsNow(@NonNull Collection<String> accountNumbers) {
+        List<Transaction> result = forAccounts(store.getTransactions(), new HashSet<>(accountNumbers));
+        Collections.reverse(result); // cũ trước
+        return result;
+    }
+
+    @NonNull
+    @Override
     public LiveData<Resource<MonthlySummary>> getMonthlySummary(@NonNull String accountNumber) {
         return Transformations.map(store.transactionsLive(), all -> Resource.success(
                 stats.monthSummary(Collections.singleton(accountNumber), all, stats.currentMonth())));

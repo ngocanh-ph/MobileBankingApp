@@ -21,7 +21,13 @@ import com.example.mobilebanking.domain.stats.StatsUseCase;
 import com.example.mobilebanking.domain.usecase.LoanRepaymentUseCase;
 import com.example.mobilebanking.domain.usecase.RefreshProductsUseCase;
 import com.example.mobilebanking.domain.usecase.SettleMaturedSavingUseCase;
+import com.example.mobilebanking.feature.account.ProductActionViewModel;
 import com.example.mobilebanking.feature.chatbot.ChatViewModel;
+import com.example.mobilebanking.feature.history.HistoryViewModel;
+import com.example.mobilebanking.feature.loan.LoanDetailViewModel;
+import com.example.mobilebanking.feature.saving.SavingDetailViewModel;
+import com.example.mobilebanking.feature.statement.StatementViewModel;
+import com.example.mobilebanking.feature.stats.StatsViewModel;
 import com.example.mobilebanking.feature.map.BranchMapViewModel;
 import com.example.mobilebanking.feature.map.RouteViewModel;
 import com.example.mobilebanking.data.LoginPreferences;
@@ -496,6 +502,17 @@ public final class ServiceLocator {
     }
 
     private static void registerProductViewModels(Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers) {
-        // (đăng ký ViewModel của Thống kê, Tiết kiệm, Khoản vay, Lịch sử, Sao kê ở bước giao diện)
+        suppliers.put(StatsViewModel.class, () -> new StatsViewModel(authRepository(), accountRepository(),
+                transactionRepository(), statsUseCase()));
+        suppliers.put(SavingDetailViewModel.class,
+                () -> new SavingDetailViewModel(accountRepository(), policyRepository()));
+        suppliers.put(LoanDetailViewModel.class, () -> new LoanDetailViewModel(accountRepository()));
+        suppliers.put(ProductActionViewModel.class, () -> new ProductActionViewModel(authRepository(),
+                accountRepository(), policyRepository(), transferDeviceRepository(), loanRepaymentUseCase(),
+                settleSavingUseCase(), otpVerifier(), faceVerifier()));
+        suppliers.put(HistoryViewModel.class, () -> new HistoryViewModel(authRepository(), accountRepository(),
+                transactionRepository(), Clock.systemUTC()));
+        suppliers.put(StatementViewModel.class, () -> new StatementViewModel(authRepository(), accountRepository(),
+                transactionRepository(), Clock.systemUTC()));
     }
 }

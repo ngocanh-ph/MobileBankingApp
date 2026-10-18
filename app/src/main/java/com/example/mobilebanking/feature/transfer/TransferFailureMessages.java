@@ -44,6 +44,10 @@ public final class TransferFailureMessages {
                 return R.string.fail_msg_out_of_stock;
             case ALREADY_PAID:
                 return R.string.fail_msg_already_paid;
+            case LOAN_NOT_FOUND:
+                return R.string.product_fail_generic;
+            case INSTALLMENT_NOT_PAYABLE:
+                return R.string.product_fail_order;
             case SYSTEM_ERROR:
             default:
                 return R.string.fail_msg_system;

@@ -45,7 +45,18 @@ public class AccountListFragment extends Fragment {
         adapter = new AccountAdapter(account -> {
             Bundle args = new Bundle();
             args.putString("accountNumber", account.getNumber());
-            NavHostFragment.findNavController(this).navigate(R.id.action_account_list_to_detail, args);
+            // Tiết kiệm và khoản vay có màn chi tiết riêng; tài khoản thanh toán dùng màn chi tiết tài khoản
+            switch (account.getType()) {
+                case SAVING:
+                    NavHostFragment.findNavController(this).navigate(R.id.saving_graph, args);
+                    break;
+                case MORTGAGE:
+                    NavHostFragment.findNavController(this).navigate(R.id.loan_graph, args);
+                    break;
+                default:
+                    NavHostFragment.findNavController(this).navigate(R.id.action_account_list_to_detail, args);
+                    break;
+            }
         });
         binding.rvAccounts.setAdapter(adapter);
         binding.btnAddAccount.setOnClickListener(v ->

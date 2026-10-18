@@ -2,12 +2,9 @@
 <resources>
     <!-- Màn tạm cho tính năng chưa làm -->
     <string name="placeholder_coming_soon">Sẽ có ở khối sau</string>
-    <string name="placeholder_title_stats">Thống kê</string>
     <string name="placeholder_title_utilities">Tiện ích</string>
     <string name="placeholder_title_receive">Nhận tiền</string>
-    <string name="placeholder_title_statement">Sao kê</string>
     <string name="placeholder_title_limits">Hạn mức</string>
-    <string name="placeholder_title_transactions">Lịch sử giao dịch</string>
     <string name="placeholder_title_open_account">Mở tài khoản</string>
     <string name="placeholder_title_personal_info">Thông tin cá nhân</string>
     <string name="placeholder_title_change_password">Đổi mật khẩu</string>

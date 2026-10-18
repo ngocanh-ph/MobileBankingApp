@@ -119,6 +119,12 @@ public final class LoanRepaymentUseCase {
         return null;
     }
 
+    /** Kỳ chưa trả sớm nhất của một khoản vay (đọc từ sổ cái), null nếu đã trả hết hoặc chưa có lịch. */
+    @Nullable
+    public Installment findNextUnpaid(@NonNull String loanNumber) {
+        return nextUnpaid(ledger.findInstallments(loanNumber));
+    }
+
     /** Số kỳ đã trả. */
     public static int paidCount(@NonNull List<Installment> schedule) {
         int count = 0;

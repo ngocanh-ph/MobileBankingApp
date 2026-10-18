@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/MAV.TextAppearance.CaptionDefault"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/mav_space_xs"
+    android:paddingBottom="@dimen/mav_space_2xs"
+    android:textColor="@color/mav_text_secondary" />

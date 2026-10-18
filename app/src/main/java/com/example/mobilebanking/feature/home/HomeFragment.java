@@ -19,7 +19,6 @@ import com.example.mobilebanking.databinding.FragmentHomeBinding;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.feature.account.AccountCardBinder;
-import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
 import com.example.mobilebanking.ui.adapter.TransactionAdapter;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -69,7 +68,7 @@ public class HomeFragment extends Fragment {
         binding.actionAssistant.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.chatFragment));
         binding.sectionRecent.setOnActionClickListener(v ->
-                PlaceholderFragment.open(this, R.string.placeholder_title_transactions));
+                NavHostFragment.findNavController(this).navigate(R.id.historyFragment));
 
         viewModel.getAccounts().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR && resource.message != null) {

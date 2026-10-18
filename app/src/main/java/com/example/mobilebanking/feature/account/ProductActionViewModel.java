@@ -1,0 +1,317 @@
+package com.example.mobilebanking.feature.account;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Observer;
+import androidx.lifecycle.ViewModel;
+
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Event;
+import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.AuthMethod;
+import com.example.mobilebanking.domain.model.Installment;
+import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.domain.model.TransferFailure;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.AuthRepository;
+import com.example.mobilebanking.domain.repository.PolicyRepository;
+import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
+import com.example.mobilebanking.domain.rules.BiometricRule;
+import com.example.mobilebanking.domain.security.FaceVerifier;
+import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.LoanRepaymentUseCase;
+import com.example.mobilebanking.domain.usecase.SettleMaturedSavingUseCase;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
+import com.example.mobilebanking.feature.authstep.AuthStepHost;
+
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Hành động tiền trên sản phẩm của khách: trả nợ kỳ này và tất toán sổ tiết kiệm trước hạn. Cài {@link AuthStepHost}
+ * nên dùng chung màn khuôn mặt và Smart OTP với chuyển tiền. Gắn với saving_graph và loan_graph. Mọi dòng tiền đi qua
+ * {@link LoanRepaymentUseCase} (TransactionService.pay) và {@link SettleMaturedSavingUseCase} (TransactionService.credit);
+ * lớp này chỉ giữ trạng thái xác thực và kết quả.
+ */
+public class ProductActionViewModel extends ViewModel implements AuthStepHost {
+
+    public static final int MAX_OTP_ATTEMPTS = 3;
+    private static final long PROCESSING_DELAY_MS = 700;
+
+    /** Việc đang làm. */
+    public enum Kind { REPAY, EARLY_SETTLE }
+
+    /** Kết quả cuối để màn kết quả hiển thị (giữ qua xoay màn hình). */
+    public static final class Result {
+        public final Kind kind;
+        @Nullable
+        public final Transaction transaction;
+        @Nullable
+        public final TransferFailure failure;
+
+        Result(@NonNull Kind kind, @Nullable Transaction transaction, @Nullable TransferFailure failure) {
+            this.kind = kind;
+            this.transaction = transaction;
+            this.failure = failure;
+        }
+
+        public boolean isSuccess() {
+            return failure == null;
+        }
+    }
+
+    private final AuthRepository auth;
+    private final AccountRepository accounts;
+    private final TransferDeviceRepository devices;
+    private final LoanRepaymentUseCase loans;
+    private final SettleMaturedSavingUseCase savings;
+    private final OtpVerifier otpVerifier;
+    private final FaceVerifier faceVerifier;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final User user;
+
+    private final MutableLiveData<Policy> policy = new MutableLiveData<>();
+    private final LiveData<Resource<Policy>> policySource;
+    private final Observer<Resource<Policy>> policyObserver;
+
+    private final MutableLiveData<Boolean> processing = new MutableLiveData<>(false);
+    private final MutableLiveData<Event<Boolean>> resultEvents = new MutableLiveData<>();
+    private final MutableLiveData<Result> lastResult = new MutableLiveData<>();
+
+    private Kind kind;
+    private String accountNumber;
+    private int installmentNo;
+    private long amount;
+    private long dueAmount;
+    private String txnId = UUID.randomUUID().toString();
+    private boolean otpVerified;
+    private boolean faceVerified;
+    private int otpFailures;
+
+    public ProductActionViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
+                                  @NonNull PolicyRepository policyRepository, @NonNull TransferDeviceRepository devices,
+                                  @NonNull LoanRepaymentUseCase loans, @NonNull SettleMaturedSavingUseCase savings,
+                                  @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier) {
+        this.auth = auth;
+        this.accounts = accounts;
+        this.devices = devices;
+        this.loans = loans;
+        this.savings = savings;
+        this.otpVerifier = otpVerifier;
+        this.faceVerifier = faceVerifier;
+        this.user = auth.getCurrentUser();
+        policySource = policyRepository.getPolicy();
+        policyObserver = resource -> {
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                policy.setValue(resource.data);
+            }
+        };
+        policySource.observeForever(policyObserver);
+    }
+
+    @Override
+    protected void onCleared() {
+        executor.shutdown();
+        policySource.removeObserver(policyObserver);
+    }
+
+    // ---- Chuẩn bị ----
+
+    /** Chuẩn bị trả kỳ chưa trả sớm nhất của khoản vay; false nếu không còn kỳ nào hoặc không tìm thấy khoản vay. */
+    public boolean prepareRepayment(@NonNull String loanNumber) {
+        Account loan = accounts.findAccountNow(loanNumber);
+        Installment next = loans.findNextUnpaid(loanNumber);
+        if (loan == null || loan.getType() != AccountType.MORTGAGE || next == null) {
+            return false;
+        }
+        kind = Kind.REPAY;
+        accountNumber = loanNumber;
+        installmentNo = next.getNo();
+        amount = next.getTotal();
+        dueAmount = next.getTotal();
+        return true;
+    }
+
+    /** Chuẩn bị tất toán trước hạn; false nếu sổ không hợp lệ hoặc đã tất toán. Trả về số tiền sẽ nhận qua {@link #getAmount()}. */
+    public boolean prepareEarlySettlement(@NonNull String savingNumber) {
+        Account saving = accounts.findAccountNow(savingNumber);
+        Policy current = policy.getValue();
+        if (saving == null || saving.getType() != AccountType.SAVING || saving.isSettled() || current == null) {
+            return false;
+        }
+        kind = Kind.EARLY_SETTLE;
+        accountNumber = savingNumber;
+        amount = saving.getBalance() + savings.previewEarlyInterest(saving, current);
+        dueAmount = amount;
+        return true;
+    }
+
+    public long getAmount() {
+        return amount;
+    }
+
+    @Nullable
+    public Kind getKind() {
+        return kind;
+    }
+
+    /** Phương thức xác thực cho việc đang chuẩn bị (theo BiometricRule và ngưỡng trong Policy). */
+    @Nullable
+    public AuthRequirement authRequirement() {
+        Policy p = policy.getValue();
+        if (p == null || kind == null || accountNumber == null || user == null) {
+            return null;
+        }
+        boolean newDevice = devices.isNewDeviceForTransfer(user.getId());
+        BiometricRule rule = new BiometricRule(p);
+        Set<BiometricRule.Reason> reasons;
+        Account account = accounts.findAccountNow(accountNumber);
+        if (kind == Kind.REPAY && account != null) {
+            reasons = loans.authReasons(account, amount, p, newDevice);
+        } else {
+            reasons = rule.reasons(amount, 0, newDevice);
+        }
+        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
+    }
+
+    /** Bắt đầu một lượt xác thực mới: sinh txnId mới và xóa kết quả các bước trước. */
+    public void beginAuthentication() {
+        txnId = UUID.randomUUID().toString();
+        otpVerified = false;
+        faceVerified = false;
+        otpFailures = 0;
+        lastResult.setValue(null);
+    }
+
+    // ---- AuthStepHost ----
+
+    @Override
+    public boolean isReadyForAuthentication() {
+        return kind != null && accountNumber != null && user != null && policy.getValue() != null;
+    }
+
+    @Override
+    public int fallbackDestination() {
+        return kind == Kind.EARLY_SETTLE ? R.id.savingDetailFragment : R.id.loanDetailFragment;
+    }
+
+    @NonNull
+    @Override
+    public CharSequence otpPrompt(@NonNull Context context) {
+        if (kind == Kind.EARLY_SETTLE) {
+            Account saving = accounts.findAccountNow(accountNumber);
+            return context.getString(R.string.product_otp_early, saving == null ? "" : saving.getName(),
+                    Money.format(amount));
+        }
+        return context.getString(R.string.product_otp_repay, installmentNo, Money.format(dueAmount));
+    }
+
+    @Override
+    public boolean completeFaceVerification() {
+        faceVerified = user != null && faceVerifier.verify(user.getId());
+        return faceVerified;
+    }
+
+    @Override
+    public int remainingOtpAttempts() {
+        return Math.max(0, MAX_OTP_ATTEMPTS - otpFailures);
+    }
+
+    @NonNull
+    @Override
+    public OtpOutcome onOtpEntered(@NonNull String code) {
+        if (user == null || Boolean.TRUE.equals(processing.getValue()) || !isReadyForAuthentication()) {
+            return OtpOutcome.WRONG;
+        }
+        if (otpVerifier.verify(user.getId(), code)) {
+            otpVerified = true;
+            run(false);
+            return OtpOutcome.ACCEPTED;
+        }
+        otpFailures++;
+        if (otpFailures >= MAX_OTP_ATTEMPTS) {
+            run(true);
+            return OtpOutcome.TOO_MANY;
+        }
+        return OtpOutcome.WRONG;
+    }
+
+    @NonNull
+    @Override
+    public LiveData<Boolean> getProcessing() {
+        return processing;
+    }
+
+    @NonNull
+    @Override
+    public LiveData<Event<Boolean>> getAuthResultEvents() {
+        return resultEvents;
+    }
+
+    @NonNull
+    public LiveData<Result> getLastResult() {
+        return lastResult;
+    }
+
+    // ---- Thực hiện ----
+
+    /** Chạy ở luồng nền sau một độ trễ ngắn giả lập mạng; {@code attemptsExceeded} ghi nhận thất bại do sai OTP quá số lần. */
+    private void run(boolean attemptsExceeded) {
+        processing.setValue(true);
+        final Kind runKind = kind;
+        final String number = accountNumber;
+        final int no = installmentNo;
+        final String id = txnId;
+        final boolean otp = otpVerified;
+        final boolean face = faceVerified;
+        final Policy p = policy.getValue();
+        final String uid = user.getId();
+        final boolean newDevice = devices.isNewDeviceForTransfer(uid);
+        executor.execute(() -> {
+            sleep(PROCESSING_DELAY_MS);
+            Result result;
+            if (runKind == Kind.REPAY) {
+                LoanRepaymentUseCase.Request request =
+                        new LoanRepaymentUseCase.Request(id, uid, number, no, otp, face, newDevice);
+                LoanRepaymentUseCase.Outcome outcome = attemptsExceeded
+                        ? loans.fail(request, TransferFailure.OTP_ATTEMPTS_EXCEEDED) : loans.execute(request, p);
+                result = new Result(runKind, outcome.getTransaction(), outcome.getFailure());
+            } else if (attemptsExceeded) {
+                result = new Result(runKind, null, TransferFailure.OTP_ATTEMPTS_EXCEEDED);
+            } else if (needsFaceButMissing(p, face, newDevice)) {
+                result = new Result(runKind, null, TransferFailure.FACE_REQUIRED);
+            } else {
+                SettleMaturedSavingUseCase.EarlyResult early = savings.settleEarly(uid, number, p,
+                        face ? AuthMethod.OTP_FACE : AuthMethod.OTP);
+                result = new Result(runKind, early.isSuccess() ? early.getSettlement().getTransaction() : null,
+                        early.isSuccess() ? null : TransferFailure.SYSTEM_ERROR);
+            }
+            lastResult.postValue(result);
+            processing.postValue(false);
+            resultEvents.postValue(new Event<>(result.isSuccess()));
+        });
+    }
+
+    private boolean needsFaceButMissing(Policy p, boolean face, boolean newDevice) {
+        return !face && new BiometricRule(p).requiresBiometric(amount, 0, newDevice);
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}

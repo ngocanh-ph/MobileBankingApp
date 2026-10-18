@@ -228,18 +228,9 @@
         app:startDestination="@id/statsFragment">
         <fragment
             android:id="@+id/statsFragment"
-            android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
+            android:name="com.example.mobilebanking.feature.stats.StatsFragment"
             android:label="StatsFragment"
-            tools:layout="@layout/fragment_placeholder">
-            <argument
-                android:name="title"
-                android:defaultValue="@string/placeholder_title_stats"
-                app:argType="string" />
-            <argument
-                android:name="showBack"
-                android:defaultValue="false"
-                app:argType="boolean" />
-        </fragment>
+            tools:layout="@layout/fragment_stats" />
     </navigation>
 
     <navigation
@@ -512,6 +503,142 @@
                 android:name="amount"
                 app:argType="long" />
         </fragment>
+    </navigation>
+
+    <!--
+        Khối 8a. Chi tiết tiết kiệm và khoản vay: mỗi sản phẩm một graph riêng (trả nợ, tất toán trước hạn cần xác thực)
+        dùng chung màn khuôn mặt, Smart OTP và màn kết quả; ProductActionViewModel gắn với từng graph và cài AuthStepHost.
+        Mở từ danh sách tài khoản: navigate(R.id.saving_graph hoặc R.id.loan_graph, bundle accountNumber).
+    -->
+    <navigation
+        android:id="@+id/saving_graph"
+        app:startDestination="@id/savingDetailFragment">
+        <fragment
+            android:id="@+id/savingDetailFragment"
+            android:name="com.example.mobilebanking.feature.saving.SavingDetailFragment"
+            android:label="savingDetailFragment"
+            tools:layout="@layout/fragment_saving_detail">
+            <argument
+                android:name="accountNumber"
+                app:argType="string" />
+            <action
+                android:id="@+id/action_saving_to_face"
+                app:destination="@id/savingFaceVerifyFragment" />
+            <action
+                android:id="@+id/action_saving_to_smart_otp"
+                app:destination="@id/savingSmartOtpFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/savingFaceVerifyFragment"
+            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:label="FaceVerifyFragment"
+            tools:layout="@layout/fragment_face_verify">
+            <action
+                android:id="@+id/action_face_to_smart_otp"
+                app:destination="@id/savingSmartOtpFragment"
+                app:popUpTo="@id/savingFaceVerifyFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
+        <fragment
+            android:id="@+id/savingSmartOtpFragment"
+            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:label="SmartOtpFragment"
+            tools:layout="@layout/fragment_smart_otp">
+            <action
+                android:id="@+id/action_smart_otp_to_success"
+                app:destination="@id/savingResultFragment"
+                app:popUpTo="@id/savingSmartOtpFragment"
+                app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_smart_otp_to_fail"
+                app:destination="@id/savingResultFragment"
+                app:popUpTo="@id/savingSmartOtpFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
+        <fragment
+            android:id="@+id/savingResultFragment"
+            android:name="com.example.mobilebanking.feature.account.ProductResultFragment"
+            android:label="ProductResultFragment"
+            tools:layout="@layout/fragment_product_result" />
+    </navigation>
+
+    <navigation
+        android:id="@+id/loan_graph"
+        app:startDestination="@id/loanDetailFragment">
+        <fragment
+            android:id="@+id/loanDetailFragment"
+            android:name="com.example.mobilebanking.feature.loan.LoanDetailFragment"
+            android:label="loanDetailFragment"
+            tools:layout="@layout/fragment_loan_detail">
+            <argument
+                android:name="accountNumber"
+                app:argType="string" />
+            <action
+                android:id="@+id/action_loan_to_face"
+                app:destination="@id/loanFaceVerifyFragment" />
+            <action
+                android:id="@+id/action_loan_to_smart_otp"
+                app:destination="@id/loanSmartOtpFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/loanFaceVerifyFragment"
+            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:label="FaceVerifyFragment"
+            tools:layout="@layout/fragment_face_verify">
+            <action
+                android:id="@+id/action_face_to_smart_otp"
+                app:destination="@id/loanSmartOtpFragment"
+                app:popUpTo="@id/loanFaceVerifyFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
+        <fragment
+            android:id="@+id/loanSmartOtpFragment"
+            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:label="SmartOtpFragment"
+            tools:layout="@layout/fragment_smart_otp">
+            <action
+                android:id="@+id/action_smart_otp_to_success"
+                app:destination="@id/loanResultFragment"
+                app:popUpTo="@id/loanSmartOtpFragment"
+                app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_smart_otp_to_fail"
+                app:destination="@id/loanResultFragment"
+                app:popUpTo="@id/loanSmartOtpFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
+        <fragment
+            android:id="@+id/loanResultFragment"
+            android:name="com.example.mobilebanking.feature.account.ProductResultFragment"
+            android:label="ProductResultFragment"
+            tools:layout="@layout/fragment_product_result" />
+    </navigation>
+
+    <!-- Lịch sử giao dịch (mở từ Trang chủ, Chi tiết tài khoản) -->
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="com.example.mobilebanking.feature.history.HistoryFragment"
+        android:label="HistoryFragment"
+        tools:layout="@layout/fragment_history" />
+
+    <!-- Xuất sao kê: chọn tài khoản, kỳ, định dạng rồi màn Sao kê sẵn sàng; StatementViewModel gắn với graph này -->
+    <navigation
+        android:id="@+id/statement_graph"
+        app:startDestination="@id/exportStatementFragment">
+        <fragment
+            android:id="@+id/exportStatementFragment"
+            android:name="com.example.mobilebanking.feature.statement.ExportStatementFragment"
+            android:label="ExportStatementFragment"
+            tools:layout="@layout/fragment_export_statement">
+            <action
+                android:id="@+id/action_export_to_ready"
+                app:destination="@id/statementReadyFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/statementReadyFragment"
+            android:name="com.example.mobilebanking.feature.statement.StatementReadyFragment"
+            android:label="StatementReadyFragment"
+            tools:layout="@layout/fragment_statement_ready" />
     </navigation>
 
     <!-- Bản đồ chi nhánh gần nhất và chỉ đường đi bộ (Khối 7). Mở từ Trang chủ. -->

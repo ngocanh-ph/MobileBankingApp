@@ -58,10 +58,11 @@ public class AccountDetailFragment extends Fragment {
         binding.actionTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
         binding.actionReceive.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_receive));
-        binding.actionStatement.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_statement));
+        binding.actionStatement.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.statement_graph));
         binding.actionLimits.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_limits));
         binding.sectionHistory.setOnActionClickListener(v ->
-                PlaceholderFragment.open(this, R.string.placeholder_title_transactions));
+                NavHostFragment.findNavController(this).navigate(R.id.historyFragment));
 
         viewModel.getAccount().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR) {

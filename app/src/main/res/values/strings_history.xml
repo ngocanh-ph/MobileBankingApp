@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Lịch sử giao dịch</string>
+    <string name="history_filter_all">Tất cả</string>
+    <string name="history_filter_outgoing">Chuyển đi</string>
+    <string name="history_filter_incoming">Nhận</string>
+    <string name="history_filter_bills">Hóa đơn</string>
+    <string name="history_range_all">Mọi lúc</string>
+    <string name="history_range_7">7 ngày</string>
+    <string name="history_range_30">30 ngày</string>
+    <string name="history_range_month">Tháng này</string>
+    <string name="history_search_hint">Tìm theo nội dung, mã giao dịch, số tiền</string>
+    <string name="history_export">Xuất sao kê</string>
+    <string name="history_empty">Không có giao dịch phù hợp</string>
+    <string name="history_day_today">Hôm nay</string>
+    <string name="history_day_yesterday">Hôm qua</string>
+
+    <string name="txdetail_title">Chi tiết giao dịch</string>
+    <string name="txdetail_type">Loại giao dịch</string>
+    <string name="txdetail_description">Nội dung</string>
+    <string name="txdetail_fee">Phí</string>
+    <string name="txdetail_time">Thời gian</string>
+    <string name="txdetail_status">Trạng thái</string>
+    <string name="txdetail_ref">Mã tham chiếu</string>
+    <string name="txdetail_account">Tài khoản</string>
+    <string name="txdetail_balance">Số dư sau giao dịch</string>
+    <string name="txdetail_auth">Xác thực</string>
+    <string name="txdetail_none">Không có</string>
+    <string name="txdetail_free">Miễn phí</string>
+    <string name="txdetail_close">Đóng</string>
+    <string name="txtype_transfer_internal">Chuyển khoản nội bộ</string>
+    <string name="txtype_transfer_external">Chuyển liên ngân hàng</string>
+    <string name="txtype_deposit">Nạp tiền</string>
+    <string name="txtype_withdraw">Rút tiền</string>
+    <string name="txtype_bill">Thanh toán hóa đơn</string>
+    <string name="txtype_topup">Nạp điện thoại</string>
+    <string name="txtype_checkout">Mua sắm</string>
+    <string name="txtype_loan">Trả nợ khoản vay</string>
+    <string name="txtype_interest">Gốc và lãi tiết kiệm</string>
+    <string name="txauth_otp">Smart OTP</string>
+    <string name="txauth_otp_face">Smart OTP và khuôn mặt</string>
+    <string name="txauth_officer">Cán bộ tại quầy</string>
+    <string name="txauth_gateway">Cổng thanh toán</string>
+    <string name="txauth_system">Hệ thống tự động</string>
+</resources>

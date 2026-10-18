@@ -154,6 +154,19 @@
     <dimen name="mav_size_product_art">120dp</dimen>
     <dimen name="mav_size_stepper">36dp</dimen>
     <dimen name="mav_stroke_poster">3dp</dimen>
+    <!-- Thống kê, tiết kiệm, khoản vay -->
+    <dimen name="mav_size_donut">132dp</dimen>
+    <dimen name="mav_stroke_donut">22dp</dimen>
+    <dimen name="mav_size_chart_height">70dp</dimen>
+    <dimen name="mav_size_chart_label_height">18dp</dimen>
+    <dimen name="mav_size_chart_bar_width">10dp</dimen>
+    <dimen name="mav_size_chart_bar_gap">3dp</dimen>
+    <dimen name="mav_size_chart_bar_min">2dp</dimen>
+    <dimen name="mav_radius_bar">4dp</dimen>
+    <dimen name="mav_size_progress_track">8dp</dimen>
+    <dimen name="mav_size_legend_dot">10dp</dimen>
+    <dimen name="mav_size_pdf_tile_width">48dp</dimen>
+    <dimen name="mav_size_pdf_tile_height">56dp</dimen>
     <!-- Bản đồ và Trợ lý AI -->
     <dimen name="mav_radius_bubble">18dp</dimen>
     <dimen name="mav_radius_bubble_tail">6dp</dimen>

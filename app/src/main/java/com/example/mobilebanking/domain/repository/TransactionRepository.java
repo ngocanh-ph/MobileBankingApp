@@ -20,6 +20,10 @@ public interface TransactionRepository {
     @NonNull
     LiveData<Resource<List<Transaction>>> getTransactionsOf(@NonNull Collection<String> accountNumbers);
 
+    /** Ảnh chụp hiện tại mọi giao dịch của các tài khoản đã cho (dùng ở luồng nền, ví dụ dựng sao kê), cũ trước. */
+    @NonNull
+    List<Transaction> findTransactionsNow(@NonNull Collection<String> accountNumbers);
+
     /** Tổng thu/chi trong tháng hiện tại của tài khoản, TÍNH TỪ giao dịch thật. */
     @NonNull
     LiveData<Resource<MonthlySummary>> getMonthlySummary(@NonNull String accountNumber);

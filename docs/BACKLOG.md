@@ -16,8 +16,7 @@ Cập nhật: 18/10/2026. Danh sách các việc cố ý để lại khi làm c�
 
 | # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
 |---|---|---|---|---|
-| 6 | Tính thu/chi trong tháng từ giao dịch thật | `MockTransactionRepository.getMonthlySummary` trả số cố định theo Figma (thu 18.548.990 ₫, chi 9.230.000 ₫) | Tính tổng thu/chi của tháng hiện tại từ các giao dịch SUCCESS của tài khoản (truy vấn `accountIds` array-contains + `createdAt`), tiền là long | Security and Data Model B4 (transactions) |
-| 7 | Thông báo điều hướng theo deepLink | Bấm thông báo chỉ đánh dấu đã đọc; `deepLink` (ví dụ `account/3344345334`) chưa được dùng | Khi đã có màn đích, ánh xạ `deepLink` sang destination trong nav_graph và điều hướng sau khi đánh dấu đã đọc | Security and Data Model B1 (notifications.deepLink) |
+| 7 | Thông báo điều hướng theo deepLink | Bấm thông báo chỉ đánh dấu đã đọc; `deepLink` (ví dụ `account/3344345334`) chưa được dùng | Khi đã có màn đích (nay đã có chi tiết tiết kiệm, khoản vay, lịch sử), ánh xạ `deepLink` sang destination trong nav_graph và điều hướng sau khi đánh dấu đã đọc | Security and Data Model B1 (notifications.deepLink) |
 | 8 | Lưu công tắc "Đăng nhập sinh trắc học" | Công tắc ở màn Cá nhân chỉ đổi hiển thị, không lưu | Lưu trạng thái theo thiết bị và dùng khi làm đăng nhập sinh trắc (xem mục 4) | UI Design (Cá nhân) |
 | 9 | ~~Home riêng cho cán bộ~~ (đã làm ở Khối 5) | `OfficerHomeFragment` thay màn tạm; Tổng quan, tạo khách hàng, eKYC, mở tài khoản, khoản vay đã có (dữ liệu mock) | Xem mục 19 đến 29 cho phần còn hoãn | UI Design (Cán bộ, Section 04) |
 
@@ -40,7 +39,6 @@ Khối 4b đã làm: `TransferUseCase`/`TransactionService` trên kho mock trong
 | 15 | Khóa tạm khi sai OTP/PIN nhiều lần trong giao dịch | Sai quá 3 lần chỉ hủy giao dịch (màn Thất bại), thử lại được ngay | Đếm lần sai theo tài khoản, khóa `lockMinutes` theo `policy/main`, dùng chung với mục 2 | Security and Data Model, rủi ro T6 |
 | 16 | Nối Firestore `runTransaction` thay kho mock | `InMemoryTransferLedger` giả lập tính atomic; txnId làm idempotency key chỉ trong bộ nhớ | `FirestoreTransferLedger`: trừ/cộng số dư, `dailyUsed`, ghi `transactions` và `notifications` trong một transaction; kiểm số dư và hạn mức phía server (rules) | Architecture mục 4; Security and Data Model B4, rủi ro T5 |
 | 17 | Vân tay thay thế khuôn mặt | Nút "Dùng vân tay thay thế" ở màn khuôn mặt chỉ hiện thông báo | `BiometricPrompt` làm phương thức thay thế khi camera lỗi hoặc người dùng không dùng được khuôn mặt, ghi `authMethod` tương ứng | Architecture mục 5 |
-| 18 | Số liệu mock rời rạc | Thu/chi trong tháng vẫn cố định (mục 6); lịch sử giờ có thể chứa dòng FAILED | Tính từ giao dịch thật, lọc hoặc đánh dấu giao dịch thất bại trong lịch sử | Security and Data Model B4 |
 
 ## Cán bộ (Khối 5)
 
@@ -55,7 +53,6 @@ Khối 5 đã làm: Tổng quan, Tạo khách hàng (thông tin, CCCD, khuôn m�
 | 23 | Security Rules cho Officer | Chưa có Rules; việc kiểm tra vai trò chỉ ở `MainActivity`, `RoleGuard` trong use case | Rules: chỉ `role == OFFICER` mới tạo `users`, `accounts`, `accountDirectory`, `installments`, ghi `interestRates`; `auditLogs` chỉ `create`; `role` bất biến; `kyc` chỉ Officer ghi, chủ nhân không đọc ảnh | Security and Data Model B1, B2, B3, B7 |
 | 24 | Màn chỉnh lãi suất tiết kiệm | `UpdateInterestRateUseCase` và `InterestRateRepository.update` đã có và có test, chưa có màn (Figma chưa vẽ) | Màn danh sách kỳ hạn và sửa lãi suất cho Officer, ghi `UPDATE_INTEREST_RATE`, gửi thông báo `RATE_CHANGED` cho khách đang gửi | Security and Data Model B6, B1 (notifications) |
 | 25 | Khách mới chưa nhận được tiền chuyển khoản | `MockAccountDirectoryRepository` là danh sách cố định nên số tài khoản do cán bộ vừa mở không tra được tên ở màn "Tài khoản mới" | Cho `AccountDirectoryRepository` đọc từ kho tài khoản (hoặc `accountDirectory` trong Firestore, tạo cùng batch lúc mở tài khoản) | Security and Data Model B3b |
-| 26 | Khách xem lịch trả nợ và thanh toán kỳ | `AccountRepository.getInstallments` đã có, chưa có màn ở phía khách; khoản vay do cán bộ lập hiện chỉ hiện ở danh sách tài khoản | Màn lịch trả nợ trong chi tiết khoản vay, nút "Thanh toán kỳ này" qua pipeline OTP, đánh dấu `OVERDUE` khi mở app | Security and Data Model B8 (quyết định 1) |
 | 27 | Giá trị tài sản bảo đảm | Ô "Số tiền vay" ghi "Tối đa 70% giá trị tài sản bảo đảm" theo Figma nhưng không có trường giá trị tài sản nên chưa kiểm tra; chỉ giới hạn 10 triệu đến 50 tỷ, 1 đến 30 năm, lãi suất tới 30%/năm (`LoanInputRule`) | Thêm trường tài sản bảo đảm (loại, giá trị) và kiểm tra tỉ lệ vay; đưa các giới hạn vào `policy/main` | Product Definition mục 6 |
 | 28 | Ưu đãi cố định N tháng rồi thả nổi | Chỉ có lãi suất cố định cả kỳ hạn | Tùy chọn ưu đãi trong `LoanTerms` và `LoanScheduler` (làm sau nếu còn thời gian theo Product Definition) | Product Definition mục 6 |
 | 29 | Mật khẩu tạm đang giữ thô trong bộ nhớ mock | `MockCustomerRepository` lưu mật khẩu tạm dạng chuỗi để `MockAuthRepository` so khớp; không ghi log, không lưu đĩa | Bỏ khi dùng Firebase Auth thật (Auth giữ băm); không bao giờ ghi mật khẩu tạm vào Firestore hay audit log | Security and Data Model, Phần A |
@@ -89,6 +86,23 @@ Khối 7 đã làm: bản đồ chi nhánh (osmdroid/OpenStreetMap, marker, lọ
 | 43 | Chỉ dẫn từng bước và nút "Bắt đầu" | "Bắt đầu" chỉ phóng to về vị trí xuất phát; không có điều hướng theo thời gian thực | Theo dõi vị trí liên tục, nhắc rẽ; hoặc mở ứng dụng bản đồ ngoài | Figma Section 06 |
 | 44 | Kiểm tra bản đồ trên máy thật và 3 cỡ màn hình | Chưa chạy được trên máy ảo (màn đen), chưa kiểm chứng xoay màn hình, quyền vị trí, tải tile | Test trên Pixel 4a, Medium Phone, Pixel 8 Pro và một máy thật; kiểm tra xoay và quay lại màn bản đồ | CLAUDE.md (Responsive) |
 | 45 | Lối vào Bản đồ và Trợ lý từ Tiện ích | Figma màn Tiện ích không có lối vào bản đồ hay chatbot nên chỉ mở từ Trang chủ | Quyết định có thêm lối vào ở Tiện ích hay Cá nhân | UI Design |
+
+## Thống kê, tiết kiệm, khoản vay, lịch sử, sao kê (Khối 8a)
+
+Khối 8a đã làm: Thống kê (biểu đồ tròn và cột tự vẽ bằng Canvas, số tính từ giao dịch thật, thay số thu/chi đặt cứng), chi tiết tiết kiệm (lãi theo công thức, đáo hạn lười, tất toán trước hạn), chi tiết khoản vay (lịch trả nợ, trả kỳ này qua pipeline chuẩn, quá hạn khi mở app, nhắc nợ), Lịch sử giao dịch (lọc, tìm, nhóm theo ngày, chi tiết) và xuất sao kê PDF cục bộ. Các việc còn hoãn:
+
+| # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
+|---|---|---|---|---|
+| 46 | Sao kê có chữ ký số | PDF tạo cục bộ bằng `PdfDocument`, chỉ có dòng "Sao kê minh họa, không có giá trị pháp lý"; không ký, không có mã xác thực | Cloud Function (hoặc dịch vụ ký) tạo PDF/A có chữ ký số và mã QR tra cứu; lưu bản sao đã ký để đối chiếu | Architecture mục 8 (đánh đổi 1) |
+| 47 | Lịch sử đồng bộ từ Firestore có phân trang | `MockTransactionRepository` đọc toàn bộ giao dịch trong bộ nhớ; Lịch sử và Thống kê tải hết một lần | Truy vấn `transactions` theo `accountIds` array-contains + `createdAt` giảm dần, `limit` và `startAfter` khi cuộn; Thống kê dùng bản tổng hợp theo tháng thay vì quét toàn bộ (giới hạn đọc của Spark) | Security and Data Model B4 (index accountIds + createdAt) |
+| 48 | Đáo hạn lười và trả nợ trên Firestore | `SettleMaturedSavingUseCase` và `LoanRepaymentUseCase` chạy trên `InMemoryTransferLedger` (idempotent theo txnId `settle-<số sổ>`); ledger chưa có bản Firestore | `FirestoreTransferLedger.atomically` ánh xạ sang `runTransaction`: đổi trạng thái sổ, cộng tiền, ghi giao dịch trong một lần; Rules không cho client tự đổi `settled` ngoài mẫu hợp lệ | Security and Data Model B8 (quyết định 1, 2) |
+| 49 | Lãi suất không kỳ hạn trong policy | `Policy.demandRatePercent` mặc định 0,5%/năm mô phỏng (hằng số trong code) | Thêm trường `demandRate` vào `policy/main` để cán bộ chỉnh; ghi audit log khi đổi | Product Definition mục 7; Security and Data Model B6 |
+| 50 | Ngày thanh toán và `paidTxnId` của kỳ trả nợ | `Installment` chưa lưu `paidTxnId` và ngày trả; chỉ có trạng thái PAID | Thêm `paidTxnId`, `paidAt` vào installments để đối chiếu với giao dịch LOAN_REPAYMENT | Security and Data Model B3 (installments) |
+| 51 | Trả nợ trước hạn một phần, phạt quá hạn | Chỉ trả đúng kỳ chưa trả sớm nhất, đủ số tiền kỳ; quá hạn chỉ đánh dấu và nhắc, không tính lãi phạt | Trả thêm gốc, tất toán khoản vay sớm, lãi phạt chậm trả theo policy | Product Definition mục 6 |
+| 52 | Dữ liệu mẫu tính theo ngày hiện tại | Sổ tiết kiệm mẫu đáo hạn sau 6 ngày, khoản vay mẫu có kỳ 1 sau 28 ngày, giao dịch mẫu 6 tháng tính từ tháng hiện tại (số dư hiện tại luôn là 4.055.000 ₫); khác Figma ở số tổng thu/chi của Thống kê | Bỏ khi nối Firestore (dữ liệu thật) | Figma Section 07 |
+| 53 | Lối vào Thống kê, tiết kiệm, khoản vay từ Trang chủ | Trang chủ chỉ có "Xem tất cả" mở Lịch sử; tiết kiệm và khoản vay mở từ danh sách tài khoản, Thống kê từ thanh điều hướng (Figma Trang chủ không có thêm lối tắt) | Quyết định có thêm thẻ tóm tắt tiết kiệm, khoản vay ở Trang chủ hay không | UI Design |
+| 54 | Sao kê cho tài khoản tiết kiệm và khoản vay, định dạng CSV | Chỉ xuất sao kê tài khoản thanh toán, định dạng PDF (Figma chỉ có PDF); nút "Lưu vào máy" của Figma được thay bằng "Mở" (xem PDF rồi lưu từ ứng dụng đọc PDF) | Chọn thêm loại tài khoản, CSV nếu cần; lưu vào Tải xuống bằng `ACTION_CREATE_DOCUMENT` | Figma Section 07 |
+| 55 | Kiểm tra Khối 8a trên máy và 3 cỡ màn hình | Chưa chạy được trên máy ảo (màn đen); chưa kiểm chứng biểu đồ, PDF tiếng Việt, FileProvider, chia sẻ, xoay màn hình | Test trên Pixel 4a, Medium Phone, Pixel 8 Pro và máy thật; mở PDF bằng ít nhất một ứng dụng đọc PDF | CLAUDE.md (Responsive) |
 
 ## Ghi chú liên quan
 

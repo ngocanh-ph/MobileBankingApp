@@ -106,7 +106,7 @@ serviceType (ELECTRICITY, WATER, PHONE_TOPUP, FLIGHT, MOVIE, HOTEL, ECOMMERCE), 
 - banks/{bankCode}: name, shortName, active (danh sách ngân hàng liên ngân hàng mô phỏng).
 - branches/{id}: name, address, latitude, longitude, openHours (dạng "08:00-17:00"), phone, type (BRANCH hoặc ATM).
 - interestRates/{termMonths}: annualRate, updatedBy, updatedAt (Officer chỉnh; ghi audit log).
-- policy/main: biometricPerTxn (10000000), biometricDaily (20000000), defaultPerTxnLimit, defaultDailyLimit, feeTable, otpMaxAttempts, lockMinutes.
+- policy/main: biometricPerTxn (10000000), biometricDaily (20000000), defaultPerTxnLimit, defaultDailyLimit, feeTable, otpMaxAttempts, lockMinutes, demandRate (lãi suất không kỳ hạn %/năm, dùng khi rút sổ tiết kiệm trước hạn; mô phỏng 0,5).
 - mockBills/{customerCode}: providerId, customerName, period, amount, status (dữ liệu hóa đơn điện, nước giả).
 - catalog/{itemId}: category (FLIGHT, MOVIE, HOTEL, PRODUCT), title, details (map), price, stock hoặc giờ chiếu.
 - topupProviders/{id}: name, denominations (array).

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Sao kê PDF tạo cục bộ trong cacheDir/statements, chỉ chia sẻ qua FileProvider với quyền đọc tạm thời -->
+    <cache-path
+        name="statements"
+        path="statements/" />
+</paths>
