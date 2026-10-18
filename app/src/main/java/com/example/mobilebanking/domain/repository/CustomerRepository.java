@@ -39,4 +39,7 @@ public interface CustomerRepository {
      * mật khẩu ở đây.
      */
     void create(@NonNull Customer customer, @NonNull String tempPassword);
+
+    /** Cập nhật email và địa chỉ (các trường duy nhất khách được tự sửa); false nếu không có khách này. */
+    boolean updateContact(@NonNull String uid, @NonNull String email, @NonNull String address);
 }

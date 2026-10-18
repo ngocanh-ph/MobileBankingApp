@@ -7,5 +7,12 @@ public enum AuditAction {
     CREATE_ACCOUNT,
     CREATE_LOAN,
     DEPOSIT,
-    UPDATE_INTEREST_RATE
+    UPDATE_INTEREST_RATE,
+    /** Thao tác của khách (Khối 8b): đổi mật khẩu (không bao giờ ghi mật khẩu), hạn mức, hồ sơ, Smart OTP, thiết bị. */
+    CHANGE_PASSWORD,
+    UPDATE_LIMITS,
+    UPDATE_PROFILE,
+    CHANGE_SMART_OTP_PIN,
+    DEACTIVATE_SMART_OTP,
+    REMOVE_DEVICE
 }

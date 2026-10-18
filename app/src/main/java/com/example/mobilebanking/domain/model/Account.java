@@ -243,6 +243,14 @@ public final class Account {
                 repayAccount, savingTerms, loanStatus);
     }
 
+    /** Tài khoản với hạn mức mới do khách tự đặt (số đã dùng trong ngày giữ nguyên). */
+    @NonNull
+    public Account withLimits(long newPerTxnLimit, long newDailyLimit) {
+        return new Account(number, ownerUid, type, name, balance, annualRatePercent, termMonths, maturityDate,
+                nextDueDate, nextDueAmount, status, newPerTxnLimit, newDailyLimit, dailyUsed, dailyDate, loanTerms,
+                repayAccount, savingTerms, loanStatus);
+    }
+
     // ---- Sổ tiết kiệm ----
 
     /** Thông tin riêng của sổ tiết kiệm; null với loại khác. */

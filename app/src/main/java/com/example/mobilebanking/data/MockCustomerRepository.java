@@ -173,4 +173,18 @@ public class MockCustomerRepository implements CustomerRepository {
         Collections.sort(copy, (a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
         return copy;
     }
+
+    @Override
+    public boolean updateContact(@NonNull String uid, @NonNull String email, @NonNull String address) {
+        synchronized (lock) {
+            for (int i = 0; i < customers.size(); i++) {
+                if (customers.get(i).getUid().equals(uid)) {
+                    customers.set(i, customers.get(i).withContact(email, address));
+                    live.postValue(snapshot());
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 }

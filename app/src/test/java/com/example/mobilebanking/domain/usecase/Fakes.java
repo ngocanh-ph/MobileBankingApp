@@ -113,6 +113,17 @@ final class Fakes {
         }
 
         @Override
+        public boolean updateContact(@NonNull String uid, @NonNull String email, @NonNull String address) {
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).getUid().equals(uid)) {
+                    list.set(i, list.get(i).withContact(email, address));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
         public void create(@NonNull Customer customer, @NonNull String tempPassword) {
             list.add(customer);
             passwords.put(customer.getUid(), tempPassword);

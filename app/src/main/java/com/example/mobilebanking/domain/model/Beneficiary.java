@@ -16,9 +16,17 @@ public final class Beneficiary {
     private final String accountNumber;
     private final String name;
     private final Instant lastUsedAt;
+    private final String alias;
 
     public Beneficiary(@NonNull String id, @NonNull String bankCode, @NonNull String accountNumber,
                        @NonNull String name, @NonNull Instant lastUsedAt) {
+        this(id, bankCode, accountNumber, name, lastUsedAt, "");
+    }
+
+    /** {@code alias} là tên gợi nhớ do khách đặt (không bắt buộc, "" nếu không có). */
+    public Beneficiary(@NonNull String id, @NonNull String bankCode, @NonNull String accountNumber,
+                       @NonNull String name, @NonNull Instant lastUsedAt, @NonNull String alias) {
+        this.alias = alias.trim();
         this.id = id;
         this.bankCode = bankCode;
         this.accountNumber = accountNumber;
@@ -44,6 +52,18 @@ public final class Beneficiary {
     @NonNull
     public String getName() {
         return name;
+    }
+
+    /** Tên gợi nhớ, "" nếu không đặt. */
+    @NonNull
+    public String getAlias() {
+        return alias;
+    }
+
+    /** Tên hiển thị: tên gợi nhớ nếu có, không thì tên chủ tài khoản. */
+    @NonNull
+    public String getLabel() {
+        return alias.isEmpty() ? name : alias;
     }
 
     @NonNull
