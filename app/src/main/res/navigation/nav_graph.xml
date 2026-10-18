@@ -514,6 +514,29 @@
         </fragment>
     </navigation>
 
+    <!-- Bản đồ chi nhánh gần nhất và chỉ đường đi bộ (Khối 7). Mở từ Trang chủ. -->
+    <fragment
+        android:id="@+id/branchMapFragment"
+        android:name="com.example.mobilebanking.feature.map.BranchMapFragment"
+        android:label="BranchMapFragment"
+        tools:layout="@layout/fragment_branch_map">
+        <action
+            android:id="@+id/action_branch_map_to_route"
+            app:destination="@id/routeFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/routeFragment"
+        android:name="com.example.mobilebanking.feature.map.RouteFragment"
+        android:label="RouteFragment"
+        tools:layout="@layout/fragment_route" />
+
+    <!-- Trợ lý MAV (chatbot). Mở từ Trang chủ. -->
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.mobilebanking.feature.chatbot.ChatFragment"
+        android:label="ChatFragment"
+        tools:layout="@layout/fragment_chat" />
+
     <!-- Tính năng chưa làm (FAB Chuyển tiền, tiện ích, bản đồ, cài đặt...) dẫn tới màn tạm -->
     <fragment
         android:id="@+id/placeholderFragment"

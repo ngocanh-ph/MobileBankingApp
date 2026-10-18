@@ -62,6 +62,7 @@
     <!-- accent -->
     <color name="mav_accent_glow">@color/prim_pink_400</color>
     <color name="mav_accent_info">@color/prim_cyan_500</color>
+    <color name="mav_accent_info_halo">@color/prim_cyan_halo</color>
     <!-- icon -->
     <color name="mav_icon_brand">@color/prim_violet_600</color>
     <color name="mav_icon_muted">@color/prim_gray_500</color>
@@ -78,6 +79,7 @@
     <!-- Primitives bổ sung cho gradient / overlay / glow (Figma: gradient không bind biến) -->
     <color name="prim_violet_400">#9B6BFF</color>
     <color name="prim_violet_700">#5B21C8</color>
+    <color name="prim_cyan_halo">#3319B6D2</color>
     <color name="prim_white_a10">#1AFFFFFF</color>
     <color name="prim_white_a12">#1FFFFFFF</color>
     <color name="prim_white_a18">#2EFFFFFF</color>

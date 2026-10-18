@@ -75,6 +75,21 @@ Khối 6 đã làm: màn Tiện ích, hóa đơn điện nước, nạp điện 
 | 36 | Mục Tiện ích ở thanh điều hướng dưới | Bottom nav chỉ có 4 tab và nút Chuyển tiền; Tiện ích mở từ lối tắt ở Trang chủ | Quyết định có thêm lối vào ở thanh dưới hay không (Figma chưa có) | UI Design (Bottom Nav) |
 | 37 | Thiết lập khóa cổng thanh toán cho thành viên mới | `local.properties` không được commit nên máy khác không có khóa: màn Nạp tiền báo "chưa được cấu hình" | Mỗi người thêm `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` (giá trị bất kỳ cho bản mock) vào `local.properties`; khi dùng sandbox thật dùng khóa VNPay cấp | CLAUDE.md (key không commit) |
 
+## Bản đồ và Chatbot (Khối 7)
+
+Khối 7 đã làm: bản đồ chi nhánh (osmdroid/OpenStreetMap, marker, lọc, danh sách gần nhất, nút Chỉ đường và Gọi), chỉ đường đi bộ (OpenRouteService, dự phòng đường thẳng) và chatbot theo luật có deep link, trên dữ liệu mock. Các việc còn hoãn:
+
+| # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
+|---|---|---|---|---|
+| 38 | Khóa OpenRouteService thật | `ORS_API_KEY` đọc từ `local.properties` vào BuildConfig; thiếu key hoặc lỗi mạng/hết hạn mức thì `FallbackRoutingService` dùng đường thẳng x1,3 và màn Chỉ đường báo "Đang dùng ước tính" (không có chỉ dẫn từng bước) | Đăng ký key miễn phí tại openrouteservice.org (không cần thẻ), điền `ORS_API_KEY` vào `local.properties`; theo dõi hạn mức free (2.000 lượt/ngày) | Architecture mục 2 và 10 (rủi ro hết hạn mức) |
+| 39 | Lớp LLM cho chatbot (Gemini free tier) | `LlmIntentClient` chỉ có `NoopLlmClient`: câu luật không hiểu thì trả gợi ý. Engine đã che mọi dãy chữ số trước khi hỏi lớp 2 | Cài `GeminiIntentClient` chỉ trả JSON `{intent}`; xác minh điều kiện free tier trước (gói free có thể dùng dữ liệu để cải thiện sản phẩm) nên KHÔNG gửi dữ liệu người dùng thật (số dư, giao dịch, tên, số tài khoản); key để trong `local.properties`, không commit | Architecture mục 6 |
+| 40 | Chi nhánh trên Firestore | `MockBranchRepository` có 6 điểm cố định (5 chi nhánh và 1 ATM), mọi điểm dùng số tổng đài 1900 6868 | Collection `branches/{id}` (thêm trường `type`: BRANCH hoặc ATM), Officer quản lý; mỗi chi nhánh có số điện thoại riêng | Security and Data Model B6 |
+| 41 | Giờ mở cửa theo ngày | `openHours` là một khung giờ cố định mỗi ngày, chưa tính thứ bảy, chủ nhật và ngày lễ | Lịch mở cửa theo thứ; "Đang mở cửa" tính theo lịch | Figma Section 06 |
+| 42 | Ô lọc và icon bộ lọc trên bản đồ | Chip Chi nhánh/ATM/Đang mở cửa hoạt động; icon sliders của Figma bỏ vì chưa có màn lọc nâng cao; ô tìm theo tên và địa chỉ | Màn lọc nâng cao nếu cần (khoảng cách, dịch vụ) | Figma Section 06 |
+| 43 | Chỉ dẫn từng bước và nút "Bắt đầu" | "Bắt đầu" chỉ phóng to về vị trí xuất phát; không có điều hướng theo thời gian thực | Theo dõi vị trí liên tục, nhắc rẽ; hoặc mở ứng dụng bản đồ ngoài | Figma Section 06 |
+| 44 | Kiểm tra bản đồ trên máy thật và 3 cỡ màn hình | Chưa chạy được trên máy ảo (màn đen), chưa kiểm chứng xoay màn hình, quyền vị trí, tải tile | Test trên Pixel 4a, Medium Phone, Pixel 8 Pro và một máy thật; kiểm tra xoay và quay lại màn bản đồ | CLAUDE.md (Responsive) |
+| 45 | Lối vào Bản đồ và Trợ lý từ Tiện ích | Figma màn Tiện ích không có lối vào bản đồ hay chatbot nên chỉ mở từ Trang chủ | Quyết định có thêm lối vào ở Tiện ích hay Cá nhân | UI Design |
+
 ## Ghi chú liên quan
 
 - Quên mật khẩu hiện chỉ báo "đã gửi OTP" rồi quay về Login; chưa có màn nhập OTP và đặt mật khẩu mới (Figma chưa có).

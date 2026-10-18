@@ -5,7 +5,20 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mobilebanking.data.AppChatDataProvider;
 import com.example.mobilebanking.data.DebugSettings;
+import com.example.mobilebanking.data.MockBranchRepository;
+import com.example.mobilebanking.data.OrsRoutingService;
+import com.example.mobilebanking.data.UserLocationHolder;
+import com.example.mobilebanking.domain.chatbot.ChatbotEngine;
+import com.example.mobilebanking.domain.chatbot.NoopLlmClient;
+import com.example.mobilebanking.domain.map.FallbackRoutingService;
+import com.example.mobilebanking.domain.map.RoutingService;
+import com.example.mobilebanking.domain.map.StraightLineRoutingService;
+import com.example.mobilebanking.domain.repository.BranchRepository;
+import com.example.mobilebanking.feature.chatbot.ChatViewModel;
+import com.example.mobilebanking.feature.map.BranchMapViewModel;
+import com.example.mobilebanking.feature.map.RouteViewModel;
 import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.data.MockAccountDirectoryRepository;
@@ -98,6 +111,9 @@ public final class ServiceLocator {
     private static MockCatalogProvider catalogProvider;
     private static OrderRepository orderRepository;
     private static PayUtilityUseCase payUtilityUseCase;
+    private static BranchRepository branchRepository;
+    private static RoutingService routingService;
+    private static UserLocationHolder userLocationHolder;
     private static MockPaymentGateway paymentGateway;
     private static MockVnPayServer vnPayServer;
     private static GatewayDepositUseCase gatewayDepositUseCase;
@@ -381,6 +397,33 @@ public final class ServiceLocator {
         return loginPreferences;
     }
 
+    @NonNull
+    public static synchronized BranchRepository branchRepository() {
+        if (branchRepository == null) {
+            branchRepository = new MockBranchRepository();
+        }
+        return branchRepository;
+    }
+
+    /** Chỉ đường đi bộ: OpenRouteService (key từ local.properties), lỗi hoặc thiếu key thì ước tính đường thẳng. */
+    @NonNull
+    public static synchronized RoutingService routingService() {
+        if (routingService == null) {
+            routingService = new FallbackRoutingService(new OrsRoutingService(BuildConfig.ORS_API_KEY),
+                    new StraightLineRoutingService());
+        }
+        return routingService;
+    }
+
+    /** Vị trí người dùng chỉ giữ trong bộ nhớ, dùng chung giữa bản đồ và chatbot. */
+    @NonNull
+    public static synchronized UserLocationHolder userLocationHolder() {
+        if (userLocationHolder == null) {
+            userLocationHolder = new UserLocationHolder();
+        }
+        return userLocationHolder;
+    }
+
     /** Factory dùng chung cho mọi ViewModel. */
     @NonNull
     public static ViewModelProvider.Factory viewModelFactory() {
@@ -392,6 +435,11 @@ public final class ServiceLocator {
                         openAccountUseCase(), createLoanUseCase()),
                 () -> new UtilitiesViewModel(authRepository(), accountRepository(), policyRepository(),
                         transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
-                        catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()));
+                        catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()),
+                () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC()),
+                () -> new RouteViewModel(branchRepository(), routingService()),
+                () -> new ChatViewModel(new ChatbotEngine(new AppChatDataProvider(authRepository(),
+                        accountRepository(), bankStore(), interestRateRepository(), branchRepository(),
+                        userLocationHolder()), new NoopLlmClient())));
     }
 }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/mav_space_xs"
+    android:paddingBottom="@dimen/mav_space_xs">
+
+    <TextView
+        android:id="@+id/tvText"
+        style="@style/MAV.TextAppearance.BodyRegular"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_chat_bubble_user"
+        android:paddingStart="@dimen/mav_space_sm"
+        android:paddingTop="@dimen/mav_space_xs"
+        android:paddingEnd="@dimen/mav_space_sm"
+        android:paddingBottom="@dimen/mav_space_xs"
+        android:textColor="@color/mav_text_on_brand"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="@dimen/mav_size_chat_bubble_max" />
+</androidx.constraintlayout.widget.ConstraintLayout>

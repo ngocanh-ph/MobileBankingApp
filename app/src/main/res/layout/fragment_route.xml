@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/routeRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mav_bg_app">
+
+    <org.osmdroid.views.MapView
+        android:id="@+id/mapView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideSheetTop"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.30" />
+
+    <LinearLayout
+        android:id="@+id/topArea"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/mav_space_lg"
+        android:paddingTop="@dimen/mav_space_xs"
+        android:paddingEnd="@dimen/mav_space_lg"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_surface"
+            android:elevation="@dimen/mav_elevation_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/mav_space_md"
+            android:paddingTop="@dimen/mav_space_xs"
+            android:paddingEnd="@dimen/mav_space_md"
+            android:paddingBottom="@dimen/mav_space_xs">
+
+            <FrameLayout
+                android:id="@+id/btnBack"
+                android:layout_width="@dimen/mav_size_icon_button"
+                android:layout_height="@dimen/mav_size_icon_button"
+                android:background="@drawable/bg_circle_brand_tint"
+                android:clickable="true"
+                android:contentDescription="@string/mav_cd_back"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="@dimen/mav_size_icon_md"
+                    android:layout_height="@dimen/mav_size_icon_md"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_left"
+                    app:tint="@color/mav_icon_brand" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/mav_space_sm"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvTitle"
+                    style="@style/MAV.TextAppearance.BodyDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/mav_text_primary" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_3xs"
+                    android:text="@string/route_from_you"
+                    android:textColor="@color/mav_text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/sheet"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_sheet"
+        android:clipToPadding="false"
+        android:elevation="@dimen/mav_elevation_float"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/guideSheetTop">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/mav_space_lg"
+            android:paddingTop="@dimen/mav_space_xs"
+            android:paddingEnd="@dimen/mav_space_lg"
+            android:paddingBottom="@dimen/mav_space_xl">
+
+            <View
+                android:layout_width="@dimen/mav_size_sheet_handle_width"
+                android:layout_height="@dimen/mav_size_sheet_handle_height"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/bg_sheet_handle" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvMessage"
+                style="@style/MAV.TextAppearance.BodyRegular"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:textColor="@color/mav_text_secondary"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/mav_size_icon_lg"
+                    android:layout_height="@dimen/mav_size_icon_lg"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_clock"
+                    app:tint="@color/mav_icon_brand" />
+
+                <TextView
+                    android:id="@+id/tvDuration"
+                    style="@style/MAV.TextAppearance.DisplayBalance"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:textColor="@color/mav_text_primary" />
+
+                <TextView
+                    android:id="@+id/tvDistance"
+                    style="@style/MAV.TextAppearance.BodyRegular"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:textColor="@color/mav_text_secondary" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvEstimated"
+                style="@style/MAV.TextAppearance.CaptionDefault"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:background="@drawable/bg_card_warning"
+                android:paddingStart="@dimen/mav_space_sm"
+                android:paddingTop="@dimen/mav_space_2xs"
+                android:paddingEnd="@dimen/mav_space_sm"
+                android:paddingBottom="@dimen/mav_space_2xs"
+                android:text="@string/route_estimated"
+                android:textColor="@color/mav_text_primary"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:nestedScrollingEnabled="false"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStart"
+                style="@style/MAV.Button.Primary.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:text="@string/route_start"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

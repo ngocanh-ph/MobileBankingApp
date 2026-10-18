@@ -1,0 +1,95 @@
+package com.example.mobilebanking.data;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.mobilebanking.domain.chatbot.ChatDataProvider;
+import com.example.mobilebanking.domain.map.BranchDistance;
+import com.example.mobilebanking.domain.map.BranchFinder;
+import com.example.mobilebanking.domain.map.MapDefaults;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.LatLng;
+import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.AuthRepository;
+import com.example.mobilebanking.domain.repository.BranchRepository;
+import com.example.mobilebanking.domain.repository.InterestRateRepository;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Số liệu cho chatbot lấy từ chính repository của app. Dữ liệu chỉ được ghép thành câu trả lời hiển thị trên máy;
+ * không có đường nào đưa dữ liệu này ra khỏi app.
+ */
+public class AppChatDataProvider implements ChatDataProvider {
+
+    private final AuthRepository auth;
+    private final AccountRepository accounts;
+    private final MockBankStore store;
+    private final InterestRateRepository rates;
+    private final BranchRepository branches;
+    private final UserLocationHolder location;
+
+    public AppChatDataProvider(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
+                               @NonNull MockBankStore store, @NonNull InterestRateRepository rates,
+                               @NonNull BranchRepository branches, @NonNull UserLocationHolder location) {
+        this.auth = auth;
+        this.accounts = accounts;
+        this.store = store;
+        this.rates = rates;
+        this.branches = branches;
+        this.location = location;
+    }
+
+    @NonNull
+    @Override
+    public String userGivenName() {
+        User user = auth.getCurrentUser();
+        return user == null ? "" : user.getGivenName();
+    }
+
+    @NonNull
+    @Override
+    public List<Account> accounts() {
+        User user = auth.getCurrentUser();
+        return user == null ? Collections.<Account>emptyList() : accounts.findAccountsByOwner(user.getId());
+    }
+
+    @NonNull
+    @Override
+    public List<Transaction> recentTransactions(int limit) {
+        Set<String> mine = new HashSet<>();
+        for (Account account : accounts()) {
+            mine.add(account.getNumber());
+        }
+        List<Transaction> result = new ArrayList<>();
+        for (Transaction transaction : store.getTransactions()) {
+            if (mine.contains(transaction.getAccountNumber())
+                    && transaction.getStatus() == Transaction.Status.SUCCESS) {
+                result.add(transaction);
+            }
+        }
+        result.sort(Comparator.comparing(Transaction::getCreatedAt).reversed());
+        return result.size() > limit ? new ArrayList<>(result.subList(0, limit)) : result;
+    }
+
+    @NonNull
+    @Override
+    public List<InterestRate> savingRates() {
+        return rates.getRates();
+    }
+
+    @Nullable
+    @Override
+    public BranchDistance nearestBranch() {
+        LatLng from = location.get();
+        return BranchFinder.nearest(branches.getBranchesNow(), from == null ? MapDefaults.DEFAULT_LOCATION : from);
+    }
+}

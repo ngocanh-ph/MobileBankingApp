@@ -64,8 +64,10 @@ public class HomeFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
         binding.actionUtilities.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.utilities_graph));
-        binding.actionBranches.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_branches));
-        binding.actionAssistant.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_assistant));
+        binding.actionBranches.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.branchMapFragment));
+        binding.actionAssistant.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.chatFragment));
         binding.sectionRecent.setOnActionClickListener(v ->
                 PlaceholderFragment.open(this, R.string.placeholder_title_transactions));
 

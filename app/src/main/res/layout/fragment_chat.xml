@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/chatRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mav_bg_app"
+    android:orientation="vertical">
+
+    <!-- Header: nút quay lại, avatar trợ lý, tên và trạng thái -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/mav_space_lg"
+        android:paddingTop="@dimen/mav_space_xs"
+        android:paddingEnd="@dimen/mav_space_lg"
+        android:paddingBottom="@dimen/mav_space_sm">
+
+        <FrameLayout
+            android:id="@+id/btnBack"
+            android:layout_width="@dimen/mav_size_icon_button"
+            android:layout_height="@dimen/mav_size_icon_button"
+            android:background="@drawable/bg_page_back_light"
+            android:clickable="true"
+            android:contentDescription="@string/mav_cd_back"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="@dimen/mav_size_icon_md"
+                android:layout_height="@dimen/mav_size_icon_md"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_left" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="@dimen/mav_size_avatar_md"
+            android:layout_height="@dimen/mav_size_avatar_md"
+            android:layout_marginStart="@dimen/mav_space_sm"
+            android:background="@drawable/bg_gradient_circle">
+
+            <ImageView
+                android:layout_width="@dimen/mav_size_icon_md"
+                android:layout_height="@dimen/mav_size_icon_md"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sparkles"
+                app:tint="@color/mav_text_on_brand" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/mav_space_sm"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chat_title"
+                android:textColor="@color/mav_text_primary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_3xs"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="@dimen/mav_size_dot"
+                    android:layout_height="@dimen/mav_size_dot"
+                    android:background="@drawable/bg_circle_state_success" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_2xs"
+                    android:text="@string/chat_status"
+                    android:textColor="@color/mav_text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMessages"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/mav_space_lg"
+        android:paddingTop="@dimen/mav_space_xs"
+        android:paddingEnd="@dimen/mav_space_lg"
+        android:paddingBottom="@dimen/mav_space_xs"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/mav_space_lg"
+        android:paddingEnd="@dimen/mav_space_lg"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipSuggestions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="@dimen/mav_space_xs"
+            app:singleLine="true" />
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/mav_space_lg"
+        android:paddingTop="@dimen/mav_space_xs"
+        android:paddingEnd="@dimen/mav_space_lg"
+        android:paddingBottom="@dimen/mav_space_md">
+
+        <EditText
+            android:id="@+id/etMessage"
+            style="@style/MAV.TextAppearance.BodyRegular"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/mav_size_chat_send"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chat_input"
+            android:hint="@string/chat_input_hint"
+            android:imeOptions="actionSend"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLength="300"
+            android:maxLines="1"
+            android:paddingStart="@dimen/mav_space_md"
+            android:paddingEnd="@dimen/mav_space_md"
+            android:textColor="@color/mav_text_primary"
+            android:textColorHint="@color/mav_text_secondary" />
+
+        <FrameLayout
+            android:id="@+id/btnSend"
+            android:layout_width="@dimen/mav_size_chat_send"
+            android:layout_height="@dimen/mav_size_chat_send"
+            android:layout_marginStart="@dimen/mav_space_xs"
+            android:background="@drawable/bg_gradient_circle"
+            android:clickable="true"
+            android:contentDescription="@string/chat_send"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="@dimen/mav_size_icon_md"
+                android:layout_height="@dimen/mav_size_icon_md"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_send"
+                app:tint="@color/mav_text_on_brand" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/mav_space_3xs"
+    android:paddingBottom="@dimen/mav_space_3xs">
+
+    <TextView
+        android:id="@+id/tvLabel"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/mav_text_secondary" />
+
+    <TextView
+        android:id="@+id/tvValue"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_xs"
+        android:textColor="@color/mav_text_brand" />
+</LinearLayout>

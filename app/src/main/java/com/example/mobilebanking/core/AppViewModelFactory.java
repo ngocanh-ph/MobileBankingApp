@@ -19,7 +19,10 @@ import com.example.mobilebanking.domain.repository.TransactionRepository;
 import com.example.mobilebanking.feature.account.AccountDetailViewModel;
 import com.example.mobilebanking.feature.account.AccountListViewModel;
 import com.example.mobilebanking.feature.auth.AuthViewModel;
+import com.example.mobilebanking.feature.chatbot.ChatViewModel;
 import com.example.mobilebanking.feature.home.HomeViewModel;
+import com.example.mobilebanking.feature.map.BranchMapViewModel;
+import com.example.mobilebanking.feature.map.RouteViewModel;
 import com.example.mobilebanking.feature.notification.NotificationViewModel;
 import com.example.mobilebanking.feature.officer.OfficerViewModel;
 import com.example.mobilebanking.feature.profile.ProfileViewModel;
@@ -45,6 +48,9 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final FaceVerifier faceVerifier;
     private final Supplier<OfficerViewModel> officerViewModel;
     private final Supplier<UtilitiesViewModel> utilitiesViewModel;
+    private final Supplier<BranchMapViewModel> mapViewModel;
+    private final Supplier<RouteViewModel> routeViewModel;
+    private final Supplier<ChatViewModel> chatViewModel;
 
     public AppViewModelFactory(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions,
@@ -54,7 +60,10 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
                                @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase transferUseCase,
                                @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier,
                                @NonNull Supplier<OfficerViewModel> officerViewModel,
-                               @NonNull Supplier<UtilitiesViewModel> utilitiesViewModel) {
+                               @NonNull Supplier<UtilitiesViewModel> utilitiesViewModel,
+                               @NonNull Supplier<BranchMapViewModel> mapViewModel,
+                               @NonNull Supplier<RouteViewModel> routeViewModel,
+                               @NonNull Supplier<ChatViewModel> chatViewModel) {
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -69,6 +78,9 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         this.faceVerifier = faceVerifier;
         this.officerViewModel = officerViewModel;
         this.utilitiesViewModel = utilitiesViewModel;
+        this.mapViewModel = mapViewModel;
+        this.routeViewModel = routeViewModel;
+        this.chatViewModel = chatViewModel;
     }
 
     @NonNull
@@ -102,6 +114,15 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(UtilitiesViewModel.class)) {
             return (T) utilitiesViewModel.get();
+        }
+        if (modelClass.isAssignableFrom(BranchMapViewModel.class)) {
+            return (T) mapViewModel.get();
+        }
+        if (modelClass.isAssignableFrom(RouteViewModel.class)) {
+            return (T) routeViewModel.get();
+        }
+        if (modelClass.isAssignableFrom(ChatViewModel.class)) {
+            return (T) chatViewModel.get();
         }
         throw new IllegalArgumentException("ViewModel không được hỗ trợ: " + modelClass.getName());
     }

@@ -154,4 +154,16 @@
     <dimen name="mav_size_product_art">120dp</dimen>
     <dimen name="mav_size_stepper">36dp</dimen>
     <dimen name="mav_stroke_poster">3dp</dimen>
+    <!-- Bản đồ và Trợ lý AI -->
+    <dimen name="mav_radius_bubble">18dp</dimen>
+    <dimen name="mav_radius_bubble_tail">6dp</dimen>
+    <dimen name="mav_size_chat_bubble_max">280dp</dimen>
+    <dimen name="mav_size_chat_avatar">28dp</dimen>
+    <dimen name="mav_size_chat_avatar_icon">14dp</dimen>
+    <dimen name="mav_size_chat_send">48dp</dimen>
+    <dimen name="mav_size_sheet_handle_width">40dp</dimen>
+    <dimen name="mav_size_sheet_handle_height">4dp</dimen>
+    <dimen name="mav_size_route_step_tile">32dp</dimen>
+    <dimen name="mav_size_typing_dot">8dp</dimen>
+    <dimen name="mav_stroke_route">6dp</dimen>
 </resources>

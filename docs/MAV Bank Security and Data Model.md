@@ -104,7 +104,7 @@ serviceType (ELECTRICITY, WATER, PHONE_TOPUP, FLIGHT, MOVIE, HOTEL, ECOMMERCE), 
 
 ## B6. Dữ liệu tham chiếu và mock
 - banks/{bankCode}: name, shortName, active (danh sách ngân hàng liên ngân hàng mô phỏng).
-- branches/{id}: name, address, latitude, longitude, openHours, phone.
+- branches/{id}: name, address, latitude, longitude, openHours (dạng "08:00-17:00"), phone, type (BRANCH hoặc ATM).
 - interestRates/{termMonths}: annualRate, updatedBy, updatedAt (Officer chỉnh; ghi audit log).
 - policy/main: biometricPerTxn (10000000), biometricDaily (20000000), defaultPerTxnLimit, defaultDailyLimit, feeTable, otpMaxAttempts, lockMinutes.
 - mockBills/{customerCode}: providerId, customerName, period, amount, status (dữ liệu hóa đơn điện, nước giả).

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">Trợ lý MAV</string>
+    <string name="chat_status">Đang hoạt động</string>
+    <string name="chat_input_hint">Nhập câu hỏi…</string>
+    <string name="chat_send">Gửi</string>
+    <string name="chat_typing">Trợ lý đang soạn câu trả lời</string>
+    <string name="chat_suggest_balance">Số dư của tôi</string>
+    <string name="chat_suggest_branch">Chi nhánh gần nhất</string>
+    <string name="chat_suggest_transfer">Cách chuyển tiền</string>
+    <string name="chat_suggest_rates">Lãi suất tiết kiệm</string>
+    <string name="chat_suggest_transactions">Giao dịch gần đây</string>
+    <string name="chat_suggest_topup">Nạp điện thoại</string>
+</resources>

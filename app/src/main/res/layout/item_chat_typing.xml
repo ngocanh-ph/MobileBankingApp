@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/mav_space_xs"
+    android:paddingBottom="@dimen/mav_space_xs">
+
+    <FrameLayout
+        android:layout_width="@dimen/mav_size_chat_avatar"
+        android:layout_height="@dimen/mav_size_chat_avatar"
+        android:background="@drawable/bg_chat_avatar_bot">
+
+        <ImageView
+            android:layout_width="@dimen/mav_size_chat_avatar_icon"
+            android:layout_height="@dimen/mav_size_chat_avatar_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_sparkles"
+            app:tint="@color/mav_icon_brand" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/typingBubble"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_xs"
+        android:background="@drawable/bg_chat_bubble_bot"
+        android:contentDescription="@string/chat_typing"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/mav_space_md"
+        android:paddingTop="@dimen/mav_space_sm"
+        android:paddingEnd="@dimen/mav_space_md"
+        android:paddingBottom="@dimen/mav_space_sm">
+
+        <View
+            android:id="@+id/dot1"
+            android:layout_width="@dimen/mav_size_typing_dot"
+            android:layout_height="@dimen/mav_size_typing_dot"
+            android:background="@drawable/bg_typing_dot" />
+
+        <View
+            android:id="@+id/dot2"
+            android:layout_width="@dimen/mav_size_typing_dot"
+            android:layout_height="@dimen/mav_size_typing_dot"
+            android:layout_marginStart="@dimen/mav_space_2xs"
+            android:background="@drawable/bg_typing_dot" />
+
+        <View
+            android:id="@+id/dot3"
+            android:layout_width="@dimen/mav_size_typing_dot"
+            android:layout_height="@dimen/mav_size_typing_dot"
+            android:layout_marginStart="@dimen/mav_space_2xs"
+            android:background="@drawable/bg_typing_dot" />
+    </LinearLayout>
+</LinearLayout>
