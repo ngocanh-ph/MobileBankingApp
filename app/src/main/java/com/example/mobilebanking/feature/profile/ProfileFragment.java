@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -20,18 +19,19 @@ import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.databinding.FragmentProfileBinding;
 import com.example.mobilebanking.domain.model.Role;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
+import com.example.mobilebanking.feature.settings.BiometricHelper;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 /**
- * Cá nhân: thẻ người dùng và các nhóm cài đặt (Section 08 chưa làm nên dẫn tới màn tạm).
+ * Cá nhân: thẻ người dùng và các nhóm cài đặt (thông tin cá nhân, đổi mật khẩu, Smart OTP, danh bạ, hạn mức, thiết bị).
  * "Đăng xuất" xóa phiên và quay về Login, xóa toàn bộ back stack.
  */
 public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
     private ProfileViewModel viewModel;
+    private boolean updatingBiometric;
 
     @Nullable
     @Override
@@ -55,15 +55,14 @@ public class ProfileFragment extends Fragment {
         binding.tvName.setText(user.getDisplayName());
         binding.tvRole.setText(roleLabel(user));
 
-        open(binding.btnEditProfile, R.string.placeholder_title_personal_info);
-        open(binding.rowPersonalInfo, R.string.placeholder_title_personal_info);
-        open(binding.rowChangePassword, R.string.placeholder_title_change_password);
-        open(binding.rowSmartOtp, R.string.placeholder_title_smart_otp);
-        open(binding.rowBeneficiaries, R.string.placeholder_title_beneficiaries);
-        open(binding.rowLimits, R.string.placeholder_title_transaction_limits);
-        open(binding.rowDevices, R.string.placeholder_title_devices);
-        // Công tắc sinh trắc chỉ đổi trạng thái hiển thị; đăng nhập sinh trắc nằm trong backlog
-        binding.rowBiometric.setOnClickListener(v -> binding.rowBiometric.getSwitch().toggle());
+        open(binding.btnEditProfile, R.id.personalInfoFragment);
+        open(binding.rowPersonalInfo, R.id.personalInfoFragment);
+        open(binding.rowChangePassword, R.id.changePasswordFragment);
+        open(binding.rowSmartOtp, R.id.smartOtpManageFragment);
+        open(binding.rowBeneficiaries, R.id.beneficiaryListFragment);
+        open(binding.rowLimits, R.id.settings_graph);
+        open(binding.rowDevices, R.id.devicesFragment);
+        setupBiometricLogin(user);
 
         setupDebugSettings();
 
@@ -98,8 +97,34 @@ public class ProfileFragment extends Fragment {
         binding.rowSimulateTransferError.setOnClickListener(v -> errorToggle.toggle());
     }
 
-    private void open(@NonNull View row, @StringRes int titleRes) {
-        row.setOnClickListener(v -> PlaceholderFragment.open(this, titleRes));
+    private void open(@NonNull View row, int destination) {
+        row.setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(destination));
+    }
+
+    /**
+     * "Đăng nhập sinh trắc học": bật thì phải qua BiometricPrompt thật; trạng thái lưu trong SharedPreferences theo số
+     * điện thoại. Màn Login chỉ cho đăng nhập sinh trắc khi đã bật ở đây và thiết bị còn tin cậy.
+     */
+    private void setupBiometricLogin(@NonNull User user) {
+        String phone = user.getPhone();
+        if (phone == null) {
+            binding.rowBiometric.setVisibility(View.GONE);
+            return;
+        }
+        MaterialSwitch toggle = binding.rowBiometric.getSwitch();
+        toggle.setChecked(ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingBiometric) {
+                return;
+            }
+            BiometricHelper.confirmToggle(this, checked, enabled -> {
+                ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, enabled);
+                updatingBiometric = true;
+                toggle.setChecked(enabled);
+                updatingBiometric = false;
+            });
+        });
+        binding.rowBiometric.setOnClickListener(v -> toggle.toggle());
     }
 
     private String roleLabel(@NonNull User user) {

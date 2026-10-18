@@ -15,7 +15,6 @@
     <string name="login_loading">Đang đăng nhập…</string>
     <string name="login_or">hoặc</string>
     <string name="login_face">Đăng nhập bằng khuôn mặt</string>
-    <string name="login_face_unavailable">Đăng nhập bằng khuôn mặt sẽ có ở phiên bản sau.</string>
     <string name="login_no_account">Chưa có tài khoản?</string>
     <string name="login_no_account_hint">Vui lòng đến quầy giao dịch để được nhân viên đăng ký.</string>
     <string name="login_show_password">Hiện mật khẩu</string>

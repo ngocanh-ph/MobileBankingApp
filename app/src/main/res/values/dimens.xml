@@ -167,6 +167,11 @@
     <dimen name="mav_size_legend_dot">10dp</dimen>
     <dimen name="mav_size_pdf_tile_width">48dp</dimen>
     <dimen name="mav_size_pdf_tile_height">56dp</dimen>
+    <!-- Cài đặt và bảo mật -->
+    <dimen name="mav_size_avatar_hero">80dp</dimen>
+    <dimen name="mav_size_rule_dot">20dp</dimen>
+    <dimen name="mav_size_countdown_width">200dp</dimen>
+    <dimen name="mav_size_progress_track_small">6dp</dimen>
     <!-- Bản đồ và Trợ lý AI -->
     <dimen name="mav_radius_bubble">18dp</dimen>
     <dimen name="mav_radius_bubble_tail">6dp</dimen>

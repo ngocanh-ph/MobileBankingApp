@@ -14,7 +14,6 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentOfficerHomeBinding;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
 import com.example.mobilebanking.ui.adapter.OfficerCustomerAdapter;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 
@@ -64,9 +63,9 @@ public class OfficerHomeFragment extends OfficerFragment {
             NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_mortgage);
         });
         binding.actionLookup.setOnClickListener(v ->
-                PlaceholderFragment.open(this, R.string.placeholder_title_customer_lookup));
+                NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_lookup));
         binding.sectionRecent.setOnActionClickListener(v ->
-                PlaceholderFragment.open(this, R.string.placeholder_title_customer_lookup));
+                NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_lookup));
 
         viewModel.getStats().observe(getViewLifecycleOwner(), stats -> {
             binding.statNewCustomers.setAmount(Integer.toString(stats.newCustomers));

@@ -117,6 +117,27 @@ public class AuthViewModel extends ViewModel {
         });
     }
 
+    /** Đăng nhập bằng sinh trắc học (hệ điều hành đã xác minh vân tay/khuôn mặt); kết quả qua {@link #getLoginEvents()}. */
+    public void loginWithBiometric(@NonNull String loginId) {
+        if (isLoading()) {
+            return;
+        }
+        execute(loginEvents, repository.loginWithBiometric(loginId), resource -> {
+            if (resource.status == Resource.Status.SUCCESS) {
+                pendingLogin = resource.data;
+            }
+        });
+    }
+
+    /** Đã đổi mật khẩu bắt buộc xong: bước kế tiếp của đăng nhập đang chờ (thiết bị mới, Smart OTP, hoặc vào Home). */
+    @Nullable
+    public LoginResult onPasswordChanged() {
+        if (pendingLogin != null) {
+            pendingLogin = pendingLogin.afterPasswordChanged();
+        }
+        return pendingLogin;
+    }
+
     /** Kết quả đăng nhập đang chờ hoàn tất các bước xác thực tiếp theo. */
     @Nullable
     public LoginResult getPendingLogin() {

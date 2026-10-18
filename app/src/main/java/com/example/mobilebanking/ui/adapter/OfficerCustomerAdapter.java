@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -32,8 +33,15 @@ public class OfficerCustomerAdapter extends ListAdapter<RecentCustomer, OfficerC
         }
     };
 
+    private java.util.function.Consumer<RecentCustomer> onClick;
+
     public OfficerCustomerAdapter() {
         super(DIFF);
+    }
+
+    /** Bấm vào một khách hàng (màn Tra cứu); không đặt thì dòng không bấm được. */
+    public void setOnItemClickListener(@Nullable java.util.function.Consumer<RecentCustomer> listener) {
+        onClick = listener;
     }
 
     @NonNull
@@ -45,7 +53,9 @@ public class OfficerCustomerAdapter extends ListAdapter<RecentCustomer, OfficerC
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(getItem(position));
+        RecentCustomer item = getItem(position);
+        holder.bind(item);
+        holder.itemView.setOnClickListener(onClick == null ? null : v -> onClick.accept(item));
     }
 
     static final class ViewHolder extends RecyclerView.ViewHolder {

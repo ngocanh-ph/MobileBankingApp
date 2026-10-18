@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Base64;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,11 +18,10 @@ import com.example.mobilebanking.domain.model.Role;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.rules.AuthValidator;
+import com.example.mobilebanking.domain.rules.CustomerValidator;
+import com.example.mobilebanking.domain.security.CredentialStore;
+import com.example.mobilebanking.domain.usecase.SmartOtpManager;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -53,6 +51,8 @@ public class MockAuthRepository implements AuthRepository {
 
     private static final String MSG_WRONG_CREDENTIALS = "Thông tin đăng nhập hoặc mật khẩu không đúng.";
     private static final String MSG_WRONG_OTP = "Mã OTP không đúng. Vui lòng kiểm tra lại.";
+    private static final String MSG_MUST_CHANGE_PASSWORD = "Bạn cần đổi mật khẩu tạm trước khi tiếp tục.";
+    private static final String MSG_BIOMETRIC_UNAVAILABLE = "Vui lòng đăng nhập bằng mật khẩu.";
     private static final String MSG_UNKNOWN_USER = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
 
     private static final class Account {
@@ -67,6 +67,8 @@ public class MockAuthRepository implements AuthRepository {
 
     private final Context context;
     private final MockCustomerRepository customers;
+    private final CredentialStore credentials;
+    private final SmartOtpManager smartOtp;
     private final SharedPreferences prefs;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<Account> accounts = Arrays.asList(
@@ -76,10 +78,16 @@ public class MockAuthRepository implements AuthRepository {
                     "officer01"));
     private User sessionUser;
 
-    public MockAuthRepository(@NonNull Context context, @NonNull MockCustomerRepository customers) {
+    public MockAuthRepository(@NonNull Context context, @NonNull MockCustomerRepository customers,
+                              @NonNull CredentialStore credentials, @NonNull SmartOtpManager smartOtp) {
         this.context = context.getApplicationContext();
         this.customers = customers;
+        this.credentials = credentials;
+        this.smartOtp = smartOtp;
         this.prefs = this.context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        for (Account account : accounts) {
+            credentials.register(account.user.getId(), MOCK_PASSWORD, false);
+        }
     }
 
     @NonNull
@@ -94,7 +102,8 @@ public class MockAuthRepository implements AuthRepository {
             if (user.getRole() == Role.OFFICER) {
                 result = new LoginResult(user, false, false);
             } else {
-                result = new LoginResult(user, !isTrustedDevice(user.getId()), !hasSmartOtp(user.getId()));
+                result = new LoginResult(user, !isTrustedDevice(user.getId()), !hasSmartOtp(user.getId()),
+                        credentials.mustChangePassword(user.getId()));
             }
             if (result.isComplete()) {
                 sessionUser = user;
@@ -126,6 +135,9 @@ public class MockAuthRepository implements AuthRepository {
             if (user == null) {
                 return Resource.error(MSG_UNKNOWN_USER);
             }
+            if (credentials.mustChangePassword(userId)) {
+                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
+            }
             if (!MOCK_OTP.equals(otp)) {
                 return Resource.error(MSG_WRONG_OTP);
             }
@@ -146,13 +158,42 @@ public class MockAuthRepository implements AuthRepository {
             if (user == null) {
                 return Resource.error(MSG_UNKNOWN_USER);
             }
-            if (AuthValidator.validatePin(pin) != null) {
+            if (credentials.mustChangePassword(userId)) {
+                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
+            }
+            if (!smartOtp.activate(userId, pin)) {
                 return Resource.error("Mã PIN phải gồm 6 chữ số.");
             }
-            prefs.edit().putString(pinKey(userId), hashPin(pin)).apply();
             sessionUser = user;
             return Resource.success(true);
         });
+    }
+
+    @NonNull
+    @Override
+    public LiveData<Resource<LoginResult>> loginWithBiometric(@NonNull String loginId) {
+        return async(() -> {
+            Account account = findAccount(loginId);
+            User user = account != null ? account.user : null;
+            if (user == null) {
+                Customer customer = customers.findByPhone(loginId);
+                user = customer == null || !customer.isEligibleForAccounts() ? null : toUser(customer);
+            }
+            if (user == null || user.getRole() != Role.CUSTOMER || !isTrustedDevice(user.getId())
+                    || !hasSmartOtp(user.getId()) || credentials.mustChangePassword(user.getId())) {
+                return Resource.error(MSG_BIOMETRIC_UNAVAILABLE);
+            }
+            sessionUser = user;
+            return Resource.success(new LoginResult(user, false, false, false));
+        });
+    }
+
+    @Override
+    public void completeLogin(@NonNull String userId) {
+        User user = findUser(userId);
+        if (user != null && !credentials.mustChangePassword(userId)) {
+            sessionUser = user;
+        }
     }
 
     @Override
@@ -191,11 +232,24 @@ public class MockAuthRepository implements AuthRepository {
     @Nullable
     private User authenticate(String loginId, String password) {
         Account account = findAccount(loginId);
-        if (account != null && MOCK_PASSWORD.equals(password)) {
-            return account.user;
+        if (account != null) {
+            return credentials.verify(account.user.getId(), password) ? account.user : null;
         }
+        String normalized = CustomerValidator.normalizeDigits(loginId);
+        Customer known = customers.findByPhone(normalized);
+        if (known == null) {
+            known = customers.findByNationalId(normalized);
+        }
+        if (known != null && credentials.hasCredentials(known.getUid())) {
+            return known.isEligibleForAccounts() && credentials.verify(known.getUid(), password) ? toUser(known) : null;
+        }
+        // Lần đăng nhập đầu của khách do cán bộ tạo: mật khẩu tạm, bắt buộc đổi trước khi vào Home
         Customer customer = customers.verifyTempCredentials(loginId, password);
-        return customer == null ? null : toUser(customer);
+        if (customer == null) {
+            return null;
+        }
+        credentials.register(customer.getUid(), password, true);
+        return toUser(customer);
     }
 
     @Nullable
@@ -218,10 +272,6 @@ public class MockAuthRepository implements AuthRepository {
         return "trusted_" + userId;
     }
 
-    private String pinKey(String userId) {
-        return "pin_" + userId + "_" + DeviceId.get(context);
-    }
-
     private boolean isTrustedDevice(String userId) {
         return prefs.getStringSet(trustedKey(userId), new HashSet<>()).contains(DeviceId.get(context));
     }
@@ -233,23 +283,6 @@ public class MockAuthRepository implements AuthRepository {
     }
 
     private boolean hasSmartOtp(String userId) {
-        return prefs.contains(pinKey(userId));
-    }
-
-    /** Băm SHA-256 có salt ngẫu nhiên, lưu dạng Base64(salt + hash). Không bao giờ lưu PIN thô. */
-    private static String hashPin(String pin) {
-        try {
-            byte[] salt = new byte[16];
-            new SecureRandom().nextBytes(salt);
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            digest.update(salt);
-            byte[] hash = digest.digest(pin.getBytes(StandardCharsets.UTF_8));
-            byte[] out = new byte[salt.length + hash.length];
-            System.arraycopy(salt, 0, out, 0, salt.length);
-            System.arraycopy(hash, 0, out, salt.length, hash.length);
-            return Base64.encodeToString(out, Base64.NO_WRAP);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 không khả dụng", e);
-        }
+        return smartOtp.isActive(userId);
     }
 }

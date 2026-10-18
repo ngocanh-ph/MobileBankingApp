@@ -6,7 +6,20 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.example.mobilebanking.core.security.DeviceId;
 import com.example.mobilebanking.data.AppChatDataProvider;
+import com.example.mobilebanking.data.InMemoryCredentialStore;
+import com.example.mobilebanking.data.InMemoryDeviceRepository;
+import com.example.mobilebanking.data.PrefsPinStore;
+import com.example.mobilebanking.data.SecurityPreferences;
+import com.example.mobilebanking.domain.model.Device;
+import com.example.mobilebanking.domain.repository.DeviceRepository;
+import com.example.mobilebanking.domain.security.CredentialStore;
+import com.example.mobilebanking.domain.usecase.ChangePasswordUseCase;
+import com.example.mobilebanking.domain.usecase.RemoveDeviceUseCase;
+import com.example.mobilebanking.domain.usecase.SmartOtpManager;
+import com.example.mobilebanking.domain.usecase.UpdateLimitsUseCase;
+import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.data.MockBranchRepository;
 import com.example.mobilebanking.data.OrsRoutingService;
@@ -25,7 +38,14 @@ import com.example.mobilebanking.feature.account.ProductActionViewModel;
 import com.example.mobilebanking.feature.chatbot.ChatViewModel;
 import com.example.mobilebanking.feature.history.HistoryViewModel;
 import com.example.mobilebanking.feature.loan.LoanDetailViewModel;
+import com.example.mobilebanking.feature.profile.PersonalInfoViewModel;
 import com.example.mobilebanking.feature.saving.SavingDetailViewModel;
+import com.example.mobilebanking.feature.settings.AddBeneficiaryViewModel;
+import com.example.mobilebanking.feature.settings.BeneficiaryViewModel;
+import com.example.mobilebanking.feature.settings.DevicesViewModel;
+import com.example.mobilebanking.feature.settings.SettingsActionViewModel;
+import com.example.mobilebanking.feature.settings.SmartOtpManageViewModel;
+import com.example.mobilebanking.feature.settings.TransactionLimitViewModel;
 import com.example.mobilebanking.feature.statement.StatementViewModel;
 import com.example.mobilebanking.feature.stats.StatsViewModel;
 import com.example.mobilebanking.feature.map.BranchMapViewModel;
@@ -135,6 +155,14 @@ public final class ServiceLocator {
     private static MockPaymentGateway paymentGateway;
     private static MockVnPayServer vnPayServer;
     private static GatewayDepositUseCase gatewayDepositUseCase;
+    private static CredentialStore credentialStore;
+    private static SmartOtpManager smartOtpManager;
+    private static InMemoryDeviceRepository deviceRepository;
+    private static SecurityPreferences securityPreferences;
+    private static ChangePasswordUseCase changePasswordUseCase;
+    private static UpdateLimitsUseCase updateLimitsUseCase;
+    private static UpdateProfileUseCase updateProfileUseCase;
+    private static RemoveDeviceUseCase removeDeviceUseCase;
 
     private ServiceLocator() {
     }
@@ -146,9 +174,84 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized AuthRepository authRepository() {
         if (authRepository == null) {
-            authRepository = new MockAuthRepository(application, mockCustomers());
+            authRepository = new MockAuthRepository(application, mockCustomers(), credentialStore(), smartOtpManager());
         }
         return authRepository;
+    }
+
+    /** Mật khẩu đăng nhập (băm có salt) và cờ phải đổi mật khẩu; mock trong bộ nhớ. */
+    @NonNull
+    public static synchronized CredentialStore credentialStore() {
+        if (credentialStore == null) {
+            credentialStore = new InMemoryCredentialStore();
+        }
+        return credentialStore;
+    }
+
+    /** Smart OTP mức mock: PIN băm có salt trong SharedPreferences, đổi PIN, hủy kích hoạt. */
+    @NonNull
+    public static synchronized SmartOtpManager smartOtpManager() {
+        if (smartOtpManager == null) {
+            smartOtpManager = new SmartOtpManager(new PrefsPinStore(application), auditLogRepository(),
+                    Clock.systemUTC());
+        }
+        return smartOtpManager;
+    }
+
+    @NonNull
+    public static synchronized DeviceRepository deviceRepository() {
+        if (deviceRepository == null) {
+            deviceRepository = new InMemoryDeviceRepository(DeviceId.get(application),
+                    android.os.Build.MODEL == null || android.os.Build.MODEL.isEmpty() ? "Thiết bị của bạn"
+                            : android.os.Build.MODEL, "TP.HCM", Clock.systemUTC());
+            deviceRepository.seed(MockAuthRepository.CUSTOMER_UID, new Device("dev-pixel7", "Google Pixel 7", "Hà Nội",
+                    java.time.Instant.parse("2026-10-06T14:14:00Z"), false));
+            deviceRepository.seed(MockAuthRepository.CUSTOMER_UID, new Device("dev-redmi12", "Xiaomi Redmi Note 12",
+                    "Đà Nẵng", java.time.Instant.parse("2026-09-28T02:02:00Z"), false));
+        }
+        return deviceRepository;
+    }
+
+    @NonNull
+    public static synchronized SecurityPreferences securityPreferences() {
+        if (securityPreferences == null) {
+            securityPreferences = new SecurityPreferences(application);
+        }
+        return securityPreferences;
+    }
+
+    @NonNull
+    public static synchronized ChangePasswordUseCase changePasswordUseCase() {
+        if (changePasswordUseCase == null) {
+            changePasswordUseCase = new ChangePasswordUseCase(credentialStore(), auditLogRepository(),
+                    Clock.systemUTC());
+        }
+        return changePasswordUseCase;
+    }
+
+    @NonNull
+    public static synchronized UpdateLimitsUseCase updateLimitsUseCase() {
+        if (updateLimitsUseCase == null) {
+            updateLimitsUseCase = new UpdateLimitsUseCase(bankStore(), auditLogRepository(), Clock.systemUTC());
+        }
+        return updateLimitsUseCase;
+    }
+
+    @NonNull
+    public static synchronized UpdateProfileUseCase updateProfileUseCase() {
+        if (updateProfileUseCase == null) {
+            updateProfileUseCase = new UpdateProfileUseCase(customerRepository(), auditLogRepository(),
+                    Clock.systemUTC());
+        }
+        return updateProfileUseCase;
+    }
+
+    @NonNull
+    public static synchronized RemoveDeviceUseCase removeDeviceUseCase() {
+        if (removeDeviceUseCase == null) {
+            removeDeviceUseCase = new RemoveDeviceUseCase(deviceRepository(), auditLogRepository(), Clock.systemUTC());
+        }
+        return removeDeviceUseCase;
     }
 
     /** Bản mock cụ thể vì MockAuthRepository cần kiểm tra mật khẩu tạm của khách do cán bộ tạo. */
@@ -385,7 +488,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized OtpVerifier otpVerifier() {
         if (otpVerifier == null) {
-            otpVerifier = new MockOtpVerifier();
+            otpVerifier = new MockOtpVerifier(smartOtpManager());
         }
         return otpVerifier;
     }
@@ -512,6 +615,20 @@ public final class ServiceLocator {
                 settleSavingUseCase(), otpVerifier(), faceVerifier()));
         suppliers.put(HistoryViewModel.class, () -> new HistoryViewModel(authRepository(), accountRepository(),
                 transactionRepository(), Clock.systemUTC()));
+        suppliers.put(PersonalInfoViewModel.class,
+                () -> new PersonalInfoViewModel(authRepository(), customerRepository()));
+        suppliers.put(TransactionLimitViewModel.class, () -> new TransactionLimitViewModel(authRepository(),
+                accountRepository(), policyRepository(), Clock.systemUTC()));
+        suppliers.put(SettingsActionViewModel.class, () -> new SettingsActionViewModel(authRepository(),
+                policyRepository(), otpVerifier(), updateLimitsUseCase()));
+        suppliers.put(DevicesViewModel.class,
+                () -> new DevicesViewModel(authRepository(), deviceRepository(), removeDeviceUseCase()));
+        suppliers.put(SmartOtpManageViewModel.class, () -> new SmartOtpManageViewModel(authRepository(),
+                smartOtpManager(), credentialStore(), securityPreferences(), deviceRepository(), Clock.systemUTC()));
+        suppliers.put(BeneficiaryViewModel.class,
+                () -> new BeneficiaryViewModel(authRepository(), beneficiaryRepository()));
+        suppliers.put(AddBeneficiaryViewModel.class, () -> new AddBeneficiaryViewModel(authRepository(),
+                bankRepository(), accountDirectoryRepository(), beneficiaryRepository()));
         suppliers.put(StatementViewModel.class, () -> new StatementViewModel(authRepository(), accountRepository(),
                 transactionRepository(), Clock.systemUTC()));
     }

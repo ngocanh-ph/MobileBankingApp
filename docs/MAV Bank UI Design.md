@@ -33,8 +33,27 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 - Chuyển liên ngân hàng (kiểu Napas) là mô phỏng: danh sách ngân hàng, tra tên người nhận từ tài khoản mock, số lạ trả "Không tìm thấy tài khoản", chỉ trừ tiền bên gửi, phí theo bảng trong config.
 - Sao kê: chọn kỳ và định dạng, xuất PDF cục bộ bằng PdfDocument, chia sẻ qua FileProvider (ưu tiên thấp). Dữ liệu dùng fromBalanceAfter/toBalanceAfter lưu trong transactions.
 - Chi tiết tài khoản (Section 02) dùng Account Card kiểu Dark cho mọi loại tài khoản (Checking, Saving, Mortgage), theo frame Figma. Glass chỉ dùng ở Home và thẻ trong danh sách; mô tả component Account Card ("Glass cho Checking, Dark cho Saving/Mortgage") áp dụng cho Home, không áp dụng cho màn Chi tiết (quyết định 14/10/2026).
+## Màn hình đã làm trong app (cập nhật 19/10/2026)
+- Section 01 Auth: Splash, Login (kèm đăng nhập sinh trắc học), Quên mật khẩu, Xác thực thiết bị mới, Thiết lập Smart OTP; thêm màn Đổi mật khẩu bắt buộc (dùng lại màn Đổi mật khẩu) cho khách dùng mật khẩu tạm.
+- Section 02: Home, Danh sách tài khoản, Chi tiết tài khoản, Thông báo, Cá nhân; thêm hộp "Nhận tiền" và hộp "Mở tài khoản tại quầy" (Figma chưa vẽ).
+- Section 03 Chuyển tiền: đủ 9 màn. Section 04 Cán bộ: đủ 7 màn, thêm Tra cứu khách hàng.
+- Section 05 Tiện ích: đủ 9 màn. Section 06: Chi nhánh gần nhất, Chỉ đường đi bộ, Trợ lý AI.
+- Section 07: Thống kê, Chi tiết tiết kiệm, Chi tiết khoản vay, Lịch sử giao dịch, Xuất sao kê, Sao kê sẵn sàng; thêm hộp Chi tiết giao dịch và màn Kết quả trả nợ hoặc tất toán.
+- Section 08: Thông tin cá nhân, Đổi mật khẩu, Hạn mức giao dịch, Thiết bị đã đăng nhập, Quản lý Smart OTP, Thêm người nhận; thêm Danh bạ người nhận (xem và xóa).
+
+## Quyết định phát sinh khi làm app (so với Figma)
+- Back ở Bản đồ: thêm nút Back (Figma chưa có). Bản đồ: bỏ icon sliders, chip Chi nhánh và ATM đều bật sẵn.
+- Thống kê: số thu chi tính từ giao dịch mẫu, không khớp 18.548.990 ₫ và 9.230.000 ₫ trong Figma (Figma tự mâu thuẫn với danh sách lịch sử).
+- Sao kê sẵn sàng: nút "Lưu vào máy" thay bằng "Mở" (xem PDF rồi lưu từ ứng dụng đọc PDF); chỉ có PDF.
+- Đổi mật khẩu: điều kiện "Khác 3 mật khẩu gần nhất" thành "Khác mật khẩu hiện tại" (chưa có lịch sử mật khẩu); thêm thanh độ mạnh và điều kiện chữ số.
+- Hạn mức giao dịch: Figma chỉ có một ô hạn mức ngày và ngưỡng 10 triệu; app thêm ô hạn mức mỗi giao dịch, chọn tài khoản, và ràng buộc theo policy (tối thiểu 1 triệu, tối đa 500 triệu mỗi giao dịch và 1 tỷ mỗi ngày). Thẻ "Mỗi giao dịch 10.000.000" của Figma là ngưỡng xác thực khuôn mặt (chỉ đọc).
+- Quản lý Smart OTP: mã TOTP 6 số tự làm mới 30 giây là mã mock; thêm nút "Hủy kích hoạt" (nhập lại mật khẩu).
+- Thông tin cá nhân: hoàn toàn chỉ đọc đúng Figma; khách không tự sửa dữ liệu (use case sửa email và địa chỉ đã có nhưng chưa nối màn).
+- Tất toán tiết kiệm trước hạn chỉ cần Smart OTP (không khuôn mặt), xem Product Definition mục 5.
+- Khách mới nhận mật khẩu tạm bị buộc đổi mật khẩu ngay sau đăng nhập đầu tiên: không có nút Back, không vào được Home khi chưa đổi.
+
 ## Prototype
 - 133 liên kết: login, chuyển tiền (Face 2.5s, Smart OTP 2s tự chuyển), tiện ích, luồng cán bộ, bản đồ, sao kê, liên ngân hàng.
 - Flow starting points: Splash (Khách hàng), Officer Home, Fail, Map. Màn Map chưa có nút back, dùng Restart.
 ## Chưa làm
-- Officer tra cứu khách hàng, màn lỗi mạng/empty state, dark mode, nút back cho Map.
+- Màn lỗi mạng và trạng thái rỗng riêng, dark mode, hoàn tất eKYC cho khách chờ, QR nhận tiền (xem docs/BACKLOG.md).

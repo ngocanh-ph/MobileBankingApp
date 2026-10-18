@@ -10,6 +10,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.feature.account.ProductActionViewModel;
+import com.example.mobilebanking.feature.settings.SettingsActionViewModel;
 import com.example.mobilebanking.feature.transfer.TransferViewModel;
 import com.example.mobilebanking.feature.utilities.UtilitiesViewModel;
 
@@ -28,6 +29,9 @@ public abstract class AuthStepFragment extends Fragment {
         if (graphId == R.id.utilities_graph) {
             return new ViewModelProvider(nav.getViewModelStoreOwner(R.id.utilities_graph), factory)
                     .get(UtilitiesViewModel.class);
+        }
+        if (graphId == R.id.settings_graph) {
+            return new ViewModelProvider(nav.getViewModelStoreOwner(graphId), factory).get(SettingsActionViewModel.class);
         }
         if (graphId == R.id.saving_graph || graphId == R.id.loan_graph) {
             return new ViewModelProvider(nav.getViewModelStoreOwner(graphId), factory)

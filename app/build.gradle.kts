@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
     implementation(libs.osmdroid)
+    implementation(libs.biometric)
     testImplementation(libs.junit)
     // org.json của Android chỉ là stub khi chạy JVM test: cần bản thật để test parser GeoJSON
     testImplementation(libs.org.json)

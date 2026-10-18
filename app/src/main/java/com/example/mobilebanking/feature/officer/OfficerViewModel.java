@@ -199,6 +199,7 @@ public class OfficerViewModel extends ViewModel {
 
     private final LiveData<Stats> stats;
     private final LiveData<List<RecentCustomer>> recentCustomers;
+    private final LiveData<List<RecentCustomer>> allCustomers;
     private final LiveData<List<Customer>> eligibleCustomers;
     private final LiveData<List<InterestRate>> rates;
     private final LiveData<List<Account>> repayCandidates;
@@ -245,6 +246,13 @@ public class OfficerViewModel extends ViewModel {
         recentMediator.addSource(customers.customersLive(), list -> updateRecent.run());
         recentMediator.addSource(accounts.accountsLive(), list -> updateRecent.run());
         recentCustomers = recentMediator;
+
+        MediatorLiveData<List<RecentCustomer>> allMediator = new MediatorLiveData<>();
+        Runnable updateAll = () -> allMediator.setValue(computeRecent(customers.customersLive().getValue(),
+                accounts.accountsLive().getValue(), Integer.MAX_VALUE));
+        allMediator.addSource(customers.customersLive(), list -> updateAll.run());
+        allMediator.addSource(accounts.accountsLive(), list -> updateAll.run());
+        allCustomers = allMediator;
 
         eligibleCustomers = Transformations.map(customers.customersLive(), list -> {
             List<Customer> result = new ArrayList<>();
@@ -320,12 +328,17 @@ public class OfficerViewModel extends ViewModel {
 
     private List<RecentCustomer> computeRecent(@Nullable List<Customer> customerList,
                                                @Nullable List<Account> accountList) {
+        return computeRecent(customerList, accountList, RECENT_LIMIT);
+    }
+
+    private List<RecentCustomer> computeRecent(@Nullable List<Customer> customerList,
+                                               @Nullable List<Account> accountList, int limit) {
         List<RecentCustomer> result = new ArrayList<>();
         if (customerList == null) {
             return result;
         }
         for (Customer customer : customerList) {
-            if (result.size() == RECENT_LIMIT) {
+            if (result.size() == limit) {
                 break;
             }
             boolean hasAccount = false;
@@ -435,6 +448,12 @@ public class OfficerViewModel extends ViewModel {
         draft = null;
         frontCaptured.setValue(false);
         backCaptured.setValue(false);
+    }
+
+    /** Mọi khách hàng (mới nhất trước) cho màn Tra cứu khách hàng. */
+    @NonNull
+    public LiveData<List<RecentCustomer>> getAllCustomers() {
+        return allCustomers;
     }
 
     // ---- Chọn khách hàng, dùng cho mở tài khoản và khoản vay ----

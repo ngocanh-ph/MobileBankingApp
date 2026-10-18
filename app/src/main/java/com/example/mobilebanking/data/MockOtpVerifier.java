@@ -1,6 +1,9 @@
 package com.example.mobilebanking.data;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.mobilebanking.domain.usecase.SmartOtpManager;
 
 import com.example.mobilebanking.domain.security.OtpVerifier;
 
@@ -14,8 +17,26 @@ public class MockOtpVerifier implements OtpVerifier {
     /** Mã Smart OTP/PIN dùng để thử trên bản mock. */
     public static final String ACCEPTED_CODE = "123456";
 
+    private final SmartOtpManager manager;
+
+    /** Không có manager (test): chỉ nhận mã cố định. */
+    public MockOtpVerifier() {
+        this(null);
+    }
+
+    /**
+     * Có manager: khách đã tạo PIN Smart OTP thì mã nhập khi xác nhận giao dịch phải đúng PIN đó (đổi PIN có hiệu lực
+     * ngay); chưa có PIN thì dùng mã cố định để thử.
+     */
+    public MockOtpVerifier(@Nullable SmartOtpManager manager) {
+        this.manager = manager;
+    }
+
     @Override
     public boolean verify(@NonNull String userId, @NonNull String code) {
+        if (manager != null && manager.isActive(userId)) {
+            return manager.verifyPin(userId, code);
+        }
         return ACCEPTED_CODE.equals(code);
     }
 }

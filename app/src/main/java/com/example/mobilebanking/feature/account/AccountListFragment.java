@@ -17,7 +17,7 @@ import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountListBinding;
-import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.example.mobilebanking.ui.adapter.AccountAdapter;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -59,8 +59,14 @@ public class AccountListFragment extends Fragment {
             }
         });
         binding.rvAccounts.setAdapter(adapter);
-        binding.btnAddAccount.setOnClickListener(v ->
-                PlaceholderFragment.open(this, R.string.placeholder_title_open_account));
+        // Khách không tự mở tài khoản (đề bài): tài khoản do cán bộ mở tại quầy
+        binding.btnAddAccount.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.counter_title)
+                .setMessage(R.string.counter_body)
+                .setNegativeButton(R.string.counter_close, null)
+                .setPositiveButton(R.string.counter_branches, (d, w) ->
+                        NavHostFragment.findNavController(this).navigate(R.id.branchMapFragment))
+                .show());
 
         binding.chipGroup.check(chipFor(viewModel.getFilter()));
         binding.chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {

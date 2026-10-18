@@ -19,7 +19,6 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountDetailBinding;
 import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.feature.placeholder.PlaceholderFragment;
 import com.example.mobilebanking.ui.adapter.TransactionAdapter;
 
 /**
@@ -57,10 +56,21 @@ public class AccountDetailFragment extends Fragment {
 
         binding.actionTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
-        binding.actionReceive.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_receive));
+        binding.actionReceive.setOnClickListener(v -> {
+            Resource<com.example.mobilebanking.domain.model.Account> current = viewModel.getAccount().getValue();
+            com.example.mobilebanking.domain.model.User user = ServiceLocator.authRepository().getCurrentUser();
+            if (current != null && current.data != null && user != null) {
+                ReceiveDialog.show(requireContext(), current.data, user.getDisplayName().toUpperCase(
+                        java.util.Locale.ROOT));
+            }
+        });
         binding.actionStatement.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.statement_graph));
-        binding.actionLimits.setOnClickListener(v -> PlaceholderFragment.open(this, R.string.placeholder_title_limits));
+        binding.actionLimits.setOnClickListener(v -> {
+            Bundle limitArgs = new Bundle();
+            limitArgs.putString("accountNumber", accountNumber);
+            NavHostFragment.findNavController(this).navigate(R.id.settings_graph, limitArgs);
+        });
         binding.sectionHistory.setOnActionClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.historyFragment));
 

@@ -19,7 +19,6 @@
     <string name="officer_customer_sub_has_account">CIF %1$s · Đã mở TK</string>
     <string name="officer_customer_sub_verified">CIF %1$s · Đã eKYC</string>
     <string name="officer_cd_logout">Đăng xuất</string>
-    <string name="placeholder_title_customer_lookup">Tra cứu khách hàng</string>
 
     <!-- Tạo khách hàng: thông tin -->
     <string name="officer_create_title">Tạo khách hàng</string>

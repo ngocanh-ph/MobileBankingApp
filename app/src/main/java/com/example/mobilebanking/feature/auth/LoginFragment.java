@@ -24,6 +24,7 @@ import com.example.mobilebanking.core.ui.ButtonLoading;
 import com.example.mobilebanking.data.LoginPreferences;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
+import com.example.mobilebanking.feature.settings.BiometricHelper;
 import com.example.mobilebanking.domain.model.LoginResult;
 import com.example.mobilebanking.domain.model.Role;
 
@@ -33,6 +34,7 @@ public class LoginFragment extends AuthFragment {
     private FragmentLoginBinding binding;
     private AuthViewModel viewModel;
     private boolean passwordVisible;
+    private boolean biometricAttempt;
 
     @Nullable
     @Override
@@ -71,8 +73,7 @@ public class LoginFragment extends AuthFragment {
         });
         binding.tvForgot.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_login_to_forgot_password));
-        binding.btnFaceLogin.setOnClickListener(v ->
-                Toast.makeText(requireContext(), R.string.login_face_unavailable, Toast.LENGTH_SHORT).show());
+        binding.btnFaceLogin.setOnClickListener(v -> loginWithBiometric());
 
         viewModel.getLoginForm().observe(getViewLifecycleOwner(), form -> {
             binding.tilLoginId.setError(loginIdMessage(form.loginIdError));
@@ -102,11 +103,19 @@ public class LoginFragment extends AuthFragment {
         }
         switch (resource.status) {
             case ERROR:
-                binding.tilPassword.setError(resource.message);
+                if (biometricAttempt) {
+                    biometricAttempt = false;
+                    Toast.makeText(requireContext(), resource.message, Toast.LENGTH_LONG).show();
+                } else {
+                    binding.tilPassword.setError(resource.message);
+                }
                 break;
             case SUCCESS:
-                ServiceLocator.loginPreferences().onLoginSucceeded(
-                        binding.cbRemember.isChecked(), textOf(binding.etLoginId));
+                if (!biometricAttempt) {
+                    ServiceLocator.loginPreferences().onLoginSucceeded(
+                            binding.cbRemember.isChecked(), textOf(binding.etLoginId));
+                }
+                biometricAttempt = false;
                 navigateAfterLogin(resource.data);
                 break;
             default:
@@ -123,7 +132,10 @@ public class LoginFragment extends AuthFragment {
             return;
         }
         int action;
-        if (result.requiresDeviceVerification()) {
+        if (result.requiresPasswordChange()) {
+            // Khách dùng mật khẩu tạm: BẮT BUỘC đổi mật khẩu trước mọi bước khác, không vào được Home khi chưa đổi
+            action = R.id.action_login_to_forced_password;
+        } else if (result.requiresDeviceVerification()) {
             action = R.id.action_login_to_new_device;
         } else if (result.requiresSmartOtpSetup()) {
             action = R.id.action_login_to_smart_otp_setup;
@@ -133,6 +145,20 @@ public class LoginFragment extends AuthFragment {
             action = R.id.action_login_to_home;
         }
         NavHostFragment.findNavController(this).navigate(action);
+    }
+
+    /** Đăng nhập sinh trắc học: cần đã bật ở mục Cá nhân, có số điện thoại đã nhớ và thiết bị có sinh trắc học. */
+    private void loginWithBiometric() {
+        String phone = ServiceLocator.loginPreferences().getRememberedPhone();
+        if (phone == null || !ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
+                || !BiometricHelper.isAvailable(requireContext())) {
+            Toast.makeText(requireContext(), R.string.login_bio_unavailable, Toast.LENGTH_LONG).show();
+            return;
+        }
+        BiometricHelper.authenticate(requireActivity(), R.string.bio_prompt_login, () -> {
+            biometricAttempt = true;
+            viewModel.loginWithBiometric(phone);
+        }, () -> Toast.makeText(requireContext(), R.string.bio_failed, Toast.LENGTH_SHORT).show());
     }
 
     private void setupPasswordToggle() {

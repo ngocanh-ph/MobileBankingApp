@@ -30,6 +30,9 @@
             android:id="@+id/action_login_to_forgot_password"
             app:destination="@id/forgotPasswordFragment" />
         <action
+            android:id="@+id/action_login_to_forced_password"
+            app:destination="@id/forcedChangePasswordFragment" />
+        <action
             android:id="@+id/action_login_to_new_device"
             app:destination="@id/newDeviceFragment" />
         <action
@@ -68,6 +71,18 @@
             <action
                 android:id="@+id/action_officer_home_to_mortgage"
                 app:destination="@id/mortgageFragment" />
+            <action
+                android:id="@+id/action_officer_home_to_lookup"
+                app:destination="@id/customerLookupFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/customerLookupFragment"
+            android:name="com.example.mobilebanking.feature.officer.CustomerLookupFragment"
+            android:label="CustomerLookupFragment"
+            tools:layout="@layout/fragment_customer_lookup">
+            <action
+                android:id="@+id/action_lookup_to_open_account"
+                app:destination="@id/openAccountFragment" />
         </fragment>
         <fragment
             android:id="@+id/createCustomerFragment"
@@ -664,25 +679,113 @@
         android:label="ChatFragment"
         tools:layout="@layout/fragment_chat" />
 
-    <!-- Tính năng chưa làm (FAB Chuyển tiền, tiện ích, bản đồ, cài đặt...) dẫn tới màn tạm -->
+    <!--
+        Khối 8b. Cá nhân và cài đặt. forcedChangePasswordFragment là bước BẮT BUỘC ở lần đăng nhập đầu của khách dùng mật
+        khẩu tạm (không có Back, đổi xong mới sang thiết bị mới, Smart OTP hoặc Home); changePasswordFragment là bản đổi
+        mật khẩu thường dùng cùng màn hình.
+    -->
     <fragment
-        android:id="@+id/placeholderFragment"
-        android:name="com.example.mobilebanking.feature.placeholder.PlaceholderFragment"
-        android:label="PlaceholderFragment"
-        tools:layout="@layout/fragment_placeholder">
+        android:id="@+id/forcedChangePasswordFragment"
+        android:name="com.example.mobilebanking.feature.settings.ChangePasswordFragment"
+        android:label="ForcedChangePasswordFragment"
+        tools:layout="@layout/fragment_change_password">
         <argument
-            android:name="title"
-            android:defaultValue="@string/placeholder_coming_soon"
-            app:argType="string" />
-        <argument
-            android:name="showBack"
+            android:name="forced"
             android:defaultValue="true"
             app:argType="boolean" />
+        <action
+            android:id="@+id/action_forced_pw_to_new_device"
+            app:destination="@id/newDeviceFragment"
+            app:popUpTo="@id/forcedChangePasswordFragment"
+            app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_forced_pw_to_smart_otp_setup"
+            app:destination="@id/smartOtpSetupFragment"
+            app:popUpTo="@id/forcedChangePasswordFragment"
+            app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_forced_pw_to_home"
+            app:destination="@id/tab_home"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
     </fragment>
+    <fragment
+        android:id="@+id/changePasswordFragment"
+        android:name="com.example.mobilebanking.feature.settings.ChangePasswordFragment"
+        android:label="ChangePasswordFragment"
+        tools:layout="@layout/fragment_change_password">
+        <argument
+            android:name="forced"
+            android:defaultValue="false"
+            app:argType="boolean" />
+    </fragment>
+    <fragment
+        android:id="@+id/personalInfoFragment"
+        android:name="com.example.mobilebanking.feature.profile.PersonalInfoFragment"
+        android:label="PersonalInfoFragment"
+        tools:layout="@layout/fragment_personal_info" />
+    <fragment
+        android:id="@+id/devicesFragment"
+        android:name="com.example.mobilebanking.feature.settings.DevicesFragment"
+        android:label="DevicesFragment"
+        tools:layout="@layout/fragment_devices" />
+    <fragment
+        android:id="@+id/smartOtpManageFragment"
+        android:name="com.example.mobilebanking.feature.settings.SmartOtpManageFragment"
+        android:label="SmartOtpManageFragment"
+        tools:layout="@layout/fragment_smart_otp_manage" />
+    <fragment
+        android:id="@+id/beneficiaryListFragment"
+        android:name="com.example.mobilebanking.feature.settings.BeneficiaryListFragment"
+        android:label="BeneficiaryListFragment"
+        tools:layout="@layout/fragment_beneficiary_list">
+        <action
+            android:id="@+id/action_beneficiaries_to_add"
+            app:destination="@id/addBeneficiaryFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/addBeneficiaryFragment"
+        android:name="com.example.mobilebanking.feature.settings.AddBeneficiaryFragment"
+        android:label="AddBeneficiaryFragment"
+        tools:layout="@layout/fragment_add_beneficiary" />
 
-    <action
-        android:id="@+id/action_global_placeholder"
-        app:destination="@id/placeholderFragment" />
+    <!--
+        Hạn mức giao dịch: đổi hạn mức cần Smart OTP nên dùng chung màn Smart OTP; SettingsActionViewModel (AuthStepHost)
+        gắn với graph này. Xác thực xong quay lại chính màn hạn mức (dựng lại) và báo kết quả.
+    -->
+    <navigation
+        android:id="@+id/settings_graph"
+        app:startDestination="@id/transactionLimitFragment">
+        <fragment
+            android:id="@+id/transactionLimitFragment"
+            android:name="com.example.mobilebanking.feature.settings.TransactionLimitFragment"
+            android:label="TransactionLimitFragment"
+            tools:layout="@layout/fragment_transaction_limit">
+            <argument
+                android:name="accountNumber"
+                android:defaultValue=""
+                app:argType="string" />
+            <action
+                android:id="@+id/action_limit_to_smart_otp"
+                app:destination="@id/settingsSmartOtpFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/settingsSmartOtpFragment"
+            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:label="SmartOtpFragment"
+            tools:layout="@layout/fragment_smart_otp">
+            <action
+                android:id="@+id/action_smart_otp_to_success"
+                app:destination="@id/transactionLimitFragment"
+                app:popUpTo="@id/transactionLimitFragment"
+                app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_smart_otp_to_fail"
+                app:destination="@id/transactionLimitFragment"
+                app:popUpTo="@id/transactionLimitFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
+    </navigation>
 
     <!-- Đăng xuất: về Login và xóa toàn bộ back stack (kể cả AuthViewModel gắn với nav_graph) -->
     <action

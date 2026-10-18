@@ -34,6 +34,17 @@ public interface AuthRepository {
     @NonNull
     LiveData<Resource<Boolean>> setupSmartOtp(@NonNull String userId, @NonNull String pin);
 
+    /**
+     * Đăng nhập bằng sinh trắc học (khách đã bật, đăng nhập mật khẩu trước đó trên thiết bị này): chỉ vào thẳng khi thiết
+     * bị còn tin cậy, đã có Smart OTP và không bị buộc đổi mật khẩu; ngược lại báo lỗi để dùng mật khẩu. Việc xác minh
+     * vân tay/khuôn mặt do hệ điều hành làm ở màn hình trước khi gọi.
+     */
+    @NonNull
+    LiveData<Resource<LoginResult>> loginWithBiometric(@NonNull String loginId);
+
+    /** Hoàn tất đăng nhập khi mọi bước đã đạt (ví dụ vừa đổi mật khẩu bắt buộc và không còn bước nào khác). */
+    void completeLogin(@NonNull String userId);
+
     void logout();
 
     /** Người dùng đã đăng nhập xong hoàn toàn, null nếu chưa. */
