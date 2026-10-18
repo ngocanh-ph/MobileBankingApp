@@ -421,4 +421,6 @@ classDiagram
 2. Có danh bạ người nhận (beneficiary), tra tên chủ tài khoản qua accountDirectory.
 3. Ba quyết định B8 đã chốt theo hướng đề bắt buộc trước (P0), thực tế sau (P1).
 4. Khách có nhiều tài khoản cùng loại.
+5. Dữ liệu cá nhân (họ tên, CCCD, ngày sinh, SĐT, email, địa chỉ) chỉ Officer sửa (đề bài), mỗi lần sửa ghi audit `UPDATE_PROFILE` (actor là Officer, target là khách). Khách chỉ đọc.
+6. Phạm vi mock của Khối 8b (rủi ro tồn dư, sẽ làm cùng Firebase Auth): đăng nhập sinh trắc học mới ở mức mock (BiometricPrompt thật nhưng phiên mở lại dựa vào thiết bị tin cậy, chưa có token phiên thật; token thật là refresh token Firebase Auth khóa Keystore gắn sinh trắc). Mật khẩu, danh sách thiết bị đăng nhập và cờ `mustChangePassword` đang giữ trong bộ nhớ, mất khi tắt app. Lịch sử 3 mật khẩu gần nhất chưa có, hiện chỉ yêu cầu khác mật khẩu hiện tại. Hủy kích hoạt Smart OTP đăng xuất người dùng và lần đăng nhập sau phải tạo PIN mới.
  

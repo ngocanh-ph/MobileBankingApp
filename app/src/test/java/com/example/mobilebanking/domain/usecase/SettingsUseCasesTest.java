@@ -418,6 +418,8 @@ public class SettingsUseCasesTest {
 
     // ---------------------------------------------------------------- Hồ sơ cá nhân
 
+    private static final String OFFICER = "off-officer01";
+
     private Fakes.FakeCustomers customers() {
         Fakes.FakeCustomers repo = new Fakes.FakeCustomers();
         repo.list.add(new Customer(UID, "0012345", "Phạm Ngọc Anh", "079201001234", "0901234567",
@@ -434,19 +436,10 @@ public class SettingsUseCasesTest {
     }
 
     @Test
-    public void profile_updateNeedsSmartOtp() {
-        Fakes.FakeCustomers repo = customers();
-        UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
-        assertEquals(UpdateProfileUseCase.Error.OTP_REQUIRED,
-                useCase.execute(UID, "moi@email.com", "Quận 1", false).getError());
-        assertEquals("anh.pham@email.com", repo.findByUid(UID).getEmail());
-    }
-
-    @Test
     public void profile_updateKeepsReadOnlyFieldsUntouched_andWritesAudit() {
         Fakes.FakeCustomers repo = customers();
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
-        UpdateProfileUseCase.Result result = useCase.execute(UID, " moi@email.com ", "  45  Lê Lợi,  Q.1 ", true);
+        UpdateProfileUseCase.Result result = useCase.execute(OFFICER, UID, " moi@email.com ", "  45  Lê Lợi,  Q.1 ");
         assertTrue(result.isSuccess());
         Customer after = repo.findByUid(UID);
         assertEquals("moi@email.com", after.getEmail());
@@ -457,6 +450,8 @@ public class SettingsUseCasesTest {
         assertEquals("0901234567", after.getPhone());
         AuditLog log = audit.logs.get(0);
         assertEquals(AuditAction.UPDATE_PROFILE, log.getAction());
+        assertEquals(OFFICER, log.getActorUid());
+        assertEquals(UID, log.getTargetId());
         assertEquals("anh.pham@email.com", log.getBefore().get("email"));
         assertEquals("moi@email.com", log.getAfter().get("email"));
     }
@@ -465,13 +460,13 @@ public class SettingsUseCasesTest {
     public void profile_rejectsBadEmailTooLongAddressAndNoChange() {
         Fakes.FakeCustomers repo = customers();
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
-        assertEquals(UpdateProfileUseCase.Error.INVALID_EMAIL, useCase.execute(UID, "không-phải-email", "x", true).getError());
+        assertEquals(UpdateProfileUseCase.Error.INVALID_EMAIL, useCase.execute(OFFICER, UID, "không-phải-email", "x").getError());
         String longAddress = new String(new char[201]).replace('\0', 'a');
         assertEquals(UpdateProfileUseCase.Error.INVALID_ADDRESS,
-                useCase.execute(UID, "ok@email.com", longAddress, true).getError());
+                useCase.execute(OFFICER, UID, "ok@email.com", longAddress).getError());
         assertEquals(UpdateProfileUseCase.Error.NO_CHANGE,
-                useCase.execute(UID, "anh.pham@email.com", "Quận 7, TP.HCM", true).getError());
-        assertEquals(UpdateProfileUseCase.Error.NOT_FOUND, useCase.execute("ai-do", "a@b.co", "x", true).getError());
+                useCase.execute(OFFICER, UID, "anh.pham@email.com", "Quận 7, TP.HCM").getError());
+        assertEquals(UpdateProfileUseCase.Error.NOT_FOUND, useCase.execute(OFFICER, "ai-do", "a@b.co", "x").getError());
         assertTrue(audit.logs.isEmpty());
     }
 }

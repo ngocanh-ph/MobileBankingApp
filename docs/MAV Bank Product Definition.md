@@ -4,8 +4,8 @@
 Ứng dụng ngân hàng số bán lẻ cho cá nhân (Android), vận hành như app banking thực tế. Nguyên tắc: tiền đúng tuyệt đối (VND, kiểu Long), an toàn trước tiện lợi, mọi thao tác tiền và thao tác Officer đều có log, một transaction pipeline duy nhất cho mọi dòng tiền.
 
 ## 2. Role
-- Customer: chuyển tiền, trả hóa đơn, xem tiết kiệm và khoản vay, sửa thông tin cá nhân.
-- Officer: tạo account cho khách, hỗ trợ eKYC, sửa dữ liệu khách theo yêu cầu, chỉnh lãi suất.
+- Customer: chuyển tiền, trả hóa đơn, xem tiết kiệm và khoản vay, xem thông tin cá nhân (chỉ đọc, không tự sửa).
+- Officer: tạo account cho khách, hỗ trợ eKYC, sửa dữ liệu khách theo yêu cầu (email, địa chỉ... có audit log; đề bài: chỉ Officer sửa dữ liệu cá nhân), chỉnh lãi suất.
   Chỉ 2 role theo đề. Thao tác nhạy cảm của Officer ghi audit log.
 ## 3. Phạm vi
 Trong phạm vi: Profiles, Security (eKYC, OTP), Account (checking, saving, mortgage), Transaction, Utilities, Navigation, Chatbot.

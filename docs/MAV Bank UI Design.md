@@ -48,7 +48,7 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 - Đổi mật khẩu: điều kiện "Khác 3 mật khẩu gần nhất" thành "Khác mật khẩu hiện tại" (chưa có lịch sử mật khẩu); thêm thanh độ mạnh và điều kiện chữ số.
 - Hạn mức giao dịch: Figma chỉ có một ô hạn mức ngày và ngưỡng 10 triệu; app thêm ô hạn mức mỗi giao dịch, chọn tài khoản, và ràng buộc theo policy (tối thiểu 1 triệu, tối đa 500 triệu mỗi giao dịch và 1 tỷ mỗi ngày). Thẻ "Mỗi giao dịch 10.000.000" của Figma là ngưỡng xác thực khuôn mặt (chỉ đọc).
 - Quản lý Smart OTP: mã TOTP 6 số tự làm mới 30 giây là mã mock; thêm nút "Hủy kích hoạt" (nhập lại mật khẩu).
-- Thông tin cá nhân: hoàn toàn chỉ đọc đúng Figma; khách không tự sửa dữ liệu (use case sửa email và địa chỉ đã có nhưng chưa nối màn).
+- Thông tin cá nhân: hoàn toàn chỉ đọc đúng Figma; khách không tự sửa dữ liệu, kể cả email và địa chỉ (đề bài: chỉ Officer sửa). `UpdateProfileUseCase` phục vụ màn "Sửa thông tin khách" của cán bộ, ghi audit `UPDATE_PROFILE`.
 - Tất toán tiết kiệm trước hạn chỉ cần Smart OTP (không khuôn mặt), xem Product Definition mục 5.
 - Khách mới nhận mật khẩu tạm bị buộc đổi mật khẩu ngay sau đăng nhập đầu tiên: không có nút Back, không vào được Home khi chưa đổi.
 
