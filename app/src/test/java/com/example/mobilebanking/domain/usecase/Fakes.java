@@ -145,7 +145,7 @@ final class Fakes {
 
         FakeRates() {
             Instant now = CLOCK.instant();
-            rates.add(new InterestRate(3, 4.5, "system", now));
+            rates.add(new InterestRate(3, 4.6, "system", now));
             rates.add(new InterestRate(6, 5.2, "system", now));
             rates.add(new InterestRate(12, 5.8, "system", now));
         }
