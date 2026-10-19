@@ -13,6 +13,7 @@ import com.example.mobilebanking.domain.model.Notification;
 import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.InterestRateRepository;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 import com.example.mobilebanking.domain.rules.InterestCalculator;
 
@@ -91,13 +92,16 @@ public final class SettleMaturedSavingUseCase {
     private final TransferLedger ledger;
     private final AccountRepository accounts;
     private final TransactionService service;
+    private final InterestRateRepository rates;
     private final Clock clock;
 
     public SettleMaturedSavingUseCase(@NonNull TransferLedger ledger, @NonNull AccountRepository accounts,
-                                      @NonNull TransactionService service, @NonNull Clock clock) {
+                                      @NonNull TransactionService service, @NonNull InterestRateRepository rates,
+                                      @NonNull Clock clock) {
         this.ledger = ledger;
         this.accounts = accounts;
         this.service = service;
+        this.rates = rates;
         this.clock = clock;
     }
 
@@ -126,7 +130,7 @@ public final class SettleMaturedSavingUseCase {
     }
 
     /**
-     * Tất toán trước hạn: lãi tính theo lãi suất không kỳ hạn của policy trên số ngày đã gửi thực tế. Tiền chỉ chuyển từ sổ
+     * Tất toán trước hạn: lãi tính theo lãi suất không kỳ hạn (interestRates kỳ hạn 0, mặc định theo policy) trên số ngày đã gửi thực tế. Tiền chỉ chuyển từ sổ
      * về tài khoản thanh toán của CHÍNH khách nên chỉ cần Smart OTP, KHÔNG áp BiometricRule (xem Product Definition mục 5):
      * thiếu OTP thì từ chối và không động đến tiền.
      */
@@ -191,7 +195,7 @@ public final class SettleMaturedSavingUseCase {
     }
 
     private long earlyInterest(Account saving, Policy policy, LocalDate today) {
-        return InterestCalculator.earlyWithdrawalInterest(saving.getBalance(), policy.getDemandRatePercent(),
+        return InterestCalculator.earlyWithdrawalInterest(saving.getBalance(), DemandRate.resolve(rates, policy),
                 saving.getAnnualRatePercent(), saving.getSavingStartDate(), saving.getMaturityDate(), today);
     }
 

@@ -43,6 +43,7 @@ public class SavingAndLoanUseCasesTest {
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
     private final Policy policy = Policy.simulatedDefault();
 
+    private final Fakes.FakeRates rates = new Fakes.FakeRates();
     private Fakes.FakeAccounts store;
     private TransactionService service;
     private Clock clock;
@@ -59,7 +60,7 @@ public class SavingAndLoanUseCasesTest {
     }
 
     private SettleMaturedSavingUseCase savingUseCase() {
-        return new SettleMaturedSavingUseCase(store, store, service, clock);
+        return new SettleMaturedSavingUseCase(store, store, service, rates, clock);
     }
 
     private LoanRepaymentUseCase loanUseCase() {
@@ -173,6 +174,28 @@ public class SavingAndLoanUseCasesTest {
                 LocalDate.of(2026, 10, 15))); // sổ mẫu: không ghi tài khoản nhận
         assertEquals(1, savingUseCase().settleMatured(OWNER).size());
         assertTrue(store.findAccount(CHECKING).getBalance() > 4_055_000L + 10_000_000L);
+    }
+
+    @Test
+    public void earlySettlement_readsDemandRateFromTermZeroAndFollowsItsChanges() {
+        init(LocalDate.of(2026, 7, 14)); // gửi từ 15/04: 90 ngày
+        seedSaving(LocalDate.of(2026, 4, 15), 6);
+        SettleMaturedSavingUseCase useCase = savingUseCase();
+        Account saving = store.findAccount(SAVING);
+
+        assertEquals(61_644L, useCase.previewEarlyInterest(saving, policy)); // 0,5%
+        assertTrue(rates.update(0, 1.0, "off-officer01", clock.instant()));
+        // 50.000.000 x 1% x 90 / 365 = 123.287,67 -> 123.288
+        assertEquals(123_288L, useCase.previewEarlyInterest(saving, policy));
+        assertEquals(123_288L, useCase.settleEarly(OWNER, SAVING, policy, true).getSettlement().getInterest());
+    }
+
+    @Test
+    public void demandRate_fallsBackToPolicyWhenTermZeroIsMissing() {
+        Fakes.FakeRates empty = new Fakes.FakeRates();
+        empty.rates.clear();
+        assertEquals(policy.getDemandRatePercent(), DemandRate.resolve(empty, policy), 0.0);
+        assertEquals(0.5, DemandRate.resolve(rates, 9.9), 0.0);
     }
 
     @Test

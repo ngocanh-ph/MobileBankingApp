@@ -105,13 +105,15 @@ serviceType (ELECTRICITY, WATER, PHONE_TOPUP, FLIGHT, MOVIE, HOTEL, ECOMMERCE), 
 ## B6. Dữ liệu tham chiếu và mock
 - banks/{bankCode}: name, shortName, active (danh sách ngân hàng liên ngân hàng mô phỏng).
 - branches/{id}: name, address, latitude, longitude, openHours (dạng "08:00-17:00"), phone, type (BRANCH hoặc ATM).
-- interestRates/{termMonths}: annualRate, updatedBy, updatedAt (Officer chỉnh; ghi audit log).
+- interestRates/{termMonths}: termMonths = 0 là lãi suất KHÔNG KỲ HẠN (tất toán trước hạn đọc từ đây, `policy/main.demandRate` chỉ là mặc định khi chưa có), annualRate, updatedBy, updatedAt (Officer chỉnh; ghi audit log).
 - policy/main: biometricPerTxn (10000000), biometricDaily (20000000), defaultPerTxnLimit, defaultDailyLimit, feeTable, otpMaxAttempts, lockMinutes, demandRate (lãi suất không kỳ hạn %/năm, dùng khi rút sổ tiết kiệm trước hạn; mô phỏng 0,5).
 - mockBills/{customerCode}: providerId, customerName, period, amount, status (dữ liệu hóa đơn điện, nước giả).
 - catalog/{itemId}: category (FLIGHT, MOVIE, HOTEL, PRODUCT), title, details (map), price, stock hoặc giờ chiếu.
 - topupProviders/{id}: name, denominations (array).
 ## B7. auditLogs/{id}  (bất biến)
 actorUid, actorRole, action (ví dụ UPDATE_INTEREST_RATE, EDIT_CUSTOMER, CREATE_ACCOUNT, TRANSFER), targetType, targetId, before (map), after (map), deviceId, at. Rules chỉ cho create.
+- `EDIT_CUSTOMER` (Officer sửa SĐT, email, địa chỉ của khách): targetId là uid khách; before và after chỉ gồm các trường có đổi (`phone`, `email`, `address`); lý do bắt buộc nằm ở `after.reason`.
+- `UPDATE_INTEREST_RATE`: một dòng cho mỗi kỳ hạn đổi, targetId là số tháng ("0" là lãi suất không kỳ hạn), before và after có `annualRatePercent`.
 
 ## B8. Ba quyết định thiết kế (đã chốt, ưu tiên bám đề trước, thực tế sau)
 Đề bài chỉ yêu cầu VIEW đối với saving và mortgage. Phần thực tế hơn được làm sau khi phần đề bắt buộc xong.

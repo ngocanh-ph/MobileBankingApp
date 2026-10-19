@@ -14,7 +14,9 @@ import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.InterestRateRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
+import com.example.mobilebanking.domain.usecase.DemandRate;
 import com.example.mobilebanking.domain.rules.InterestCalculator;
 
 import java.time.LocalDate;
@@ -69,9 +71,12 @@ public class SavingDetailViewModel extends ViewModel {
     private final MutableLiveData<String> number = new MutableLiveData<>();
     private final LiveData<Resource<Account>> account;
     private final LiveData<Resource<Policy>> policy;
+    private final InterestRateRepository interestRates;
     private final MediatorLiveData<Resource<State>> state = new MediatorLiveData<>();
 
-    public SavingDetailViewModel(@NonNull AccountRepository accounts, @NonNull PolicyRepository policyRepository) {
+    public SavingDetailViewModel(@NonNull AccountRepository accounts, @NonNull PolicyRepository policyRepository,
+                                 @NonNull InterestRateRepository interestRates) {
+        this.interestRates = interestRates;
         account = Transformations.switchMap(number, accounts::getAccount);
         policy = policyRepository.getPolicy();
         state.addSource(account, r -> recompute());
@@ -118,7 +123,8 @@ public class SavingDetailViewModel extends ViewModel {
         Policy p = policyResource != null && policyResource.status == Resource.Status.SUCCESS
                 ? policyResource.data : null;
         Long early = null;
-        double demand = p == null ? Policy.SIMULATED_DEMAND_RATE_PERCENT : p.getDemandRatePercent();
+        double demand = DemandRate.resolve(interestRates,
+                p == null ? Policy.SIMULATED_DEMAND_RATE_PERCENT : p.getDemandRatePercent());
         if (p != null && !saving.isSettled()) {
             early = InterestCalculator.earlyWithdrawalInterest(principal, demand, rate, start, maturity, today);
         }

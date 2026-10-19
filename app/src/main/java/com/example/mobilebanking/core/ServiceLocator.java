@@ -531,7 +531,7 @@ public final class ServiceLocator {
     public static synchronized SettleMaturedSavingUseCase settleSavingUseCase() {
         if (settleSavingUseCase == null) {
             settleSavingUseCase = new SettleMaturedSavingUseCase(bankStore(), accountRepository(),
-                    transactionService(), Clock.systemUTC());
+                    transactionService(), interestRateRepository(), Clock.systemUTC());
         }
         return settleSavingUseCase;
     }
@@ -608,7 +608,8 @@ public final class ServiceLocator {
         suppliers.put(StatsViewModel.class, () -> new StatsViewModel(authRepository(), accountRepository(),
                 transactionRepository(), statsUseCase()));
         suppliers.put(SavingDetailViewModel.class,
-                () -> new SavingDetailViewModel(accountRepository(), policyRepository()));
+                () -> new SavingDetailViewModel(accountRepository(), policyRepository(),
+                        interestRateRepository()));
         suppliers.put(LoanDetailViewModel.class, () -> new LoanDetailViewModel(accountRepository()));
         suppliers.put(ProductActionViewModel.class, () -> new ProductActionViewModel(authRepository(),
                 accountRepository(), policyRepository(), transferDeviceRepository(), loanRepaymentUseCase(),
