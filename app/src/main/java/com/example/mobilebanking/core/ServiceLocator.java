@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.data.firebase.FirebaseEnv;
 import com.example.mobilebanking.data.AppChatDataProvider;
 import com.example.mobilebanking.data.InMemoryCredentialStore;
 import com.example.mobilebanking.data.InMemoryDeviceRepository;
@@ -111,12 +112,14 @@ import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
 
 /**
- * Nơi duy nhất tạo và cấp phát các phụ thuộc (thay cho Hilt). Hiện dùng bản mock;
- * khi nối Firebase chỉ cần đổi lớp cài đặt AuthRepository ở đây.
+ * Nơi duy nhất tạo và cấp phát các phụ thuộc (thay cho Hilt). Cờ {@code USE_FIREBASE} (local.properties, qua
+ * BuildConfig) chọn giữa MockXxxRepository (bộ nhớ, demo offline, unit test) và FirebaseXxxRepository (Firebase Spark).
+ * Thiếu google-services.json thì tự quay về mock dù cờ bật.
  */
 public final class ServiceLocator {
 
     private static Application application;
+    private static Boolean useFirebase;
     private static AuthRepository authRepository;
     private static LoginPreferences loginPreferences;
     private static AccountRepository accountRepository;
@@ -169,6 +172,14 @@ public final class ServiceLocator {
 
     public static void init(@NonNull Application app) {
         application = app;
+    }
+
+    /** true khi chạy bằng Firebase: cờ USE_FIREBASE bật và Firebase đã được cấu hình (có google-services.json). */
+    public static synchronized boolean useFirebase() {
+        if (useFirebase == null) {
+            useFirebase = BuildConfig.USE_FIREBASE && FirebaseEnv.isAvailable(application);
+        }
+        return useFirebase;
     }
 
     @NonNull
