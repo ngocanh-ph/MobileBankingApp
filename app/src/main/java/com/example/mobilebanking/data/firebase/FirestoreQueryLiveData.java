@@ -13,6 +13,7 @@ import com.google.firebase.firestore.Query;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * LiveData của một truy vấn Firestore: gắn snapshot listener khi có observer đầu tiên và gỡ khi không còn, nên không
@@ -64,6 +65,19 @@ final class FirestoreQueryLiveData<T> extends LiveData<Resource<List<T>>> {
         if (registration != null) {
             registration.remove();
             registration = null;
+        }
+    }
+
+    /** Biến đổi dữ liệu của một Resource, giữ nguyên trạng thái LOADING và ERROR. */
+    @NonNull
+    static <A, B> Resource<B> map(@NonNull Resource<A> source, @NonNull Function<A, B> transform) {
+        switch (source.status) {
+            case SUCCESS:
+                return Resource.success(transform.apply(source.data));
+            case ERROR:
+                return Resource.error(source.message == null ? "" : source.message);
+            default:
+                return Resource.loading();
         }
     }
 

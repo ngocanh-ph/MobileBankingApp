@@ -7,6 +7,15 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.data.firebase.FirebaseAccountDirectoryRepository;
+import com.example.mobilebanking.data.firebase.FirebaseAccountRepository;
+import com.example.mobilebanking.data.firebase.FirebaseAuditLogRepository;
+import com.example.mobilebanking.data.firebase.FirebaseBankRepository;
+import com.example.mobilebanking.data.firebase.FirebaseBeneficiaryRepository;
+import com.example.mobilebanking.data.firebase.FirebaseBranchRepository;
+import com.example.mobilebanking.data.firebase.FirebaseInterestRateRepository;
+import com.example.mobilebanking.data.firebase.FirebaseNotificationRepository;
+import com.example.mobilebanking.data.firebase.FirebasePolicyRepository;
 import com.example.mobilebanking.data.firebase.FirebaseAuthRepository;
 import com.example.mobilebanking.data.firebase.FirebaseCredentialStore;
 import com.example.mobilebanking.data.firebase.FirebaseCustomerRepository;
@@ -290,7 +299,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized AuditLogRepository auditLogRepository() {
         if (auditLogRepository == null) {
-            auditLogRepository = new MockAuditLogRepository(Clock.systemUTC());
+            auditLogRepository = useFirebase()
+                    ? new FirebaseAuditLogRepository(application, FirebaseEnv.db())
+                    : new MockAuditLogRepository(Clock.systemUTC());
         }
         return auditLogRepository;
     }
@@ -298,7 +309,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized InterestRateRepository interestRateRepository() {
         if (interestRateRepository == null) {
-            interestRateRepository = new MockInterestRateRepository(Clock.systemUTC());
+            interestRateRepository = useFirebase()
+                    ? new FirebaseInterestRateRepository(FirebaseEnv.db())
+                    : new MockInterestRateRepository(Clock.systemUTC());
         }
         return interestRateRepository;
     }
@@ -348,7 +361,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized AccountRepository accountRepository() {
         if (accountRepository == null) {
-            accountRepository = new MockAccountRepository(bankStore());
+            accountRepository = useFirebase()
+                    ? new FirebaseAccountRepository(FirebaseEnv.db(), Clock.systemUTC())
+                    : new MockAccountRepository(bankStore());
         }
         return accountRepository;
     }
@@ -364,7 +379,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized NotificationRepository notificationRepository() {
         if (notificationRepository == null) {
-            notificationRepository = new MockNotificationRepository(bankStore());
+            notificationRepository = useFirebase()
+                    ? new FirebaseNotificationRepository(FirebaseEnv.db())
+                    : new MockNotificationRepository(bankStore());
         }
         return notificationRepository;
     }
@@ -372,7 +389,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized BeneficiaryRepository beneficiaryRepository() {
         if (beneficiaryRepository == null) {
-            beneficiaryRepository = new MockBeneficiaryRepository();
+            beneficiaryRepository = useFirebase()
+                    ? new FirebaseBeneficiaryRepository(FirebaseEnv.db(), Clock.systemUTC())
+                    : new MockBeneficiaryRepository();
         }
         return beneficiaryRepository;
     }
@@ -380,7 +399,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized BankRepository bankRepository() {
         if (bankRepository == null) {
-            bankRepository = new MockBankRepository();
+            bankRepository = useFirebase()
+                    ? new FirebaseBankRepository(FirebaseEnv.db())
+                    : new MockBankRepository();
         }
         return bankRepository;
     }
@@ -388,7 +409,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized AccountDirectoryRepository accountDirectoryRepository() {
         if (accountDirectoryRepository == null) {
-            accountDirectoryRepository = new MockAccountDirectoryRepository();
+            accountDirectoryRepository = useFirebase()
+                    ? new FirebaseAccountDirectoryRepository(FirebaseEnv.db())
+                    : new MockAccountDirectoryRepository();
         }
         return accountDirectoryRepository;
     }
@@ -396,7 +419,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized PolicyRepository policyRepository() {
         if (policyRepository == null) {
-            policyRepository = new MockPolicyRepository();
+            policyRepository = useFirebase()
+                    ? new FirebasePolicyRepository(FirebaseEnv.db())
+                    : new MockPolicyRepository();
         }
         return policyRepository;
     }
@@ -576,7 +601,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized BranchRepository branchRepository() {
         if (branchRepository == null) {
-            branchRepository = new MockBranchRepository();
+            branchRepository = useFirebase()
+                    ? new FirebaseBranchRepository(FirebaseEnv.db())
+                    : new MockBranchRepository();
         }
         return branchRepository;
     }
