@@ -425,4 +425,10 @@ classDiagram
 4. Khách có nhiều tài khoản cùng loại.
 5. Dữ liệu cá nhân (họ tên, CCCD, ngày sinh, SĐT, email, địa chỉ) chỉ Officer sửa (đề bài), mỗi lần sửa ghi audit `EDIT_CUSTOMER` (actor là Officer, target là khách, before/after chỉ gồm các trường đổi, lý do bắt buộc nằm ở after.reason). Khách chỉ đọc. Chỉnh lãi suất ghi `UPDATE_INTEREST_RATE` cho mỗi kỳ hạn đổi và tạo thông báo `RATE_CHANGED` cho khách có sổ tiết kiệm.
 6. Phạm vi mock của Khối 8b (rủi ro tồn dư, sẽ làm cùng Firebase Auth): đăng nhập sinh trắc học mới ở mức mock (BiometricPrompt thật nhưng phiên mở lại dựa vào thiết bị tin cậy, chưa có token phiên thật; token thật là refresh token Firebase Auth khóa Keystore gắn sinh trắc). Mật khẩu, danh sách thiết bị đăng nhập và cờ `mustChangePassword` đang giữ trong bộ nhớ, mất khi tắt app. Lịch sử 3 mật khẩu gần nhất chưa có, hiện chỉ yêu cầu khác mật khẩu hiện tại. Hủy kích hoạt Smart OTP đăng xuất người dùng và lần đăng nhập sau phải tạo PIN mới.
- 
+7. Quyết định triển khai Firebase ở Khối 9 (25/10/2026):
+   - Đăng nhập bằng Firebase Auth Email/Password với email giả `<sđt>@mavbank.app` (cán bộ: `<tên đăng nhập>@mavbank.app`). Cờ `mustChangePassword` nằm ở `users/{uid}`; khách chỉ bỏ được cờ này (Rules). Cán bộ tạo khách bằng FirebaseApp phụ rồi ghi `users` và `kyc` cùng một batch; mở tài khoản ghi `accounts` và `accountDirectory` cùng một batch (account mới phải có số dư 0).
+   - Lệch nhẹ so với Phần B: `users` có thêm `cif` và `mustChangePassword`; `accounts` có thêm `name`, SAVING có thêm `originalPrincipal`, MORTGAGE dùng `outstanding` làm dư nợ và `loanStatus` làm trạng thái con; ngày (`startDate`, `maturityDate`, `nextDueDate`, `dueDate`) lưu chuỗi `yyyy-MM-dd`; `accountDirectory` chứa cả bản ghi ngân hàng khác (danh bạ Napas mô phỏng, `bankCode` khác MAV) do seed nạp; `kyc/{uid}` hiện chỉ là bản giữ chỗ (`modelVersion: "mock"`).
+   - Đăng xuất chỉ xóa phiên trong app; token Firebase Auth được giữ lại khi khách đã bật đăng nhập sinh trắc học (để mở lại phiên), ngược lại đăng xuất hẳn.
+   - Bootstrap (T2): Firestore ở test mode lúc nạp dữ liệu mẫu (user cán bộ đầu tiên không tạo được từ client), sau đó dán `firestore.rules`. Rules được kiểm bằng Emulator ở `firebase/rules-test`.
+   - Phần tiền (sổ cái, transactions, thông báo người nhận) chưa lên Firestore, xem BACKLOG mục 68.
+

@@ -1,6 +1,6 @@
 # MAV Bank: Backlog (việc đã hoãn)
 
-Cập nhật: 18/10/2026. Danh sách các việc cố ý để lại khi làm các khối Auth (Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP), Khối 3 (Home, Tài khoản, Thông báo, Cá nhân), Khối 4 (Chuyển tiền), Khối 5 (Cán bộ) và Khối 6 (Tiện ích) với dữ liệu mock.
+Cập nhật: 25/10/2026. Danh sách các việc cố ý để lại khi làm các khối Auth (Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP), Khối 3 (Home, Tài khoản, Thông báo, Cá nhân), Khối 4 (Chuyển tiền), Khối 5 (Cán bộ) và Khối 6 (Tiện ích) với dữ liệu mock.
 
 ## Auth
 
@@ -9,7 +9,6 @@ Cập nhật: 18/10/2026. Danh sách các việc cố ý để lại khi làm c�
 | 1 | UseCase cho luồng Auth thật | `AuthViewModel` gọi thẳng `AuthRepository` vì luồng mock chỉ chuyển tiếp | Tách `LoginUseCase`, `VerifyDeviceUseCase`, `SetupSmartOtpUseCase`... khi có nghiệp vụ thật (đếm lần sai, kiểm tra thiết bị, đọc policy) | Architecture mục 2 (UI → ViewModel → UseCase → Repository) |
 | 2 | Khóa tạm khi sai OTP/PIN nhiều lần | `MockAuthRepository` không đếm số lần sai | Đếm lần sai trong storage gắn Keystore và trong `users/{uid}`; vượt `otpMaxAttempts` thì khóa `lockMinutes` phút; TOTP chỉ nhận cửa sổ ±1 bước. Hai tham số đọc từ `policy/main` trong Firestore | Security and Data Model, rủi ro T6 và collection `policy/main` |
 | 3 | Lưu PIN Smart OTP vào Android Keystore | PIN chỉ băm SHA-256 có salt lưu trong SharedPreferences; chưa có TOTP | Sinh khóa trong Keystore, mở bằng PIN hoặc vân tay, sinh mã TOTP theo RFC 6238; secret không bao giờ lên Firestore | Architecture mục 3 (bảng OTP) và mục 7; rủi ro T7, T10 |
-| 5 | Nối Firebase Auth thay `MockAuthRepository` | Toàn bộ xác thực là mock (khách `0901234567`, cán bộ `officer01`, OTP cố định `123456`) | Viết `FirebaseAuthRepository` cùng interface `AuthRepository`, đổi lớp cài đặt trong `ServiceLocator`; thiết bị tin cậy lưu ở `users/{uid}/devices/{deviceId}`; khách hàng không tự đăng ký | Architecture mục 3, Security and Data Model (users, devices) |
 
 ## Home, Tài khoản, Thông báo, Cá nhân (Khối 3)
 
@@ -51,7 +50,6 @@ Khối 5 đã làm: Tổng quan, Tạo khách hàng (thông tin, CCCD, khuôn m�
 | 25 | Khách mới chưa nhận được tiền chuyển khoản | `MockAccountDirectoryRepository` là danh sách cố định nên số tài khoản do cán bộ vừa mở không tra được tên ở màn "Tài khoản mới" | Cho `AccountDirectoryRepository` đọc từ kho tài khoản (hoặc `accountDirectory` trong Firestore, tạo cùng batch lúc mở tài khoản) | Security and Data Model B3b |
 | 27 | Giá trị tài sản bảo đảm | Ô "Số tiền vay" ghi "Tối đa 70% giá trị tài sản bảo đảm" theo Figma nhưng không có trường giá trị tài sản nên chưa kiểm tra; chỉ giới hạn 10 triệu đến 50 tỷ, 1 đến 30 năm, lãi suất tới 30%/năm (`LoanInputRule`) | Thêm trường tài sản bảo đảm (loại, giá trị) và kiểm tra tỉ lệ vay; đưa các giới hạn vào `policy/main` | Product Definition mục 6 |
 | 28 | Ưu đãi cố định N tháng rồi thả nổi | Chỉ có lãi suất cố định cả kỳ hạn | Tùy chọn ưu đãi trong `LoanTerms` và `LoanScheduler` (làm sau nếu còn thời gian theo Product Definition) | Product Definition mục 6 |
-| 29 | Mật khẩu tạm đang giữ thô trong bộ nhớ mock | `MockCustomerRepository` lưu mật khẩu tạm dạng chuỗi để `MockAuthRepository` so khớp; không ghi log, không lưu đĩa | Bỏ khi dùng Firebase Auth thật (Auth giữ băm); không bao giờ ghi mật khẩu tạm vào Firestore hay audit log | Security and Data Model, Phần A |
 
 ## Tiện ích (Khối 6)
 
@@ -108,8 +106,8 @@ Khối 8b đã làm: Thông tin cá nhân (chỉ đọc), Đổi mật khẩu (�
 | 56 | Dùng sinh trắc học để mở khóa Smart OTP | Công tắc ở màn Quản lý Smart OTP bật qua BiometricPrompt và lưu cờ (`SecurityPreferences`), nhưng màn nhập Smart OTP khi xác nhận giao dịch chưa đọc cờ này: vẫn phải nhập PIN | Thêm hợp đồng `AuthStepHost.onBiometricUnlocked()` cho 5 host (chuyển tiền, tiện ích, sản phẩm, cài đặt) và nút sinh trắc ở màn Smart OTP; khóa Smart OTP trong Keystore chỉ mở được bằng sinh trắc | Architecture mục 3; rủi ro T7 |
 | 57 | Vân tay thay thế khuôn mặt (ghi OTP_FINGERPRINT) | Nút "Dùng vân tay thay thế" ở màn khuôn mặt vẫn chỉ báo "sẽ có ở phiên bản sau" | `BiometricPrompt` làm phương thức thay thế, thêm `AuthMethod.OTP_FINGERPRINT` (đúng Security and Data Model B4) và nhánh trong 4 host xác thực | Product Definition mục 5; B4 (authMethod) |
 | 58 | Lịch sử 3 mật khẩu gần nhất | Mật khẩu mới chỉ phải khác MẬT KHẨU HIỆN TẠI (Figma ghi "Khác 3 mật khẩu gần nhất") vì kho mật khẩu mock chưa giữ lịch sử | Làm cùng lúc nối Firebase Auth (mục 60): lưu băm các mật khẩu cũ (Firebase Auth không cung cấp, cần bảng riêng) và từ chối trùng 3 lần gần nhất. Đến lúc đó giữ "Khác mật khẩu hiện tại" | Figma Section 08 |
-| 60 | Thiết bị và mật khẩu trên Firestore, khóa tạm | Thiết bị đã đăng nhập, mật khẩu (băm) và cờ `mustChangePassword` giữ trong bộ nhớ, mất khi tắt app; thiết bị khác chỉ là dữ liệu mẫu nên "xóa thiết bị" chỉ có hiệu lực trong mô phỏng | `users/{uid}/devices`, Firebase Auth (mật khẩu, claim `mustChangePassword`), thu hồi phiên thiết bị bị xóa; khóa tạm khi sai mật khẩu hoặc PIN nhiều lần (mục 2, 15) | Security and Data Model T6, T7, B1 |
-| 61 | Đăng nhập sinh trắc học chỉ ở mức mock | Bật ở mục Cá nhân (BiometricPrompt thật), nhưng phiên được mở lại chỉ dựa vào thiết bị tin cậy và có PIN; chưa có token phiên bản thật | Khóa Keystore gắn sinh trắc giữ refresh token của Firebase Auth; thu hồi khi đổi mật khẩu | Architecture mục 7 |
+| 60 | Thiết bị trên Firestore, khóa tạm | Mật khẩu và cờ `mustChangePassword` đã ở Firebase Auth và `users/{uid}` (Khối 9). Thiết bị đã đăng nhập vẫn giữ trong bộ nhớ, mất khi tắt app; thiết bị khác chỉ là dữ liệu mẫu nên "xóa thiết bị" chỉ có hiệu lực trong mô phỏng. Chưa đếm lần sai (`failedAuthCount`, `lockedUntil`) | `users/{uid}/devices` (Rules đã có), thu hồi phiên thiết bị bị xóa; khóa tạm khi sai mật khẩu hoặc PIN nhiều lần (mục 2, 15). Đếm lần sai ở client cần Rules cho phép chủ nhân ghi 2 trường này | Security and Data Model T6, T7, B1 |
+| 61 | Đăng nhập sinh trắc học chưa khóa Keystore | Khối 9: `loginWithBiometric` mở lại phiên bằng token Firebase Auth còn lưu (chỉ giữ khi khách đã bật sinh trắc học, đăng xuất thì token được giữ lại). Token do Firebase SDK lưu, chưa gắn khóa Keystore sinh trắc, chưa thu hồi khi đổi mật khẩu | Khóa Keystore gắn sinh trắc bọc refresh token; thu hồi khi đổi mật khẩu | Architecture mục 7 |
 | 62 | Nhận tiền bằng mã QR và hồ sơ "Nhận tiền" | "Nhận tiền" ở Chi tiết tài khoản chỉ hiện số tài khoản, cho sao chép và chia sẻ dạng chữ (không có trong Figma) | Mã QR VietQR cho số tài khoản (tự vẽ bằng Canvas, không thư viện) kèm số tiền tùy chọn | Figma Section 02 |
 | 63 | Kiểm tra Khối 8b trên máy thật và 3 cỡ màn hình | Chưa chạy được trên máy ảo (màn đen): chưa kiểm chứng BiometricPrompt, FLAG_SECURE, đổi mật khẩu bắt buộc, đếm ngược mã Smart OTP, xoay màn hình | Làm theo docs/TEST_CHECKLIST.md trên Pixel 4a, Medium Phone, Pixel 8 Pro và một máy thật có vân tay | CLAUDE.md (Responsive) |
 
@@ -118,8 +116,23 @@ Khối Cán bộ (Tra cứu, Sửa thông tin khách, Lãi suất) đã làm the
 | # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
 |---|---|---|---|---|
 | 65 | Trạng thái khóa tài khoản khách | Figma Tra cứu có huy hiệu "Đã khóa" nhưng `CustomerStatus` chỉ có `PENDING_KYC` và `ACTIVE`, chưa có thao tác khóa | Làm ở giai đoạn Firebase: `users/{uid}.status` là `ACTIVE` hoặc `LOCKED`, Officer khóa và mở khóa (ghi audit, thông báo `ACCOUNT_LOCKED`), Firestore Rules và đăng nhập chặn tài khoản `LOCKED`, huy hiệu "Đã khóa" ở Tra cứu | Figma 115:1432; Security and Data Model T7 |
-| 66 | Sửa SĐT chưa đồng bộ Firebase Auth và thiết bị | Đổi SĐT ở mock có hiệu lực ngay cho đăng nhập (tra theo `CustomerRepository`); thiết bị tin cậy và OTP chưa gắn với số cũ | Làm cùng Firebase Auth: đổi số ở Auth, thu hồi phiên và thiết bị tin cậy của số cũ, gửi cảnh báo `SECURITY_ALERT` cho khách | Security and Data Model T6, T7 |
+| 66 | Sửa SĐT không đổi tên đăng nhập Firebase | Khối 9: đổi SĐT chỉ sửa `users/{uid}.phone`; email Auth (`<sđt lúc tạo>@mavbank.app`) giữ nguyên vì client không đổi được email của user khác, nên khách vẫn đăng nhập bằng SĐT cũ. Thiết bị tin cậy và OTP chưa gắn với số cũ | Cần Admin SDK (Cloud Functions, không dùng được trên Spark) hoặc đổi thiết kế đăng nhập (tra `phone` sang email qua collection công khai chỉ-get); thu hồi phiên và thiết bị của số cũ, gửi `SECURITY_ALERT` | Security and Data Model T6, T7 |
 | 67 | Phân trang danh sách Tra cứu | Danh sách khách nằm trong `NestedScrollView` (khớp Figma, ghi chú ở cuối danh sách) nên mọi dòng được dựng cùng lúc | Khi nối Firestore: truy vấn theo trang hoặc tìm phía server; đưa ghi chú xuống footer của `RecyclerView` | Figma 115:1432 |
+
+## Firebase (Khối 9)
+
+Từ Khối 9, `USE_FIREBASE=true` trong local.properties chạy bằng Firebase Spark; `false` hoặc thiếu chạy dữ liệu mock (demo offline, unit test). Các việc dưới đây chưa làm vì thuộc khối giao dịch hoặc cần server.
+
+| # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
+|---|---|---|---|---|
+| 68 | Sổ cái tiền trên Firestore | Chế độ Firebase vẫn dùng `MockBankStore` làm `TransferLedger` (trong bộ nhớ, không có tài khoản Firestore): chuyển tiền, thanh toán tiện ích, nạp VNPay, đáo hạn/tất toán, trả nợ, đổi hạn mức của khách, thông báo `RATE_CHANGED`, nạp ban đầu và giải ngân khoản vay đều CHƯA chạm Firestore. Lịch sử, thống kê, sao kê đọc từ sổ cái mock nên trống với user Firebase | Cài đặt `TransferLedger` bằng `runTransaction`: `transactions/{txnId}` (idempotency), `dailyUsed` trong account, `getAfter()` trong Rules (T1, T3, T4, T5); `TransactionRepository` đọc `transactions` (index `accountIds` + `createdAt`); notification người nhận trong cùng batch | Security and Data Model B4, T1 đến T5; Architecture mục 4 |
+| 69 | Mở tài khoản và lập khoản vay có tiền ban đầu | Rules v1 chỉ cho cán bộ tạo account với số dư 0; bước nạp ban đầu/giải ngân đi qua sổ cái mock nên không có hiệu lực ở Firestore (cán bộ thấy lỗi lưu) | Làm cùng mục 68: nạp ban đầu là giao dịch `DEPOSIT` ghi trong batch | Security and Data Model B3, B4 |
+| 70 | Đăng nhập bằng CCCD chưa dùng được | Email Auth chỉ ánh xạ từ SĐT hoặc tên cán bộ nên Firebase chưa đăng nhập được bằng CCCD (bản mock vẫn được) | Cần collection tra CCCD sang email công khai chỉ-get (lộ liên kết CCCD và SĐT) hoặc bỏ CCCD khỏi ô đăng nhập khi dùng Firebase | Product Definition |
+| 71 | Quên mật khẩu và OTP thiết bị mới vẫn mô phỏng | Email giả `@mavbank.app` không có hộp thư thật; OTP thiết bị mới cố định `123456`; thiết bị tin cậy ở SharedPreferences | Cần kênh gửi thật (email thật, SMS hoặc Smart OTP đã kích hoạt trên thiết bị cũ). Phương án 0 đồng: cán bộ đặt lại mật khẩu tạm tại quầy | Security and Data Model T7 |
+| 72 | Khóa tài khoản Officer, `LOCKED` | `CustomerStatus` chưa có `LOCKED`; Rules v1 cho cán bộ đổi `accounts.status` ACTIVE/FROZEN nhưng chưa có thao tác ở app (mục 65) | Thêm `LOCKED` ở `users` và Rules, đăng nhập chặn user `LOCKED` | Figma 115:1432 |
+| 73 | `policy/main` và `banks`, `branches` chỉ sửa trong console | Rules v1 cấm ghi từ client | Màn Officer chỉnh policy nếu cần (kèm audit) | Architecture mục 2, nguyên tắc 5 |
+| 74 | Hai cán bộ tạo khách cùng lúc có thể trùng CIF | `nextCif()` đọc CIF lớn nhất rồi cộng 1, không nguyên tử | Counter document + transaction khi có nhiều cán bộ | Security and Data Model B1 |
+| 75 | Tạo user Auth mồ côi khi mất mạng giữa chừng | `register` tạo Auth rồi ghi batch; batch lỗi thì thử xóa Auth, nhưng xóa cũng có thể lỗi (khi đó SĐT bị chiếm trong Auth mà không có hồ sơ) | Dọn thủ công trong console (Authentication) hoặc job dọn khi có server | Security and Data Model, "Điểm kỹ thuật cần biết sớm" |
 
 ## Ghi chú liên quan
 
