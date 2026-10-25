@@ -187,5 +187,21 @@
             android:gravity="center"
             android:text="@string/login_no_account_hint"
             android:textColor="@color/mav_text_secondary" />
+
+        <!-- Chỉ hiện ở bản debug khi chạy bằng Firebase, xem LoginFragment -->
+        <TextView
+            android:id="@+id/tvSeedFirebase"
+            style="@style/MAV.TextAppearance.ButtonSmall"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_md"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:padding="@dimen/mav_space_xs"
+            android:text="@string/login_debug_seed"
+            android:textColor="@color/mav_text_brand"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

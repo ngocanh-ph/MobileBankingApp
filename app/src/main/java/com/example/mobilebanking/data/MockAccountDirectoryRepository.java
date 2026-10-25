@@ -17,7 +17,8 @@ import java.util.List;
  */
 public class MockAccountDirectoryRepository implements AccountDirectoryRepository {
 
-    private final List<AccountLookup> entries = Collections.unmodifiableList(Arrays.asList(
+    /** Danh sách dùng chung với seed Firebase (accountDirectory/{số}) để hai chế độ tra ra cùng tên. */
+    public static final List<AccountLookup> ENTRIES = Collections.unmodifiableList(Arrays.asList(
             // MAV Bank (nội bộ, 10 chữ số)
             new AccountLookup("MAV", "1122334455", "TRAN MINH KHOA"),
             new AccountLookup("MAV", MockAccountRepository.PRIMARY_ACCOUNT_NUMBER, "PHAM NGOC ANH"),
@@ -28,6 +29,8 @@ public class MockAccountDirectoryRepository implements AccountDirectoryRepositor
             new AccountLookup("VCB", "007100123456", "NGUYEN VAN NAM"),
             new AccountLookup("TCB", "01234567890", "NGUYEN VAN NAM"),
             new AccountLookup("MB", "556677889900", "PHAM KHANH LINH")));
+
+    private final List<AccountLookup> entries = ENTRIES;
 
     @NonNull
     @Override

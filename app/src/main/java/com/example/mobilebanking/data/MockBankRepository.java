@@ -14,7 +14,8 @@ import java.util.List;
 /** Danh sách ngân hàng mô phỏng khớp Figma "Chọn ngân hàng" (không kết nối ngân hàng thật). */
 public class MockBankRepository implements BankRepository {
 
-    private final List<Bank> banks = Collections.unmodifiableList(Arrays.asList(
+    /** Danh sách dùng chung với seed Firebase (banks/{mã}) để hai chế độ có cùng ngân hàng. */
+    public static final List<Bank> BANKS = Collections.unmodifiableList(Arrays.asList(
             new Bank("MAV", "MAV Bank", true),
             new Bank("VCB", "Vietcombank", true),
             new Bank("CTG", "VietinBank", true),
@@ -24,6 +25,8 @@ public class MockBankRepository implements BankRepository {
             new Bank("ACB", "ACB", true),
             new Bank("TPB", "TPBank", true),
             new Bank("VPB", "VPBank", true)));
+
+    private final List<Bank> banks = BANKS;
 
     @NonNull
     @Override
