@@ -1,0 +1,224 @@
+rules_version = '2';
+
+// MAV Bank: Firestore Security Rules v1 (Khối 9).
+// Dán nguyên file này vào Firebase console, Firestore Database, tab Rules, rồi Publish.
+// Đối chiếu: docs/MAV Bank Security and Data Model.md (Phần A threat model, Phần B data model).
+//
+// Nguyên tắc v1:
+//  - Customer chỉ đọc dữ liệu của chính mình. Officer đọc và sửa theo quyền (không ghi tiền).
+//  - CHƯA cho client ghi balance: tài khoản chỉ được tạo với số dư 0 (hoặc dư nợ với khoản vay) và sau đó chỉ sửa được
+//    hạn mức (khách) hoặc trạng thái (cán bộ). Giao dịch tiền (T1, T3, T4, T5: getAfter, txnId, dailyUsed) làm ở khối sau,
+//    nên v1 chưa có transactions/ và orders/ (mặc định từ chối).
+//  - auditLogs chỉ create. accountDirectory chỉ get theo số tài khoản, cấm list (T14).
+//  - Officer đầu tiên tạo thủ công trong console (T2), không tạo được từ client.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Hàm dùng chung ----
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerUid) {
+      return signedIn() && request.auth.uid == ownerUid;
+    }
+
+    function isOfficer() {
+      return signedIn()
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'OFFICER';
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function isNonNegativeInt(value) {
+      return value is int && value >= 0;
+    }
+
+    // ---- users (B1) ----
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isOfficer();
+      allow list: if isOfficer();
+
+      // Cán bộ tạo khách (role CUSTOMER, mật khẩu tạm nên bắt đổi). Không ai tạo được OFFICER từ client.
+      allow create: if isOfficer()
+          && request.resource.data.role == 'CUSTOMER'
+          && request.resource.data.mustChangePassword == true
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.keys().hasAll(['fullName', 'phone', 'nationalId', 'dateOfBirth', 'status',
+                                                  'kycStatus', 'createdAt']);
+
+      // Khách chỉ được bỏ cờ mustChangePassword sau khi đổi mật khẩu; cán bộ chỉ sửa SĐT, email, địa chỉ của khách.
+      // Field role bất biến với mọi người dùng (T2).
+      allow update: if (isOwner(userId)
+              && changedKeys().hasOnly(['mustChangePassword'])
+              && request.resource.data.mustChangePassword == false)
+          || (isOfficer()
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['phone', 'email', 'address']));
+
+      allow delete: if false;
+
+      // Thiết bị đã đăng nhập (chưa dùng ở Khối 9)
+      match /devices/{deviceId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Danh bạ người nhận: chủ nhân đọc và quản lý, dữ liệu phải đúng khuôn
+      match /beneficiaries/{beneficiaryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+            && request.resource.data.keys().hasOnly(['bankCode', 'accountNumber', 'name', 'alias', 'createdAt'])
+            && request.resource.data.bankCode is string
+            && request.resource.data.accountNumber is string
+            && request.resource.data.accountNumber.matches('[0-9]{6,20}')
+            && request.resource.data.name is string && request.resource.data.name.size() > 0
+            && request.resource.data.alias is string && request.resource.data.alias.size() <= 50
+            && request.resource.data.createdAt is timestamp;
+        allow update: if isOwner(userId)
+            && changedKeys().hasOnly(['alias', 'createdAt'])
+            && request.resource.data.alias is string && request.resource.data.alias.size() <= 50;
+        allow delete: if isOwner(userId);
+      }
+
+      // Thông báo (T14): chủ nhân đọc và chỉ đánh dấu đã đọc; người khác chỉ create với type và field hợp lệ
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId);
+        allow create: if signedIn()
+            && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'deepLink', 'read', 'createdAt'])
+            && request.resource.data.type in ['TRANSFER_RECEIVED', 'TRANSFER_SENT', 'PAYMENT_SENT',
+                                               'DEPOSIT_RECEIVED', 'ACCOUNT_LOCKED', 'RATE_CHANGED',
+                                               'LOAN_DUE_SOON', 'LOAN_OVERDUE', 'KYC_ENROLLED',
+                                               'SECURITY_ALERT', 'SAVING_MATURED']
+            && request.resource.data.title is string && request.resource.data.title.size() <= 120
+            && request.resource.data.body is string && request.resource.data.body.size() <= 400
+            && (request.resource.data.deepLink == null
+                || (request.resource.data.deepLink is string && request.resource.data.deepLink.size() <= 100))
+            && request.resource.data.read == false
+            && request.resource.data.createdAt is timestamp;
+        allow update: if isOwner(userId)
+            && changedKeys().hasOnly(['read'])
+            && request.resource.data.read == true;
+        allow delete: if false;
+      }
+    }
+
+    // ---- kyc (B2): chỉ chủ tài khoản và cán bộ đọc (T9); cán bộ ghi khi enroll ----
+
+    match /kyc/{userId} {
+      allow read: if isOwner(userId) || isOfficer();
+      allow create, update: if isOfficer();
+      allow delete: if false;
+    }
+
+    // ---- accounts (B3) ----
+
+    match /accounts/{accountNumber} {
+      allow get: if isOwner(resource.data.ownerUid) || isOfficer();
+      // Truy vấn where ownerUid == uid của khách: Rules kiểm tra ràng buộc truy vấn khớp điều kiện này
+      allow list: if isOwner(resource.data.ownerUid) || isOfficer();
+
+      // Cán bộ mở tài khoản cùng accountDirectory trong một batch. Chưa cho nạp số dư tùy ý: CHECKING balance = 0,
+      // SAVING principal = 0 (tiền nạp vào đi qua giao dịch ở khối sau); khoản vay ghi dư nợ (nợ, không phải tiền).
+      allow create: if isOfficer()
+          && accountNumber.matches('[0-9]{10}')
+          && request.resource.data.ownerUid is string
+          && request.resource.data.type in ['CHECKING', 'SAVING', 'MORTGAGE']
+          && request.resource.data.status == 'ACTIVE'
+          && existsAfter(/databases/$(database)/documents/accountDirectory/$(accountNumber))
+          && (request.resource.data.type != 'CHECKING' || request.resource.data.balance == 0)
+          && (request.resource.data.type != 'SAVING' || request.resource.data.principal == 0)
+          && isNonNegativeInt(request.resource.data.dailyUsed);
+
+      // Khách tự đặt hạn mức thấp hơn policy cho tài khoản của mình; cán bộ chỉ đổi trạng thái (khóa/mở khóa).
+      // Mọi trường tiền (balance, principal, outstanding, dailyUsed...) KHÔNG sửa được từ client ở v1.
+      allow update: if (isOwner(resource.data.ownerUid)
+              && changedKeys().hasOnly(['perTxnLimit', 'dailyLimit'])
+              && request.resource.data.perTxnLimit is int
+              && request.resource.data.dailyLimit is int
+              && request.resource.data.perTxnLimit > 0
+              && request.resource.data.perTxnLimit <= request.resource.data.dailyLimit
+              && request.resource.data.dailyLimit
+                  <= get(/databases/$(database)/documents/policy/main).data.defaultDailyLimit
+              && request.resource.data.perTxnLimit
+                  <= get(/databases/$(database)/documents/policy/main).data.defaultPerTxnLimit)
+          || (isOfficer()
+              && changedKeys().hasOnly(['status'])
+              && request.resource.data.status in ['ACTIVE', 'FROZEN']);
+
+      allow delete: if false;
+
+      // Lịch trả nợ: cán bộ tạo một lần lúc lập khoản vay; chủ khoản vay đọc. Cập nhật kỳ trả ở khối giao dịch.
+      match /installments/{installmentNo} {
+        allow read: if isOwner(get(/databases/$(database)/documents/accounts/$(accountNumber)).data.ownerUid)
+            || isOfficer();
+        allow create: if isOfficer();
+        allow update, delete: if false;
+      }
+    }
+
+    // ---- accountDirectory (B3b): tra tên người nhận, chỉ get theo số, cấm list (T14) ----
+
+    match /accountDirectory/{accountNumber} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isOfficer();
+      allow update: if isOfficer() && changedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // ---- Dữ liệu tham chiếu (B6) ----
+
+    match /interestRates/{termMonths} {
+      allow read: if signedIn();
+      // Cán bộ chỉnh lãi suất kỳ hạn đã có; mỗi lần chỉnh phải có audit log (use case ghi)
+      allow update: if isOfficer()
+          && changedKeys().hasOnly(['annualRate', 'updatedBy', 'updatedAt'])
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.annualRate is number
+          && request.resource.data.annualRate >= 0
+          && request.resource.data.annualRate <= 100;
+      allow create, delete: if false;
+    }
+
+    match /policy/{docId} {
+      allow read: if signedIn();
+      allow write: if false; // chỉnh trong console
+    }
+
+    match /banks/{bankCode} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /branches/{branchId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---- auditLogs (B7): bất biến, chỉ create (T8); chỉ cán bộ đọc ----
+
+    match /auditLogs/{logId} {
+      allow read: if isOfficer();
+      allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['actorUid', 'actorRole', 'action', 'targetType', 'targetId',
+                                                   'before', 'after', 'deviceId', 'at'])
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.actorRole == (isOfficer() ? 'OFFICER' : 'CUSTOMER')
+          && request.resource.data.action in ['CREATE_CUSTOMER', 'ENROLL_KYC', 'CREATE_ACCOUNT', 'CREATE_LOAN',
+                                              'DEPOSIT', 'UPDATE_INTEREST_RATE', 'CHANGE_PASSWORD',
+                                              'UPDATE_LIMITS', 'EDIT_CUSTOMER', 'CHANGE_SMART_OTP_PIN',
+                                              'DEACTIVATE_SMART_OTP', 'REMOVE_DEVICE']
+          && request.resource.data.at is timestamp;
+      allow update, delete: if false;
+    }
+
+    // Còn lại (transactions, orders, ...): từ chối cho tới khi có Rules giao dịch ở khối sau.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

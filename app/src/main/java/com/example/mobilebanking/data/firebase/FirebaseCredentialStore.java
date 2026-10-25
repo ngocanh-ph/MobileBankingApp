@@ -75,7 +75,10 @@ public class FirebaseCredentialStore implements CredentialStore {
             throw new IllegalStateException("Chỉ đổi được mật khẩu của người đang đăng nhập");
         }
         FirebaseEnv.await(current.updatePassword(newPassword));
-        FirebaseEnv.await(db.collection(FirestoreMappers.USERS).document(userId)
-                .update("mustChangePassword", false));
+        // Chỉ ghi khi cờ đang bật: đổi mật khẩu thường không cần chạm vào users/{uid}
+        if (mustChangePassword(userId)) {
+            FirebaseEnv.await(db.collection(FirestoreMappers.USERS).document(userId)
+                    .update("mustChangePassword", false));
+        }
     }
 }
