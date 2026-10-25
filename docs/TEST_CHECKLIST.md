@@ -15,7 +15,7 @@ Nạp bằng nút **"[Debug] Nạp dữ liệu mẫu lên Firebase"** ở cuối
 
 Dữ liệu tham chiếu cũng được nạp: 9 ngân hàng, 6 chi nhánh/ATM, lãi suất 5 kỳ hạn (0, 1, 3, 6, 12 tháng; kỳ hạn 0 là không kỳ hạn), `policy/main`, danh bạ Napas mô phỏng (VCB, TCB, MB) trong `accountDirectory`.
 
-**Giới hạn của Khối 9 (chờ khối giao dịch):** chuyển tiền, thanh toán tiện ích, nạp tiền, đáo hạn/tất toán, trả nợ, đổi hạn mức của khách, lịch sử giao dịch, thống kê và thông báo `RATE_CHANGED` vẫn chạy trên sổ cái mock trong bộ nhớ nên CHƯA khớp với tài khoản Firestore (chuyển tiền sẽ báo tài khoản không tồn tại). Nạp tiền ban đầu khi cán bộ mở tài khoản và giải ngân khoản vay cũng chưa ghi lên Firestore. Muốn chạy lại các luồng đó dùng `USE_FIREBASE=false`.
+**Khối 10 (dòng tiền trên Firestore):** chuyển tiền, thanh toán tiện ích, nạp VNPay, đáo hạn/tất toán, trả nợ, nạp ban đầu và giải ngân đều ghi lên Firestore qua `FirestoreTransferLedger`. Cần **dán `firestore.rules` v2** sau khi nạp dữ liệu mẫu. Muốn có lịch sử giao dịch mẫu và số dư gốc thì nạp lại dữ liệu mẫu khi Firestore đang ở **test mode** (Rules v2 chặn ghi số dư từ client). Thông báo `RATE_CHANGED` của cán bộ cũng đã ghi lên Firestore.
 
 Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201001234`, mật khẩu `Mav@12345`; cán bộ `officer01` / `Mav@12345`; OTP thiết bị mới và OTP quên mật khẩu `123456`. **Smart OTP là PIN bạn tạo ở màn thiết lập** (nếu chưa tạo PIN thì mã thử `123456`). Mã VNPay giả lập `123456`.
 
@@ -79,7 +79,24 @@ Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201
 - [ ] Xoay màn hình và quay lại từ app khác: bản đồ vẫn hiển thị đúng, không trắng.
 - [ ] Trợ lý: câu chào theo tên; hỏi "số dư", "so du", "sd", "chi nhánh gần nhất", "lãi suất tiết kiệm", "chuyển tiền", "nạp điện thoại"; nút trong bong bóng mở đúng màn; câu không liên quan được trả lời lịch sự.
 
-## H. Cuối cùng
+## H. Dòng tiền trên Firebase (Khối 10), chạy với USE_FIREBASE=true và Rules v2 đã dán
+Các quy tắc của Rules đã được kiểm tự động bằng Emulator (`firebase/rules-test`); mục này kiểm đường đi qua Firestore SDK thật trên máy ảo, thứ mà JUnit và Emulator chưa chạm tới. Dùng tài khoản demo ở đầu file; tick `Mav@12345` và OTP thiết bị mới `123456`.
+- [ ] Chuyển nội bộ 2.000.000 ₫ từ `3344345334` sang `1122334455`: Home đổi số dư ngay, màn Thành công có mã tham chiếu dạng `MAVyyyyMMdd` + 6 số, trong Firestore có `transactions/<txnId>` (accountIds, participantUids, fromBalanceAfter, toBalanceAfter), `refCodes`, `auditLogs/txn-<txnId>` và hai thông báo. Đăng nhập `0933221100`: số dư `1122334455` tăng đúng 2.000.000 ₫ và có thông báo nhận tiền.
+- [ ] Chuyển liên ngân hàng 5.000.000 ₫ (VCB): chỉ trừ bên gửi, phí 1.100 ₫; từ 10 triệu (cần khuôn mặt/vân tay) phí 5.500 ₫.
+- [ ] Chuyển vượt số dư, vượt hạn mức mỗi lần, vượt hạn mức ngày: màn Thất bại đúng lý do (Figma), số dư không đổi, lịch sử có dòng thất bại.
+- [ ] **Hai thiết bị cùng chuyển:** mở app trên hai máy ảo cùng đăng nhập `0901234567`, tài khoản `7788120944` (1.200.000 ₫). Cả hai cùng chuyển 1.000.000 ₫ gần như đồng thời: đúng MỘT giao dịch thành công, máy kia thất bại "không đủ số dư", số dư cuối 200.000 ₫ (không âm).
+- [ ] **Gửi lại:** bấm Xác nhận hai lần nhanh liên tiếp (hoặc tắt mạng rồi bật lại rồi thử lại): tiền chỉ bị trừ một lần, chỉ có một document `transactions` cho txnId đó.
+- [ ] **Mất mạng:** bật chế độ máy bay rồi chuyển tiền: báo lỗi hệ thống, KHÔNG crash, số dư không đổi; có mạng lại thì chuyển bình thường.
+- [ ] Hạn mức ngày: đặt hạn mức (Cá nhân, Hạn mức giao dịch) 2 triệu/lần, 3 triệu/ngày; chuyển 2 triệu hai lần: lần hai báo vượt hạn mức ngày; đổi ngày hệ thống sang hôm sau thì chuyển lại được.
+- [ ] Thanh toán hóa đơn điện, nạp điện thoại, mua vé phim/máy bay/khách sạn: trừ tiền đúng, có đơn trong `orders`, lịch sử có dòng tương ứng; mua hết tồn thì báo hết hàng và không trừ tiền.
+- [ ] Nạp VNPay giả lập (`123456`): số dư tăng đúng một lần dù mở lại màn kết quả; thử nạp trên 50 triệu bị chặn ở màn nhập.
+- [ ] Sổ tiết kiệm `5566001122` (đáo hạn sau 6 ngày): đổi ngày hệ thống qua ngày đáo hạn, mở app: tiền gốc cộng lãi về `3344345334` một lần, sổ đóng. Tất toán trước hạn (cần PIN Smart OTP): lãi theo lãi suất không kỳ hạn.
+- [ ] Khoản vay `9900112233`: trả kỳ 1 từ Chi tiết khoản vay: dư nợ giảm đúng phần gốc, kỳ 1 thành Đã trả, kỳ 2 là kỳ tới; trả lại kỳ 1 hoặc nhảy kỳ 3 bị từ chối.
+- [ ] Cán bộ (`officer01`): tạo khách, mở tài khoản thanh toán với số dư ban đầu 5.000.000 ₫ (có giao dịch DEPOSIT "Nạp ban đầu" trong lịch sử khách), mở sổ tiết kiệm, lập khoản vay (giải ngân vào tài khoản trả nợ): mọi khoản tiền vào đi qua `transactions`.
+- [ ] Lịch sử, Thống kê, Sao kê của `0901234567` hiển thị giao dịch mẫu và giao dịch mới; số dư đầu kỳ trong sao kê khớp.
+- [ ] Rules thật: dùng Firestore console (Rules Playground) hoặc script thử ghi `accounts/3344345334.balance` trực tiếp bằng tài khoản khách: bị từ chối.
+
+## I. Cuối cùng
 - [ ] Đăng xuất từ Cá nhân: về Login, nút Back không quay lại Home.
 - [ ] `.\gradlew.bat testDebugUnitTest` và `.\gradlew.bat lintDebug` xanh trước khi nộp.
 - [ ] `local.properties` không nằm trong commit (`git ls-files | findstr local.properties` chỉ ra `local.properties.example`).

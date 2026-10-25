@@ -10,6 +10,19 @@ npm install
 npm test
 ```
 
-Các nhóm kiểm tra (mỗi ca có cả trường hợp được và bị từ chối): users (role bất biến, `mustChangePassword`, cán bộ tạo khách), accounts (chặn ghi `balance`, hạn mức trong policy, mở tài khoản kèm `accountDirectory`), installments, accountDirectory (get không list), auditLogs (chỉ create), notifications (T14), beneficiaries, dữ liệu tham chiếu, kyc, collection chưa có Rules (transactions).
+Các nhóm kiểm tra (mỗi ca có cả trường hợp được và bị từ chối): users (role bất biến, `mustChangePassword`, cán bộ tạo khách), accounts (chặn ghi `balance`, hạn mức trong policy, mở tài khoản kèm `accountDirectory`), installments, accountDirectory (get không list), auditLogs (chỉ create), notifications (T14), beneficiaries, dữ liệu tham chiếu, kyc, collection hoàn toàn lạ bị từ chối.
 
-Khối giao dịch sau này thêm Rules cho `transactions/` (getAfter, txnId, dailyUsed) thì thêm ca vào `rules.test.mjs`.
+Rules của dòng tiền (`transactions/`, `refCodes/`, `orders/`, cập nhật số dư bằng getAfter) nằm ở `ledger.rules.test.mjs`.
+
+## Rules v2 và fixture của sổ cái
+
+`ledger.rules.test.mjs` phát lại các lần ghi THẬT của sổ cái Java (`fixtures/ledger-scenarios.json`, 16 nghiệp vụ: chuyển nội bộ/liên ngân hàng, thất bại, hạn mức ngày, nạp, rút, thanh toán kèm đơn, trả nợ, đáo hạn, tất toán sớm, quá hạn, đổi hạn mức) và 60 biến thể gian lận.
+
+Fixture là file "golden" do JUnit sinh. Khi đổi `FirestoreTransferLedger`, `TransactionDocs`, `FirestoreMappers` hoặc use case dòng tiền mà test `RulesFixtureTest` đỏ:
+
+```
+set UPDATE_RULES_FIXTURES=1        (PowerShell: $env:UPDATE_RULES_FIXTURES=1)
+.\gradlew.bat testDebugUnitTest --tests "*RulesFixtureTest*"
+cd firebase\rules-test ; npm test
+```
+rồi commit cả fixture lẫn `firestore.rules` nếu phải sửa.

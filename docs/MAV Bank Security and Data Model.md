@@ -431,4 +431,75 @@ classDiagram
    - Đăng xuất chỉ xóa phiên trong app; token Firebase Auth được giữ lại khi khách đã bật đăng nhập sinh trắc học (để mở lại phiên), ngược lại đăng xuất hẳn.
    - Bootstrap (T2): Firestore ở test mode lúc nạp dữ liệu mẫu (user cán bộ đầu tiên không tạo được từ client), sau đó dán `firestore.rules`. Rules được kiểm bằng Emulator ở `firebase/rules-test`.
    - Phần tiền (sổ cái, transactions, thông báo người nhận) chưa lên Firestore, xem BACKLOG mục 68.
+8. Khối 10 (25/10/2026): mọi dòng tiền chạy trên Firestore bằng MỘT pipeline (`TransactionService` qua `FirestoreTransferLedger`, `runTransaction`) và Security Rules v2 chặn ghi số dư tùy ý. Chi tiết ở Phần G.
+
+# PHẦN G. PIPELINE GIAO DỊCH TRÊN FIRESTORE VÀ SECURITY RULES V2
+
+## G1. Pipeline duy nhất
+```
+UI -> ViewModel -> UseCase (TransferUseCase, PayUtility, LoanRepayment, SettleMaturedSaving, GatewayDeposit, OpenAccount...)
+   -> TransactionService.transfer / pay / credit(deposit) / withdraw      (quy tắc nghiệp vụ thuần Java)
+      -> TransferLedger.atomically  =  Firestore runTransaction            (FirestoreTransferLedger)
+            1. ĐỌC (tx.get): tài khoản gửi và nhận, transactions/{txnId}, refCodes, ...
+            2. KIỂM TRA lại trong giao dịch: ACTIVE, số dư, hạn mức mỗi giao dịch, hạn mức ngày (dailyUsed, dailyDate)
+            3. GOM thay đổi trong bộ nhớ (đọc lại được điều vừa ghi)
+            4. GHI một lần ở cuối, tất cả hoặc không gì cả
+```
+Không còn đường ghi tiền nào khác: nạp tiền VNPay, đáo hạn và tất toán sớm (INTEREST_CREDIT), trả nợ (LOAN_REPAYMENT), thanh toán hóa đơn/nạp điện thoại/mua vé (BILL_PAYMENT, TOPUP, CHECKOUT), nạp ban đầu và giải ngân (DEPOSIT), rút tại quầy (WITHDRAW) đều gọi `TransactionService`. Mã lỗi nghiệp vụ giữ nguyên bộ `TransferFailure` mà giao diện đã ánh xạ sang thông báo Figma: `INSUFFICIENT_BALANCE`, `EXCEEDS_PER_TXN_LIMIT`, `EXCEEDS_DAILY_LIMIT`, `EXCEEDS_INTERBANK_LIMIT`, `ACCOUNT_NOT_ACTIVE` (gồm tài khoản bị khóa), `RECIPIENT_NOT_FOUND`... Lỗi nghiệp vụ sau xác thực được ghi thành giao dịch `FAILED`. Gửi lại cùng `txnId` không phải lỗi mà trả đúng kết quả cũ (idempotent). Sổ cái không phản hồi (mất mạng, quá số lần thử lại) là `LedgerUnavailableException` và hiện thành `SYSTEM_ERROR`, không crash.
+
+## G2. Document transactions/{txnId} (mở rộng B4)
+Một document cho một lần chuyển, thay cho hai dòng OUT/IN của domain (domain vẫn dựng lại hai dòng từ document, id `<txnId>-out` và `<txnId>-in`). Ngoài các trường B4 còn có: `actorUid` (người thực hiện, phải bằng `request.auth.uid`), `day` (ngày giờ VN của `createdAt`, Rules tự tính lại và so), `relatedAccount` (sổ tiết kiệm được tất toán hoặc khoản vay được trả nợ trong cùng giao dịch), `toBankName`, `note`, `descriptionIn`, `failure`. `participantUids` gồm người thực hiện và chủ hai tài khoản, dùng để Rules cho đọc; truy vấn lịch sử BẮT BUỘC có `participantUids array-contains uid` (Rules không phải bộ lọc), rồi lọc theo số tài khoản ở máy khách, nên không cần index tổng hợp.
+
+`refCodes/{mã}` là sổ đăng ký mã tham chiếu (`MAV` + ngày + 6 chữ số suy từ băm của txnId, gặp trùng thì băm lại); chỉ create nên mỗi mã thuộc đúng một giao dịch và các giao dịch không tranh nhau một document bộ đếm. `orders/ord-<txnId>` được ghi cùng giao dịch thanh toán. `auditLogs/txn-<txnId>` (action `TRANSFER` hoặc `TRANSACTION`) được ghi trong cùng giao dịch.
+
+Tài khoản đổi số dư luôn kèm `lastTxnId` trỏ tới giao dịch vừa tạo; đó là cách Rules nối "ghi vào account" với "document giao dịch" trong cùng batch.
+
+## G3. Rules v2: ai được ghi gì (firestore.rules)
+| Mối đe dọa | Điều khoản Rules | Kiểm bằng |
+|---|---|---|
+| T1 Sửa balance trực tiếp | `accounts` chỉ đổi số dư khi `lastTxnId` trỏ tới giao dịch MỚI tạo trong cùng batch (`txIsNew`: chưa tồn tại trước, tồn tại sau), người ghi là participant; chủ account chỉ sửa được hạn mức, cán bộ chỉ khóa/mở khóa | ledger.rules.test.mjs (ghi balance trần, thiếu hoặc sai lastTxnId, thiếu giao dịch) |
+| Bảo toàn tiền | Ở `transactions`: nội bộ `ra = vào + phí` (get so với getAfter của hai tài khoản), liên ngân hàng/thanh toán `ra = số tiền + phí`, số dư sau khớp `fromBalanceAfter/toBalanceAfter`, số dư mới không âm | cộng thừa 1 đồng, trừ thiếu, lệch số tiền, số dư âm |
+| T3 Phát lại | `transactions` chỉ create; txnId đã có thì mọi lần ghi lại bị từ chối; `refCodes` chỉ create | phát lại cùng txnId, mã tham chiếu trùng |
+| T4 Double spend | Phía client do `runTransaction` (G5), Rules chặn số dư cũ vì phải khớp `get()` trước batch | test sổ cái hai thiết bị |
+| T5 Hạn mức | Trong Rules: `amount <= perTxnLimit`, `dailyUsed` mới = (cùng ngày ? cũ : 0) + số tiền, không vượt `dailyLimit`, `dailyDate = day`, `day` tính từ `createdAt` và `createdAt` lệch `request.time` tối đa 30 phút | vượt hạn mức, không cộng dồn, khai ngày giả |
+| Phí | Nội bộ bằng `policy.feeTable.internalFee`, liên ngân hàng theo bậc `externalTiers` | miễn phí, sai bậc |
+| Nạp/rút | Chỉ cán bộ rút tại quầy; nạp vào tài khoản người khác chỉ cán bộ; khách nạp vào tài khoản mình tối đa 50 triệu mỗi lần | các biến thể nạp/rút |
+| Lãi tiết kiệm | Sổ liên quan phải được tất toán trong cùng batch (`settled` false thành true, gốc về 0); tiền nhận từ gốc đến gốc + lãi tối đa theo `annualRate`, `termMonths` | lãi cao bất thường, nhận ít hơn gốc, không tất toán sổ |
+| Trả nợ | Dư nợ không tăng và giảm không quá số tiền trả; kỳ chỉ thành PAID kèm giao dịch LOAN_REPAYMENT mới tạo, PENDING thành OVERDUE tự do nhưng không đụng tiền | các biến thể khoản vay |
+| T8 | `transactions`, `auditLogs`, `refCodes` chỉ create; audit dòng tiền phải đi cùng giao dịch có thật | update/delete bị từ chối |
+| T14 | Thông báo: người khác chỉ create với type và field hợp lệ | rules.test.mjs |
+
+Số lần gọi `get/getAfter/exists` của một lần chuyển nội bộ (7 document ghi) nằm trong giới hạn 20 của batch (Phần A đã dặn); kiểm chứng bằng chính batch thật trong emulator.
+
+## G4. Cách kiểm thử
+- `firebase/rules-test/fixtures/ledger-scenarios.json` do `RulesFixtureTest` (JUnit) sinh từ CHÍNH các lần ghi của sổ cái cho 16 nghiệp vụ; JUnit so với file đã commit nên đổi sổ cái mà quên cập nhật fixture thì test đỏ (`UPDATE_RULES_FIXTURES=1 ./gradlew testDebugUnitTest --tests *RulesFixtureTest*`).
+- `npm test` ở `firebase/rules-test` (Firestore Emulator, cần JDK 21): phát lại 16 nghiệp vụ hợp lệ (phải được chấp nhận) và 60 biến thể gian lận (phải bị từ chối) cùng 70 ca của Rules cơ bản.
+- `FirestoreTransferLedgerTest` và `FirestoreLedgerUseCasesTest`: logic sổ cái trên Firestore giả mô phỏng tranh chấp (document đã đọc bị sửa thì chạy lại), ghi đè mù và đọc sau khi ghi (Firestore cấm).
+- Chưa tự động hóa: đường đi qua Firestore SDK thật trên thiết bị (`FirestoreDocRunner`), xem TEST_CHECKLIST mục H.
+
+## G5. Vì sao runTransaction bảo đảm số dư khi hai thiết bị cùng chuyển
+SDK Firestore trên Android dùng điều khiển đồng thời lạc quan: `runTransaction` đọc các document (ghi nhận phiên bản của từng document trong "tập đọc"), chạy hàm cập nhật, rồi gửi các lệnh ghi kèm điều kiện "các document đã đọc chưa đổi kể từ lúc đọc". Máy chủ kiểm tra điều kiện đó và commit một cách nguyên tử; nếu bất kỳ document nào trong tập đọc đã bị giao dịch khác sửa thì commit bị từ chối (ABORTED) và SDK chạy LẠI CẢ HÀM (tối đa 5 lần) với dữ liệu mới.
+
+Hệ quả cho tài khoản `A` có 5.000.000 ₫, thiết bị 1 và 2 cùng chuyển 4.000.000 ₫:
+1. Cả hai đọc `A = 5.000.000` (phiên bản v1) và đều thấy đủ tiền.
+2. Thiết bị 1 commit trước: `A = 1.000.000`, phiên bản v2.
+3. Thiết bị 2 commit với điều kiện "A còn ở v1" nên bị từ chối, SDK chạy lại hàm: lần này đọc `A = 1.000.000`, kiểm tra `INSUFFICIENT_BALANCE`, ghi giao dịch FAILED. Số dư không bao giờ âm và không bị trừ hai lần.
+
+Cùng cơ chế bảo vệ người nhận (hai người cùng gửi cho một tài khoản đều được cộng, không mất cập nhật vì mỗi lần đọc `B` lại là số mới) và tính idempotent: `transactions/{txnId}` nằm trong tập đọc (use case đọc nó đầu khối) nên hai lần gửi cùng txnId chạy song song thì một lần thấy document đã tồn tại và trả kết quả cũ. Khoản vay: document tài khoản vay nằm trong tập đọc và được ghi lại, nên hai thiết bị cùng trả một kỳ thì kỳ thứ hai chạy lại, thấy kỳ đã PAID và trả `INSTALLMENT_NOT_PAYABLE`.
+
+Điều kiện để lập luận trên đúng, đã áp dụng trong code:
+- Mọi lần đọc dùng `tx.get` trong giao dịch; ghi chỉ dồn xuống cuối, sau mọi lần đọc (Firestore cấm đọc sau ghi).
+- Hàm chạy lại nhiều lần nên KHÔNG được có tác dụng phụ ngoài Firestore, trừ khi idempotent. Nhà cung cấp danh mục (trừ kho) được làm idempotent theo mã đơn; ghi audit log của một số use case (đổi hạn mức, mật khẩu...) đi qua kênh riêng nên có thể trùng một dòng khi chạy lại (BACKLOG).
+- Truy vấn không chạy được trong giao dịch phía client. Lịch trả nợ đọc bằng truy vấn ngoài giao dịch; vì chạy lại cả hàm nên lần thử sau đọc bản mới, và tài khoản vay trong tập đọc là chốt chặn.
+- Hết thời gian chờ ở máy khách (20 giây) không có nghĩa giao dịch thất bại: nó có thể được commit sau đó. Vì vậy `txnId` sinh một lần cho mỗi ý định của người dùng và dùng lại khi thử lại.
+
+Giới hạn: một document bị tranh nhau liên tục (ví dụ tài khoản công ty nhận hàng trăm giao dịch mỗi giây) sẽ chậm vì chạy lại và có thể hết 5 lần thử; ở quy mô đồ án không xảy ra, và đó là lý do mã tham chiếu không dùng bộ đếm chung.
+
+## G6. Giới hạn còn lại (ghi vào report)
+1. Vẫn là bảo vệ phía client (T12): `authMethod` (OTP, khuôn mặt) do app tự khai; Rules không kiểm chứng được. Người có kỹ năng sửa APK vẫn bỏ qua OTP/sinh trắc nhưng KHÔNG thể ghi balance tùy ý, vượt hạn mức, bỏ phí, phát lại giao dịch hay tạo tiền ngoài các đường được phép.
+2. Nạp tiền VNPay (T13): Rules chỉ cho khách nạp vào tài khoản của mình tối đa 50 triệu mỗi lần; kết quả cổng chỉ được kiểm chữ ký ở client (không có IPN) nên một APK sửa đổi có thể tự "nạp" nhiều lần. Rủi ro chấp nhận ở môi trường sandbox.
+3. Lãi tiết kiệm trong Rules là cận trên xấp xỉ (`gốc x lãi x (kỳ hạn + 1 tháng) / 12`), không tái tính đúng công thức theo số ngày.
+4. Thông báo vẫn cho mọi người đã đăng nhập tạo cho người khác (T14).
+5. Không có push và không có hàng đợi ngoại tuyến cho giao dịch tiền: mất mạng thì giao dịch thất bại với `SYSTEM_ERROR`, gửi lại cùng txnId sau khi có mạng.
+6. Lịch sử giao dịch đọc cả danh sách của người dùng mỗi lần (chưa phân trang) nên tốn lượt đọc trên gói Spark khi lịch sử dài.
 

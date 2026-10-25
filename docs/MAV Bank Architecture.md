@@ -111,3 +111,6 @@ MobileBankingApp/
 | Nhóm mới học Java/Android, tiến độ trễ | Làm vertical slice sớm (Auth, Transfer), review chéo |
  
 > Ghi chú (14/10/2026): package gốc của project là `com.example.mobilebanking` (theo CLAUDE.md), thay cho `vn.mavbank` trong bản v1.2; các tên khác trong tài liệu giữ nguyên.
+
+> Ghi chú (25/10/2026, Khối 10): bước 5 của mục 4 đã được cài đặt bằng `FirestoreTransferLedger` (Firestore `runTransaction`) và Security Rules v2; xem Security and Data Model, Phần G. Chế độ mock (`USE_FIREBASE=false`) dùng cùng `TransactionService` trên sổ cái trong bộ nhớ.
+
