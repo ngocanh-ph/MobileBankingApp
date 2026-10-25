@@ -307,7 +307,7 @@ public class FirestoreTransferLedgerTest {
     }
 
     @Test
-    public void unavailableLedgerYieldsSystemErrorInsteadOfCrashing() {
+    public void unavailableLedgerYieldsUnavailableInsteadOfCrashing() {
         DocRunner broken = new DocRunner() {
             @Override
             public <T> T run(java.util.function.Function<DocStore, T> work) {
@@ -332,7 +332,7 @@ public class FirestoreTransferLedgerTest {
         TransferResult result = offlineService.transfer(request("o1", INTERNAL, 1_000_000L), 0L, AuthMethod.OTP);
 
         assertFalse(result.isSuccess());
-        assertEquals(TransferFailure.SYSTEM_ERROR, result.getFailure());
+        assertEquals(TransferFailure.UNAVAILABLE, result.getFailure());
     }
 
     // ---- Nạp, rút, thanh toán ----

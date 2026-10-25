@@ -31,7 +31,12 @@ public enum TransferFailure {
     LOAN_NOT_FOUND,
     /** Kỳ trả nợ không còn phải trả hoặc không phải kỳ chưa trả sớm nhất. */
     INSTALLMENT_NOT_PAYABLE,
-    SYSTEM_ERROR;
+    SYSTEM_ERROR,
+    /**
+     * Sổ cái không phản hồi (mất mạng, hết thời gian chờ): KHÔNG chắc giao dịch đã được ghi hay chưa, và không có dấu vết
+     * FAILED nào được ghi. Thử lại phải dùng lại đúng txnId cũ (xem RetryableTxnId).
+     */
+    UNAVAILABLE;
 
     /** Đổi mã lỗi của TransferLimitRule sang lý do thất bại tương ứng. */
     @NonNull

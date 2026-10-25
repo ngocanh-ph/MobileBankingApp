@@ -144,7 +144,7 @@ public final class PayUtilityUseCase {
         try {
             return doExecute(request, policy);
         } catch (LedgerUnavailableException e) {
-            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+            return new Outcome(null, null, TransferFailure.UNAVAILABLE);
         }
     }
 
@@ -216,7 +216,7 @@ public final class PayUtilityUseCase {
         try {
             return doFail(request, failure);
         } catch (LedgerUnavailableException e) {
-            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+            return new Outcome(null, null, TransferFailure.UNAVAILABLE);
         }
     }
 

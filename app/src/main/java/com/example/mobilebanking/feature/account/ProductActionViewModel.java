@@ -33,7 +33,7 @@ import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.feature.authstep.AuthStepHost;
 
 import java.util.Set;
-import java.util.UUID;
+import com.example.mobilebanking.domain.usecase.RetryableTxnId;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -93,7 +93,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private int installmentNo;
     private long amount;
     private long dueAmount;
-    private String txnId = UUID.randomUUID().toString();
+    private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
     private int otpFailures;
@@ -185,9 +185,9 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
     }
 
-    /** Bắt đầu một lượt xác thực mới: sinh txnId mới và xóa kết quả các bước trước. */
+    /** Bắt đầu một lượt xác thực mới: sinh txnId mới (giữ nguyên nếu lượt trước bị UNAVAILABLE) và xóa kết quả. */
     public void beginAuthentication() {
-        txnId = UUID.randomUUID().toString();
+        txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
         otpFailures = 0;
@@ -272,7 +272,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         final Kind runKind = kind;
         final String number = accountNumber;
         final int no = installmentNo;
-        final String id = txnId;
+        final String id = txnIds.current();
         final boolean otp = otpVerified;
         final boolean face = faceVerified;
         final Policy p = policy.getValue();
@@ -292,8 +292,10 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
             } else {
                 SettleMaturedSavingUseCase.EarlyResult early = savings.settleEarly(uid, number, p, otp);
                 result = new Result(runKind, early.isSuccess() ? early.getSettlement().getTransaction() : null,
-                        early.isSuccess() ? null : TransferFailure.SYSTEM_ERROR);
+                        early.isSuccess() ? null : early.getError() == SettleMaturedSavingUseCase.Error.UNAVAILABLE
+                                ? TransferFailure.UNAVAILABLE : TransferFailure.SYSTEM_ERROR);
             }
+            txnIds.record(result.failure);
             lastResult.postValue(result);
             processing.postValue(false);
             resultEvents.postValue(new Event<>(result.isSuccess()));

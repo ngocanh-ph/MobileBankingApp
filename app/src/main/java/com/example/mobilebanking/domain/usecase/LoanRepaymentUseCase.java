@@ -152,7 +152,7 @@ public final class LoanRepaymentUseCase {
         try {
             return doExecute(request, policy);
         } catch (LedgerUnavailableException e) {
-            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+            return new Outcome(null, null, TransferFailure.UNAVAILABLE);
         }
     }
 
@@ -202,7 +202,7 @@ public final class LoanRepaymentUseCase {
         try {
             return doFail(request, failure);
         } catch (LedgerUnavailableException e) {
-            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+            return new Outcome(null, null, TransferFailure.UNAVAILABLE);
         }
     }
 

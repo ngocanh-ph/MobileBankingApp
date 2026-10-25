@@ -46,7 +46,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
+import com.example.mobilebanking.domain.usecase.RetryableTxnId;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
@@ -145,7 +145,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private final LiveData<Event<Boolean>> authResultEvents =
             Transformations.map(outcomeEvents, event -> new Event<>(event.peekContent().isSuccess()));
     private final MutableLiveData<PayUtilityUseCase.Outcome> lastOutcome = new MutableLiveData<>();
-    private String txnId = UUID.randomUUID().toString();
+    private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
     private int otpFailures;
@@ -344,9 +344,12 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
     }
 
-    /** Bắt đầu một lượt xác thực mới: sinh txnId mới (idempotency key) và xóa kết quả các bước trước. */
+    /**
+     * Bắt đầu một lượt xác thực mới: sinh txnId mới (idempotency key) và xóa kết quả các bước trước, trừ khi lượt
+     * trước bị mất mạng/hết thời gian (UNAVAILABLE): khi đó giữ nguyên txnId để "Thử lại" không trừ tiền hai lần.
+     */
     public void beginAuthentication() {
-        txnId = UUID.randomUUID().toString();
+        txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
         otpFailures = 0;
@@ -422,7 +425,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     @NonNull
     private PayUtilityUseCase.Request buildRequest() {
         Purchase current = purchase.getValue();
-        return new PayUtilityUseCase.Request(txnId, user.getId(), source.getValue().getNumber(), current.request,
+        return new PayUtilityUseCase.Request(txnIds.current(), user.getId(), source.getValue().getNumber(), current.request,
                 otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()));
     }
 
@@ -435,6 +438,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         executor.execute(() -> {
             sleep(PROCESSING_DELAY_MS);
             PayUtilityUseCase.Outcome outcome = task.get();
+            txnIds.record(outcome.getFailure());
             lastOutcome.postValue(outcome);
             processing.postValue(false);
             outcomeEvents.postValue(new Event<>(outcome));

@@ -44,7 +44,7 @@ import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.feature.authstep.AuthStepHost;
 
 import java.time.LocalDate;
-import java.util.UUID;
+import com.example.mobilebanking.domain.usecase.RetryableTxnId;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
@@ -123,7 +123,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private final LiveData<Event<Boolean>> authResultEvents =
             Transformations.map(resultEvents, event -> new Event<>(event.peekContent().isSuccess()));
     private final MutableLiveData<TransferResult> lastResult = new MutableLiveData<>();
-    private String txnId = UUID.randomUUID().toString();
+    private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
     private int otpFailures;
@@ -551,9 +551,12 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     // ---- Xác thực và thực hiện giao dịch (Khối 4b) ----
 
-    /** Bắt đầu một lượt xác thực mới: sinh txnId mới (idempotency key) và xóa kết quả các bước trước. */
+    /**
+     * Bắt đầu một lượt xác thực mới: sinh txnId mới (idempotency key) và xóa kết quả các bước trước, trừ khi lượt
+     * trước bị mất mạng/hết thời gian (UNAVAILABLE): khi đó giữ nguyên txnId để "Thử lại" không chuyển tiền hai lần.
+     */
     public void beginAuthentication() {
-        txnId = UUID.randomUUID().toString();
+        txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
         otpFailures = 0;
@@ -648,7 +651,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private TransferRequest buildRequest() {
         Account account = source.getValue();
         Recipient to = recipient.getValue();
-        return new TransferRequest(txnId, user.getId(), user.getDisplayName(), account.getNumber(), to, amount, note,
+        return new TransferRequest(txnIds.current(), user.getId(), user.getDisplayName(), account.getNumber(), to, amount, note,
                 otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()));
     }
 
@@ -665,6 +668,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
                 Thread.currentThread().interrupt();
             }
             TransferResult result = task.get();
+            txnIds.record(result.getFailure());
             lastResult.postValue(result);
             processing.postValue(false);
             resultEvents.postValue(new Event<>(result));

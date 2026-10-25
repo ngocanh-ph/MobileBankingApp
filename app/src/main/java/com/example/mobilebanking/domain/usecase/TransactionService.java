@@ -57,7 +57,7 @@ public final class TransactionService {
 
     /** Sổ cái không phản hồi: trả lỗi hệ thống, không ghi gì; gửi lại cùng txnId sẽ được xử lý idempotent. */
     private TransferResult unavailable(TransferRequest request, long fee) {
-        return TransferResult.failed(request, TransferFailure.SYSTEM_ERROR, "", fee, clock.instant());
+        return TransferResult.failed(request, TransferFailure.UNAVAILABLE, "", fee, clock.instant());
     }
 
     private TransferResult doTransfer(TransferRequest request, long fee, AuthMethod authMethod) {
@@ -255,7 +255,7 @@ public final class TransactionService {
         try {
             return doPay(command, fulfill);
         } catch (LedgerUnavailableException e) {
-            return PaymentResult.<T>failed(TransferFailure.SYSTEM_ERROR, null);
+            return PaymentResult.<T>failed(TransferFailure.UNAVAILABLE, null);
         }
     }
 
@@ -308,7 +308,7 @@ public final class TransactionService {
         try {
             return doRecordPaymentFailure(command, failure);
         } catch (LedgerUnavailableException e) {
-            return PaymentResult.<T>failed(TransferFailure.SYSTEM_ERROR, null);
+            return PaymentResult.<T>failed(TransferFailure.UNAVAILABLE, null);
         }
     }
 

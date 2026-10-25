@@ -48,6 +48,7 @@ public final class TransferFailureMessages {
                 return R.string.product_fail_generic;
             case INSTALLMENT_NOT_PAYABLE:
                 return R.string.product_fail_order;
+            case UNAVAILABLE:
             case SYSTEM_ERROR:
             default:
                 return R.string.fail_msg_system;
@@ -86,6 +87,7 @@ public final class TransferFailureMessages {
                 return R.string.fail_short_out_of_stock;
             case ALREADY_PAID:
                 return R.string.fail_short_already_paid;
+            case UNAVAILABLE:
             case SYSTEM_ERROR:
             default:
                 return R.string.fail_short_system;
