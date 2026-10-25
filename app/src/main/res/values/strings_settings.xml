@@ -68,6 +68,8 @@
     <!-- Thiết bị -->
     <string name="dev_title">Thiết bị đã đăng nhập</string>
     <string name="dev_this_line">Thiết bị này · %1$s · Vừa xong</string>
+    <string name="dev_this_line_no_place">Thiết bị này · Vừa xong</string>
+    <string name="dev_remove_failed">Không xóa được thiết bị. Kiểm tra kết nối mạng rồi thử lại.</string>
     <string name="dev_line">%1$s · %2$s</string>
     <string name="dev_logout">Đăng xuất</string>
     <string name="dev_confirm_title">Đăng xuất thiết bị?</string>

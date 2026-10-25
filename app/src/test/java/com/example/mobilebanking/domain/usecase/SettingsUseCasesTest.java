@@ -418,6 +418,43 @@ public class SettingsUseCasesTest {
     }
 
     @Test
+    public void profile_phoneChangeRevokesTrustOfEveryDeviceAndAlertsCustomer() {
+        Fakes.FakeCustomers repo = customers();
+        int[] revoked = {0};
+        java.util.List<String> alerts = new java.util.ArrayList<>();
+        DeviceRepository devices = new InMemoryDeviceRepository("dev-now", "Pixel", "", Fakes.CLOCK) {
+            @Override
+            public void revokeAllTrust(@androidx.annotation.NonNull String userId) {
+                assertEquals(UID, userId);
+                revoked[0]++;
+            }
+        };
+        UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK, devices,
+                (userId, title, body) -> alerts.add(userId));
+        assertTrue(useCase.execute(Fakes.OFFICER, UID, "0912345678", "anh.pham@email.com", "Quận 7, TP.HCM",
+                "Khách đổi số").isSuccess());
+        assertEquals(1, revoked[0]);
+        assertEquals(Collections.singletonList(UID), alerts);
+    }
+
+    @Test
+    public void profile_emailOnlyChangeKeepsDevicesTrusted() {
+        Fakes.FakeCustomers repo = customers();
+        int[] revoked = {0};
+        DeviceRepository devices = new InMemoryDeviceRepository("dev-now", "Pixel", "", Fakes.CLOCK) {
+            @Override
+            public void revokeAllTrust(@androidx.annotation.NonNull String userId) {
+                revoked[0]++;
+            }
+        };
+        UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK, devices,
+                (userId, title, body) -> revoked[0] += 10);
+        assertTrue(useCase.execute(Fakes.OFFICER, UID, "0901234567", "moi@email.com", "Quận 7, TP.HCM",
+                "Đổi email").isSuccess());
+        assertEquals(0, revoked[0]);
+    }
+
+    @Test
     public void profile_auditHoldsOnlyTheFieldsThatChanged() {
         Fakes.FakeCustomers repo = customers();
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);

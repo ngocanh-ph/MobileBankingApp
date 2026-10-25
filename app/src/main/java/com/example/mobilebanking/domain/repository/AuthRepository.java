@@ -30,6 +30,14 @@ public interface AuthRepository {
     @NonNull
     LiveData<Resource<LoginResult>> verifyDeviceOtp(@NonNull String userId, @NonNull String otp);
 
+    /**
+     * Xác thực thiết bị mới bằng sinh trắc học (vân tay; hệ điều hành đã xác minh ở màn hình trước khi gọi). Thiết bị này
+     * chưa nằm trong users/{uid}/devices nên SAU bước này khách vẫn phải tạo PIN Smart OTP mới ({@link #setupSmartOtp}),
+     * lúc đó thiết bị mới được đánh dấu tin cậy và khách nhận cảnh báo SECURITY_ALERT.
+     */
+    @NonNull
+    LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String userId);
+
     /** Lưu PIN Smart OTP (6 số) cho thiết bị hiện tại và hoàn tất đăng nhập. */
     @NonNull
     LiveData<Resource<Boolean>> setupSmartOtp(@NonNull String userId, @NonNull String pin);

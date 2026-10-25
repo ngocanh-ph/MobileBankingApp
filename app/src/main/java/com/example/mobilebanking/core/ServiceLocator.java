@@ -39,6 +39,7 @@ import com.example.mobilebanking.domain.security.SecretVault;
 import com.example.mobilebanking.data.SecurityPreferences;
 import com.example.mobilebanking.domain.model.Device;
 import com.example.mobilebanking.domain.repository.DeviceRepository;
+import com.example.mobilebanking.domain.repository.SecurityNotifier;
 import com.example.mobilebanking.domain.security.CredentialStore;
 import com.example.mobilebanking.domain.usecase.ChangePasswordUseCase;
 import com.example.mobilebanking.domain.usecase.RemoveDeviceUseCase;
@@ -192,7 +193,8 @@ public final class ServiceLocator {
     private static GatewayDepositUseCase gatewayDepositUseCase;
     private static CredentialStore credentialStore;
     private static SmartOtpManager smartOtpManager;
-    private static InMemoryDeviceRepository deviceRepository;
+    private static DeviceRepository deviceRepository;
+    private static SecurityNotifier securityNotifier;
     private static SecurityPreferences securityPreferences;
     private static ChangePasswordUseCase changePasswordUseCase;
     private static UpdateLimitsUseCase updateLimitsUseCase;
@@ -220,7 +222,7 @@ public final class ServiceLocator {
             if (useFirebase()) {
                 authRepository = new FirebaseAuthRepository(application, FirebaseEnv.auth(), FirebaseEnv.db(),
                         (FirebaseCustomerRepository) customerRepository(), credentialStore(), smartOtpManager(),
-                        securityPreferences());
+                        securityPreferences(), deviceRepository(), securityNotifier(), auditLogRepository());
             } else {
                 authRepository = new MockAuthRepository(application, (MockCustomerRepository) customerRepository(),
                         credentialStore(), smartOtpManager());
@@ -307,16 +309,40 @@ public final class ServiceLocator {
 
     @NonNull
     public static synchronized DeviceRepository deviceRepository() {
+        if (deviceRepository == null && useFirebase()) {
+            deviceRepository = new com.example.mobilebanking.data.firebase.FirebaseDeviceRepository(FirebaseEnv.db(),
+                    DeviceId.get(application), Clock.systemUTC());
+        }
         if (deviceRepository == null) {
-            deviceRepository = new InMemoryDeviceRepository(DeviceId.get(application),
+            InMemoryDeviceRepository memory = new InMemoryDeviceRepository(DeviceId.get(application),
                     android.os.Build.MODEL == null || android.os.Build.MODEL.isEmpty() ? "Thiết bị của bạn"
                             : android.os.Build.MODEL, "TP.HCM", Clock.systemUTC());
-            deviceRepository.seed(MockAuthRepository.CUSTOMER_UID, new Device("dev-pixel7", "Google Pixel 7", "Hà Nội",
+            memory.seed(MockAuthRepository.CUSTOMER_UID, new Device("dev-pixel7", "Google Pixel 7", "Hà Nội",
                     java.time.Instant.parse("2026-10-06T14:14:00Z"), false));
-            deviceRepository.seed(MockAuthRepository.CUSTOMER_UID, new Device("dev-redmi12", "Xiaomi Redmi Note 12",
+            memory.seed(MockAuthRepository.CUSTOMER_UID, new Device("dev-redmi12", "Xiaomi Redmi Note 12",
                     "Đà Nẵng", java.time.Instant.parse("2026-09-28T02:02:00Z"), false));
+            deviceRepository = memory;
         }
         return deviceRepository;
+    }
+
+    /** Cảnh báo SECURITY_ALERT cho khách: ghi vào notifications của khách qua sổ cái. */
+    @NonNull
+    public static synchronized SecurityNotifier securityNotifier() {
+        if (securityNotifier == null) {
+            securityNotifier = (userId, title, body) -> {
+                try {
+                    java.time.Instant now = java.time.Instant.now();
+                    ledger().addNotification(userId, new com.example.mobilebanking.domain.model.Notification(
+                            "ntf-sec-" + java.util.UUID.randomUUID(),
+                            com.example.mobilebanking.domain.model.Notification.Type.SECURITY_ALERT, title, body, now,
+                            false, null));
+                } catch (RuntimeException e) {
+                    android.util.Log.w("SecurityNotifier", "Không gửi được cảnh báo", e);
+                }
+            };
+        }
+        return securityNotifier;
     }
 
     @NonNull
@@ -348,7 +374,7 @@ public final class ServiceLocator {
     public static synchronized UpdateProfileUseCase updateProfileUseCase() {
         if (updateProfileUseCase == null) {
             updateProfileUseCase = new UpdateProfileUseCase(customerRepository(), auditLogRepository(),
-                    Clock.systemUTC());
+                    Clock.systemUTC(), deviceRepository(), securityNotifier());
         }
         return updateProfileUseCase;
     }

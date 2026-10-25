@@ -49,11 +49,16 @@ public class DevicesFragment extends Fragment {
                 .setMessage(getString(R.string.dev_confirm_body, device.getName()))
                 .setNegativeButton(R.string.pin_cancel, null)
                 .setPositiveButton(R.string.dev_logout, (d, w) -> {
-                    DeviceRepository.RemoveResult result = viewModel.remove(device.getId());
-                    Snackbar.make(binding.getRoot(), result == DeviceRepository.RemoveResult.CURRENT_DEVICE
-                                    ? getString(R.string.dev_cant_remove)
-                                    : getString(R.string.dev_removed, device.getName()),
-                            Snackbar.LENGTH_LONG).show();
+                    viewModel.remove(device.getId(), result -> {
+                        if (binding == null) {
+                            return;
+                        }
+                        String message = result == null ? getString(R.string.dev_remove_failed)
+                                : result == DeviceRepository.RemoveResult.CURRENT_DEVICE
+                                ? getString(R.string.dev_cant_remove)
+                                : getString(R.string.dev_removed, device.getName());
+                        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+                    });
                 })
                 .show();
     }

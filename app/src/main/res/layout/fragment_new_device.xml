@@ -54,6 +54,7 @@
 
             <TextView
                 android:id="@+id/tvNewDeviceBody"
+                android:text="@string/new_device_body"
                 style="@style/MAV.TextAppearance.BodyRegular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -61,30 +62,15 @@
                 android:gravity="center"
                 android:textColor="@color/mav_text_secondary" />
 
-            <com.example.mobilebanking.ui.components.OtpInputView
-                android:id="@+id/otpInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_lg" />
-
             <TextView
                 android:id="@+id/tvOtpError"
                 style="@style/MAV.TextAppearance.CaptionDefault"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
+                android:layout_marginTop="@dimen/mav_space_lg"
                 android:gravity="center"
                 android:textColor="@color/mav_text_negative"
                 android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tvResend"
-                style="@style/MAV.TextAppearance.BodyDefault"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_lg"
-                android:padding="@dimen/mav_space_xs"
-                android:textColor="@color/mav_text_secondary" />
 
             <Space
                 android:layout_width="match_parent"
@@ -97,7 +83,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_xl"
-                android:text="@string/new_device_confirm" />
+                android:text="@string/new_device_confirm"
+                app:icon="@drawable/ic_fingerprint" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancel"

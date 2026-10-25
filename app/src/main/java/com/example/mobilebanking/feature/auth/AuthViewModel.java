@@ -216,6 +216,18 @@ public class AuthViewModel extends ViewModel {
         });
     }
 
+    /** Thiết bị mới: vân tay đã được hệ điều hành xác minh; kế tiếp khách tạo PIN Smart OTP mới. */
+    public void verifyDeviceBiometric() {
+        if (pendingLogin == null || isLoading()) {
+            return;
+        }
+        execute(otpEvents, repository.verifyDeviceBiometric(pendingLogin.getUser().getId()), resource -> {
+            if (resource.status == Resource.Status.SUCCESS) {
+                pendingLogin = resource.data;
+            }
+        });
+    }
+
     public void resendOtp() {
         if (pendingLogin == null || isLoading()) {
             return;

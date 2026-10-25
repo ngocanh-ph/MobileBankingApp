@@ -152,6 +152,26 @@ public class MockAuthRepository implements AuthRepository {
 
     @NonNull
     @Override
+    public LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String userId) {
+        return async(() -> {
+            User user = findUser(userId);
+            if (user == null) {
+                return Resource.error(MSG_UNKNOWN_USER);
+            }
+            if (credentials.mustChangePassword(userId)) {
+                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
+            }
+            trustDevice(userId);
+            LoginResult result = new LoginResult(user, false, !hasSmartOtp(userId));
+            if (result.isComplete()) {
+                sessionUser = user;
+            }
+            return Resource.success(result);
+        });
+    }
+
+    @NonNull
+    @Override
     public LiveData<Resource<Boolean>> setupSmartOtp(@NonNull String userId, @NonNull String pin) {
         return async(() -> {
             User user = findUser(userId);

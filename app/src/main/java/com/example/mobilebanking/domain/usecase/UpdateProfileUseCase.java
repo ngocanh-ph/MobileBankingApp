@@ -8,6 +8,8 @@ import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
+import com.example.mobilebanking.domain.repository.DeviceRepository;
+import com.example.mobilebanking.domain.repository.SecurityNotifier;
 import com.example.mobilebanking.domain.rules.CustomerValidator;
 import com.example.mobilebanking.domain.rules.RoleGuard;
 import com.example.mobilebanking.domain.rules.ValidationError;
@@ -74,11 +76,22 @@ public final class UpdateProfileUseCase {
 
     private final CustomerRepository customers;
     private final AuditTrail audit;
+    private final DeviceRepository devices;
+    private final SecurityNotifier notifier;
 
     public UpdateProfileUseCase(@NonNull CustomerRepository customers, @NonNull AuditLogRepository auditLog,
                                 @NonNull Clock clock) {
+        this(customers, auditLog, clock, null, SecurityNotifier.NONE);
+    }
+
+    /** Đổi số điện thoại thì thu hồi tin cậy mọi thiết bị của khách và gửi SECURITY_ALERT (xác thực lại ở lần đăng nhập sau). */
+    public UpdateProfileUseCase(@NonNull CustomerRepository customers, @NonNull AuditLogRepository auditLog,
+                                @NonNull Clock clock, @Nullable DeviceRepository devices,
+                                @NonNull SecurityNotifier notifier) {
         this.customers = customers;
         this.audit = new AuditTrail(auditLog, clock);
+        this.devices = devices;
+        this.notifier = notifier;
     }
 
     @NonNull
@@ -145,6 +158,22 @@ public final class UpdateProfileUseCase {
         }
         after.put("reason", cleanReason);
         audit.record(officer.getId(), AuditAction.EDIT_CUSTOMER, customerUid, before, after);
+        if (phoneChanged) {
+            revokeTrust(customerUid);
+        }
         return new Result(current.withContact(phone, email, address), null, null);
+    }
+
+    /** Lỗi ở bước thu hồi không làm hỏng việc đã sửa hồ sơ: chỉ bỏ qua và để thiết bị cũ tự hết hạn khi khách xóa. */
+    private void revokeTrust(@NonNull String customerUid) {
+        try {
+            if (devices != null) {
+                devices.revokeAllTrust(customerUid);
+            }
+            notifier.alert(customerUid, "Số điện thoại đã thay đổi",
+                    "Cán bộ vừa cập nhật số điện thoại của bạn. Mọi thiết bị cần xác thực lại ở lần đăng nhập sau.");
+        } catch (RuntimeException ignored) {
+            // không chặn luồng chính
+        }
     }
 }

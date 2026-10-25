@@ -34,12 +34,10 @@ Kiểm tra Firestore đang ở test mode (hoặc đăng nhập cán bộ) và đ
     <string name="forgot_sent">Nếu số điện thoại đã được đăng ký, mã OTP sẽ được gửi đến bạn.</string>
     <string name="new_device_header">Xác thực thiết bị</string>
     <string name="new_device_title">Thiết bị mới</string>
-    <string name="new_device_body">Bạn đang đăng nhập trên một thiết bị lạ. Nhập mã OTP gồm 6 chữ số đã gửi đến số ••• ••• %1$s.</string>
-    <string name="new_device_resend_countdown">Gửi lại mã sau %1$s</string>
-    <string name="new_device_resend">Gửi lại mã</string>
-    <string name="new_device_debug_otp">OTP mô phỏng: %1$s</string>
-    <string name="new_device_resent">Đã gửi lại mã OTP.</string>
-    <string name="new_device_confirm">Xác nhận</string>
+    <string name="new_device_body">Bạn đang đăng nhập trên một thiết bị lạ. Hãy xác thực bằng vân tay, sau đó tạo mã PIN Smart OTP mới cho thiết bị này.</string>
+    <string name="new_device_confirm">Xác thực bằng vân tay</string>
+    <string name="new_device_no_fingerprint">Máy chưa đăng ký vân tay. Hãy thêm vân tay trong Cài đặt của máy rồi thử lại.</string>
+    <string name="bio_prompt_new_device">Xác thực thiết bị mới</string>
     <string name="new_device_cancel">Không phải tôi, hủy đăng nhập</string>
     <string name="smart_otp_header">Thiết lập Smart OTP</string>
     <string name="smart_otp_title_enter">Tạo mã PIN Smart OTP</string>

@@ -7,8 +7,9 @@ import com.example.mobilebanking.domain.model.Device;
 import java.util.List;
 
 /**
- * Thiết bị đã đăng nhập của khách. Thiết bị hiện tại luôn đứng đầu và không xóa được; xóa thiết bị khác thì thiết bị
- * đó không còn được tin cậy nên lần đăng nhập sau phải xác thực lại bằng OTP.
+ * Thiết bị đã đăng nhập của khách (users/{uid}/devices/{deviceId}). Thiết bị hiện tại luôn đứng đầu và không xóa được;
+ * xóa thiết bị khác (hoặc cán bộ thu hồi khi khách đổi số điện thoại) thì thiết bị đó không còn được tin cậy nên lần đăng
+ * nhập sau phải xác thực sinh trắc học và tạo PIN Smart OTP lại. Bản Firestore chờ mạng nên chỉ gọi ở luồng nền.
  */
 public interface DeviceRepository {
 
@@ -21,9 +22,29 @@ public interface DeviceRepository {
     @NonNull
     RemoveResult remove(@NonNull String userId, @NonNull String deviceId);
 
-    /** Thiết bị còn được tin cậy (không cần OTP khi đăng nhập). Thiết bị hiện tại do luồng đăng nhập quản lý. */
+    /** Thiết bị còn được tin cậy (không cần xác thực lại khi đăng nhập). */
     boolean isTrusted(@NonNull String userId, @NonNull String deviceId);
 
-    /** Ghi nhận một thiết bị đã xác thực OTP (tin cậy trở lại). */
+    /** Ghi nhận một thiết bị đã xác thực (tin cậy trở lại). */
     void trust(@NonNull String userId, @NonNull Device device);
+
+    /**
+     * Đăng ký thiết bị hiện tại là tin cậy sau khi xác thực sinh trắc và kích hoạt Smart OTP trên máy này
+     * (đánh dấu {@code smartOtpActivated}). Mặc định không làm gì (bản mock tự quản lý thiết bị).
+     */
+    default void register(@NonNull String userId, @NonNull String deviceId, @NonNull String deviceModel,
+                          boolean smartOtpActivated) {
+    }
+
+    /** Cập nhật cờ Smart OTP của một thiết bị (hủy kích hoạt thì false). */
+    default void setSmartOtpActivated(@NonNull String userId, @NonNull String deviceId, boolean activated) {
+    }
+
+    /** Ghi lần hoạt động gần nhất của thiết bị (đăng nhập thành công). */
+    default void touch(@NonNull String userId, @NonNull String deviceId) {
+    }
+
+    /** Thu hồi tin cậy mọi thiết bị của khách (đổi số điện thoại): lần sau mọi thiết bị phải xác thực lại. */
+    default void revokeAllTrust(@NonNull String userId) {
+    }
 }

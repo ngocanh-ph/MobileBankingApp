@@ -11,7 +11,12 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.data.MockOtpVerifier;
+import com.example.mobilebanking.core.security.SmartOtpBiometrics;
+import com.example.mobilebanking.domain.model.AuditAction;
+import com.example.mobilebanking.domain.repository.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.DeviceRepository;
+import com.example.mobilebanking.domain.repository.SecurityNotifier;
+import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.data.SecurityPreferences;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.LoginResult;
@@ -65,6 +70,8 @@ public class FirebaseAuthRepository implements AuthRepository {
     private static final String MSG_PHONE_ONLY = "Vui lòng đăng nhập bằng số điện thoại.";
     private static final String MSG_NETWORK = "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.";
     private static final String MSG_TOO_MANY = "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.";
+    private static final String MSG_ACCOUNT_LOCKED = "Tài khoản đã bị khóa vì nhập sai quá nhiều lần. Vui lòng đến quầy để được mở khóa.";
+    private static final String MSG_USE_BIOMETRIC = "Thiết bị mới được xác thực bằng vân tay, không dùng mã OTP.";
     private static final String MSG_GENERIC = "Không thể thực hiện lúc này. Vui lòng thử lại.";
 
     private final Context context;
@@ -74,7 +81,10 @@ public class FirebaseAuthRepository implements AuthRepository {
     private final CredentialStore credentials;
     private final SmartOtpManager smartOtp;
     private final SecurityPreferences security;
-    private final SharedPreferences prefs;
+    private final DeviceRepository devices;
+    private final SecurityNotifier notifier;
+    private final AuditLogRepository auditLog;
+    private final java.util.Set<String> pendingNewDevice = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final Map<String, User> knownUsers = new HashMap<>();
     private volatile User sessionUser;
@@ -82,7 +92,8 @@ public class FirebaseAuthRepository implements AuthRepository {
     public FirebaseAuthRepository(@NonNull Context context, @NonNull FirebaseAuth auth,
                                   @NonNull FirebaseFirestore db, @NonNull FirebaseCustomerRepository customers,
                                   @NonNull CredentialStore credentials, @NonNull SmartOtpManager smartOtp,
-                                  @NonNull SecurityPreferences security) {
+                                  @NonNull SecurityPreferences security, @NonNull DeviceRepository devices,
+                                  @NonNull SecurityNotifier notifier, @NonNull AuditLogRepository auditLog) {
         this.context = context.getApplicationContext();
         this.auth = auth;
         this.db = db;
@@ -90,7 +101,9 @@ public class FirebaseAuthRepository implements AuthRepository {
         this.credentials = credentials;
         this.smartOtp = smartOtp;
         this.security = security;
-        this.prefs = this.context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        this.devices = devices;
+        this.notifier = notifier;
+        this.auditLog = auditLog;
     }
 
     @NonNull
@@ -110,7 +123,13 @@ public class FirebaseAuthRepository implements AuthRepository {
             if (firebaseUser == null) {
                 return Resource.error(MSG_WRONG_CREDENTIALS);
             }
-            User user = loadUser(firebaseUser.getUid());
+            User user;
+            try {
+                user = loadUser(firebaseUser.getUid());
+            } catch (AccountLockedException e) {
+                auth.signOut();
+                return Resource.error(MSG_ACCOUNT_LOCKED);
+            }
             if (user == null) {
                 auth.signOut();
                 return Resource.error(MSG_WRONG_CREDENTIALS);
@@ -119,11 +138,13 @@ public class FirebaseAuthRepository implements AuthRepository {
             if (user.getRole() == Role.OFFICER) {
                 result = new LoginResult(user, false, false);
             } else {
-                result = new LoginResult(user, !isTrustedDevice(user.getId()), !smartOtp.isActive(user.getId()),
+                result = new LoginResult(user, !devices.isTrusted(user.getId(), DeviceId.get(context)),
+                        !smartOtp.isActive(user.getId()),
                         credentials.mustChangePassword(user.getId()));
             }
             if (result.isComplete()) {
                 sessionUser = user;
+                devices.touch(user.getId(), DeviceId.get(context));
             }
             return Resource.success(result);
         });
@@ -155,15 +176,33 @@ public class FirebaseAuthRepository implements AuthRepository {
             if (credentials.mustChangePassword(userId)) {
                 return Resource.error(MSG_MUST_CHANGE_PASSWORD);
             }
-            if (!MockOtpVerifier.ACCEPTED_CODE.equals(otp)) {
-                return Resource.error(MSG_WRONG_OTP);
+            // Không còn OTP gửi qua SMS (không có dịch vụ miễn phí): thiết bị mới xác thực bằng vân tay
+            return Resource.error(MSG_USE_BIOMETRIC);
+        });
+    }
+
+    /**
+     * Thiết bị lạ: vân tay đã được hệ điều hành xác minh. Khách chưa được tin cậy cho tới khi tạo PIN Smart OTP mới ở
+     * bước kế tiếp; Smart OTP cũ còn trên máy (thiết bị từng bị thu hồi) bị hủy để buộc tạo lại secret và PIN.
+     */
+    @NonNull
+    @Override
+    public LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String userId) {
+        return async(() -> {
+            User user = findUser(userId);
+            if (user == null) {
+                return Resource.error(MSG_UNKNOWN_USER);
             }
-            trustDevice(userId);
-            LoginResult result = new LoginResult(user, false, !smartOtp.isActive(userId));
-            if (result.isComplete()) {
-                sessionUser = user;
+            if (credentials.mustChangePassword(userId)) {
+                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
             }
-            return Resource.success(result);
+            if (smartOtp.isActive(userId)) {
+                smartOtp.deactivate(userId, true);
+                SmartOtpBiometrics.deleteKey(context, userId);
+                security.setOtpBiometricEnabled(userId, false);
+            }
+            pendingNewDevice.add(userId);
+            return Resource.success(new LoginResult(user, false, true));
         });
     }
 
@@ -179,7 +218,23 @@ public class FirebaseAuthRepository implements AuthRepository {
                 return Resource.error(MSG_MUST_CHANGE_PASSWORD);
             }
             if (!smartOtp.activate(userId, pin)) {
-                return Resource.error("Mã PIN phải gồm 6 chữ số.");
+                return Resource.error("Mã PIN chưa hợp lệ: phải gồm 6 chữ số, không toàn số giống nhau và không là dãy liên tiếp.");
+            }
+            String deviceId = DeviceId.get(context);
+            boolean newDevice = pendingNewDevice.contains(userId);
+            try {
+                devices.register(userId, deviceId, deviceModel(), true);
+            } catch (FirebaseDataException e) {
+                smartOtp.deactivate(userId, true);
+                return Resource.error(MSG_NETWORK);
+            }
+            if (newDevice) {
+                pendingNewDevice.remove(userId);
+                auditLog.append(new AuditLog(java.util.UUID.randomUUID().toString(), userId, AuditAction.TRUST_DEVICE,
+                        deviceId, java.util.Collections.singletonMap("trusted", "false"),
+                        java.util.Collections.singletonMap("deviceModel", deviceModel()), java.time.Instant.now()));
+                notifier.alert(userId, "Đăng nhập thiết bị mới", "Tài khoản được đăng nhập trên " + deviceModel()
+                        + ". Nếu không phải bạn, hãy liên hệ quầy giao dịch để khóa tài khoản.");
             }
             sessionUser = user;
             return Resource.success(true);
@@ -201,7 +256,7 @@ public class FirebaseAuthRepository implements AuthRepository {
                 return Resource.error(MSG_BIOMETRIC_UNAVAILABLE);
             }
             User user = loadUser(current.getUid());
-            if (user == null || user.getRole() != Role.CUSTOMER || !isTrustedDevice(user.getId())
+            if (user == null || user.getRole() != Role.CUSTOMER || !devices.isTrusted(user.getId(), DeviceId.get(context))
                     || !smartOtp.isActive(user.getId()) || credentials.mustChangePassword(user.getId())) {
                 return Resource.error(MSG_BIOMETRIC_UNAVAILABLE);
             }
@@ -286,6 +341,9 @@ public class FirebaseAuthRepository implements AuthRepository {
             return null;
         }
         if (role == Role.CUSTOMER) {
+            if ("LOCKED".equals(data.get("status"))) {
+                throw new AccountLockedException();
+            }
             Customer customer = FirestoreMappers.customer(uid, data);
             if (customer == null || !customer.isEligibleForAccounts()) {
                 return null;
@@ -310,17 +368,13 @@ public class FirebaseAuthRepository implements AuthRepository {
         return current != null && current.getUid().equals(userId) ? loadUser(userId) : null;
     }
 
-    private String trustedKey(String userId) {
-        return "trusted_" + userId;
+    @NonNull
+    private static String deviceModel() {
+        String model = android.os.Build.MODEL;
+        return model == null || model.isEmpty() ? "Thiết bị của bạn" : model;
     }
 
-    private boolean isTrustedDevice(String userId) {
-        return prefs.getStringSet(trustedKey(userId), Collections.<String>emptySet()).contains(DeviceId.get(context));
-    }
-
-    private void trustDevice(String userId) {
-        Set<String> devices = new HashSet<>(prefs.getStringSet(trustedKey(userId), new HashSet<>()));
-        devices.add(DeviceId.get(context));
-        prefs.edit().putStringSet(trustedKey(userId), devices).apply();
+    /** Tài khoản đã bị khóa (users.status LOCKED): không đăng nhập được cho tới khi cán bộ mở khóa. */
+    private static final class AccountLockedException extends RuntimeException {
     }
 }

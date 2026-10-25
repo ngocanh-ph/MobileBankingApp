@@ -51,15 +51,19 @@ class DeviceAdapter extends ListAdapter<Device, DeviceAdapter.Holder> {
         Context context = holder.binding.getRoot().getContext();
         holder.binding.tvName.setText(device.getName());
         if (device.isCurrent()) {
-            holder.binding.tvLine.setText(context.getString(R.string.dev_this_line, device.getLocation()));
+            holder.binding.tvLine.setText(device.getLocation().isEmpty()
+                    ? context.getString(R.string.dev_this_line_no_place)
+                    : context.getString(R.string.dev_this_line, device.getLocation()));
             holder.binding.tvLine.setTextColor(ContextCompat.getColor(context, R.color.mav_state_success));
             holder.binding.flIcon.setBackgroundResource(R.drawable.bg_icon_tile_brand);
             ImageViewCompat.setImageTintList(holder.binding.ivIcon,
                     ContextCompat.getColorStateList(context, R.color.mav_icon_brand));
             holder.binding.btnLogout.setVisibility(View.GONE);
         } else {
-            holder.binding.tvLine.setText(context.getString(R.string.dev_line, device.getLocation(),
-                    DateUtils.formatDate(device.getLastActiveAt()) + " " + DateUtils.formatTime(device.getLastActiveAt())));
+            String when = DateUtils.formatDate(device.getLastActiveAt()) + " " + DateUtils.formatTime(device.getLastActiveAt());
+            // Thiết bị thật không thu thập vị trí: chỉ hiện thời gian hoạt động gần nhất
+            holder.binding.tvLine.setText(device.getLocation().isEmpty() ? when
+                    : context.getString(R.string.dev_line, device.getLocation(), when));
             holder.binding.tvLine.setTextColor(ContextCompat.getColor(context, R.color.mav_text_secondary));
             holder.binding.flIcon.setBackgroundResource(R.drawable.bg_icon_tile);
             ImageViewCompat.setImageTintList(holder.binding.ivIcon,
