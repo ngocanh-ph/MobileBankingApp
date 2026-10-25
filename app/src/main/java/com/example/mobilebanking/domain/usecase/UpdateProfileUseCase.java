@@ -37,7 +37,7 @@ public final class UpdateProfileUseCase {
 
     public enum Error {
         FORBIDDEN, NOT_FOUND, INVALID_PHONE, DUPLICATE_PHONE, INVALID_EMAIL, INVALID_ADDRESS, REASON_REQUIRED,
-        REASON_TOO_LONG, NO_CHANGE
+        REASON_TOO_LONG, NO_CHANGE, SERVICE_UNAVAILABLE
     }
 
     /** Kết quả: hồ sơ mới hoặc lỗi. */

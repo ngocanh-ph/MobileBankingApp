@@ -180,6 +180,7 @@
 
     <!-- Lỗi nghiệp vụ -->
     <string name="officer_error_forbidden">Bạn không có quyền thực hiện thao tác này.</string>
+    <string name="officer_error_service_unavailable">Không lưu được lên máy chủ. Kiểm tra kết nối rồi thử lại.</string>
     <string name="officer_error_customer_not_found">Không tìm thấy khách hàng.</string>
     <string name="officer_error_not_eligible">Khách hàng chưa hoàn tất eKYC.</string>
     <string name="officer_error_duplicate_phone">Số điện thoại này đã thuộc về một khách hàng khác.</string>

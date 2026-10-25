@@ -1,5 +1,7 @@
 package com.example.mobilebanking.feature.officer;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
@@ -55,6 +57,8 @@ import java.util.concurrent.Executors;
  * giữ trạng thái màn hình và chạy thao tác ghi ở luồng nền.
  */
 public class OfficerViewModel extends ViewModel {
+
+    private static final String TAG = "OfficerViewModel";
 
     private static final int RECENT_LIMIT = 5;
     /** Thời gian xử lý giả lập để thấy trạng thái loading. */
@@ -516,7 +520,8 @@ public class OfficerViewModel extends ViewModel {
                 selectedCustomer.postValue(result.getCustomer());
             }
             editEvents.postValue(new Event<>(result));
-        });
+        }, () -> editEvents.postValue(new Event<>(new UpdateProfileUseCase.Result(null,
+                UpdateProfileUseCase.Error.SERVICE_UNAVAILABLE, null))));
     }
 
     // ---- Lãi suất tiết kiệm ----
@@ -533,7 +538,9 @@ public class OfficerViewModel extends ViewModel {
             rateEvents.setValue(new Event<>(OfficerResult.<List<InterestRate>>fail(OfficerError.FORBIDDEN)));
             return;
         }
-        runAsync(() -> rateEvents.postValue(new Event<>(updateInterestRateUseCase.executeAll(officer, newRates))));
+        runAsync(() -> rateEvents.postValue(new Event<>(updateInterestRateUseCase.executeAll(officer, newRates))),
+                () -> rateEvents.postValue(new Event<>(
+                        OfficerResult.<List<InterestRate>>fail(OfficerError.SERVICE_UNAVAILABLE))));
     }
 
     // ---- Mở tài khoản ----
@@ -715,7 +722,7 @@ public class OfficerViewModel extends ViewModel {
     }
 
     /** Chạy việc nền không có độ trễ giả lập (lưu chỉnh sửa); bỏ qua nếu đang bận. */
-    private void runAsync(@NonNull Runnable work) {
+    private void runAsync(@NonNull Runnable work, @NonNull Runnable onFailure) {
         if (Boolean.TRUE.equals(busy.getValue())) {
             return;
         }
@@ -723,6 +730,9 @@ public class OfficerViewModel extends ViewModel {
         executor.execute(() -> {
             try {
                 work.run();
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Thao tác của cán bộ lỗi", e);
+                onFailure.run();
             } finally {
                 busy.postValue(false);
             }
@@ -740,7 +750,13 @@ public class OfficerViewModel extends ViewModel {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-            SubmitResult result = work.run();
+            SubmitResult result;
+            try {
+                result = work.run();
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Thao tác của cán bộ lỗi", e);
+                result = new SubmitResult(null, OfficerError.SERVICE_UNAVAILABLE);
+            }
             if (result.summary != null) {
                 summary.postValue(result.summary);
             }

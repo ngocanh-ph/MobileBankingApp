@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
@@ -149,17 +150,29 @@ public class SmartOtpManageFragment extends Fragment {
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String password = String.valueOf(dialogBinding.etPassword.getText());
-            if (!viewModel.verifyPassword(password)) {
-                dialogBinding.tilPassword.setError(getString(R.string.deact_wrong));
-                return;
-            }
-            if (viewModel.deactivate(true) == SmartOtpManager.DeactivateResult.OK) {
-                dialog.dismiss();
-                // Hủy kích hoạt = đặt lại: đăng xuất để lần đăng nhập sau thiết lập PIN mới
-                ServiceLocator.authRepository().logout();
-                Toast.makeText(requireContext(), R.string.deact_done, Toast.LENGTH_LONG).show();
-                NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
-            }
+            v.setEnabled(false);
+            Background.run(() -> viewModel.verifyPassword(password), verified -> {
+                v.setEnabled(true);
+                if (!isAdded()) {
+                    return;
+                }
+                if (!verified) {
+                    dialogBinding.tilPassword.setError(getString(R.string.deact_wrong));
+                    return;
+                }
+                if (viewModel.deactivate(true) == SmartOtpManager.DeactivateResult.OK) {
+                    dialog.dismiss();
+                    // Hủy kích hoạt = đặt lại: đăng xuất để lần đăng nhập sau thiết lập PIN mới
+                    ServiceLocator.authRepository().logout();
+                    Toast.makeText(requireContext(), R.string.deact_done, Toast.LENGTH_LONG).show();
+                    NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
+                }
+            }, error -> {
+                v.setEnabled(true);
+                if (isAdded()) {
+                    dialogBinding.tilPassword.setError(getString(R.string.pw_service_error));
+                }
+            });
         });
     }
 

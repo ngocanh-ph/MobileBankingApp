@@ -118,6 +118,10 @@ public class EditCustomerFragment extends OfficerFragment {
             case FORBIDDEN:
                 Toast.makeText(requireContext(), R.string.officer_error_forbidden, Toast.LENGTH_SHORT).show();
                 break;
+            case SERVICE_UNAVAILABLE:
+                Toast.makeText(requireContext(), R.string.officer_error_service_unavailable, Toast.LENGTH_SHORT)
+                        .show();
+                break;
             default:
                 Toast.makeText(requireContext(), R.string.officer_error_customer_not_found, Toast.LENGTH_SHORT)
                         .show();

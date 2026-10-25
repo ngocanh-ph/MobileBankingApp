@@ -18,6 +18,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.FormUtils;
 import com.example.mobilebanking.core.ui.SecureWindow;
@@ -172,7 +173,24 @@ public class ChangePasswordFragment extends Fragment {
             binding.tilConfirm.setError(getString(R.string.pw_mismatch));
             return;
         }
-        ChangePasswordUseCase.Result result = useCase.execute(userId, old, newPassword);
+        binding.btnSubmit.setEnabled(false);
+        Background.run(() -> useCase.execute(userId, old, newPassword), result -> {
+            if (binding == null) {
+                return;
+            }
+            binding.btnSubmit.setEnabled(true);
+            handleResult(nav, userId, result);
+        }, error -> {
+            if (binding == null) {
+                return;
+            }
+            binding.btnSubmit.setEnabled(true);
+            binding.tilOld.setError(getString(R.string.pw_service_error));
+        });
+    }
+
+    private void handleResult(@NonNull NavController nav, @NonNull String userId,
+                              @NonNull ChangePasswordUseCase.Result result) {
         if (result.isSuccess()) {
             onChanged(nav, userId);
             return;

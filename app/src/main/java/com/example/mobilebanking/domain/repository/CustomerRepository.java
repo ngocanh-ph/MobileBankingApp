@@ -40,6 +40,16 @@ public interface CustomerRepository {
      */
     void create(@NonNull Customer customer, @NonNull String tempPassword);
 
+    /**
+     * Như {@link #create} nhưng trả hồ sơ đã lưu. Bản Firebase đổi {@code uid} thành uid thật do Firebase Auth cấp
+     * (use case không tự chọn được uid), nên use case phải dùng hồ sơ trả về cho các bước sau.
+     */
+    @NonNull
+    default Customer register(@NonNull Customer customer, @NonNull String tempPassword) {
+        create(customer, tempPassword);
+        return customer;
+    }
+
     /** Cập nhật số điện thoại, email và địa chỉ (cán bộ sửa); false nếu không có khách này. */
     boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                           @NonNull String address);

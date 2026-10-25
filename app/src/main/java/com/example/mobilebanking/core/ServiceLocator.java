@@ -7,6 +7,9 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.data.firebase.FirebaseAuthRepository;
+import com.example.mobilebanking.data.firebase.FirebaseCredentialStore;
+import com.example.mobilebanking.data.firebase.FirebaseCustomerRepository;
 import com.example.mobilebanking.data.firebase.FirebaseEnv;
 import com.example.mobilebanking.data.AppChatDataProvider;
 import com.example.mobilebanking.data.InMemoryCredentialStore;
@@ -136,7 +139,7 @@ public final class ServiceLocator {
     private static TransactionService transactionService;
     private static OtpVerifier otpVerifier;
     private static FaceVerifier faceVerifier;
-    private static MockCustomerRepository customerRepository;
+    private static CustomerRepository customerRepository;
     private static AuditLogRepository auditLogRepository;
     private static InterestRateRepository interestRateRepository;
     private static CreateCustomerUseCase createCustomerUseCase;
@@ -185,16 +188,25 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized AuthRepository authRepository() {
         if (authRepository == null) {
-            authRepository = new MockAuthRepository(application, mockCustomers(), credentialStore(), smartOtpManager());
+            if (useFirebase()) {
+                authRepository = new FirebaseAuthRepository(application, FirebaseEnv.auth(), FirebaseEnv.db(),
+                        (FirebaseCustomerRepository) customerRepository(), credentialStore(), smartOtpManager(),
+                        securityPreferences());
+            } else {
+                authRepository = new MockAuthRepository(application, (MockCustomerRepository) customerRepository(),
+                        credentialStore(), smartOtpManager());
+            }
         }
         return authRepository;
     }
 
-    /** Mật khẩu đăng nhập (băm có salt) và cờ phải đổi mật khẩu; mock trong bộ nhớ. */
+    /** Mật khẩu đăng nhập và cờ phải đổi mật khẩu: Firebase Auth + users/{uid}, hoặc mock trong bộ nhớ. */
     @NonNull
     public static synchronized CredentialStore credentialStore() {
         if (credentialStore == null) {
-            credentialStore = new InMemoryCredentialStore();
+            credentialStore = useFirebase()
+                    ? new FirebaseCredentialStore(FirebaseEnv.auth(), FirebaseEnv.db())
+                    : new InMemoryCredentialStore();
         }
         return credentialStore;
     }
@@ -265,18 +277,14 @@ public final class ServiceLocator {
         return removeDeviceUseCase;
     }
 
-    /** Bản mock cụ thể vì MockAuthRepository cần kiểm tra mật khẩu tạm của khách do cán bộ tạo. */
     @NonNull
-    private static synchronized MockCustomerRepository mockCustomers() {
+    public static synchronized CustomerRepository customerRepository() {
         if (customerRepository == null) {
-            customerRepository = new MockCustomerRepository(Clock.systemUTC());
+            customerRepository = useFirebase()
+                    ? new FirebaseCustomerRepository(application, FirebaseEnv.db())
+                    : new MockCustomerRepository(Clock.systemUTC());
         }
         return customerRepository;
-    }
-
-    @NonNull
-    public static CustomerRepository customerRepository() {
-        return mockCustomers();
     }
 
     @NonNull

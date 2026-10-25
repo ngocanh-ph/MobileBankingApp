@@ -72,11 +72,12 @@ public class CreateCustomerUseCase {
 
         String uid = "cus-" + draft.getPhone();
         String cif = customers.nextCif();
-        Customer customer = new Customer(uid, cif, draft.getFullName(), draft.getNationalId(), draft.getPhone(),
+        Customer draftCustomer = new Customer(uid, cif, draft.getFullName(), draft.getNationalId(), draft.getPhone(),
                 draft.getDateOfBirth(), draft.getAddress(), draft.getEmail(), CustomerStatus.ACTIVE,
                 KycStatus.ENROLLED, clock.instant(), actor.getId());
         String tempPassword = TempPasswordGenerator.generate(random);
-        customers.create(customer, tempPassword);
+        Customer customer = customers.register(draftCustomer, tempPassword);
+        uid = customer.getUid();
 
         Map<String, String> created = new LinkedHashMap<>();
         created.put("cif", cif);

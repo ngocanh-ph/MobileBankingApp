@@ -16,5 +16,7 @@ public enum OfficerError {
     INVALID_ACCOUNT_TYPE,
     /** Tài khoản trả nợ không tồn tại, không thuộc khách, không phải tài khoản thanh toán hoặc không hoạt động. */
     REPAY_ACCOUNT_INVALID,
-    ACCOUNT_NUMBER_UNAVAILABLE
+    ACCOUNT_NUMBER_UNAVAILABLE,
+    /** Không ghi được lên máy chủ (mất mạng, bị từ chối quyền): thao tác chưa được lưu. */
+    SERVICE_UNAVAILABLE
 }

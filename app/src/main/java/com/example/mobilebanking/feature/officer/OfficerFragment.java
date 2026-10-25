@@ -66,6 +66,8 @@ public abstract class OfficerFragment extends Fragment {
                 return getString(R.string.officer_error_invalid_account_type);
             case REPAY_ACCOUNT_INVALID:
                 return getString(R.string.officer_error_repay_invalid);
+            case SERVICE_UNAVAILABLE:
+                return getString(R.string.officer_error_service_unavailable);
             default:
                 return getString(R.string.officer_error_number_unavailable);
         }
