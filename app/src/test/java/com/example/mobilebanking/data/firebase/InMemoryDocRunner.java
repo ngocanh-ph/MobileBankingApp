@@ -38,6 +38,22 @@ public final class InMemoryDocRunner implements DocRunner {
     /** Tên các document đã ghi theo thứ tự commit gần nhất (để test kiểm tra tính nguyên tử). */
     public final List<String> lastCommittedPaths = new ArrayList<>();
 
+    /** Một lệnh ghi của lần commit gần nhất: "set" (cả document) hoặc "update" (một số trường). */
+    public static final class Write {
+        public final String op;
+        public final String path;
+        public final Map<String, Object> data;
+
+        Write(String op, String path, Map<String, Object> data) {
+            this.op = op;
+            this.path = path;
+            this.data = data;
+        }
+    }
+
+    /** Các lệnh ghi của lần commit gần nhất, theo thứ tự (set rồi update), để xuất fixture cho test Security Rules. */
+    public final List<Write> lastWrites = new ArrayList<>();
+
     private final class Tx implements DocStore {
         private final Map<String, Integer> readVersions = new HashMap<>();
         private final Map<String, Map<String, Object>> pendingSets = new LinkedHashMap<>();
@@ -88,8 +104,10 @@ public final class InMemoryDocRunner implements DocRunner {
 
         void commit() {
             lastCommittedPaths.clear();
+            lastWrites.clear();
             for (Map.Entry<String, Map<String, Object>> entry : pendingSets.entrySet()) {
                 docs.put(entry.getKey(), entry.getValue());
+                lastWrites.add(new Write("set", entry.getKey(), copyOf(entry.getValue())));
                 bump(entry.getKey());
             }
             for (Map.Entry<String, Map<String, Object>> entry : pendingUpdates.entrySet()) {
@@ -98,6 +116,7 @@ public final class InMemoryDocRunner implements DocRunner {
                     throw new AssertionError("update() lên document chưa tồn tại: " + entry.getKey());
                 }
                 target.putAll(entry.getValue());
+                lastWrites.add(new Write("update", entry.getKey(), copyOf(entry.getValue())));
                 bump(entry.getKey());
             }
         }
@@ -160,6 +179,15 @@ public final class InMemoryDocRunner implements DocRunner {
 
     public synchronized Map<String, Object> doc(String path) {
         return copyOf(docs.get(path));
+    }
+
+    /** Bản sao toàn bộ document hiện có, theo đường dẫn tăng dần. */
+    public synchronized Map<String, Map<String, Object>> snapshot() {
+        Map<String, Map<String, Object>> copy = new TreeMap<>();
+        for (Map.Entry<String, Map<String, Object>> entry : docs.entrySet()) {
+            copy.put(entry.getKey(), copyOf(entry.getValue()));
+        }
+        return copy;
     }
 
     public synchronized boolean exists(String path) {

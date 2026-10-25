@@ -104,6 +104,7 @@ import com.example.mobilebanking.domain.repository.BankRepository;
 import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.security.FaceVerifier;
@@ -379,7 +380,10 @@ public final class ServiceLocator {
     public static synchronized TransactionRepository transactionRepository() {
         if (transactionRepository == null) {
             transactionRepository = useFirebase()
-                    ? new FirestoreTransactionRepository(FirebaseEnv.db(), statsUseCase())
+                    ? new FirestoreTransactionRepository(FirebaseEnv.db(), statsUseCase(), () -> {
+                        User current = authRepository().getCurrentUser();
+                        return current == null ? null : current.getId();
+                    })
                     : new MockTransactionRepository(bankStore(), statsUseCase());
         }
         return transactionRepository;

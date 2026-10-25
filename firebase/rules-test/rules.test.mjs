@@ -1,4 +1,4 @@
-// Test Security Rules bằng Firestore Emulator: npm install && npm test (cần JDK 21 trở lên). Xem README.md cùng thư mục.
+// Test Security Rules (users, accounts, danh bạ, thông báo...) bằng Firestore Emulator: npm install && npm test (cần JDK 21 trở lên). Xem README.md cùng thư mục.
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
 import { test, before, after } from 'node:test';
@@ -203,6 +203,7 @@ test('kyc and unknown collections', async () => {
   await assertSucceeds(getDoc(doc(as('a'), 'kyc/a')));
   await assertFails(getDoc(doc(as('b'), 'kyc/a')));
   await assertFails(setDoc(doc(as('a'), 'kyc/a'), { modelVersion: 'x' }));
-  await assertFails(setDoc(doc(as('a'), 'transactions/t1'), { amount: 1 }));
-  await assertFails(getDoc(doc(as('off'), 'transactions/t1')));
+  // transactions có Rules riêng từ v2 (xem ledger.rules.test.mjs); ở đây chỉ kiểm collection hoàn toàn lạ
+  await assertFails(setDoc(doc(as('a'), 'mockBills/x1'), { amount: 1 }));
+  await assertFails(getDoc(doc(as('off'), 'mockBills/x1')));
 });
