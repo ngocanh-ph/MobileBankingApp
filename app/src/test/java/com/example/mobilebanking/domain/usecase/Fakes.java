@@ -113,6 +113,17 @@ final class Fakes {
         }
 
         @Override
+        public boolean unlock(@NonNull String uid) {
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).getUid().equals(uid)) {
+                    list.set(i, list.get(i).withStatus(CustomerStatus.ACTIVE));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
         public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                                      @NonNull String address) {
             for (int i = 0; i < list.size(); i++) {

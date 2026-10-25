@@ -86,11 +86,15 @@ public class CustomerLookupAdapter extends ListAdapter<Customer, CustomerLookupA
             binding.tvName.setText(customer.getFullName());
             binding.tvSub.setText(context.getString(R.string.lookup_sub, customer.getCif(),
                     maskPhone(customer.getPhone())));
-            boolean active = customer.getStatus() == CustomerStatus.ACTIVE;
-            binding.tvStatus.setText(active ? R.string.lookup_status_active : R.string.lookup_status_pending);
-            binding.tvStatus.setBackgroundResource(active ? R.drawable.bg_pill_success : R.drawable.bg_pill_warning);
-            binding.tvStatus.setTextColor(ContextCompat.getColor(context,
-                    active ? R.color.mav_text_positive : R.color.mav_state_warning));
+            CustomerStatus status = customer.getStatus();
+            boolean active = status == CustomerStatus.ACTIVE;
+            boolean locked = status == CustomerStatus.LOCKED;
+            binding.tvStatus.setText(locked ? R.string.lookup_status_locked
+                    : active ? R.string.lookup_status_active : R.string.lookup_status_pending);
+            binding.tvStatus.setBackgroundResource(locked ? R.drawable.bg_pill_danger
+                    : active ? R.drawable.bg_pill_success : R.drawable.bg_pill_warning);
+            binding.tvStatus.setTextColor(ContextCompat.getColor(context, locked ? R.color.mav_text_negative
+                    : active ? R.color.mav_text_positive : R.color.mav_state_warning));
         }
     }
 }

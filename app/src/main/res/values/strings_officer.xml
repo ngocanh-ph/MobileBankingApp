@@ -199,6 +199,14 @@
     <string name="lookup_sub">CIF %1$s · %2$s</string>
     <string name="lookup_footnote">Chọn khách để xem và sửa thông tin theo yêu cầu. Mọi thay đổi được ghi nhật ký kiểm toán.</string>
     <string name="lookup_status_active">Hoạt động</string>
+    <string name="lookup_status_locked">Đã khóa</string>
+    <string name="unlock_customer_title">Tài khoản đang bị khóa</string>
+    <string name="unlock_customer_body">Khách nhập sai mã PIN Smart OTP quá nhiều lần. Chỉ mở khóa sau khi đã đối chiếu giấy tờ của khách tại quầy.</string>
+    <string name="unlock_customer_button">Mở khóa tài khoản</string>
+    <string name="unlock_customer_dialog_title">Mở khóa tài khoản</string>
+    <string name="unlock_customer_dialog_message">Nhập lý do mở khóa (ghi vào nhật ký kiểm toán).</string>
+    <string name="unlock_customer_confirm">Mở khóa</string>
+    <string name="unlock_customer_done">Đã mở khóa tài khoản của khách.</string>
     <string name="lookup_status_pending">Chờ eKYC</string>
 
     <!-- Sửa thông tin khách (Figma: Officer · Sửa thông tin khách) -->

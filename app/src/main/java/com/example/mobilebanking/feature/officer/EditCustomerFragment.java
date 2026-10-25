@@ -1,10 +1,13 @@
 package com.example.mobilebanking.feature.officer;
 
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -15,6 +18,9 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentEditCustomerBinding;
 import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.CustomerStatus;
+import com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 
 /**
@@ -58,6 +64,19 @@ public class EditCustomerFragment extends OfficerFragment {
         clearErrorOnEdit(binding.etAddress, binding.tilAddress);
         clearErrorOnEdit(binding.etReason, binding.tilReason);
 
+        binding.blockUnlock.setVisibility(customer.getStatus() == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
+        binding.btnUnlock.setOnClickListener(v -> askUnlockReason());
+        viewModel.getSelectedCustomer().observe(getViewLifecycleOwner(), selected -> {
+            if (selected != null) {
+                binding.blockUnlock.setVisibility(selected.getStatus() == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
+            }
+        });
+        viewModel.getUnlockEvents().observe(getViewLifecycleOwner(), event -> {
+            UnlockCustomerUseCase.Result result = event.getContentIfNotHandled();
+            if (result != null) {
+                onUnlockResult(result);
+            }
+        });
         binding.btnSave.setOnClickListener(v -> save());
         binding.etReason.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -73,6 +92,43 @@ public class EditCustomerFragment extends OfficerFragment {
                 onResult(result);
             }
         });
+    }
+
+    /** Hộp thoại nhập lý do (bắt buộc, ghi audit UNLOCK_CUSTOMER) rồi mới mở khóa. */
+    private void askUnlockReason() {
+        EditText input = new EditText(requireContext());
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        int pad = getResources().getDimensionPixelSize(R.dimen.mav_space_lg);
+        FrameLayout holder = new FrameLayout(requireContext());
+        holder.setPadding(pad, 0, pad, 0);
+        holder.addView(input);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.unlock_customer_dialog_title)
+                .setMessage(R.string.unlock_customer_dialog_message)
+                .setView(holder)
+                .setNegativeButton(R.string.pin_cancel, null)
+                .setPositiveButton(R.string.unlock_customer_confirm,
+                        (d, w) -> viewModel.unlockCustomer(input.getText().toString()))
+                .show();
+    }
+
+    private void onUnlockResult(@NonNull UnlockCustomerUseCase.Result result) {
+        if (result.isSuccess()) {
+            Toast.makeText(requireContext(), R.string.unlock_customer_done, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        UnlockCustomerUseCase.Error error = result.getError();
+        int message;
+        if (error == UnlockCustomerUseCase.Error.REASON_REQUIRED) {
+            message = R.string.edit_customer_error_reason_empty;
+        } else if (error == UnlockCustomerUseCase.Error.REASON_TOO_LONG) {
+            message = R.string.edit_customer_error_reason_long;
+        } else if (error == UnlockCustomerUseCase.Error.FORBIDDEN) {
+            message = R.string.officer_error_forbidden;
+        } else {
+            message = R.string.officer_error_customer_not_found;
+        }
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
     }
 
     private void save() {

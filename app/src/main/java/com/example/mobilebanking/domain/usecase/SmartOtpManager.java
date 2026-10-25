@@ -236,6 +236,13 @@ public final class SmartOtpManager {
             } catch (RuntimeException ignored) {
                 // mất mạng: bộ đếm cục bộ vẫn chặn, lần có mạng sau sẽ đồng bộ
             }
+            try {
+                audit.record(userId, AuditAction.LOCK_CUSTOMER, userId,
+                        java.util.Collections.singletonMap("status", "ACTIVE"),
+                        java.util.Collections.singletonMap("status", "LOCKED"));
+            } catch (RuntimeException ignored) {
+                // audit lỗi không được làm mất việc khóa
+            }
             return OtpCheck.accountLocked();
         }
         if (failure.isTemporarilyLocked()) {

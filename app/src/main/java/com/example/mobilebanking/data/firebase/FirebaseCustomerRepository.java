@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 import com.example.mobilebanking.domain.rules.CustomerValidator;
 import com.google.firebase.auth.AuthResult;
@@ -227,6 +228,28 @@ public class FirebaseCustomerRepository implements CustomerRepository {
      * Cập nhật hồ sơ liên hệ. Lưu ý: email đăng nhập của Firebase Auth (số điện thoại lúc tạo, đuôi mavbank.app) không
      * đổi theo, vì client không có quyền đổi email của user khác; khách vẫn đăng nhập bằng số điện thoại cũ.
      */
+    @Override
+    public boolean unlock(@NonNull String uid) {
+        Map<String, Object> changes = new LinkedHashMap<>();
+        changes.put("status", CustomerStatus.ACTIVE.name());
+        changes.put("failedAuthCount", 0L);
+        changes.put("lockedUntil", null);
+        try {
+            FirebaseEnv.await(db.collection(FirestoreMappers.USERS).document(uid).update(changes));
+        } catch (FirebaseDataException e) {
+            if (e.getCause() instanceof FirebaseFirestoreException
+                    && ((FirebaseFirestoreException) e.getCause()).getCode() == FirebaseFirestoreException.Code.NOT_FOUND) {
+                return false;
+            }
+            throw e;
+        }
+        Customer current = cache.get(uid);
+        if (current != null) {
+            cache.put(uid, current.withStatus(CustomerStatus.ACTIVE));
+        }
+        return true;
+    }
+
     @Override
     public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                                  @NonNull String address) {

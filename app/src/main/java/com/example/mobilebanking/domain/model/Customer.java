@@ -50,6 +50,13 @@ public final class Customer {
                 kycStatus, createdAt, createdBy);
     }
 
+    /** Hồ sơ với trạng thái mới (khóa / mở khóa); mọi trường khác giữ nguyên. */
+    @NonNull
+    public Customer withStatus(@NonNull CustomerStatus newStatus) {
+        return new Customer(uid, cif, fullName, nationalId, phone, dateOfBirth, address, email, newStatus,
+                kycStatus, createdAt, createdBy);
+    }
+
     @NonNull
     public String getUid() {
         return uid;

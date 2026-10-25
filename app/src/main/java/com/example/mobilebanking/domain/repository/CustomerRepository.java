@@ -50,6 +50,12 @@ public interface CustomerRepository {
         return customer;
     }
 
+    /**
+     * Mở khóa khách bị khóa vì sai PIN/OTP: status về ACTIVE và đặt lại bộ đếm sai (failedAuthCount, lockedUntil).
+     * false nếu không có khách này.
+     */
+    boolean unlock(@NonNull String uid);
+
     /** Cập nhật số điện thoại, email và địa chỉ (cán bộ sửa); false nếu không có khách này. */
     boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                           @NonNull String address);

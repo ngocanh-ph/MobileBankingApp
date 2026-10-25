@@ -144,6 +144,40 @@
                 android:text="@string/edit_customer_locked_note"
                 android:textColor="@color/mav_text_secondary" />
 
+            <LinearLayout
+                android:id="@+id/blockUnlock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_lg"
+                android:background="@drawable/bg_pill_danger"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.BodyDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/unlock_customer_title"
+                    android:textColor="@color/mav_text_negative" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:text="@string/unlock_customer_body"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnUnlock"
+                    style="@style/MAV.Button.Outline.Large"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_sm"
+                    android:text="@string/unlock_customer_button" />
+            </LinearLayout>
+
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"

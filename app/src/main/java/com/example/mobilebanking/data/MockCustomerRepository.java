@@ -175,6 +175,20 @@ public class MockCustomerRepository implements CustomerRepository {
     }
 
     @Override
+    public boolean unlock(@NonNull String uid) {
+        synchronized (lock) {
+            for (int i = 0; i < customers.size(); i++) {
+                if (customers.get(i).getUid().equals(uid)) {
+                    customers.set(i, customers.get(i).withStatus(CustomerStatus.ACTIVE));
+                    live.postValue(snapshot());
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    @Override
     public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                                  @NonNull String address) {
         synchronized (lock) {

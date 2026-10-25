@@ -199,6 +199,7 @@ public final class ServiceLocator {
     private static ChangePasswordUseCase changePasswordUseCase;
     private static UpdateLimitsUseCase updateLimitsUseCase;
     private static UpdateProfileUseCase updateProfileUseCase;
+    private static com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase unlockCustomerUseCase;
     private static RemoveDeviceUseCase removeDeviceUseCase;
 
     private ServiceLocator() {
@@ -368,6 +369,15 @@ public final class ServiceLocator {
             updateLimitsUseCase = new UpdateLimitsUseCase(ledger(), auditLogRepository(), Clock.systemUTC());
         }
         return updateLimitsUseCase;
+    }
+
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase unlockCustomerUseCase() {
+        if (unlockCustomerUseCase == null) {
+            unlockCustomerUseCase = new com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase(
+                    customerRepository(), auditLogRepository(), Clock.systemUTC(), securityNotifier());
+        }
+        return unlockCustomerUseCase;
     }
 
     @NonNull
@@ -762,7 +772,8 @@ public final class ServiceLocator {
         Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers = new HashMap<>();
         suppliers.put(OfficerViewModel.class, () -> new OfficerViewModel(authRepository(), customerRepository(),
                 accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
-                openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase()));
+                openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase(),
+                unlockCustomerUseCase()));
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
                 catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()));

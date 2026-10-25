@@ -38,6 +38,7 @@ import com.example.mobilebanking.domain.rules.RoleGuard;
 import com.example.mobilebanking.domain.rules.ValidationError;
 import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateInterestRateUseCase;
+import com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.domain.usecase.CreateLoanUseCase;
 import com.example.mobilebanking.domain.usecase.OfficerError;
@@ -204,6 +205,8 @@ public class OfficerViewModel extends ViewModel {
     private final CreateLoanUseCase createLoanUseCase;
     private final UpdateProfileUseCase updateProfileUseCase;
     private final UpdateInterestRateUseCase updateInterestRateUseCase;
+    private final UnlockCustomerUseCase unlockCustomerUseCase;
+    private final MutableLiveData<Event<UnlockCustomerUseCase.Result>> unlockEvents = new MutableLiveData<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private final LiveData<Stats> stats;
@@ -237,7 +240,8 @@ public class OfficerViewModel extends ViewModel {
                             @NonNull OpenAccountUseCase openAccountUseCase,
                             @NonNull CreateLoanUseCase createLoanUseCase,
                             @NonNull UpdateProfileUseCase updateProfileUseCase,
-                            @NonNull UpdateInterestRateUseCase updateInterestRateUseCase) {
+                            @NonNull UpdateInterestRateUseCase updateInterestRateUseCase,
+                            @NonNull UnlockCustomerUseCase unlockCustomerUseCase) {
         this.auth = auth;
         this.customers = customers;
         this.accounts = accounts;
@@ -246,6 +250,7 @@ public class OfficerViewModel extends ViewModel {
         this.createLoanUseCase = createLoanUseCase;
         this.updateProfileUseCase = updateProfileUseCase;
         this.updateInterestRateUseCase = updateInterestRateUseCase;
+        this.unlockCustomerUseCase = unlockCustomerUseCase;
         this.rates = interestRates.ratesLive();
 
         MediatorLiveData<Stats> statsMediator = new MediatorLiveData<>();
@@ -522,6 +527,30 @@ public class OfficerViewModel extends ViewModel {
             editEvents.postValue(new Event<>(result));
         }, () -> editEvents.postValue(new Event<>(new UpdateProfileUseCase.Result(null,
                 UpdateProfileUseCase.Error.SERVICE_UNAVAILABLE, null))));
+    }
+
+    @NonNull
+    public LiveData<Event<UnlockCustomerUseCase.Result>> getUnlockEvents() {
+        return unlockEvents;
+    }
+
+    /** Mở khóa khách đang chọn (bị khóa vì sai PIN/OTP) kèm lý do; use case ghi audit UNLOCK_CUSTOMER. */
+    public void unlockCustomer(@Nullable String reason) {
+        Customer customer = selectedCustomer.getValue();
+        User officer = auth.getCurrentUser();
+        if (customer == null || officer == null) {
+            unlockEvents.setValue(new Event<>(new UnlockCustomerUseCase.Result(null,
+                    UnlockCustomerUseCase.Error.NOT_FOUND)));
+            return;
+        }
+        runAsync(() -> {
+            UnlockCustomerUseCase.Result result = unlockCustomerUseCase.execute(officer, customer.getUid(), reason);
+            if (result.isSuccess()) {
+                selectedCustomer.postValue(result.getCustomer());
+            }
+            unlockEvents.postValue(new Event<>(result));
+        }, () -> unlockEvents.postValue(new Event<>(new UnlockCustomerUseCase.Result(null,
+                UnlockCustomerUseCase.Error.NOT_FOUND))));
     }
 
     // ---- Lãi suất tiết kiệm ----
