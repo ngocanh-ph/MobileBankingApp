@@ -11,7 +11,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.feature.settings.BiometricHelper;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentFaceVerifyBinding;
@@ -56,8 +59,7 @@ public class FaceVerifyFragment extends AuthStepFragment {
                 R.string.face_step_title_turn};
 
         binding.btnCancel.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
-        binding.tvFingerprint.setOnClickListener(v ->
-                Snackbar.make(binding.getRoot(), R.string.face_fingerprint_unavailable, Snackbar.LENGTH_SHORT).show());
+        binding.tvFingerprint.setOnClickListener(v -> useFingerprint());
         renderStep();
     }
 
@@ -109,6 +111,43 @@ public class FaceVerifyFragment extends AuthStepFragment {
         }
         binding.tvStepTitle.setText(titles[Math.min(step, titles.length - 1)]);
         binding.faceProgress.setProgressCompat(step * 100 / rows.length, true);
+    }
+
+    /**
+     * "Dùng vân tay thay thế": BiometricPrompt thật (sinh trắc mạnh). Đạt thì thay bước khuôn mặt và sang Smart OTP với
+     * authMethod OTP_FINGERPRINT. Máy chưa đăng ký vân tay thì báo rõ (chỉ build debug có công tắc cho máy ảo).
+     */
+    private void useFingerprint() {
+        handler.removeCallbacksAndMessages(null);
+        boolean simulated = BuildConfig.DEBUG && ServiceLocator.debugSettings().isAllowFixedOtp()
+                && !BiometricHelper.isFingerprintAvailable(requireContext());
+        if (simulated) {
+            onFingerprintVerified();
+            return;
+        }
+        if (!BiometricHelper.isFingerprintAvailable(requireContext())) {
+            Snackbar.make(binding.getRoot(), R.string.face_fingerprint_unavailable, Snackbar.LENGTH_LONG).show();
+            scheduleNext();
+            return;
+        }
+        BiometricHelper.authenticateFingerprint(requireActivity(), R.string.bio_prompt_transaction,
+                this::onFingerprintVerified, () -> {
+                    if (binding != null) {
+                        Snackbar.make(binding.getRoot(), R.string.bio_failed, Snackbar.LENGTH_SHORT).show();
+                        scheduleNext();
+                    }
+                });
+    }
+
+    private void onFingerprintVerified() {
+        if (binding == null) {
+            return;
+        }
+        if (viewModel.completeFingerprintVerification()) {
+            NavHostFragment.findNavController(this).navigate(R.id.action_face_to_smart_otp);
+        } else {
+            Snackbar.make(binding.getRoot(), R.string.face_failed, Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void finish() {

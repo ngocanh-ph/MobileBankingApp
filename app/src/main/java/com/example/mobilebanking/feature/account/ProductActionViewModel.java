@@ -97,6 +97,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
+    private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
 
     public ProductActionViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
@@ -191,6 +192,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
+        fingerprintVerified = false;
         attempts.reset();
         lastResult.setValue(null);
     }
@@ -221,6 +223,14 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     @Override
     public boolean completeFaceVerification() {
         faceVerified = user != null && faceVerifier.verify(user.getId());
+        fingerprintVerified = false;
+        return faceVerified;
+    }
+
+    @Override
+    public boolean completeFingerprintVerification() {
+        faceVerified = user != null;
+        fingerprintVerified = faceVerified;
         return faceVerified;
     }
 
@@ -291,6 +301,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         final String id = txnIds.current();
         final boolean otp = otpVerified;
         final boolean face = faceVerified;
+        final boolean finger = fingerprintVerified;
         final Policy p = policy.getValue();
         final String uid = user.getId();
         final boolean newDevice = devices.isNewDeviceForTransfer(uid);
@@ -299,7 +310,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
             Result result;
             if (runKind == Kind.REPAY) {
                 LoanRepaymentUseCase.Request request =
-                        new LoanRepaymentUseCase.Request(id, uid, number, no, otp, face, newDevice);
+                        new LoanRepaymentUseCase.Request(id, uid, number, no, otp, face, newDevice).withFingerprint(finger);
                 LoanRepaymentUseCase.Outcome outcome = attemptsExceeded
                         ? loans.fail(request, TransferFailure.OTP_ATTEMPTS_EXCEEDED) : loans.execute(request, p);
                 result = new Result(runKind, outcome.getTransaction(), outcome.getFailure());

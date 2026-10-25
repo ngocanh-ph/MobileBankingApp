@@ -115,6 +115,11 @@ public class SettingsActionViewModel extends ViewModel implements AuthStepHost {
     }
 
     @Override
+    public boolean completeFingerprintVerification() {
+        return false; // đặt hạn mức chỉ cần Smart OTP
+    }
+
+    @Override
     public int remainingOtpAttempts() {
         return attempts.remaining();
     }

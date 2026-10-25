@@ -39,6 +39,7 @@
     <string name="txtype_interest">Gốc và lãi tiết kiệm</string>
     <string name="txauth_otp">Smart OTP</string>
     <string name="txauth_otp_face">Smart OTP và khuôn mặt</string>
+    <string name="txauth_otp_fingerprint">Smart OTP và vân tay</string>
     <string name="txauth_officer">Cán bộ tại quầy</string>
     <string name="txauth_gateway">Cổng thanh toán</string>
     <string name="txauth_system">Hệ thống tự động</string>

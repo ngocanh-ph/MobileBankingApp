@@ -92,6 +92,8 @@ final class TransactionDetailDialog {
         switch (method) {
             case OTP_FACE:
                 return R.string.txauth_otp_face;
+            case OTP_FINGERPRINT:
+                return R.string.txauth_otp_fingerprint;
             case OFFICER:
                 return R.string.txauth_officer;
             case GATEWAY:

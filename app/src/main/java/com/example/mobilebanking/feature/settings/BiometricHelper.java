@@ -24,9 +24,26 @@ public final class BiometricHelper {
         return BiometricManager.from(context).canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS;
     }
 
+    /** Thiết bị có vân tay (sinh trắc mạnh) đã đăng ký: điều kiện để dùng vân tay thay khuôn mặt khi giao dịch. */
+    public static boolean isFingerprintAvailable(@NonNull Context context) {
+        return BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    /** Xác thực vân tay (sinh trắc mạnh) cho giao dịch lớn; gọi {@code onSuccess} khi đạt, {@code onFailure} khi hủy hoặc lỗi. */
+    public static void authenticateFingerprint(@NonNull FragmentActivity activity, @StringRes int subtitle,
+                                               @NonNull Runnable onSuccess, @NonNull Runnable onFailure) {
+        authenticate(activity, subtitle, BiometricManager.Authenticators.BIOMETRIC_STRONG, onSuccess, onFailure);
+    }
+
     /** Hiện hộp thoại sinh trắc học; gọi {@code onSuccess} khi xác thực đạt, {@code onFailure} khi hủy hoặc lỗi. */
     public static void authenticate(@NonNull FragmentActivity activity, @StringRes int subtitle,
                                     @NonNull Runnable onSuccess, @NonNull Runnable onFailure) {
+        authenticate(activity, subtitle, AUTHENTICATORS, onSuccess, onFailure);
+    }
+
+    private static void authenticate(@NonNull FragmentActivity activity, @StringRes int subtitle, int authenticators,
+                                     @NonNull Runnable onSuccess, @NonNull Runnable onFailure) {
         BiometricPrompt prompt = new BiometricPrompt(activity, ContextCompat.getMainExecutor(activity),
                 new BiometricPrompt.AuthenticationCallback() {
                     @Override
@@ -43,7 +60,7 @@ public final class BiometricHelper {
                 .setTitle(activity.getString(R.string.bio_prompt_title))
                 .setSubtitle(activity.getString(subtitle))
                 .setNegativeButtonText(activity.getString(R.string.bio_cancel))
-                .setAllowedAuthenticators(AUTHENTICATORS)
+                .setAllowedAuthenticators(authenticators)
                 .build();
         prompt.authenticate(info);
     }

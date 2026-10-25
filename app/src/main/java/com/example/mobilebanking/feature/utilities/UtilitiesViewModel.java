@@ -149,6 +149,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
+    private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
 
     private final MutableLiveData<TopUpState> topUpState =
@@ -353,6 +354,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
+        fingerprintVerified = false;
         attempts.reset();
         lastOutcome.setValue(null);
     }
@@ -378,6 +380,14 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     @Override
     public boolean completeFaceVerification() {
         faceVerified = user != null && faceVerifier.verify(user.getId());
+        fingerprintVerified = false;
+        return faceVerified;
+    }
+
+    @Override
+    public boolean completeFingerprintVerification() {
+        faceVerified = user != null;
+        fingerprintVerified = faceVerified;
         return faceVerified;
     }
 
@@ -442,7 +452,8 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private PayUtilityUseCase.Request buildRequest() {
         Purchase current = purchase.getValue();
         return new PayUtilityUseCase.Request(txnIds.current(), user.getId(), source.getValue().getNumber(), current.request,
-                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()));
+                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()))
+                .withFingerprint(fingerprintVerified);
     }
 
     /** Chạy trên luồng nền sau một độ trễ ngắn giả lập mạng; xong thì phát kết quả về luồng chính. */

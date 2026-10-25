@@ -74,7 +74,8 @@ public final class TransferUseCase {
         if (needFace && !request.isFaceVerified()) {
             return service.recordFailure(request, fee, TransferFailure.FACE_REQUIRED);
         }
-        AuthMethod method = needFace || request.isFaceVerified() ? AuthMethod.OTP_FACE : AuthMethod.OTP;
+        AuthMethod method = request.isFaceVerified() && request.isFingerprintVerified() ? AuthMethod.OTP_FINGERPRINT
+                : needFace || request.isFaceVerified() ? AuthMethod.OTP_FACE : AuthMethod.OTP;
         return service.transfer(request, fee, method);
     }
 
