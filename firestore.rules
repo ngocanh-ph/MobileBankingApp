@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// MAV Bank: Firestore Security Rules v2 (Khối 10).
+// MAV Bank: Firestore Security Rules v3 (Khối 11).
 // Dán nguyên file này vào Firebase console, Firestore Database, tab Rules, rồi Publish.
-// Đối chiếu: docs/MAV Bank Security and Data Model.md (Phần A threat model, Phần B data model, mục G Rules v2).
+// Đối chiếu: docs/MAV Bank Security and Data Model.md (Phần A threat model, Phần B data model, mục G Rules v2 và v3).
 //
 // Nguyên tắc:
 //  - Không có server nên Rules là lớp bảo vệ chính: mọi kiểm tra có thể suy ra từ dữ liệu đều nằm ở đây.
@@ -15,6 +15,11 @@ rules_version = '2';
 //    một giao dịch không cộng/trừ tiền hai lần. refCodes/{mã} chỉ create nên mã tham chiếu không trùng.
 //  - transactions và auditLogs chỉ create (T8). accountDirectory chỉ get, cấm list (T14).
 //  - Officer đầu tiên tạo thủ công trong console (T2).
+//  - Rules v3 (Khối 11, Smart OTP thật): chủ tài khoản chỉ được tăng failedAuthCount đúng 1 mỗi lần (hoặc về 0) và đặt
+//    lockedUntil trong 24 giờ tới, tự chuyển status ACTIVE sang LOCKED (không tự mở). Cán bộ đổi status ACTIVE/LOCKED và
+//    đặt lại hai trường đếm. devices chỉ nhận đúng các field hợp lệ; cán bộ chỉ thu hồi tin cậy (trusted=false).
+//  - GIỚI HẠN CÒN LẠI (T6): Rules không phân biệt được "khách tự đặt lại bộ đếm về 0" với "app đặt lại sau PIN đúng", nên kẻ
+//    sửa APK vẫn xóa được bộ đếm trên server. Lớp chống chính là PBKDF2 + Keystore + khóa tạm cục bộ; xem Security and Data Model.
 //  - GIỚI HẠN CÒN LẠI: không có server nên không kiểm chứng được OTP/sinh trắc (authMethod là trường tự khai, T12),
 //    và nạp tiền qua cổng thanh toán (DEPOSIT của khách, tối đa 50 triệu mỗi lần) dựa vào kết quả cổng kiểm ở client (T13).
 service cloud.firestore {
@@ -41,6 +46,30 @@ service cloud.firestore {
 
     function isNonNegativeInt(value) {
       return value is int && value >= 0;
+    }
+
+    // v3: failedAuthCount mới phải bằng 0 hoặc đúng cũ + 1 (chống nhảy số, chống đặt giá trị bất kỳ)
+    function authCounterStep() {
+      return !('failedAuthCount' in changedKeys())
+          || (request.resource.data.failedAuthCount is int
+              && (request.resource.data.failedAuthCount == 0
+                  || request.resource.data.failedAuthCount == resource.data.get('failedAuthCount', 0) + 1));
+    }
+
+    function lockedUntilOk() {
+      return !('lockedUntil' in changedKeys())
+          || request.resource.data.lockedUntil == null
+          || (request.resource.data.lockedUntil is timestamp
+              && request.resource.data.lockedUntil <= request.time + duration.value(1, 'd'));
+    }
+
+    function deviceFieldsOk() {
+      let d = request.resource.data;
+      return d.deviceModel is string && d.deviceModel.size() > 0 && d.deviceModel.size() <= 100
+          && d.trusted is bool
+          && (!('smartOtpActivated' in d) || d.smartOtpActivated is bool)
+          && d.lastActiveAt is timestamp
+          && (!('registeredAt' in d) || d.registeredAt is timestamp);
     }
 
     function txPath(id) {
@@ -95,20 +124,50 @@ service cloud.firestore {
           && request.resource.data.keys().hasAll(['fullName', 'phone', 'nationalId', 'dateOfBirth', 'status',
                                                   'kycStatus', 'createdAt']);
 
-      // Khách chỉ được bỏ cờ mustChangePassword sau khi đổi mật khẩu; cán bộ chỉ sửa SĐT, email, địa chỉ của khách.
-      // Field role bất biến với mọi người dùng (T2).
+      // Khách chỉ được bỏ cờ mustChangePassword sau khi đổi mật khẩu, cập nhật bộ đếm sai Smart OTP (v3) và tự khóa;
+      // cán bộ sửa SĐT, email, địa chỉ, đổi ACTIVE/LOCKED của khách. Field role bất biến với mọi người dùng (T2).
       allow update: if (isOwner(userId)
               && changedKeys().hasOnly(['mustChangePassword'])
               && request.resource.data.mustChangePassword == false)
+          || (isOwner(userId)
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['failedAuthCount', 'lockedUntil'])
+              && authCounterStep()
+              && lockedUntilOk())
+          || (isOwner(userId)
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['status'])
+              && resource.data.status == 'ACTIVE'
+              && request.resource.data.status == 'LOCKED')
           || (isOfficer()
               && resource.data.role == 'CUSTOMER'
-              && changedKeys().hasOnly(['phone', 'email', 'address']));
+              && changedKeys().hasOnly(['phone', 'email', 'address']))
+          || (isOfficer()
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['status', 'failedAuthCount', 'lockedUntil'])
+              && resource.data.status in ['ACTIVE', 'LOCKED']
+              && request.resource.data.status in ['ACTIVE', 'LOCKED']
+              && (!('failedAuthCount' in changedKeys()) || request.resource.data.failedAuthCount == 0)
+              && (!('lockedUntil' in changedKeys()) || request.resource.data.lockedUntil == null));
 
       allow delete: if false;
 
-      // Thiết bị đã đăng nhập (chưa dùng)
+      // Thiết bị đã đăng nhập (v3): chỉ đúng field hợp lệ. Khách tự đăng ký và cập nhật máy của mình; cán bộ đọc và chỉ
+      // thu hồi tin cậy (đổi số điện thoại). trusted=true do khách tự khai sau vân tay và tạo PIN nên là giới hạn T10.
       match /devices/{deviceId} {
-        allow read, write: if isOwner(userId);
+        allow read: if isOwner(userId) || isOfficer();
+        allow create: if isOwner(userId)
+            && request.resource.data.keys().hasOnly(['deviceModel', 'registeredAt', 'lastActiveAt', 'trusted',
+                                                     'smartOtpActivated'])
+            && request.resource.data.keys().hasAll(['deviceModel', 'registeredAt', 'lastActiveAt', 'trusted'])
+            && deviceFieldsOk();
+        allow update: if (isOwner(userId)
+                && changedKeys().hasOnly(['deviceModel', 'lastActiveAt', 'trusted', 'smartOtpActivated'])
+                && deviceFieldsOk())
+            || (isOfficer()
+                && changedKeys().hasOnly(['trusted'])
+                && request.resource.data.trusted == false);
+        allow delete: if isOwner(userId);
       }
 
       // Danh bạ người nhận: chủ nhân đọc và quản lý, dữ liệu phải đúng khuôn
@@ -545,7 +604,10 @@ service cloud.firestore {
           && request.resource.data.action in ['CREATE_CUSTOMER', 'ENROLL_KYC', 'CREATE_ACCOUNT', 'CREATE_LOAN',
                                               'DEPOSIT', 'UPDATE_INTEREST_RATE', 'CHANGE_PASSWORD',
                                               'UPDATE_LIMITS', 'EDIT_CUSTOMER', 'CHANGE_SMART_OTP_PIN',
-                                              'DEACTIVATE_SMART_OTP', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION']
+                                              'DEACTIVATE_SMART_OTP', 'ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER',
+                                              'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION']
+          // Mở khóa chỉ cán bộ ghi; các hành động bảo mật còn lại là của chính khách
+          && (request.resource.data.action != 'UNLOCK_CUSTOMER' || isOfficer())
           && request.resource.data.at is timestamp
           // Audit của dòng tiền phải đi cùng giao dịch có thật, id cố định theo txnId
           && (!(request.resource.data.action in ['TRANSFER', 'TRANSACTION'])

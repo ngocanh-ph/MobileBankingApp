@@ -207,3 +207,98 @@ test('kyc and unknown collections', async () => {
   await assertFails(setDoc(doc(as('a'), 'mockBills/x1'), { amount: 1 }));
   await assertFails(getDoc(doc(as('off'), 'mockBills/x1')));
 });
+
+// ---- Rules v3 (Khối 11): bộ đếm sai Smart OTP, khóa/mở khóa tài khoản, thiết bị, audit mới ----
+
+const seedUser = (uid, extra = {}) => env.withSecurityRulesDisabled(async (ctx) => {
+  await setDoc(doc(ctx.firestore(), `users/${uid}`), customerDoc({ mustChangePassword: false, ...extra }));
+});
+const inHours = (h) => Timestamp.fromMillis(Date.now() + h * 3600 * 1000);
+
+test('v3 users: failedAuthCount step rules', async () => {
+  await seedUser('c2', { failedAuthCount: 2 });
+  const ref = doc(as('c2'), 'users/c2');
+  await assertFails(updateDoc(ref, { failedAuthCount: 5 }));
+  await assertFails(updateDoc(ref, { failedAuthCount: -1 }));
+  await assertFails(updateDoc(ref, { failedAuthCount: 3.5 }));
+  await assertSucceeds(updateDoc(ref, { failedAuthCount: 3 }));
+  await assertSucceeds(updateDoc(ref, { failedAuthCount: 0 }));
+  await assertFails(updateDoc(ref, { failedAuthCount: 1, balance: 1 }));   // kèm field lạ
+  await assertFails(updateDoc(doc(as('c2'), 'users/c2'), { phone: '0999999999' }));
+});
+
+test('v3 users: lockedUntil only null or within 24h', async () => {
+  await seedUser('c3');
+  const ref = doc(as('c3'), 'users/c3');
+  await assertSucceeds(updateDoc(ref, { failedAuthCount: 1, lockedUntil: inHours(1) }));
+  await assertFails(updateDoc(ref, { lockedUntil: inHours(48) }));
+  await assertFails(updateDoc(ref, { lockedUntil: 'tomorrow' }));
+  await assertSucceeds(updateDoc(ref, { lockedUntil: null }));
+});
+
+test('v3 users: owner may lock own account but never unlock it', async () => {
+  await seedUser('c4');
+  const ref = doc(as('c4'), 'users/c4');
+  await assertSucceeds(updateDoc(ref, { status: 'LOCKED' }));
+  await assertFails(updateDoc(ref, { status: 'ACTIVE' }));
+  await assertFails(updateDoc(ref, { status: 'PENDING_KYC' }));
+  await seedUser('c5', { status: 'LOCKED', failedAuthCount: 6 });
+  await assertFails(updateDoc(doc(as('c5'), 'users/c5'), { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null }));
+});
+
+test('v3 users: officer unlocks (status ACTIVE + reset counters) and may lock; only those fields', async () => {
+  await seedUser('c6', { status: 'LOCKED', failedAuthCount: 9, lockedUntil: inHours(1) });
+  const ref = doc(as('off'), 'users/c6');
+  await assertFails(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 4 }));   // không reset về 0
+  await assertFails(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: inHours(1) }));
+  await assertFails(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null, phone: '0999999999' }));
+  await assertFails(updateDoc(ref, { status: 'CLOSED' }));
+  await assertSucceeds(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null }));
+  await assertSucceeds(updateDoc(ref, { status: 'LOCKED' }));
+  // Khách không phải cán bộ không mở khóa được khách khác
+  await assertFails(updateDoc(doc(as('a'), 'users/c6'), { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null }));
+});
+
+const deviceDoc = (extra = {}) => ({
+  deviceModel: 'Pixel 8', registeredAt: now(), lastActiveAt: now(), trusted: true, smartOtpActivated: true, ...extra,
+});
+
+test('v3 devices: owner creates only well-formed devices; others cannot read or write', async () => {
+  await seedUser('d1');
+  const ref = doc(as('d1'), 'users/d1/devices/dev1');
+  await assertFails(setDoc(ref, deviceDoc({ extra: 'x' })));
+  await assertFails(setDoc(ref, deviceDoc({ trusted: 'yes' })));
+  await assertFails(setDoc(ref, deviceDoc({ deviceModel: '' })));
+  await assertSucceeds(setDoc(ref, deviceDoc()));
+  await assertSucceeds(getDoc(ref));
+  await assertFails(getDoc(doc(as('a'), 'users/d1/devices/dev1')));
+  await assertFails(setDoc(doc(as('a'), 'users/d1/devices/dev2'), deviceDoc()));
+  await assertSucceeds(updateDoc(ref, { lastActiveAt: now() }));
+  await assertFails(updateDoc(ref, { registeredAt: now() }));
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test('v3 devices: officer reads and can only revoke trust', async () => {
+  await seedUser('d2');
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'users/d2/devices/dev1'), deviceDoc()); });
+  const ref = doc(as('off'), 'users/d2/devices/dev1');
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(getDocs(collection(as('off'), 'users/d2/devices')));
+  await assertFails(updateDoc(ref, { trusted: true }));
+  await assertFails(updateDoc(ref, { deviceModel: 'Hack' }));
+  await assertSucceeds(updateDoc(ref, { trusted: false }));
+  await assertFails(deleteDoc(ref));
+});
+
+const auditDoc = (uid, role, action, extra = {}) => ({
+  actorUid: uid, actorRole: role, action, targetType: 'USER', targetId: uid, before: {}, after: {}, deviceId: 'dev', at: now(), ...extra,
+});
+
+test('v3 auditLogs: new security actions; UNLOCK_CUSTOMER only by officer', async () => {
+  await seedUser('e1');
+  for (const action of ['ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER']) {
+    await assertSucceeds(setDoc(doc(as('e1'), `auditLogs/${action}-e1`), auditDoc('e1', 'CUSTOMER', action)));
+  }
+  await assertFails(setDoc(doc(as('e1'), 'auditLogs/unlock-self'), auditDoc('e1', 'CUSTOMER', 'UNLOCK_CUSTOMER')));
+  await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/unlock-off'), auditDoc('off', 'OFFICER', 'UNLOCK_CUSTOMER', { targetId: 'e1' })));
+});
