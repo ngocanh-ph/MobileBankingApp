@@ -37,7 +37,7 @@ Nguyên tắc:
 | Ảnh eKYC | Nén JPEG, Base64 trong collection Firestore riêng | Cloud Storage bắt buộc Blaze | Cloud Storage |
 | Mặt | CameraX + ML Kit Face Detection (phát hiện, cắt, liveness) + TFLite MobileFaceNet (vector đặc trưng, so khớp) | Chạy trên máy, miễn phí | Dịch vụ eKYC thương mại |
 | Sinh trắc dự phòng | Android BiometricPrompt (vân tay) | Có sẵn | |
-| OTP | Smart OTP (TOTP RFC 6238), khóa trong Android Keystore, mở bằng PIN/vân tay | Miễn phí, giống ngân hàng VN | SMS OTP (tốn phí), email OTP (cần server) |
+| OTP | Smart OTP (TOTP RFC 6238): secret 20 byte bọc AES-GCM trong Android Keystore, PIN băm PBKDF2, mở bằng PIN hoặc vân tay (khóa Keystore gắn sinh trắc), đếm sai và khóa tạm (`SmartOtpManager`, `LockoutPolicy`) | Miễn phí, giống ngân hàng VN | SMS OTP (tốn phí), email OTP (cần server) |
 | Thanh toán | VNPay sandbox qua WebView + chữ ký HMAC | Sát thực tế VN, không cần server | Stripe (cần server) |
 | Map | osmdroid (OpenStreetMap) | Miễn phí, không key | Google Maps (cần billing) |
 | Routing đi bộ | OpenRouteService foot-walking | Key miễn phí, không thẻ | OSRM demo (chỉ xe hơi) |
@@ -48,7 +48,7 @@ Nguyên tắc:
 1. UI thu thập dữ liệu, ViewModel gọi UseCase, sinh transactionId (UUID) làm idempotency key.
 2. Validate nghiệp vụ: tài khoản hợp lệ, số dư, hạn mức giao dịch và hạn mức ngày, người nhận tồn tại.
 3. BiometricRule: nếu trên 10 triệu, hoặc tổng ngày trên 20 triệu, hoặc thiết bị mới thì bắt buộc xác thực khuôn mặt (liveness rồi so khớp TFLite) hoặc vân tay.
-4. Smart OTP: người dùng mở khóa Keystore bằng PIN/vân tay, nhập mã TOTP.
+4. Smart OTP: người dùng mở khóa bằng PIN hoặc vân tay (`AuthStepHost.onBiometricUnlocked`); app sinh TOTP từ secret đã mở khóa và tự kiểm ±1 bước. Mỗi lượt tối đa 3 lần sai (`OtpAttempts`); sai quá ngưỡng của `policy/main` thì khóa tạm, rồi khóa tài khoản (Officer mở). Vân tay cũng là phương thức thay khuôn mặt: ghi `OTP_FINGERPRINT`.
 5. Firestore runTransaction (atomic): đọc tài khoản gửi và nhận, kiểm tra lại số dư và hạn mức ngày, ghi cả hai phía, tạo document transaction (SUCCESS) và audit log. Nếu transactionId đã tồn tại thì trả kết quả cũ, không ghi lại.
 6. Hạn mức ngày lưu trong chính document account (dailyUsed, dailyDate), vì Firestore client transaction không chạy được query.
 7. Trả kết quả, cập nhật UI qua LiveData.

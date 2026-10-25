@@ -28,7 +28,7 @@ Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201
 
 ## B. Đăng nhập và bảo mật (Section 01, 08)
 - [ ] Đăng nhập sai mật khẩu: báo lỗi, không vào Home.
-- [ ] Đăng nhập khách mẫu lần đầu: OTP thiết bị mới `123456`, tạo PIN 6 số, vào Home.
+- [ ] Đăng nhập khách mẫu lần đầu: màn "Thiết bị mới" xác thực bằng VÂN TAY (không còn ô OTP), tạo PIN 6 số (PIN yếu như 111111, 123456 bị từ chối), vào Home.
 - [ ] **Khách do cán bộ tạo (mục F):** đăng nhập bằng SĐT và mật khẩu tạm, bị chuyển ngay sang "Đổi mật khẩu lần đầu"; nút Back trên màn và Back hệ thống không thoát được; sau khi đổi mới sang OTP thiết bị mới, Smart OTP rồi Home.
 - [ ] Đổi mật khẩu: sai mật khẩu hiện tại báo lỗi; mật khẩu yếu báo thiếu điều kiện (các dòng tick/trống đúng); trùng mật khẩu cũ bị từ chối; nhập lại không khớp báo lỗi; thanh độ mạnh đổi màu theo độ mạnh; đổi xong đăng xuất và đăng nhập bằng mật khẩu mới được, mật khẩu cũ thì không.
 - [ ] Màn Đổi mật khẩu, Smart OTP, Quản lý Smart OTP: chụp màn hình bị chặn (FLAG_SECURE).
@@ -96,7 +96,25 @@ Các quy tắc của Rules đã được kiểm tự động bằng Emulator (`f
 - [ ] Lịch sử, Thống kê, Sao kê của `0901234567` hiển thị giao dịch mẫu và giao dịch mới; số dư đầu kỳ trong sao kê khớp.
 - [ ] Rules thật: dùng Firestore console (Rules Playground) hoặc script thử ghi `accounts/3344345334.balance` trực tiếp bằng tài khoản khách: bị từ chối.
 
-## I. Cuối cùng
+## I. Smart OTP thật, thiết bị và khóa tài khoản (Khối 11)
+Cần máy có vân tay đã đăng ký (máy ảo: Settings, Security, Fingerprint, rồi `adb -e emu finger touch 1` khi hộp thoại vân tay hiện). Rules v3 phải được dán trước (mục H1 trong Security and Data Model).
+- [ ] **Kích hoạt PIN:** khách mới tạo PIN hợp lệ vào Home; PIN `111111`, `123456`, `987654`, `901234` bị chặn kèm thông báo.
+- [ ] **Sai PIN đến khóa:** chuyển tiền, nhập sai PIN: mỗi lần báo còn bao nhiêu lần; hết ngưỡng thì báo khóa tạm kèm thời gian; ở Firebase console `users/{uid}` thấy `failedAuthCount` tăng đúng 1 mỗi lần và `lockedUntil` được đặt.
+- [ ] **Đợi hết khóa:** sau `lockMinutes` phút nhập PIN đúng thì chuyển tiền được, `failedAuthCount` về 0. (Đổi `otpMaxAttempts`/`lockMinutes` trong `policy/main` xuống 3 lần và 1 phút để thử nhanh.)
+- [ ] **Khóa tài khoản:** sau 3 đợt khóa tạm liên tiếp màn báo tài khoản bị khóa; `users/{uid}.status = LOCKED`; có dòng audit `LOCK_CUSTOMER`; đăng xuất rồi đăng nhập lại báo "Tài khoản đã bị khóa vì nhập sai quá nhiều lần".
+- [ ] **Officer mở khóa:** `officer01` vào Tra cứu khách thấy huy hiệu "Đã khóa" đỏ ở khách đó; vào Sửa thông tin khách thấy khối "Tài khoản đang bị khóa" và nút "Mở khóa tài khoản"; để trống lý do thì báo lỗi, có lý do thì mở được; huy hiệu thành "Hoạt động"; có audit `UNLOCK_CUSTOMER` và khách nhận thông báo bảo mật; khách đăng nhập và chuyển tiền được lại.
+- [ ] **Mở bằng vân tay:** Quản lý Smart OTP: bật mở khóa bằng vân tay (hộp thoại vân tay), rồi chuyển tiền: nút vân tay ở góc dưới trái bàn phím PIN chạy BiometricPrompt và qua được; thêm một vân tay mới trong Settings rồi thử lại: báo vân tay đã đổi, phải dùng PIN và bật lại.
+- [ ] **Mã TOTP:** Quản lý Smart OTP phải mở khóa (PIN hoặc vân tay) mới hiện mã; rời màn rồi vào lại phải mở khóa lại.
+- [ ] **Giao dịch lớn bằng vân tay:** chuyển trên 10 triệu: ở màn khuôn mặt bấm "Dùng vân tay thay thế" qua được; lịch sử/audit ghi `OTP_FINGERPRINT`.
+- [ ] **Thiết bị mới:** gỡ app rồi cài lại (DeviceId đổi) hoặc dùng máy khác, đăng nhập: bắt buộc vân tay, tạo PIN MỚI (PIN cũ không dùng được); ở Firebase `users/{uid}/devices` có document mới `trusted=true`; khách có thông báo "Đăng nhập thiết bị mới" và có audit `TRUST_DEVICE`.
+- [ ] **Màn Thiết bị:** hiện đúng mẫu máy thật, "Thiết bị này" ở đầu, không có địa điểm giả; đăng xuất thiết bị khác biến mất khỏi danh sách và document bị xóa; thiết bị bị xóa đăng nhập lại phải vân tay và tạo PIN.
+- [ ] **Đổi SĐT:** Officer sửa SĐT của khách: mọi `devices/*.trusted` thành `false`, khách có thông báo bảo mật; lần đăng nhập sau (vẫn dùng SĐT cũ, xem BACKLOG #66) phải vân tay và tạo PIN lại.
+- [ ] **Đăng nhập sinh trắc:** Cá nhân bật công tắc (hộp thoại vân tay), tắt hẳn app (vuốt khỏi gần đây), mở lại: tự hiện hộp thoại vân tay; vân tay đạt thì vào Home; HỦY hộp thoại thì về Login và lần sau phải nhập mật khẩu. Tắt công tắc, đăng xuất: nút sinh trắc ở Login báo hướng dẫn, mở lại app không còn tự đăng nhập.
+- [ ] **Tự khóa nền:** đang ở Home, bấm Home hệ thống, đợi hơn 2 phút, mở lại app: nội dung bị ẩn, hộp thoại yêu cầu PIN/vân tay; sai PIN báo còn mấy lần; đúng thì về đúng màn đang xem; "Đăng xuất" về Login. Quay lại sau dưới 2 phút thì không bị khóa. Với `officer01` (không có Smart OTP): quay lại sau hơn 2 phút bị đăng xuất.
+- [ ] **FLAG_SECURE:** chụp màn hình ở màn Thiết bị mới, tạo PIN, nhập Smart OTP, Quản lý Smart OTP, hộp thoại khóa nền: bị chặn (ảnh đen hoặc báo không chụp được).
+- [ ] **Rules v3 (Rules Playground hoặc script):** khách tự đặt `failedAuthCount` từ 0 lên 5, tự đặt `status` về `ACTIVE` khi đang `LOCKED`, ghi device với field lạ: đều bị từ chối.
+
+## J. Cuối cùng
 - [ ] Đăng xuất từ Cá nhân: về Login, nút Back không quay lại Home.
 - [ ] `.\gradlew.bat testDebugUnitTest` và `.\gradlew.bat lintDebug` xanh trước khi nộp.
 - [ ] `local.properties` không nằm trong commit (`git ls-files | findstr local.properties` chỉ ra `local.properties.example`).

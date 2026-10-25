@@ -13,11 +13,11 @@ Bối cảnh: không có server (0 đồng), nên mọi kiểm tra chạy ở cl
 | T3 | Giao dịch trùng (replay, bấm 2 lần, mất mạng) | Gửi lại cùng yêu cầu | txnId do client sinh (UUID) làm document id; Rules chỉ cho create nếu chưa tồn tại | Thấp |
 | T4 | Double spend (2 giao dịch song song) | 2 máy cùng rút số dư | Firestore runTransaction (atomic, tự retry) | Thấp |
 | T5 | Vượt hạn mức | Chuyển quá hạn mức ngày | Rules kiểm tra dailyUsed + amount <= dailyLimit từ dữ liệu trong chính document account | Thấp |
-| T6 | Brute force OTP/PIN | Thử mã liên tục | Đếm số lần sai trong Keystore-backed storage và trong users/{uid}; khóa tạm; TOTP chỉ chấp nhận cửa sổ +-1 bước | Trung bình (không có rate limit server) |
-| T7 | Mất điện thoại | Kẻ trộm mở app | Smart OTP khóa bằng PIN/vân tay; auto-logout khi rảnh; thiết bị mới bắt buộc sinh trắc và kích hoạt lại Smart OTP; Officer khóa tài khoản được | Thấp |
+| T6 | Brute force OTP/PIN | Thử mã liên tục | **Đã làm (Khối 11):** PIN lưu băm PBKDF2-HMAC-SHA256 có salt; đếm sai trong SharedPreferences (secret bọc AES-GCM trong Keystore) và bản sao users/{uid}.failedAuthCount/lockedUntil; cứ `otpMaxAttempts` lần sai thì khóa tạm `lockMinutes` phút, 3 lần khóa tạm thì users.status=LOCKED (Officer mở); TOTP chỉ nhận cửa sổ +-1 bước; Rules v3 giới hạn cách ghi bộ đếm | Trung bình: kẻ sửa APK đặt lại bộ đếm trên server về 0 (Rules không phân biệt được); bộ đếm cục bộ bị xóa khi xóa dữ liệu app |
+| T7 | Mất điện thoại | Kẻ trộm mở app | **Đã làm (Khối 11):** Smart OTP khóa bằng PIN/vân tay (khóa Keystore gắn sinh trắc, vô hiệu khi đổi vân tay); mở app sau khi tắt hẳn phải qua BiometricPrompt gắn CryptoObject (thất bại thì đăng xuất cục bộ); tự khóa sau 2 phút ở nền; thiết bị mới bắt buộc vân tay rồi tạo PIN mới; khóa tài khoản và Officer mở khóa; đổi SĐT và xóa thiết bị thu hồi tin cậy | Thấp |
 | T8 | Officer lạm quyền | Sửa dữ liệu khách không để lại dấu vết | auditLogs chỉ cho create, không update/delete; Officer không được ghi balance trực tiếp | Thấp |
 | T9 | Lộ ảnh/vector khuôn mặt | Đọc kyc của người khác | Collection kyc riêng, chỉ chủ tài khoản và Officer đọc; không lưu ở nơi khác | Trung bình (vector nằm ở client khi verify) |
-| T10 | Lộ khóa trong APK | Giải nén APK lấy key | Key trong local.properties, không commit; chỉ dùng khóa free/sandbox; Smart OTP secret chỉ trong Keystore, không lên Firestore | Chấp nhận (khóa sandbox) |
+| T10 | Lộ khóa trong APK | Giải nén APK lấy key | Key trong local.properties, không commit; chỉ dùng khóa free/sandbox; **Smart OTP secret 20 byte bọc AES-GCM trong Keystore, không bao giờ lên Firestore hay log; PIN chỉ lưu băm PBKDF2**; `trusted` của thiết bị do khách tự khai (BACKLOG #86) | Chấp nhận (khóa sandbox) |
 | T11 | Lộ màn hình | Chụp/ghi màn hình số dư, OTP | FLAG_SECURE ở màn hình nhạy cảm | Thấp |
 | T12 | APK bị sửa để bỏ qua OTP/sinh trắc | Kẻ có kỹ năng chỉnh app | Rules vẫn chặn những gì kiểm chứng được từ dữ liệu (T1, T3, T5). Không chặn được việc giả mạo trường authMethod | **Cao, ghi vào report** (cần server để giải quyết) |
 | T13 | Giả mạo phiên VNPay | Sửa kết quả trả về | Kiểm tra chữ ký HMAC của kết quả; không cộng tiền nếu chữ ký sai | Trung bình (không có IPN) |
@@ -45,7 +45,7 @@ Nguyên tắc: tiền là số nguyên (long, đơn vị đồng); id có ý ngh
 | failedAuthCount, lockedUntil | number, timestamp | Chống brute force |
 | createdAt, createdBy | timestamp, string | createdBy = uid Officer |
 
-Subcollection users/{uid}/devices/{deviceId}: deviceModel, registeredAt, trusted (bool), smartOtpActivated (bool).
+Subcollection users/{uid}/devices/{deviceId}: deviceModel, registeredAt, lastActiveAt, trusted (bool), smartOtpActivated (bool). deviceId = SHA-256(ANDROID_ID + UUID cài đặt) cắt 32 ký tự hex (`DeviceId`), nên gỡ cài đặt là thành thiết bị mới. Không có document hoặc trusted=false là thiết bị lạ.
 
 Subcollection users/{uid}/beneficiaries/{id} (danh bạ người nhận, bắt buộc): bankCode, accountNumber, name (tên chủ tài khoản đã xác minh lúc lưu), alias (tên gợi nhớ), createdAt.
 
@@ -508,3 +508,25 @@ Giới hạn: một document bị tranh nhau liên tục (ví dụ tài khoản 
 | 6 | Thông báo cho người khác (T14), lịch sử giao dịch chưa phân trang, push khi app đóng không có. | Chi phí và quy mô đồ án. | Thông báo chỉ create với type và field hợp lệ; chỉ chủ nhân đọc. |
 
 **Thử lại an toàn.** Khi kết quả là `UNAVAILABLE` (mất mạng, timeout) thì chưa biết giao dịch đã được ghi hay chưa, và không có dấu vết FAILED nào. Vì vậy nút "Thử lại" PHẢI gửi lại đúng `txnId` của lần trước: `RetryableTxnId` (dùng ở `TransferViewModel`, `UtilitiesViewModel`, `ProductActionViewModel`) chỉ giữ nguyên txnId khi lượt trước kết thúc bằng `UNAVAILABLE`; mọi kết quả khác (thành công, lỗi nghiệp vụ đã ghi FAILED, sai OTP quá số lần) thì lượt kế tiếp là giao dịch mới. Nhờ `transactions/{txnId}` nằm trong tập đọc của `runTransaction` (G5), nếu lần trước đã commit thì lần thử lại trả đúng kết quả cũ, nếu chưa thì chạy đúng một lần. Test: `RetryAfterUnavailableTest` (timeout sau commit và mất mạng trước commit) và `RetryableTxnIdTest`.
+
+## H. Smart OTP thật, thiết bị và khóa tài khoản (Khối 11, Rules v3)
+Mọi mục dưới đây chạy ở client vì không có server; phần Rules kiểm chứng được nằm ở cột cuối.
+
+**H1. Smart OTP.** Khi kích hoạt app sinh secret 20 byte (SecureRandom), bọc AES-GCM bằng khóa trong Android Keystore (`KeystoreSecretVault`) và lưu bản bọc cục bộ; secret không lên Firestore, không vào log. PIN 6 số phải qua `PinPolicy` (không toàn số giống nhau, không dãy tăng/giảm kể cả vòng 9 về 0), lưu dạng `pbkdf2-sha256$lặp$salt$hash`. Mở khóa bằng PIN hoặc bằng vân tay: vân tay dùng một khóa Keystore thứ hai (`setUserAuthenticationRequired(true)`, `setInvalidatedByBiometricEnrollment(true)`, BIOMETRIC_STRONG) bọc lại secret; đổi vân tay thì khóa vô hiệu và phải mở bằng PIN rồi bật lại. Mã TOTP theo RFC 6238 (SHA-1, 6 chữ số, 30 giây), kiểm cửa sổ ±1 bước. Màn Quản lý Smart OTP phải mở khóa mới hiện mã, rời màn là khóa lại. Mã cố định 123456 chỉ tồn tại ở bản debug sau công tắc "cho phép OTP cố định" (mặc định tắt) để máy ảo chưa có vân tay vẫn chạy được.
+
+**H2. Khóa tạm và khóa tài khoản.** `LockoutPolicy` (thuần Java, có test): cứ `otpMaxAttempts` lần sai thì khóa `lockMinutes` phút (`policy/main`, mặc định mô phỏng 5 lần/15 phút); 3 lần khóa tạm liên tiếp thì khóa tài khoản: `users.status=LOCKED`, audit `LOCK_CUSTOMER`. Khách LOCKED không đăng nhập được, không giao dịch được. Officer mở khóa ở màn Sửa thông tin khách (`UnlockCustomerUseCase`: lý do bắt buộc, status về ACTIVE, đặt lại `failedAuthCount` và `lockedUntil`, audit `UNLOCK_CUSTOMER`, `SECURITY_ALERT`). Khi đọc được, bộ đếm trên server là nguồn sự thật nên mở khóa có hiệu lực trên máy khách ở lần kiểm kế tiếp; mất mạng thì dùng bộ đếm cục bộ.
+
+**H3. Thiết bị mới.** Đăng nhập trên thiết bị chưa trusted: xác thực vân tay (BIOMETRIC_STRONG), hủy bản Smart OTP cũ còn trên máy nếu có, bắt tạo PIN mới. Chỉ sau khi PIN tạo xong thiết bị mới được ghi `trusted=true`, `smartOtpActivated=true`, kèm audit `TRUST_DEVICE` và `SECURITY_ALERT` cho khách. Xóa thiết bị (màn Thiết bị) xóa document nên thiết bị đó là thiết bị lạ ở lần đăng nhập sau; Officer đổi SĐT của khách thì `revokeAllTrust` đặt `trusted=false` mọi thiết bị.
+
+**H4. Phiên và màn hình.** Đăng nhập sinh trắc (`LoginGate`): khối nhỏ mã hóa bằng khóa Keystore gắn sinh trắc, mở app sau khi tắt hẳn chỉ được vào khi BiometricPrompt gắn CryptoObject giải mã đúng khối đó; hủy hoặc thất bại thì `signOutLocal` (token Firebase bị hủy trên máy); tắt công tắc xóa khóa và lần đăng xuất kế tiếp xóa token. Token Firebase do SDK giữ nên đây là cổng chặn mở lại phiên, không phải mã hóa token. `AppLock` tự khóa sau 2 phút ở nền (ẩn nội dung, FLAG_SECURE, mở lại bằng PIN hoặc vân tay; người không có Smart OTP bị đăng xuất). FLAG_SECURE bật ở mọi màn Smart OTP, PIN, thiết bị mới, đổi mật khẩu.
+
+**H5. Rules v3 (firestore.rules).**
+
+| Đối tượng | Được phép | Bị chặn |
+|---|---|---|
+| `users/{uid}` (chủ tài khoản) | `failedAuthCount` đổi thành 0 hoặc đúng cũ + 1; `lockedUntil` là null hoặc trong 24 giờ tới; `status` ACTIVE sang LOCKED | Nhảy số, số âm hoặc thập phân, tự mở khóa, kèm field lạ |
+| `users/{uid}` (Officer) | `status` ACTIVE hoặc LOCKED, `failedAuthCount` về 0, `lockedUntil` về null; hoặc phone, email, address | Đổi status sang giá trị khác, đặt `lockedUntil` tương lai, đổi cùng lúc field khác |
+| `users/{uid}/devices/{id}` | Chủ tài khoản tạo và cập nhật đúng field (`deviceModel`, `registeredAt`, `lastActiveAt`, `trusted`, `smartOtpActivated`) và xóa; Officer đọc và chỉ đặt `trusted=false` | Field lạ, kiểu sai, người khác đọc hoặc ghi, Officer bật `trusted` hay xóa |
+| `auditLogs` | thêm `ACTIVATE_SMART_OTP`, `TRUST_DEVICE`, `LOCK_CUSTOMER`, `UNLOCK_CUSTOMER` (chỉ Officer) | Khách ghi `UNLOCK_CUSTOMER` |
+
+Giới hạn còn lại (ghi vào report): (1) **T6 mức trung bình**: Rules không biết "về 0" là hợp lệ sau PIN đúng hay do kẻ sửa APK, nên bộ đếm trên server vẫn bị xóa được; lớp chống chính là PBKDF2 + Keystore + khóa tạm cục bộ. (2) `trusted=true` do khách tự khai (T10, T12). (3) TOTP do app sinh và tự kiểm, không có máy chủ độc lập (BACKLOG #84). (4) Khuôn mặt (eKYC) vẫn mô phỏng (BACKLOG #83). Test: `firebase/rules-test/rules.test.mjs` (8 ca Rules v3), JUnit `LockoutPolicyTest`, `PinPolicyAndHasherTest`, `TotpTest`, `SmartOtpManagerTest`, `UnlockCustomerUseCaseTest`, `DeviceIdTest`.
