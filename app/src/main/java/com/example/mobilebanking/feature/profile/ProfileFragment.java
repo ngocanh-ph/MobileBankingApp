@@ -19,7 +19,8 @@ import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.databinding.FragmentProfileBinding;
 import com.example.mobilebanking.domain.model.Role;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.feature.settings.BiometricHelper;
+import com.example.mobilebanking.core.security.LoginGate;
+import com.google.android.material.snackbar.Snackbar;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -117,16 +118,34 @@ public class ProfileFragment extends Fragment {
             return;
         }
         MaterialSwitch toggle = binding.rowBiometric.getSwitch();
-        toggle.setChecked(ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone));
+        toggle.setChecked(ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
+                && LoginGate.isEnrolled(requireContext(), phone));
         toggle.setOnCheckedChangeListener((button, checked) -> {
             if (updatingBiometric) {
                 return;
             }
-            BiometricHelper.confirmToggle(this, checked, enabled -> {
-                ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, enabled);
-                updatingBiometric = true;
-                toggle.setChecked(enabled);
-                updatingBiometric = false;
+            if (!checked) {
+                // Tắt: xóa khóa Keystore; token Firebase bị hủy ở lần đăng xuất kế tiếp (logout() không giữ token nữa)
+                LoginGate.disable(requireContext(), phone);
+                ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, false);
+                return;
+            }
+            LoginGate.enable(requireActivity(), phone, new LoginGate.EnableCallback() {
+                @Override
+                public void onEnabled() {
+                    ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, true);
+                }
+
+                @Override
+                public void onFailure() {
+                    if (binding == null) {
+                        return;
+                    }
+                    Snackbar.make(binding.getRoot(), R.string.login_bio_enable_failed, Snackbar.LENGTH_LONG).show();
+                    updatingBiometric = true;
+                    toggle.setChecked(false);
+                    updatingBiometric = false;
+                }
             });
         });
         binding.rowBiometric.setOnClickListener(v -> toggle.toggle());

@@ -29,7 +29,7 @@ import com.example.mobilebanking.data.firebase.FirebaseSeeder;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.example.mobilebanking.feature.settings.BiometricHelper;
+import com.example.mobilebanking.core.security.LoginGate;
 import com.example.mobilebanking.domain.model.LoginResult;
 import com.example.mobilebanking.domain.model.Role;
 
@@ -80,6 +80,9 @@ public class LoginFragment extends AuthFragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_login_to_forgot_password));
         binding.btnFaceLogin.setOnClickListener(v -> loginWithBiometric());
         setupDebugSeed();
+        if (savedInstanceState == null) {
+            resumeSessionAfterColdStart();
+        }
 
         viewModel.getLoginForm().observe(getViewLifecycleOwner(), form -> {
             binding.tilLoginId.setError(loginIdMessage(form.loginIdError));
@@ -165,6 +168,7 @@ public class LoginFragment extends AuthFragment {
         if (result == null) {
             return;
         }
+        ServiceLocator.refreshLockPolicy(); // ngưỡng khóa Smart OTP lấy từ policy/main
         int action;
         if (result.requiresPasswordChange()) {
             // Khách dùng mật khẩu tạm: BẮT BUỘC đổi mật khẩu trước mọi bước khác, không vào được Home khi chưa đổi
@@ -185,14 +189,66 @@ public class LoginFragment extends AuthFragment {
     private void loginWithBiometric() {
         String phone = ServiceLocator.loginPreferences().getRememberedPhone();
         if (phone == null || !ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
-                || !BiometricHelper.isAvailable(requireContext())) {
+                || !LoginGate.isEnrolled(requireContext(), phone)) {
             Toast.makeText(requireContext(), R.string.login_bio_unavailable, Toast.LENGTH_LONG).show();
             return;
         }
-        BiometricHelper.authenticate(requireActivity(), R.string.bio_prompt_login, () -> {
-            biometricAttempt = true;
-            viewModel.loginWithBiometric(phone);
-        }, () -> Toast.makeText(requireContext(), R.string.bio_failed, Toast.LENGTH_SHORT).show());
+        openGate(phone, false);
+    }
+
+    /**
+     * Vừa mở lại app sau khi tắt hẳn mà token đăng nhập còn trên máy (khách đã bật đăng nhập sinh trắc): phải qua cổng
+     * Keystore trước khi vào lại. Thất bại hoặc hủy thì hủy token cục bộ, khách đăng nhập bằng mật khẩu.
+     */
+    private void resumeSessionAfterColdStart() {
+        if (!LoginGate.consumeColdStart() || !ServiceLocator.authRepository().hasResumableSession()) {
+            return;
+        }
+        String phone = ServiceLocator.loginPreferences().getRememberedPhone();
+        if (phone == null || !ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
+                || !LoginGate.isEnrolled(requireContext(), phone)) {
+            ServiceLocator.authRepository().signOutLocal();
+            return;
+        }
+        binding.getRoot().post(() -> {
+            if (binding != null) {
+                openGate(phone, true);
+            }
+        });
+    }
+
+    /** {@code coldStart}: hủy hoặc lỗi thì đăng xuất cục bộ; mở từ nút thì chỉ báo lỗi. */
+    private void openGate(@NonNull String phone, boolean coldStart) {
+        LoginGate.unlock(requireActivity(), phone, new LoginGate.Callback() {
+            @Override
+            public void onOpened() {
+                if (binding == null) {
+                    return;
+                }
+                biometricAttempt = true;
+                viewModel.loginWithBiometric(phone);
+            }
+
+            @Override
+            public void onInvalidated() {
+                ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, false);
+                ServiceLocator.authRepository().signOutLocal();
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), R.string.login_bio_invalidated, Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onFailure() {
+                if (coldStart) {
+                    ServiceLocator.authRepository().signOutLocal();
+                }
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), coldStart ? R.string.login_bio_signed_out : R.string.bio_failed,
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 
     private void setupPasswordToggle() {

@@ -18,6 +18,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.databinding.ActivityMainBinding;
 import com.example.mobilebanking.domain.rules.RoleGuard;
+import com.example.mobilebanking.feature.auth.AppLock;
 import com.example.mobilebanking.ui.components.BottomNavView;
 
 /**
@@ -30,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
     private NavController navController;
+    private AppLock appLock;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,8 +53,21 @@ public class MainActivity extends AppCompatActivity {
         navController.addOnDestinationChangedListener((controller, destination, arguments) ->
                 onDestinationChanged(destination));
 
+        appLock = new AppLock(this, binding.getRoot(), () -> navController.navigate(R.id.action_global_logout));
         binding.bottomNav.setOnTabSelectedListener(this::onTabSelected);
         binding.bottomNav.setOnTransferClickListener(v -> navController.navigate(R.id.transfer_graph));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        appLock.onStart();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        appLock.onStop(isChangingConfigurations());
     }
 
     private void onDestinationChanged(@NonNull NavDestination destination) {

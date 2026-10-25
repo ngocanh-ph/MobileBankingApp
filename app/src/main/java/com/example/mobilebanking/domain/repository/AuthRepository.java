@@ -38,6 +38,15 @@ public interface AuthRepository {
     @NonNull
     LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String userId);
 
+    /** Còn token đăng nhập lưu trên máy (khách đã bật đăng nhập sinh trắc) dù app vừa được mở lại. */
+    default boolean hasResumableSession() {
+        return false;
+    }
+
+    /** Hủy token đăng nhập lưu trên máy (không qua được cổng sinh trắc): lần sau phải nhập mật khẩu. */
+    default void signOutLocal() {
+    }
+
     /** Lưu PIN Smart OTP (6 số) cho thiết bị hiện tại và hoàn tất đăng nhập. */
     @NonNull
     LiveData<Resource<Boolean>> setupSmartOtp(@NonNull String userId, @NonNull String pin);

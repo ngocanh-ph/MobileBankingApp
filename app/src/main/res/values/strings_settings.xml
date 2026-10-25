@@ -123,6 +123,14 @@
     <string name="unlock_locked_hint">Chạm để mở khóa và xem mã</string>
     <string name="bio_none">Thiết bị chưa đăng ký sinh trắc học (vân tay hoặc khuôn mặt) trong Cài đặt của Android</string>
     <string name="bio_failed">Xác thực sinh trắc học không thành công</string>
+    <string name="login_bio_enable_failed">Không bật được đăng nhập sinh trắc học. Hãy đăng ký vân tay trong Cài đặt của máy rồi thử lại.</string>
+    <string name="login_bio_invalidated">Vân tay trên máy đã thay đổi nên đăng nhập sinh trắc học đã tắt. Hãy đăng nhập bằng mật khẩu.</string>
+    <string name="login_bio_signed_out">Chưa xác thực sinh trắc học. Hãy đăng nhập bằng mật khẩu.</string>
+    <string name="applock_title">Phiên đã khóa</string>
+    <string name="applock_body">Bạn đã rời ứng dụng một lúc. Nhập mã PIN Smart OTP hoặc dùng vân tay để tiếp tục.</string>
+    <string name="applock_fingerprint">Dùng vân tay</string>
+    <string name="applock_logout">Đăng xuất</string>
+    <string name="applock_prompt">Mở khóa MAV Bank</string>
     <string name="login_bio_unavailable">Hãy đăng nhập bằng mật khẩu và bật “Đăng nhập sinh trắc học” ở mục Cá nhân trước</string>
 
     <!-- Danh bạ người nhận -->

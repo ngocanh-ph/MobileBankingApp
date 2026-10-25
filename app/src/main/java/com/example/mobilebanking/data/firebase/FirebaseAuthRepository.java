@@ -266,6 +266,17 @@ public class FirebaseAuthRepository implements AuthRepository {
     }
 
     @Override
+    public boolean hasResumableSession() {
+        return auth.getCurrentUser() != null;
+    }
+
+    @Override
+    public void signOutLocal() {
+        sessionUser = null;
+        auth.signOut();
+    }
+
+    @Override
     public void completeLogin(@NonNull String userId) {
         executor.execute(() -> {
             User user = findUser(userId);

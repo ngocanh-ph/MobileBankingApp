@@ -127,6 +127,11 @@ public final class SmartOtpBiometrics {
     /** Bọc {@code secret} bằng khóa sinh trắc mới: hiện BiometricPrompt gắn CryptoObject mã hóa; đạt mới có kết quả. */
     public static void enroll(@NonNull FragmentActivity activity, @NonNull String userId, @NonNull byte[] secret,
                               @NonNull EnrollCallback callback) {
+        enroll(activity, userId, secret, R.string.bio_prompt_enable, callback);
+    }
+
+    public static void enroll(@NonNull FragmentActivity activity, @NonNull String userId, @NonNull byte[] secret,
+                              @StringRes int subtitle, @NonNull EnrollCallback callback) {
         String alias = aliasOf(activity, userId);
         Cipher cipher;
         try {
@@ -160,12 +165,17 @@ public final class SmartOtpBiometrics {
                         callback.onFailure();
                     }
                 });
-        prompt.authenticate(promptInfo(activity, R.string.bio_prompt_enable), new BiometricPrompt.CryptoObject(cipher));
+        prompt.authenticate(promptInfo(activity, subtitle), new BiometricPrompt.CryptoObject(cipher));
     }
 
     /** Mở khóa secret bằng vân tay: BiometricPrompt gắn CryptoObject giải mã đúng khóa đã tạo ở {@link #enroll}. */
     public static void unlock(@NonNull FragmentActivity activity, @NonNull String userId, @NonNull byte[] blob,
                               @NonNull byte[] iv, @NonNull UnlockCallback callback) {
+        unlock(activity, userId, blob, iv, R.string.bio_prompt_unlock_otp, callback);
+    }
+
+    public static void unlock(@NonNull FragmentActivity activity, @NonNull String userId, @NonNull byte[] blob,
+                              @NonNull byte[] iv, @StringRes int subtitle, @NonNull UnlockCallback callback) {
         Cipher cipher;
         try {
             cipher = Cipher.getInstance(TRANSFORMATION);
@@ -196,6 +206,6 @@ public final class SmartOtpBiometrics {
                         callback.onFailure();
                     }
                 });
-        prompt.authenticate(promptInfo(activity, R.string.bio_prompt_unlock_otp), new BiometricPrompt.CryptoObject(cipher));
+        prompt.authenticate(promptInfo(activity, subtitle), new BiometricPrompt.CryptoObject(cipher));
     }
 }
