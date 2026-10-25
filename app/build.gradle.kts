@@ -4,6 +4,11 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+// google-services.json không được commit (xem google-services.json.example): thiếu file thì vẫn build được bản mock
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Khóa dịch vụ ngoài (VNPay mock, OpenRouteService) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
@@ -33,6 +38,8 @@ android {
         buildConfigField("String", "VNPAY_TMN_CODE", "\"${localProperty("VNPAY_TMN_CODE")}\"")
         buildConfigField("String", "VNPAY_HASH_SECRET", "\"${localProperty("VNPAY_HASH_SECRET")}\"")
         buildConfigField("String", "ORS_API_KEY", "\"${localProperty("ORS_API_KEY")}\"")
+        // true: dùng Firebase Spark (Auth + Firestore); false hoặc thiếu: dùng dữ liệu mock trong bộ nhớ (demo offline)
+        buildConfigField("boolean", "USE_FIREBASE", localProperty("USE_FIREBASE").equals("true").toString())
     }
 
     buildTypes {
@@ -61,6 +68,9 @@ dependencies {
     implementation(libs.navigation.ui)
     implementation(libs.osmdroid)
     implementation(libs.biometric)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
     testImplementation(libs.junit)
     // org.json của Android chỉ là stub khi chạy JVM test: cần bản thật để test parser GeoJSON
     testImplementation(libs.org.json)

@@ -15,3 +15,7 @@
 local.properties
 .idea/
 build/
+
+# Firebase: file cấu hình thật của project, KHÔNG commit (dùng app/google-services.json.example làm mẫu)
+app/google-services.json
+/google-services.json
