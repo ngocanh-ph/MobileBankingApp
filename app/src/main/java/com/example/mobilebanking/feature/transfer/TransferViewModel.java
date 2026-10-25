@@ -41,6 +41,7 @@ import com.example.mobilebanking.domain.security.LivenessChallenge;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
+import com.example.mobilebanking.feature.authstep.OtpAttempts;
 import com.example.mobilebanking.feature.authstep.AuthStepHost;
 
 import java.time.LocalDate;
@@ -126,7 +127,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
-    private int otpFailures;
+    private final OtpAttempts attempts = new OtpAttempts();
 
     private final Observer<Resource<Policy>> policyObserver;
     private final Observer<Resource<List<Account>>> accountsObserver;
@@ -559,7 +560,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
-        otpFailures = 0;
+        attempts.reset();
         lastResult.setValue(null);
     }
 
@@ -578,7 +579,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int remainingOtpAttempts() {
-        return Math.max(0, MAX_OTP_ATTEMPTS - otpFailures);
+        return attempts.remaining();
     }
 
     /**
@@ -591,17 +592,32 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
         if (user == null || Boolean.TRUE.equals(processing.getValue())) {
             return OtpOutcome.WRONG;
         }
-        if (otpVerifier.verify(user.getId(), code)) {
+        return afterOtp(attempts.enter(otpVerifier, user.getId(), code));
+    }
+
+    @NonNull
+    @Override
+    public OtpOutcome onBiometricUnlocked(@NonNull byte[] secret) {
+        if (user == null || Boolean.TRUE.equals(processing.getValue())) {
+            return OtpOutcome.WRONG;
+        }
+        return afterOtp(attempts.enterSecret(otpVerifier, user.getId(), secret));
+    }
+
+    @NonNull
+    @Override
+    public OtpAttempts otpAttempts() {
+        return attempts;
+    }
+
+    private OtpOutcome afterOtp(@NonNull OtpOutcome outcome) {
+        if (outcome == OtpOutcome.ACCEPTED) {
             otpVerified = true;
             runAsync(() -> useCase.execute(buildRequest(), policy.getValue()));
-            return OtpOutcome.ACCEPTED;
-        }
-        otpFailures++;
-        if (otpFailures >= MAX_OTP_ATTEMPTS) {
+        } else if (outcome == OtpOutcome.TOO_MANY) {
             runAsync(() -> useCase.fail(buildRequest(), policy.getValue(), TransferFailure.OTP_ATTEMPTS_EXCEEDED));
-            return OtpOutcome.TOO_MANY;
         }
-        return OtpOutcome.WRONG;
+        return outcome;
     }
 
     /** true khi đang gửi giao dịch (khóa nút Back và bàn phím). */

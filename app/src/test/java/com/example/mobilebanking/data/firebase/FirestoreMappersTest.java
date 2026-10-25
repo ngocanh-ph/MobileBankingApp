@@ -79,7 +79,7 @@ public class FirestoreMappersTest {
         noDob.remove("dateOfBirth");
         assertNull(FirestoreMappers.customer("uid-1", noDob));
         Map<String, Object> badStatus = FirestoreMappers.customerDoc(customer(), false);
-        badStatus.put("status", "LOCKED");
+        badStatus.put("status", "BANNED");
         assertNull(FirestoreMappers.customer("uid-1", badStatus));
     }
 

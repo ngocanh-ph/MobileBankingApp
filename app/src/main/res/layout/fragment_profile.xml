@@ -248,6 +248,15 @@
                 app:mavRowStyle="danger"
                 app:mavRowTitle="@string/profile_simulate_transfer_error"
                 app:mavRowTrailing="switcher" />
+
+            <com.example.mobilebanking.ui.components.SettingsRowView
+                android:id="@+id/rowAllowFixedOtp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:mavRowIcon="@drawable/ic_lock"
+                app:mavRowStyle="danger"
+                app:mavRowTitle="@string/profile_allow_fixed_otp"
+                app:mavRowTrailing="switcher" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

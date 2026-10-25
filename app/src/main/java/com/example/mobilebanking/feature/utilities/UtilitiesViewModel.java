@@ -38,6 +38,7 @@ import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
 import com.example.mobilebanking.domain.usecase.PayUtilityUseCase;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
+import com.example.mobilebanking.feature.authstep.OtpAttempts;
 import com.example.mobilebanking.feature.authstep.AuthStepHost;
 
 import java.time.LocalDate;
@@ -148,7 +149,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
-    private int otpFailures;
+    private final OtpAttempts attempts = new OtpAttempts();
 
     private final MutableLiveData<TopUpState> topUpState =
             new MutableLiveData<>(new TopUpState(TopUpState.Status.IDLE, null, 0, null, null));
@@ -352,7 +353,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
-        otpFailures = 0;
+        attempts.reset();
         lastOutcome.setValue(null);
     }
 
@@ -382,7 +383,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int remainingOtpAttempts() {
-        return Math.max(0, MAX_OTP_ATTEMPTS - otpFailures);
+        return attempts.remaining();
     }
 
     @NonNull
@@ -391,17 +392,32 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         if (user == null || Boolean.TRUE.equals(processing.getValue()) || !isReadyForAuthentication()) {
             return OtpOutcome.WRONG;
         }
-        if (otpVerifier.verify(user.getId(), code)) {
+        return afterOtp(attempts.enter(otpVerifier, user.getId(), code));
+    }
+
+    @NonNull
+    @Override
+    public OtpOutcome onBiometricUnlocked(@NonNull byte[] secret) {
+        if (user == null || Boolean.TRUE.equals(processing.getValue()) || !isReadyForAuthentication()) {
+            return OtpOutcome.WRONG;
+        }
+        return afterOtp(attempts.enterSecret(otpVerifier, user.getId(), secret));
+    }
+
+    @NonNull
+    @Override
+    public OtpAttempts otpAttempts() {
+        return attempts;
+    }
+
+    private OtpOutcome afterOtp(@NonNull OtpOutcome outcome) {
+        if (outcome == OtpOutcome.ACCEPTED) {
             otpVerified = true;
             run(() -> payUseCase.execute(buildRequest(), policy.getValue()));
-            return OtpOutcome.ACCEPTED;
-        }
-        otpFailures++;
-        if (otpFailures >= MAX_OTP_ATTEMPTS) {
+        } else if (outcome == OtpOutcome.TOO_MANY) {
             run(() -> payUseCase.fail(buildRequest(), TransferFailure.OTP_ATTEMPTS_EXCEEDED));
-            return OtpOutcome.TOO_MANY;
         }
-        return OtpOutcome.WRONG;
+        return outcome;
     }
 
     @NonNull

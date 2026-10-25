@@ -24,9 +24,14 @@ public class PinKeypadView extends LinearLayout {
         void onDigit(int digit);
 
         void onDelete();
+
+        /** Nút vân tay ở ô trống góc dưới trái (chỉ hiện khi {@link #setFingerprintVisible}). */
+        default void onFingerprint() {
+        }
     }
 
     private OnKeyListener listener;
+    private View fingerprintKey;
 
     public PinKeypadView(@NonNull Context context) {
         this(context, null);
@@ -64,13 +69,30 @@ public class PinKeypadView extends LinearLayout {
         this.listener = listener;
     }
 
+    /** Hiện nút vân tay ở ô trống của Figma (khách đã bật mở khóa Smart OTP bằng sinh trắc học). */
+    public void setFingerprintVisible(boolean visible) {
+        if (fingerprintKey != null) {
+            fingerprintKey.setVisibility(visible ? VISIBLE : INVISIBLE);
+        }
+    }
+
     private View createCell(LayoutInflater inflater, LinearLayout parent, int row, int col) {
         if (row == 3 && col == 0) {
-            // Ô trống góc trái dưới: giữ chỗ cho cân hàng
-            View space = new View(getContext());
-            space.setLayoutParams(new LinearLayout.LayoutParams(0,
-                    getResources().getDimensionPixelSize(R.dimen.mav_size_pin_key), 1f));
-            return space;
+            // Ô trống góc trái dưới của Figma: giữ chỗ cho cân hàng, hiện nút vân tay khi được bật
+            FrameLayout finger = (FrameLayout) inflater.inflate(R.layout.item_pin_key, parent, false);
+            finger.findViewById(R.id.tvKey).setVisibility(GONE);
+            ImageView fingerIcon = finger.findViewById(R.id.ivKey);
+            fingerIcon.setImageResource(R.drawable.ic_fingerprint);
+            fingerIcon.setVisibility(VISIBLE);
+            finger.setContentDescription(getContext().getString(R.string.mav_cd_pin_fingerprint));
+            finger.setVisibility(INVISIBLE);
+            finger.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onFingerprint();
+                }
+            });
+            fingerprintKey = finger;
+            return finger;
         }
         FrameLayout key = (FrameLayout) inflater.inflate(R.layout.item_pin_key, parent, false);
         TextView label = key.findViewById(R.id.tvKey);

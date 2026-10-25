@@ -92,7 +92,10 @@
     <string name="pin_ok">Đổi PIN</string>
     <string name="pin_cancel">Hủy</string>
     <string name="pin_err_wrong_old">PIN hiện tại không đúng</string>
-    <string name="pin_err_invalid">PIN mới phải gồm đúng 6 chữ số</string>
+    <string name="pin_err_invalid">PIN phải gồm đúng 6 chữ số</string>
+    <string name="pin_err_same_digits">PIN không được gồm 6 số giống nhau</string>
+    <string name="pin_err_sequential">PIN không được là dãy số liên tiếp (123456, 654321...)</string>
+    <string name="pin_err_locked">Nhập sai quá nhiều lần, đang bị khóa tạm. Thử lại sau.</string>
     <string name="pin_err_same">PIN mới phải khác PIN hiện tại</string>
     <string name="pin_err_mismatch">PIN nhập lại chưa khớp</string>
     <string name="pin_err_not_active">Smart OTP chưa được kích hoạt</string>
@@ -109,6 +112,13 @@
     <string name="bio_prompt_enable">Xác nhận để bật tính năng này</string>
     <string name="bio_prompt_login">Đăng nhập vào MAV Bank</string>
     <string name="bio_cancel">Hủy</string>
+    <string name="bio_prompt_unlock_otp">Mở khóa Smart OTP</string>
+    <string name="profile_allow_fixed_otp">Cho phép mã Smart OTP cố định 123456 (debug)</string>
+    <string name="unlock_pin_label">Mã PIN Smart OTP</string>
+    <string name="unlock_pin_title">Mở khóa Smart OTP</string>
+    <string name="unlock_pin_ok">Mở khóa</string>
+    <string name="unlock_wrong">PIN không đúng. Bạn còn %1$d lần thử.</string>
+    <string name="unlock_locked_hint">Chạm để mở khóa và xem mã</string>
     <string name="bio_none">Thiết bị chưa đăng ký sinh trắc học (vân tay hoặc khuôn mặt) trong Cài đặt của Android</string>
     <string name="bio_failed">Xác thực sinh trắc học không thành công</string>
     <string name="login_bio_unavailable">Hãy đăng nhập bằng mật khẩu và bật “Đăng nhập sinh trắc học” ở mục Cá nhân trước</string>
@@ -155,3 +165,4 @@
     <string name="lookup_hint">Tên, số điện thoại, CCCD hoặc mã CIF</string>
     <string name="lookup_empty">Không tìm thấy khách hàng</string>
 </resources>
+

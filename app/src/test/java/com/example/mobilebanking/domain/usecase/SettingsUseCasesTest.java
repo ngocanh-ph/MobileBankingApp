@@ -8,7 +8,6 @@ import static org.junit.Assert.assertTrue;
 
 import com.example.mobilebanking.data.InMemoryCredentialStore;
 import com.example.mobilebanking.data.InMemoryDeviceRepository;
-import com.example.mobilebanking.data.InMemoryPinStore;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuditLog;
@@ -23,7 +22,6 @@ import com.example.mobilebanking.domain.rules.PasswordPolicy;
 import com.example.mobilebanking.domain.rules.SecretHasher;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
-import com.example.mobilebanking.domain.security.TotpGenerator;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -293,75 +291,7 @@ public class SettingsUseCasesTest {
 
     // ---------------------------------------------------------------- Smart OTP
 
-    private SmartOtpManager otp(InMemoryPinStore store) {
-        return new SmartOtpManager(store, audit, Fakes.CLOCK);
-    }
-
-    @Test
-    public void smartOtp_activateStoresOnlyASaltedHash() {
-        InMemoryPinStore store = new InMemoryPinStore();
-        SmartOtpManager manager = otp(store);
-        assertFalse(manager.isActive(UID));
-        assertFalse(manager.activate(UID, "12345")); // thiếu số
-        assertFalse(manager.activate(UID, "12ab56"));
-        assertTrue(manager.activate(UID, "246810"));
-        assertTrue(manager.isActive(UID));
-        assertTrue(manager.verifyPin(UID, "246810"));
-        assertFalse(manager.verifyPin(UID, "246811"));
-        String stored = store.get(UID);
-        assertNotEquals("246810", stored);
-        assertFalse(stored.contains("246810"));
-        // Salt ngẫu nhiên: cùng PIN băm hai lần cho kết quả khác nhau nhưng cùng khớp
-        String other = SecretHasher.hash("246810");
-        assertNotEquals(stored, other);
-        assertTrue(SecretHasher.matches("246810", other));
-    }
-
-    @Test
-    public void smartOtp_changePinChecksOldPinCreatedAtSetup() {
-        InMemoryPinStore store = new InMemoryPinStore();
-        SmartOtpManager manager = otp(store);
-        assertEquals(SmartOtpManager.ChangeResult.NOT_ACTIVE, manager.changePin(UID, "111111", "222222"));
-        manager.activate(UID, "246810");
-        assertEquals(SmartOtpManager.ChangeResult.WRONG_OLD_PIN, manager.changePin(UID, "000000", "222222"));
-        assertEquals(SmartOtpManager.ChangeResult.INVALID_NEW_PIN, manager.changePin(UID, "246810", "22"));
-        assertEquals(SmartOtpManager.ChangeResult.SAME_AS_OLD, manager.changePin(UID, "246810", "246810"));
-        assertTrue(manager.verifyPin(UID, "246810")); // chưa đổi gì
-        assertEquals(SmartOtpManager.ChangeResult.OK, manager.changePin(UID, "246810", "135790"));
-        assertTrue(manager.verifyPin(UID, "135790"));
-        assertFalse(manager.verifyPin(UID, "246810"));
-        assertEquals(AuditAction.CHANGE_SMART_OTP_PIN, audit.logs.get(0).getAction());
-        assertFalse(audit.logs.get(0).getAfter().toString().contains("135790"));
-    }
-
-    @Test
-    public void smartOtp_deactivateNeedsConfirmation_thenRequiresSetupAgain() {
-        InMemoryPinStore store = new InMemoryPinStore();
-        SmartOtpManager manager = otp(store);
-        assertEquals(SmartOtpManager.DeactivateResult.NOT_ACTIVE, manager.deactivate(UID, true));
-        manager.activate(UID, "246810");
-        assertEquals(SmartOtpManager.DeactivateResult.CONFIRMATION_REQUIRED, manager.deactivate(UID, false));
-        assertTrue(manager.isActive(UID));
-        assertEquals(SmartOtpManager.DeactivateResult.OK, manager.deactivate(UID, true));
-        assertFalse(manager.isActive(UID));
-        assertFalse(manager.verifyPin(UID, "246810"));
-        assertEquals(AuditAction.DEACTIVATE_SMART_OTP, audit.logs.get(0).getAction());
-        assertTrue(manager.activate(UID, "999999")); // đặt lại bằng PIN mới
-        assertTrue(manager.verifyPin(UID, "999999"));
-    }
-
-    @Test
-    public void totp_matchesRfc6238Vectors_andCountdown() {
-        byte[] secret = "12345678901234567890".getBytes(StandardCharsets.US_ASCII);
-        assertEquals("94287082", TotpGenerator.generate(secret, 59L, 8));
-        assertEquals("07081804", TotpGenerator.generate(secret, 1_111_111_109L, 8));
-        assertEquals("65353130", TotpGenerator.generate(secret, 20_000_000_000L, 8));
-        assertEquals("287082", TotpGenerator.generate(secret, 59L, 6));
-        assertEquals(TotpGenerator.generate(secret, 30L, 6), TotpGenerator.generate(secret, 59L, 6)); // cùng bước 30 giây
-        assertEquals(30, TotpGenerator.secondsRemaining(60L));
-        assertEquals(1, TotpGenerator.secondsRemaining(89L));
-        assertEquals(18, TotpGenerator.secondsRemaining(72L));
-    }
+    // Smart OTP (SmartOtpManager, TOTP, khóa tạm): xem SmartOtpManagerTest, TotpTest, LockoutPolicyTest.
 
     // ---------------------------------------------------------------- Danh bạ
 

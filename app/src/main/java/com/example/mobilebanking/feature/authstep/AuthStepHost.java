@@ -16,7 +16,11 @@ import com.example.mobilebanking.core.Event;
 public interface AuthStepHost {
 
     /** Kết quả nhập mã Smart OTP. */
-    enum OtpOutcome { ACCEPTED, WRONG, TOO_MANY }
+    enum OtpOutcome {
+        ACCEPTED, WRONG, TOO_MANY,
+        /** Đang bị khóa tạm hoặc khóa tài khoản, hoặc Smart OTP chưa kích hoạt: không tính là một lần sai. */
+        LOCKED
+    }
 
     /** false khi mất trạng thái (tiến trình bị hệ thống hủy): màn xác thực quay về {@link #fallbackDestination()}. */
     boolean isReadyForAuthentication();
@@ -33,6 +37,17 @@ public interface AuthStepHost {
     boolean completeFaceVerification();
 
     int remainingOtpAttempts();
+
+    /** Bộ đếm lần nhập của lượt xác thực hiện tại (còn bao nhiêu lần, bị khóa bao lâu). */
+    @NonNull
+    OtpAttempts otpAttempts();
+
+    /**
+     * Khách đã mở khóa Smart OTP bằng vân tay (khóa Keystore gắn sinh trắc học giải mã ra {@code secret}); coi như nhập đúng
+     * PIN nếu secret hợp lệ và không đang bị khóa.
+     */
+    @NonNull
+    OtpOutcome onBiometricUnlocked(@NonNull byte[] secret);
 
     /**
      * Kiểm tra mã Smart OTP. Đúng thì luồng nghiệp vụ thực hiện giao dịch (kết quả qua

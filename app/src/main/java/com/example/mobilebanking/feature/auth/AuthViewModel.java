@@ -13,6 +13,7 @@ import com.example.mobilebanking.domain.model.LoginResult;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.rules.AuthValidator;
+import com.example.mobilebanking.domain.rules.PinPolicy;
 import com.example.mobilebanking.domain.rules.ValidationError;
 
 import java.util.function.Consumer;
@@ -54,6 +55,7 @@ public class AuthViewModel extends ViewModel {
     private final MutableLiveData<PinState> pinState = new MutableLiveData<>(new PinState(PinStep.ENTER, 0));
     private final MutableLiveData<Event<Boolean>> pinMismatch = new MutableLiveData<>();
     private final MediatorLiveData<Event<Resource<Boolean>>> pinSetupEvents = new MediatorLiveData<>();
+    private final MutableLiveData<Event<PinPolicy.Error>> pinWeak = new MutableLiveData<>();
 
     private final StringBuilder pinBuffer = new StringBuilder();
     private String firstPin;
@@ -236,6 +238,11 @@ public class AuthViewModel extends ViewModel {
         return pinSetupEvents;
     }
 
+    /** Phát khi PIN vừa nhập quá yếu (toàn số giống nhau, dãy liên tiếp): màn quay lại bước nhập đầu và báo lý do. */
+    public LiveData<Event<PinPolicy.Error>> getPinWeak() {
+        return pinWeak;
+    }
+
     public void onPinDigit(int digit) {
         if (isLoading() || pinBuffer.length() >= AuthValidator.PIN_LENGTH) {
             return;
@@ -270,6 +277,12 @@ public class AuthViewModel extends ViewModel {
     private void onPinCompleted(PinStep step) {
         String pin = pinBuffer.toString();
         if (step == PinStep.ENTER) {
+            PinPolicy.Error weak = PinPolicy.validate(pin);
+            if (weak != null) {
+                resetPin();
+                pinWeak.setValue(new Event<>(weak));
+                return;
+            }
             firstPin = pin;
             pinBuffer.setLength(0);
             pinState.setValue(new PinState(PinStep.CONFIRM, 0));

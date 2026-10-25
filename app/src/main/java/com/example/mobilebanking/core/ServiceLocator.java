@@ -27,7 +27,15 @@ import com.example.mobilebanking.data.firebase.FirebaseEnv;
 import com.example.mobilebanking.data.AppChatDataProvider;
 import com.example.mobilebanking.data.InMemoryCredentialStore;
 import com.example.mobilebanking.data.InMemoryDeviceRepository;
-import com.example.mobilebanking.data.PrefsPinStore;
+import com.example.mobilebanking.data.KeystoreSecretVault;
+import com.example.mobilebanking.data.PrefsSecretStore;
+import com.example.mobilebanking.data.SmartOtpVerifier;
+import com.example.mobilebanking.data.firebase.FirestoreAuthLockRepository;
+import com.example.mobilebanking.domain.repository.AuthLockRepository;
+import com.example.mobilebanking.domain.rules.LockoutPolicy;
+import com.example.mobilebanking.domain.rules.PinHasher;
+import com.example.mobilebanking.domain.security.SecretStore;
+import com.example.mobilebanking.domain.security.SecretVault;
 import com.example.mobilebanking.data.SecurityPreferences;
 import com.example.mobilebanking.domain.model.Device;
 import com.example.mobilebanking.domain.repository.DeviceRepository;
@@ -149,6 +157,10 @@ public final class ServiceLocator {
     private static PolicyRepository policyRepository;
     private static TransferDeviceRepository transferDeviceRepository;
     private static TransferLedger ledger;
+    private static SecretVault secretVault;
+    private static SecretStore secretStore;
+    private static AuthLockRepository authLockRepository;
+    private static volatile Policy lockPolicySource = Policy.simulatedDefault();
     private static FirestoreTransferLedger firestoreLedger;
     private static DebugSettings debugSettings;
     private static MockBankStore bankStore;
@@ -232,10 +244,65 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized SmartOtpManager smartOtpManager() {
         if (smartOtpManager == null) {
-            smartOtpManager = new SmartOtpManager(new PrefsPinStore(application), auditLogRepository(),
-                    Clock.systemUTC());
+            smartOtpManager = new SmartOtpManager(secretStore(), secretVault(), new PinHasher(),
+                    authLockRepository(), ServiceLocator::lockoutPolicy, auditLogRepository(), Clock.systemUTC(),
+                    SECURE_RANDOM);
         }
         return smartOtpManager;
+    }
+
+    /** Hộp khóa Keystore bọc secret Smart OTP và bộ đếm sai. */
+    @NonNull
+    public static synchronized SecretVault secretVault() {
+        if (secretVault == null) {
+            secretVault = new KeystoreSecretVault("mav_smart_otp_vault_v1");
+        }
+        return secretVault;
+    }
+
+    @NonNull
+    public static synchronized SecretStore secretStore() {
+        if (secretStore == null) {
+            secretStore = new PrefsSecretStore(application, secretVault());
+        }
+        return secretStore;
+    }
+
+    /** Bản sao bộ đếm sai trên users/{uid} (Firebase) hoặc không đồng bộ gì (mock). */
+    @NonNull
+    public static synchronized AuthLockRepository authLockRepository() {
+        if (authLockRepository == null) {
+            authLockRepository = useFirebase() ? new FirestoreAuthLockRepository(FirebaseEnv.db())
+                    : AuthLockRepository.NONE;
+        }
+        return authLockRepository;
+    }
+
+    /** Ngưỡng khóa lấy từ policy/main (otpMaxAttempts, lockMinutes); chưa tải được thì dùng giá trị mặc định mô phỏng. */
+    @NonNull
+    public static LockoutPolicy lockoutPolicy() {
+        Policy policy = lockPolicySource;
+        return new LockoutPolicy(policy.getOtpMaxAttempts(), policy.getLockMinutes());
+    }
+
+    /** Nạp policy/main để lấy ngưỡng khóa; gọi sau khi đăng nhập (cần quyền đọc). An toàn khi gọi nhiều lần. */
+    public static void refreshLockPolicy() {
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            androidx.lifecycle.LiveData<com.example.mobilebanking.core.Resource<Policy>> source =
+                    policyRepository().getPolicy();
+            source.observeForever(new androidx.lifecycle.Observer<com.example.mobilebanking.core.Resource<Policy>>() {
+                @Override
+                public void onChanged(com.example.mobilebanking.core.Resource<Policy> resource) {
+                    if (resource.status == com.example.mobilebanking.core.Resource.Status.SUCCESS
+                            && resource.data != null) {
+                        lockPolicySource = resource.data;
+                    }
+                    if (resource.status != com.example.mobilebanking.core.Resource.Status.LOADING) {
+                        source.removeObserver(this);
+                    }
+                }
+            });
+        });
     }
 
     @NonNull
@@ -568,7 +635,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized OtpVerifier otpVerifier() {
         if (otpVerifier == null) {
-            otpVerifier = new MockOtpVerifier(smartOtpManager());
+            otpVerifier = new SmartOtpVerifier(smartOtpManager(), () -> debugSettings().isAllowFixedOtp());
         }
         return otpVerifier;
     }
@@ -707,7 +774,7 @@ public final class ServiceLocator {
         suppliers.put(DevicesViewModel.class,
                 () -> new DevicesViewModel(authRepository(), deviceRepository(), removeDeviceUseCase()));
         suppliers.put(SmartOtpManageViewModel.class, () -> new SmartOtpManageViewModel(authRepository(),
-                smartOtpManager(), credentialStore(), securityPreferences(), deviceRepository(), Clock.systemUTC()));
+                smartOtpManager(), credentialStore(), securityPreferences(), deviceRepository()));
         suppliers.put(BeneficiaryViewModel.class,
                 () -> new BeneficiaryViewModel(authRepository(), beneficiaryRepository()));
         suppliers.put(AddBeneficiaryViewModel.class, () -> new AddBeneficiaryViewModel(authRepository(),

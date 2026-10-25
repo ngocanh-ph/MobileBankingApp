@@ -55,4 +55,5 @@ Kiểm tra Firestore đang ở test mode (hoặc đăng nhập cán bộ) và đ
     <string name="error_otp_incomplete">Vui lòng nhập đủ 6 chữ số.</string>
     <string name="mav_cd_otp_input">Nhập mã OTP</string>
     <string name="mav_cd_pin_delete">Xóa số cuối</string>
+    <string name="mav_cd_pin_fingerprint">Mở khóa bằng vân tay</string>
 </resources>

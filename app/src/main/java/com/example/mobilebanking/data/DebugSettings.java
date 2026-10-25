@@ -15,6 +15,7 @@ public class DebugSettings {
     private static final String PREFS = "mav_debug_settings";
     private static final String KEY_SIMULATE_NEW_DEVICE = "simulate_new_device";
     private static final String KEY_SIMULATE_TRANSFER_ERROR = "simulate_transfer_error";
+    private static final String KEY_ALLOW_FIXED_OTP = "allow_fixed_otp";
 
     private final SharedPreferences prefs;
 
@@ -37,5 +38,17 @@ public class DebugSettings {
 
     public void setSimulateTransferError(boolean enabled) {
         prefs.edit().putBoolean(KEY_SIMULATE_TRANSFER_ERROR, enabled).apply();
+    }
+
+    /**
+     * Cho phép mã Smart OTP cố định 123456 (và bỏ qua vân tay khi xác thực thiết bị mới) để thử trên máy ảo chưa đăng ký
+     * sinh trắc học. Chỉ có tác dụng khi BuildConfig.DEBUG; mặc định TẮT.
+     */
+    public boolean isAllowFixedOtp() {
+        return com.example.mobilebanking.BuildConfig.DEBUG && prefs.getBoolean(KEY_ALLOW_FIXED_OTP, false);
+    }
+
+    public void setAllowFixedOtp(boolean enabled) {
+        prefs.edit().putBoolean(KEY_ALLOW_FIXED_OTP, enabled).apply();
     }
 }

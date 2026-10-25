@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.domain.rules.PinPolicy;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ui.SecureWindow;
@@ -72,6 +73,15 @@ public class SmartOtpSetupFragment extends AuthFragment {
                 binding.tvPinError.setVisibility(View.VISIBLE);
             }
         });
+        viewModel.getPinWeak().observe(getViewLifecycleOwner(), event -> {
+            PinPolicy.Error weak = event.getContentIfNotHandled();
+            if (weak != null) {
+                binding.tvPinError.setText(weak == PinPolicy.Error.ALL_SAME_DIGITS ? R.string.pin_err_same_digits
+                        : weak == PinPolicy.Error.SEQUENTIAL ? R.string.pin_err_sequential : R.string.pin_err_invalid);
+                binding.tvPinError.setVisibility(View.VISIBLE);
+            }
+        });
+        viewModel.getPinMismatch().observe(getViewLifecycleOwner(), event -> binding.tvPinError.setText(R.string.smart_otp_mismatch));
         viewModel.getPinSetupEvents().observe(getViewLifecycleOwner(), this::onPinSetupEvent);
     }
 

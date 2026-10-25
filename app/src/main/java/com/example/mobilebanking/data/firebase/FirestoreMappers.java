@@ -65,7 +65,7 @@ public final class FirestoreMappers {
     /** Hành động chỉ cán bộ thực hiện; còn lại là của chính khách (đổi mật khẩu, hạn mức, PIN, thiết bị). */
     private static final Set<AuditAction> OFFICER_ACTIONS = EnumSet.of(AuditAction.CREATE_CUSTOMER,
             AuditAction.ENROLL_KYC, AuditAction.CREATE_ACCOUNT, AuditAction.CREATE_LOAN, AuditAction.DEPOSIT,
-            AuditAction.UPDATE_INTEREST_RATE, AuditAction.EDIT_CUSTOMER);
+            AuditAction.UPDATE_INTEREST_RATE, AuditAction.EDIT_CUSTOMER, AuditAction.UNLOCK_CUSTOMER);
     // TRANSFER và TRANSACTION do cả khách lẫn cán bộ ghi: vai trò thật do sổ cái điền (FirestoreTransferLedger).
 
     private FirestoreMappers() {
@@ -599,6 +599,7 @@ public final class FirestoreMappers {
             case UPDATE_INTEREST_RATE:
                 return "INTEREST_RATE";
             case REMOVE_DEVICE:
+            case TRUST_DEVICE:
                 return "DEVICE";
             default:
                 return "USER";

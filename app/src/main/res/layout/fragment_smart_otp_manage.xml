@@ -31,6 +31,9 @@
             android:paddingBottom="@dimen/mav_space_xl">
 
             <LinearLayout
+                android:id="@+id/codeCard"
+                android:clickable="true"
+                android:focusable="true"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_account_card_dark"

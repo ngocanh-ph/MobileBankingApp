@@ -19,5 +19,13 @@ public enum AuditAction {
     /** Chuyển tiền (nội bộ hoặc liên ngân hàng), ghi cùng giao dịch trong sổ cái Firestore. */
     TRANSFER,
     /** Dòng tiền còn lại qua TransactionService: thanh toán, nạp, rút, trả nợ, lãi tiết kiệm. */
-    TRANSACTION
+    TRANSACTION,
+    /** Kích hoạt (hoặc đặt lại) Smart OTP trên một thiết bị; không ghi PIN hay secret. */
+    ACTIVATE_SMART_OTP,
+    /** Thiết bị mới được tin cậy sau khi xác thực sinh trắc học. */
+    TRUST_DEVICE,
+    /** Khách bị khóa vì sai PIN/OTP quá nhiều lần. */
+    LOCK_CUSTOMER,
+    /** Cán bộ mở khóa khách (Officer). */
+    UNLOCK_CUSTOMER
 }

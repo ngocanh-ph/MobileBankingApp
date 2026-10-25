@@ -95,6 +95,11 @@ public class ProfileFragment extends Fragment {
         errorToggle.setChecked(settings.isSimulateTransferError());
         errorToggle.setOnCheckedChangeListener((button, checked) -> settings.setSimulateTransferError(checked));
         binding.rowSimulateTransferError.setOnClickListener(v -> errorToggle.toggle());
+
+        MaterialSwitch fixedOtpToggle = binding.rowAllowFixedOtp.getSwitch();
+        fixedOtpToggle.setChecked(settings.isAllowFixedOtp());
+        fixedOtpToggle.setOnCheckedChangeListener((button, checked) -> settings.setAllowFixedOtp(checked));
+        binding.rowAllowFixedOtp.setOnClickListener(v -> fixedOtpToggle.toggle());
     }
 
     private void open(@NonNull View row, int destination) {

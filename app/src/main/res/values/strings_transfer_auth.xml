@@ -18,6 +18,10 @@
     <string name="transfer_otp_title">Nhập mã PIN Smart OTP</string>
     <string name="transfer_otp_body">Xác nhận chuyển %1$s cho %2$s.</string>
     <string name="transfer_otp_wrong">Mã không đúng. Bạn còn %1$d lần thử.</string>
+    <string name="transfer_otp_locked">Nhập sai quá nhiều lần. Thử lại sau %1$d phút %2$02d giây.</string>
+    <string name="transfer_otp_account_locked">Tài khoản đã bị khóa vì nhập sai quá nhiều lần. Vui lòng đến quầy để được mở khóa.</string>
+    <string name="transfer_otp_not_active">Smart OTP chưa được kích hoạt trên thiết bị này. Hãy đăng xuất rồi đăng nhập lại để thiết lập.</string>
+    <string name="transfer_otp_bio_invalidated">Vân tay trên máy đã thay đổi. Hãy nhập PIN, rồi bật lại mở khóa bằng vân tay ở Quản lý Smart OTP.</string>
     <string name="transfer_otp_processing">Đang xử lý giao dịch…</string>
     <string name="transfer_otp_debug_hint">Smart OTP mô phỏng: %1$s</string>
     <string name="success_title">Chuyển tiền thành công</string>

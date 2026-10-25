@@ -1,0 +1,44 @@
+package com.example.mobilebanking.data;
+
+import androidx.annotation.NonNull;
+
+import com.example.mobilebanking.domain.security.OtpCheck;
+import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.SmartOtpManager;
+
+import java.util.function.BooleanSupplier;
+
+/**
+ * Smart OTP thật: PIN (hoặc secret đã mở khóa bằng vân tay) qua {@link SmartOtpManager}. Mã cố định 123456 của bản mock
+ * chỉ được nhận khi build debug VÀ công tắc "Cho phép mã Smart OTP cố định" ở màn Cá nhân đang bật (mặc định tắt).
+ */
+public final class SmartOtpVerifier implements OtpVerifier {
+
+    private final SmartOtpManager manager;
+    private final BooleanSupplier fixedCodeAllowed;
+
+    public SmartOtpVerifier(@NonNull SmartOtpManager manager, @NonNull BooleanSupplier fixedCodeAllowed) {
+        this.manager = manager;
+        this.fixedCodeAllowed = fixedCodeAllowed;
+    }
+
+    @Override
+    public boolean verify(@NonNull String userId, @NonNull String code) {
+        return check(userId, code).isOk();
+    }
+
+    @NonNull
+    @Override
+    public OtpCheck check(@NonNull String userId, @NonNull String code) {
+        if (fixedCodeAllowed.getAsBoolean() && MockOtpVerifier.ACCEPTED_CODE.equals(code)) {
+            return OtpCheck.ok();
+        }
+        return manager.authorizeWithPin(userId, code);
+    }
+
+    @NonNull
+    @Override
+    public OtpCheck checkUnlockedSecret(@NonNull String userId, @NonNull byte[] secret) {
+        return manager.authorizeWithSecret(userId, secret);
+    }
+}
