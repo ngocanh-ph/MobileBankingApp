@@ -66,6 +66,7 @@ public final class FirestoreMappers {
     private static final Set<AuditAction> OFFICER_ACTIONS = EnumSet.of(AuditAction.CREATE_CUSTOMER,
             AuditAction.ENROLL_KYC, AuditAction.CREATE_ACCOUNT, AuditAction.CREATE_LOAN, AuditAction.DEPOSIT,
             AuditAction.UPDATE_INTEREST_RATE, AuditAction.EDIT_CUSTOMER);
+    // TRANSFER và TRANSACTION do cả khách lẫn cán bộ ghi: vai trò thật do sổ cái điền (FirestoreTransferLedger).
 
     private FirestoreMappers() {
     }
@@ -592,6 +593,9 @@ public final class FirestoreMappers {
             case DEPOSIT:
             case UPDATE_LIMITS:
                 return "ACCOUNT";
+            case TRANSFER:
+            case TRANSACTION:
+                return "TRANSACTION";
             case UPDATE_INTEREST_RATE:
                 return "INTEREST_RATE";
             case REMOVE_DEVICE:

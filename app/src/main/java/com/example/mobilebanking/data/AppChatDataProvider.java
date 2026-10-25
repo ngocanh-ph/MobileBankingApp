@@ -16,6 +16,7 @@ import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.BranchRepository;
 import com.example.mobilebanking.domain.repository.InterestRateRepository;
+import com.example.mobilebanking.domain.repository.TransactionRepository;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,17 +33,17 @@ public class AppChatDataProvider implements ChatDataProvider {
 
     private final AuthRepository auth;
     private final AccountRepository accounts;
-    private final MockBankStore store;
+    private final TransactionRepository transactions;
     private final InterestRateRepository rates;
     private final BranchRepository branches;
     private final UserLocationHolder location;
 
     public AppChatDataProvider(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
-                               @NonNull MockBankStore store, @NonNull InterestRateRepository rates,
+                               @NonNull TransactionRepository transactions, @NonNull InterestRateRepository rates,
                                @NonNull BranchRepository branches, @NonNull UserLocationHolder location) {
         this.auth = auth;
         this.accounts = accounts;
-        this.store = store;
+        this.transactions = transactions;
         this.rates = rates;
         this.branches = branches;
         this.location = location;
@@ -70,7 +71,7 @@ public class AppChatDataProvider implements ChatDataProvider {
             mine.add(account.getNumber());
         }
         List<Transaction> result = new ArrayList<>();
-        for (Transaction transaction : store.getTransactions()) {
+        for (Transaction transaction : transactions.findTransactionsNow(mine)) {
             if (mine.contains(transaction.getAccountNumber())
                     && transaction.getStatus() == Transaction.Status.SUCCESS) {
                 result.add(transaction);

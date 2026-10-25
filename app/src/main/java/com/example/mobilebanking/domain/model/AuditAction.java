@@ -15,5 +15,9 @@ public enum AuditAction {
     EDIT_CUSTOMER,
     CHANGE_SMART_OTP_PIN,
     DEACTIVATE_SMART_OTP,
-    REMOVE_DEVICE
+    REMOVE_DEVICE,
+    /** Chuyển tiền (nội bộ hoặc liên ngân hàng), ghi cùng giao dịch trong sổ cái Firestore. */
+    TRANSFER,
+    /** Dòng tiền còn lại qua TransactionService: thanh toán, nạp, rút, trả nợ, lãi tiết kiệm. */
+    TRANSACTION
 }

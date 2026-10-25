@@ -232,6 +232,12 @@ public final class Account {
     }
 
     /** Tài khoản sau khi nhận tiền: số dư tăng {@code amount}; hạn mức ngày không đổi. */
+    /** Rút tiền mặt tại quầy: trừ số dư, KHÔNG tính vào hạn mức ngày của khách (cán bộ thực hiện). */
+    @NonNull
+    public Account afterWithdrawal(long amount) {
+        return copy(Math.subtractExact(balance, amount), dailyUsed, dailyDate);
+    }
+
     @NonNull
     public Account afterCredit(long amount) {
         return copy(Math.addExact(balance, amount), dailyUsed, dailyDate);

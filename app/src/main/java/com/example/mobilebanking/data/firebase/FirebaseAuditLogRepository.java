@@ -47,7 +47,8 @@ public class FirebaseAuditLogRepository implements AuditLogRepository {
 
     @NonNull
     private Query newestFirst() {
-        return db.collection(FirestoreMappers.AUDIT_LOGS).orderBy("at", Query.Direction.DESCENDING);
+        // Mỗi dòng tiền ghi thêm một audit log nên chỉ lấy phần mới nhất để màn cán bộ không đọc cả lịch sử
+        return db.collection(FirestoreMappers.AUDIT_LOGS).orderBy("at", Query.Direction.DESCENDING).limit(300);
     }
 
     @NonNull

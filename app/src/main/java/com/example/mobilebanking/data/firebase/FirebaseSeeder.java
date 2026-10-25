@@ -29,6 +29,7 @@ import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.RepaymentFrequency;
 import com.example.mobilebanking.domain.model.RepaymentMethod;
 import com.example.mobilebanking.domain.model.SavingTerms;
+import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
@@ -164,6 +165,21 @@ public final class FirebaseSeeder {
         flush();
         line("accounts + accountDirectory: " + accounts.size() + " tài khoản (3 thanh toán + 1 tiết kiệm + 1 vay của "
                 + "Phạm Ngọc Anh, trong đó 150 triệu để thử sinh trắc học), " + schedule.size() + " kỳ trả nợ");
+
+        // ---- lịch sử giao dịch mẫu của tài khoản thanh toán chính (khớp số dư, biểu đồ 6 tháng, sao kê) ----
+        Map<String, String> owners = new java.util.HashMap<>();
+        owners.put(primary, anhUid);
+        int history = 0;
+        for (Transaction line : new MockBankStore().getTransactions()) {
+            if (!owners.containsKey(line.getAccountNumber())) {
+                continue;
+            }
+            set(doc(TransactionDocs.COLLECTION, line.getId()), TransactionDocs.toDoc(
+                    java.util.Collections.singletonList(line), null, owners, anhUid, "seed", null));
+            history++;
+        }
+        flush();
+        line("transactions: " + history + " giao dịch mẫu của tài khoản " + primary);
 
         // ---- beneficiaries, notifications của Phạm Ngọc Anh ----
         Instant base = Instant.parse("2026-10-14T03:00:00Z");

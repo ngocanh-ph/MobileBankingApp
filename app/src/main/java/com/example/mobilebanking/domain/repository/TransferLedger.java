@@ -54,4 +54,14 @@ public interface TransferLedger {
 
     /** Số thứ tự kế tiếp trong ngày (bắt đầu từ 1) để tạo mã tham chiếu duy nhất. */
     int nextRefSequence(@NonNull LocalDate day);
+
+    /**
+     * Mã tham chiếu duy nhất cho giao dịch {@code txnId} trong ngày {@code day}, dạng MAVyyyyMMdd + số. Mặc định đánh
+     * số thứ tự trong ngày; bản Firestore ghi đè để tránh một document bộ đếm bị mọi giao dịch tranh nhau.
+     */
+    @NonNull
+    default String newRefCode(@NonNull LocalDate day, @NonNull String txnId) {
+        return "MAV" + java.time.format.DateTimeFormatter.BASIC_ISO_DATE.format(day)
+                + String.format(java.util.Locale.ROOT, "%03d", nextRefSequence(day));
+    }
 }

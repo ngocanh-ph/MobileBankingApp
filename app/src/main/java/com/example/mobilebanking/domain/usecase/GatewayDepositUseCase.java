@@ -10,6 +10,7 @@ import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.payment.GatewayResult;
 import com.example.mobilebanking.domain.payment.PaymentGateway;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 
 import java.util.HashMap;
@@ -39,7 +40,9 @@ public final class GatewayDepositUseCase {
         /** Số tiền hoặc chủ tài khoản không khớp lúc khởi tạo. */
         MISMATCH,
         /** Cổng chưa được cấu hình (thiếu khóa trong local.properties). */
-        NOT_CONFIGURED
+        NOT_CONFIGURED,
+        /** Sổ cái không phản hồi: tiền chưa được cộng; gửi lại kết quả cổng sẽ cộng đúng một lần (idempotent). */
+        SERVICE_UNAVAILABLE
     }
 
     /** Khoản nạp đã khởi tạo, chờ khách thanh toán ở cổng. */
@@ -185,8 +188,12 @@ public final class GatewayDepositUseCase {
         if (!result.isSuccess()) {
             return new Outcome(null, Error.PAYMENT_DECLINED);
         }
-        Transaction deposit = service.deposit(pending.txnId, pending.accountNumber, pending.amount, DESCRIPTION,
-                AuthMethod.GATEWAY);
-        return new Outcome(deposit, null);
+        try {
+            Transaction deposit = service.deposit(pending.txnId, pending.accountNumber, pending.amount, DESCRIPTION,
+                    AuthMethod.GATEWAY);
+            return new Outcome(deposit, null);
+        } catch (LedgerUnavailableException e) {
+            return new Outcome(null, Error.SERVICE_UNAVAILABLE);
+        }
     }
 }

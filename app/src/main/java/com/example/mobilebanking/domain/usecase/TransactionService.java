@@ -15,6 +15,7 @@ import com.example.mobilebanking.domain.model.TransferFailure;
 import com.example.mobilebanking.domain.model.TransferRequest;
 import com.example.mobilebanking.domain.model.TransferResult;
 import com.example.mobilebanking.domain.provider.ProviderException;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
@@ -47,6 +48,19 @@ public final class TransactionService {
     /** Thực hiện chuyển tiền. {@code fee} đã tính sẵn từ bảng phí; {@code authMethod} là phương thức đã xác thực. */
     @NonNull
     public TransferResult transfer(@NonNull TransferRequest request, long fee, @NonNull AuthMethod authMethod) {
+        try {
+            return doTransfer(request, fee, authMethod);
+        } catch (LedgerUnavailableException e) {
+            return unavailable(request, fee);
+        }
+    }
+
+    /** Sổ cái không phản hồi: trả lỗi hệ thống, không ghi gì; gửi lại cùng txnId sẽ được xử lý idempotent. */
+    private TransferResult unavailable(TransferRequest request, long fee) {
+        return TransferResult.failed(request, TransferFailure.SYSTEM_ERROR, "", fee, clock.instant());
+    }
+
+    private TransferResult doTransfer(TransferRequest request, long fee, AuthMethod authMethod) {
         return ledger.atomically(() -> {
             TransferResult existing = ledger.findResult(request.getTxnId());
             if (existing != null) {
@@ -86,7 +100,7 @@ public final class TransactionService {
                 toBalanceAfter = credited.getBalance();
             }
 
-            String refCode = nextRefCode(today);
+            String refCode = nextRefCode(today, request.getTxnId());
             Transaction.Type type = internal ? Transaction.Type.TRANSFER_INTERNAL : Transaction.Type.TRANSFER_EXTERNAL;
             ledger.addTransaction(new Transaction.Builder(request.getTxnId() + "-out", source.getNumber(), type,
                     Transaction.Direction.OUT, "Chuyển cho " + recipient.getName(), amount,
@@ -159,7 +173,7 @@ public final class TransactionService {
             Instant now = clock.instant();
             Account credited = target.afterCredit(amount);
             ledger.saveAccount(credited);
-            String refCode = nextRefCode(DateUtils.toLocalDate(now));
+            String refCode = nextRefCode(DateUtils.toLocalDate(now), txnId);
             Transaction transaction = new Transaction.Builder(txnId + "-in", accountNumber, type,
                     Transaction.Direction.IN, description, amount, Transaction.Status.SUCCESS, now)
                     .txnId(txnId).refCode(refCode).authMethod(authMethod)
@@ -168,6 +182,61 @@ public final class TransactionService {
             ledger.addNotification(credited.getOwnerUid(), new Notification("ntf-" + txnId + "-credit",
                     notificationType, notificationTitle,
                     "Tài khoản " + mask(accountNumber) + " " + Money.formatSigned(amount, true) + ": "
+                            + description + ".", now, false, "account/" + accountNumber));
+            return transaction;
+        });
+    }
+
+    /**
+     * Rút tiền mặt tại quầy (cán bộ thực hiện, không áp hạn mức khách): trừ đúng {@code amount} khỏi tài khoản, ghi giao
+     * dịch WITHDRAW và thông báo cho chủ tài khoản trong một khối nguyên tử. Không đủ số dư hoặc tài khoản không hoạt
+     * động thì ghi giao dịch FAILED và không động đến tiền. Gửi lại cùng {@code txnId} trả đúng giao dịch cũ.
+     *
+     * @throws IllegalArgumentException nếu số tiền không dương
+     * @throws IllegalStateException    nếu tài khoản không tồn tại
+     */
+    @NonNull
+    public Transaction withdraw(@NonNull String txnId, @NonNull String accountNumber, long amount,
+                                @NonNull String description, @NonNull AuthMethod authMethod) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Số tiền rút phải lớn hơn 0");
+        }
+        return ledger.atomically(() -> {
+            Transaction existing = ledger.findTransaction(txnId + "-out");
+            if (existing != null) {
+                return existing;
+            }
+            Account source = ledger.findAccount(accountNumber);
+            if (source == null) {
+                throw new IllegalStateException("Tài khoản không tồn tại: " + accountNumber);
+            }
+            Instant now = clock.instant();
+            LocalDate today = DateUtils.toLocalDate(now);
+            String refCode = nextRefCode(today, txnId);
+            TransferFailure failure = null;
+            if (source.getStatus() != AccountStatus.ACTIVE) {
+                failure = TransferFailure.ACCOUNT_NOT_ACTIVE;
+            } else if (amount > source.getBalance()) {
+                failure = TransferFailure.INSUFFICIENT_BALANCE;
+            }
+            if (failure != null) {
+                Transaction failed = new Transaction.Builder(txnId + "-out", accountNumber,
+                        Transaction.Type.WITHDRAW, Transaction.Direction.OUT, description, amount,
+                        Transaction.Status.FAILED, now).txnId(txnId).refCode(refCode).failure(failure).build();
+                ledger.addTransaction(failed);
+                return failed;
+            }
+            Account debited = source.afterWithdrawal(amount);
+            ledger.saveAccount(debited);
+            Transaction transaction = new Transaction.Builder(txnId + "-out", accountNumber,
+                    Transaction.Type.WITHDRAW, Transaction.Direction.OUT, description, amount,
+                    Transaction.Status.SUCCESS, now)
+                    .txnId(txnId).refCode(refCode).authMethod(authMethod)
+                    .fromBalanceAfter(debited.getBalance()).build();
+            ledger.addTransaction(transaction);
+            ledger.addNotification(source.getOwnerUid(), new Notification("ntf-" + txnId + "-withdraw",
+                    Notification.Type.PAYMENT_SENT, "Rút tiền tại quầy",
+                    "Tài khoản " + mask(accountNumber) + " " + Money.formatSigned(amount, false) + ": "
                             + description + ".", now, false, "account/" + accountNumber));
             return transaction;
         });
@@ -183,6 +252,14 @@ public final class TransactionService {
      */
     @NonNull
     public <T> PaymentResult<T> pay(@NonNull PaymentCommand command, @NonNull Supplier<T> fulfill) {
+        try {
+            return doPay(command, fulfill);
+        } catch (LedgerUnavailableException e) {
+            return PaymentResult.<T>failed(TransferFailure.SYSTEM_ERROR, null);
+        }
+    }
+
+    private <T> PaymentResult<T> doPay(PaymentCommand command, Supplier<T> fulfill) {
         return ledger.atomically(() -> {
             Transaction existing = ledger.findTransaction(command.getTxnId() + "-out");
             if (existing != null) {
@@ -208,7 +285,7 @@ public final class TransactionService {
 
             Account debited = source.afterDebit(command.getAmount(), command.getFee(), today);
             ledger.saveAccount(debited);
-            String refCode = nextRefCode(today);
+            String refCode = nextRefCode(today, command.getTxnId());
             Transaction transaction = new Transaction.Builder(command.getTxnId() + "-out", source.getNumber(),
                     command.getType(), Transaction.Direction.OUT, command.getDescription(), command.getAmount(),
                     Transaction.Status.SUCCESS, now)
@@ -228,6 +305,14 @@ public final class TransactionService {
     @NonNull
     public <T> PaymentResult<T> recordPaymentFailure(@NonNull PaymentCommand command,
                                                      @NonNull TransferFailure failure) {
+        try {
+            return doRecordPaymentFailure(command, failure);
+        } catch (LedgerUnavailableException e) {
+            return PaymentResult.<T>failed(TransferFailure.SYSTEM_ERROR, null);
+        }
+    }
+
+    private <T> PaymentResult<T> doRecordPaymentFailure(PaymentCommand command, TransferFailure failure) {
         return ledger.atomically(() -> {
             Transaction existing = ledger.findTransaction(command.getTxnId() + "-out");
             if (existing != null) {
@@ -249,7 +334,7 @@ public final class TransactionService {
             recorded = new Transaction.Builder(command.getTxnId() + "-out", source.getNumber(), command.getType(),
                     Transaction.Direction.OUT, command.getDescription(), Math.max(command.getAmount(), 0),
                     Transaction.Status.FAILED, now)
-                    .txnId(command.getTxnId()).refCode(nextRefCode(today)).failure(failure).build();
+                    .txnId(command.getTxnId()).refCode(nextRefCode(today, command.getTxnId())).failure(failure).build();
             ledger.addTransaction(recorded);
         }
         return PaymentResult.failed(failure, recorded);
@@ -261,6 +346,14 @@ public final class TransactionService {
      */
     @NonNull
     public TransferResult recordFailure(@NonNull TransferRequest request, long fee, @NonNull TransferFailure failure) {
+        try {
+            return doRecordFailure(request, fee, failure);
+        } catch (LedgerUnavailableException e) {
+            return unavailable(request, fee);
+        }
+    }
+
+    private TransferResult doRecordFailure(TransferRequest request, long fee, TransferFailure failure) {
         return ledger.atomically(() -> {
             TransferResult existing = ledger.findResult(request.getTxnId());
             if (existing != null) {
@@ -277,7 +370,7 @@ public final class TransactionService {
 
     private TransferResult fail(TransferRequest request, long fee, TransferFailure failure, Instant now, LocalDate today,
                                 @Nullable Account source) {
-        String refCode = nextRefCode(today);
+        String refCode = nextRefCode(today, request.getTxnId());
         if (source != null) {
             Transaction.Type type = request.getRecipient().isInternal()
                     ? Transaction.Type.TRANSFER_INTERNAL : Transaction.Type.TRANSFER_EXTERNAL;
@@ -291,9 +384,8 @@ public final class TransactionService {
         return result;
     }
 
-    private String nextRefCode(LocalDate day) {
-        return "MAV" + DateTimeFormatter.BASIC_ISO_DATE.format(day)
-                + String.format(Locale.ROOT, "%03d", ledger.nextRefSequence(day));
+    private String nextRefCode(LocalDate day, String txnId) {
+        return ledger.newRefCode(day, txnId);
     }
 
     /** "3344345334" thành "3344 ••• 334". */

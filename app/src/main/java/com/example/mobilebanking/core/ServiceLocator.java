@@ -7,6 +7,10 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.data.firebase.FirestoreDocRunner;
+import com.example.mobilebanking.data.firebase.FirestoreOrderRepository;
+import com.example.mobilebanking.data.firebase.FirestoreTransactionRepository;
+import com.example.mobilebanking.data.firebase.FirestoreTransferLedger;
 import com.example.mobilebanking.data.firebase.FirebaseAccountDirectoryRepository;
 import com.example.mobilebanking.data.firebase.FirebaseAccountRepository;
 import com.example.mobilebanking.data.firebase.FirebaseAuditLogRepository;
@@ -122,6 +126,7 @@ import java.util.function.Supplier;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
+import com.example.mobilebanking.domain.repository.TransferLedger;
 
 /**
  * Nơi duy nhất tạo và cấp phát các phụ thuộc (thay cho Hilt). Cờ {@code USE_FIREBASE} (local.properties, qua
@@ -142,6 +147,8 @@ public final class ServiceLocator {
     private static AccountDirectoryRepository accountDirectoryRepository;
     private static PolicyRepository policyRepository;
     private static TransferDeviceRepository transferDeviceRepository;
+    private static TransferLedger ledger;
+    private static FirestoreTransferLedger firestoreLedger;
     private static DebugSettings debugSettings;
     private static MockBankStore bankStore;
     private static TransferUseCase transferUseCase;
@@ -264,7 +271,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized UpdateLimitsUseCase updateLimitsUseCase() {
         if (updateLimitsUseCase == null) {
-            updateLimitsUseCase = new UpdateLimitsUseCase(bankStore(), auditLogRepository(), Clock.systemUTC());
+            updateLimitsUseCase = new UpdateLimitsUseCase(ledger(), auditLogRepository(), Clock.systemUTC());
         }
         return updateLimitsUseCase;
     }
@@ -348,7 +355,7 @@ public final class ServiceLocator {
     public static synchronized UpdateInterestRateUseCase updateInterestRateUseCase() {
         if (updateInterestRateUseCase == null) {
             updateInterestRateUseCase = new UpdateInterestRateUseCase(interestRateRepository(),
-                    auditLogRepository(), accountRepository(), bankStore(), Clock.systemUTC());
+                    auditLogRepository(), accountRepository(), ledger(), Clock.systemUTC());
         }
         return updateInterestRateUseCase;
     }
@@ -371,7 +378,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransactionRepository transactionRepository() {
         if (transactionRepository == null) {
-            transactionRepository = new MockTransactionRepository(bankStore(), statsUseCase());
+            transactionRepository = useFirebase()
+                    ? new FirestoreTransactionRepository(FirebaseEnv.db(), statsUseCase())
+                    : new MockTransactionRepository(bankStore(), statsUseCase());
         }
         return transactionRepository;
     }
@@ -434,7 +443,28 @@ public final class ServiceLocator {
         return transferDeviceRepository;
     }
 
-    /** Kho dữ liệu mock dùng chung và cũng là sổ cái chuyển tiền; thay bằng Firestore khi nối Firebase. */
+    /**
+     * Sổ cái duy nhất cho mọi dòng tiền: Firestore (runTransaction) khi chạy bằng Firebase, hoặc kho mock trong bộ nhớ.
+     * Mọi use case dòng tiền nhận sổ cái này nên không có đường ghi tiền nào khác.
+     */
+    @NonNull
+    public static synchronized TransferLedger ledger() {
+        if (ledger == null) {
+            ledger = useFirebase() ? firestoreLedger() : bankStore();
+        }
+        return ledger;
+    }
+
+    @NonNull
+    private static synchronized FirestoreTransferLedger firestoreLedger() {
+        if (firestoreLedger == null) {
+            firestoreLedger = new FirestoreTransferLedger(new FirestoreDocRunner(FirebaseEnv.db()),
+                    Clock.systemUTC(), () -> authRepository().getCurrentUser(), () -> DeviceId.get(application));
+        }
+        return firestoreLedger;
+    }
+
+    /** Kho dữ liệu mock dùng chung và cũng là sổ cái chuyển tiền của chế độ mock. */
     @NonNull
     public static synchronized MockBankStore bankStore() {
         if (bankStore == null) {
@@ -468,7 +498,9 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized OrderRepository orderRepository() {
         if (orderRepository == null) {
-            orderRepository = new MockOrderRepository();
+            orderRepository = useFirebase()
+                    ? new FirestoreOrderRepository(firestoreLedger(), FirebaseEnv.db())
+                    : new MockOrderRepository();
         }
         return orderRepository;
     }
@@ -477,7 +509,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized PayUtilityUseCase payUtilityUseCase() {
         if (payUtilityUseCase == null) {
-            payUtilityUseCase = new PayUtilityUseCase(bankStore(), transactionService(),
+            payUtilityUseCase = new PayUtilityUseCase(ledger(), transactionService(),
                     new UtilityProviders(new MockBillProvider(), topupProvider(), catalogProvider()),
                     orderRepository(), Clock.systemUTC());
         }
@@ -505,7 +537,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized GatewayDepositUseCase gatewayDepositUseCase() {
         if (gatewayDepositUseCase == null) {
-            gatewayDepositUseCase = new GatewayDepositUseCase(paymentGateway(), transactionService(), bankStore());
+            gatewayDepositUseCase = new GatewayDepositUseCase(paymentGateway(), transactionService(), ledger());
         }
         return gatewayDepositUseCase;
     }
@@ -514,7 +546,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransactionService transactionService() {
         if (transactionService == null) {
-            transactionService = new TransactionService(bankStore(), Clock.systemUTC(),
+            transactionService = new TransactionService(ledger(), Clock.systemUTC(),
                     new TransferLimitRule(Policy.simulatedDefault()));
         }
         return transactionService;
@@ -523,7 +555,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransferUseCase transferUseCase() {
         if (transferUseCase == null) {
-            transferUseCase = new TransferUseCase(bankStore(), transactionService(), Clock.systemUTC(),
+            transferUseCase = new TransferUseCase(ledger(), transactionService(), Clock.systemUTC(),
                     new MockTransferFaultInjector(debugSettings()));
         }
         return transferUseCase;
@@ -574,7 +606,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized SettleMaturedSavingUseCase settleSavingUseCase() {
         if (settleSavingUseCase == null) {
-            settleSavingUseCase = new SettleMaturedSavingUseCase(bankStore(), accountRepository(),
+            settleSavingUseCase = new SettleMaturedSavingUseCase(ledger(), accountRepository(),
                     transactionService(), interestRateRepository(), Clock.systemUTC());
         }
         return settleSavingUseCase;
@@ -584,7 +616,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized LoanRepaymentUseCase loanRepaymentUseCase() {
         if (loanRepaymentUseCase == null) {
-            loanRepaymentUseCase = new LoanRepaymentUseCase(bankStore(), accountRepository(), transactionService(),
+            loanRepaymentUseCase = new LoanRepaymentUseCase(ledger(), accountRepository(), transactionService(),
                     Clock.systemUTC());
         }
         return loanRepaymentUseCase;
@@ -641,7 +673,7 @@ public final class ServiceLocator {
                 () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC()));
         suppliers.put(RouteViewModel.class, () -> new RouteViewModel(branchRepository(), routingService()));
         suppliers.put(ChatViewModel.class, () -> new ChatViewModel(new ChatbotEngine(new AppChatDataProvider(
-                authRepository(), accountRepository(), bankStore(), interestRateRepository(), branchRepository(),
+                authRepository(), accountRepository(), transactionRepository(), interestRateRepository(), branchRepository(),
                 userLocationHolder()), new NoopLlmClient())));
         registerProductViewModels(suppliers);
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),

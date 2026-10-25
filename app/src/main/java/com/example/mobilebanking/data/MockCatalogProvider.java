@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -44,6 +45,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
     private final Random random;
     private final Map<String, CatalogItem> items = new LinkedHashMap<>();
     private final Set<String> usedCodes = new HashSet<>();
+    private final Map<String, Receipt> fulfilled = new HashMap<>();
 
     public MockCatalogProvider(@NonNull Clock clock, @NonNull Random random) {
         this.random = random;
@@ -175,6 +177,11 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
     @NonNull
     @Override
     public synchronized Receipt fulfill(@NonNull Order order) {
+        // Idempotent theo mã đơn: sổ cái Firestore có thể chạy lại khối nguyên tử khi tranh chấp, không được trừ kho hai lần
+        Receipt done = fulfilled.get(order.getId());
+        if (done != null) {
+            return done;
+        }
         CatalogItem item = items.get(order.getPayload().get(UtilityRequest.ITEM_ID));
         if (item == null) {
             throw new ProviderException(ProviderException.Reason.NOT_FOUND);
@@ -195,7 +202,9 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         items.put(item.getId(), item.withStock(item.getStock() - qty));
         String code = TicketCodeGenerator.generate(prefixOf(item.getServiceType()), random, usedCodes::contains);
         usedCodes.add(code);
-        return new Receipt(code, details);
+        Receipt receipt = new Receipt(code, details);
+        fulfilled.put(order.getId(), receipt);
+        return receipt;
     }
 
     /** Nhãn ghế liên tiếp từ ghế số {@code first}: 10 ghế mỗi hàng, ghế 35 là D5. */

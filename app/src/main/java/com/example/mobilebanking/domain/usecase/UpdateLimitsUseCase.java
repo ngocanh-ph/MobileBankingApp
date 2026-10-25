@@ -8,6 +8,7 @@ import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 import com.example.mobilebanking.domain.rules.LimitPolicy;
 
@@ -22,7 +23,7 @@ import java.util.Map;
  */
 public final class UpdateLimitsUseCase {
 
-    public enum Error { OTP_REQUIRED, NOT_FOUND, NOT_CHECKING_ACCOUNT, INVALID_LIMIT }
+    public enum Error { OTP_REQUIRED, NOT_FOUND, NOT_CHECKING_ACCOUNT, INVALID_LIMIT, SERVICE_UNAVAILABLE }
 
     /** Kết quả: tài khoản đã cập nhật, hoặc lỗi (kèm lỗi hạn mức cụ thể khi INVALID_LIMIT). */
     public static final class Result {
@@ -71,6 +72,14 @@ public final class UpdateLimitsUseCase {
         if (!otpVerified) {
             return new Result(null, Error.OTP_REQUIRED, null);
         }
+        try {
+            return apply(ownerUid, accountNumber, perTxnLimit, dailyLimit, policy);
+        } catch (LedgerUnavailableException e) {
+            return new Result(null, Error.SERVICE_UNAVAILABLE, null);
+        }
+    }
+
+    private Result apply(String ownerUid, String accountNumber, long perTxnLimit, long dailyLimit, Policy policy) {
         return ledger.atomically(() -> {
             Account account = ledger.findAccount(accountNumber);
             if (account == null || !account.getOwnerUid().equals(ownerUid)) {

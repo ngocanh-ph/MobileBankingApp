@@ -17,6 +17,7 @@ import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.TransferFailure;
 import com.example.mobilebanking.domain.repository.AccountRepository;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 
@@ -148,6 +149,14 @@ public final class LoanRepaymentUseCase {
 
     @NonNull
     public Outcome execute(@NonNull Request request, @NonNull Policy policy) {
+        try {
+            return doExecute(request, policy);
+        } catch (LedgerUnavailableException e) {
+            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+        }
+    }
+
+    private Outcome doExecute(Request request, Policy policy) {
         return ledger.atomically(() -> {
             Transaction prior = ledger.findTransaction(request.txnId + "-out");
             if (prior != null) {
@@ -190,6 +199,14 @@ public final class LoanRepaymentUseCase {
     /** Ghi nhận thất bại ở bước xác thực (sai Smart OTP quá số lần): không chạm đến tiền. */
     @NonNull
     public Outcome fail(@NonNull Request request, @NonNull TransferFailure failure) {
+        try {
+            return doFail(request, failure);
+        } catch (LedgerUnavailableException e) {
+            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+        }
+    }
+
+    private Outcome doFail(Request request, TransferFailure failure) {
         return ledger.atomically(() -> {
             Transaction prior = ledger.findTransaction(request.txnId + "-out");
             if (prior != null) {
@@ -288,7 +305,12 @@ public final class LoanRepaymentUseCase {
             if (listed.getType() != AccountType.MORTGAGE) {
                 continue;
             }
-            created += ledger.<Integer>atomically(() -> refreshOne(listed.getNumber(), today));
+            try {
+                created += ledger.<Integer>atomically(() -> refreshOne(listed.getNumber(), today));
+            } catch (LedgerUnavailableException e) {
+                // mất mạng: lần mở app sau sẽ làm lại (idempotent)
+                break;
+            }
         }
         return created;
     }

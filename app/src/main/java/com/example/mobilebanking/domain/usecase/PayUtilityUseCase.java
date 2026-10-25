@@ -18,6 +18,7 @@ import com.example.mobilebanking.domain.provider.ProviderException;
 import com.example.mobilebanking.domain.provider.UtilityProvider;
 import com.example.mobilebanking.domain.provider.UtilityProviders;
 import com.example.mobilebanking.domain.repository.OrderRepository;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 
@@ -140,6 +141,14 @@ public final class PayUtilityUseCase {
 
     @NonNull
     public Outcome execute(@NonNull Request request, @NonNull Policy policy) {
+        try {
+            return doExecute(request, policy);
+        } catch (LedgerUnavailableException e) {
+            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+        }
+    }
+
+    private Outcome doExecute(Request request, Policy policy) {
         return ledger.atomically(() -> {
             Transaction prior = ledger.findTransaction(request.txnId + "-out");
             Order existingOrder = orders.findByTxnId(request.txnId);
@@ -204,6 +213,14 @@ public final class PayUtilityUseCase {
      */
     @NonNull
     public Outcome fail(@NonNull Request request, @NonNull TransferFailure failure) {
+        try {
+            return doFail(request, failure);
+        } catch (LedgerUnavailableException e) {
+            return new Outcome(null, null, TransferFailure.SYSTEM_ERROR);
+        }
+    }
+
+    private Outcome doFail(Request request, TransferFailure failure) {
         return ledger.atomically(() -> {
             Transaction prior = ledger.findTransaction(request.txnId + "-out");
             if (prior != null) {

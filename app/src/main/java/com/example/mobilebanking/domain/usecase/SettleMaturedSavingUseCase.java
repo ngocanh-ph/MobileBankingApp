@@ -14,6 +14,7 @@ import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.InterestRateRepository;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 import com.example.mobilebanking.domain.rules.InterestCalculator;
 
@@ -62,7 +63,11 @@ public final class SettleMaturedSavingUseCase {
     }
 
     /** Lý do không tất toán được. */
-    public enum Error { NOT_FOUND, ALREADY_SETTLED, NO_PAYOUT_ACCOUNT, NOT_YOUR_ACCOUNT, OTP_REQUIRED }
+    public enum Error {
+        NOT_FOUND, ALREADY_SETTLED, NO_PAYOUT_ACCOUNT, NOT_YOUR_ACCOUNT, OTP_REQUIRED,
+        /** Sổ cái không phản hồi (mất mạng...): chưa có thay đổi nào, thử lại sau. */
+        UNAVAILABLE
+    }
 
     /** Kết quả tất toán trước hạn: thành công hoặc lỗi. */
     public static final class EarlyResult {
@@ -160,6 +165,15 @@ public final class SettleMaturedSavingUseCase {
     }
 
     private EarlyResult settle(String ownerUid, String savingNumber, boolean early, @Nullable EarlyContext context) {
+        try {
+            return doSettle(ownerUid, savingNumber, early, context);
+        } catch (LedgerUnavailableException e) {
+            return new EarlyResult(null, Error.UNAVAILABLE);
+        }
+    }
+
+    private EarlyResult doSettle(String ownerUid, String savingNumber, boolean early,
+                                 @Nullable EarlyContext context) {
         return ledger.atomically(() -> {
             String txnId = txnIdFor(savingNumber);
             Account saving = ledger.findAccount(savingNumber);
