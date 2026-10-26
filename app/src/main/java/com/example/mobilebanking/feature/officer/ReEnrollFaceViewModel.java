@@ -37,6 +37,9 @@ public class ReEnrollFaceViewModel extends ViewModel {
         }
     }
 
+    /** Cùng màn quét dùng cho hai luồng: đăng ký lại cho khách có sẵn, hoặc bước 3 của tạo khách mới. */
+    public enum Mode { RE_ENROLL, CREATE }
+
     private final AuthRepository auth;
     private final ReEnrollFaceUseCase useCase;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -46,6 +49,7 @@ public class ReEnrollFaceViewModel extends ViewModel {
 
     private String customerUid = "";
     private String reason = "";
+    private Mode mode = Mode.RE_ENROLL;
 
     public ReEnrollFaceViewModel(@NonNull AuthRepository auth, @NonNull ReEnrollFaceUseCase useCase) {
         this.auth = auth;
@@ -67,8 +71,21 @@ public class ReEnrollFaceViewModel extends ViewModel {
         return results;
     }
 
+    @NonNull
+    public Mode getMode() {
+        return mode;
+    }
+
+    /** Bước 3 của tạo khách: chưa có khách trong hệ thống, không có lý do, kết quả quét giao cho luồng tạo khách. */
+    public void startCreateFlow() {
+        mode = Mode.CREATE;
+        customerUid = "";
+        reason = "";
+    }
+
     /** Chọn khách và đọc hồ sơ khuôn mặt hiện tại; khách khác với lần trước thì xóa lý do đã nhập. */
     public void load(@NonNull Customer customer) {
+        mode = Mode.RE_ENROLL;
         if (!customer.getUid().equals(customerUid)) {
             customerUid = customer.getUid();
             reason = "";

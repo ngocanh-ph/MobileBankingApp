@@ -79,7 +79,7 @@ public class ConfirmFragment extends TransferFragment {
             NavHostFragment.findNavController(this).navigate(
                     biometric ? R.id.action_confirm_to_face : R.id.action_confirm_to_smart_otp);
         });
-        binding.btnBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        binding.btnEditTransfer.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
     }
 
     @Override

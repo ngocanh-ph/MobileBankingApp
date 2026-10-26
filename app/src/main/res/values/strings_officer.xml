@@ -67,16 +67,8 @@
     <string name="cccd_cd_shutter">Chụp ảnh</string>
     <string name="cccd_cd_frame">Khung chụp CCCD (mô phỏng)</string>
 
-    <!-- eKYC: đăng ký khuôn mặt (giả lập) -->
-    <string name="face_enroll_title">Đăng ký khuôn mặt</string>
-    <string name="face_enroll_headline">Khách hàng nhìn thẳng camera</string>
-    <string name="face_enroll_body">Ảnh khuôn mặt được so khớp với ảnh trên CCCD và dùng để xác thực giao dịch lớn sau này.</string>
-    <string name="face_enroll_match_checking">Độ khớp CCCD: đang kiểm tra…</string>
-    <string name="face_enroll_match_done">Độ khớp CCCD: %1$d%%</string>
-    <string name="face_enroll_saving">Đang lưu hồ sơ khách hàng…</string>
     <string name="officer_processing">Đang xử lý…</string>
     <string name="officer_cancel">Hủy</string>
-    <string name="face_enroll_cd_camera">Khung camera khuôn mặt (mô phỏng)</string>
 
     <!-- Chọn khách hàng -->
     <string name="officer_pick_customer_title">Chọn khách hàng</string>
@@ -157,6 +149,9 @@
     <string name="officer_success_cif">Mã CIF</string>
     <string name="officer_success_login">Tên đăng nhập</string>
     <string name="officer_success_temp_password">Mật khẩu tạm</string>
+    <string name="officer_success_face">Khuôn mặt</string>
+    <string name="officer_success_face_enrolled">Đã đăng ký</string>
+    <string name="officer_success_face_later">Chưa đăng ký, cần đăng ký tại quầy trước khi chuyển số tiền lớn</string>
     <string name="officer_success_account_type">Loại tài khoản</string>
     <string name="officer_success_account_number">Số tài khoản</string>
     <string name="officer_success_amount">Số tiền ban đầu</string>

@@ -542,7 +542,7 @@ service cloud.firestore {
           && request.resource.data.createdAt < request.time + duration.value(30, 'm')
           && request.resource.data.day == vnDay(request.resource.data.createdAt)
           && (request.resource.data.authMethod == null
-              || request.resource.data.authMethod in ['OTP', 'OTP_FACE', 'OTP_FINGERPRINT', 'OFFICER', 'SYSTEM',
+              || request.resource.data.authMethod in ['OTP', 'OTP_FACE', 'OFFICER', 'SYSTEM',
                                                       'GATEWAY'])
           && request.resource.data.refCode is string
           && existsAfter(/databases/$(database)/documents/refCodes/$(request.resource.data.refCode))

@@ -20,6 +20,7 @@ import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.FaceCapture;
 import com.example.mobilebanking.domain.model.CustomerDraft;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.InterestRate;
@@ -175,8 +176,17 @@ public class OfficerViewModel extends ViewModel {
         @Nullable
         public final Account account;
 
+        /** Chỉ có nghĩa khi vừa tạo khách mới: kyc đã có vector khuôn mặt thật (false khi chọn đăng ký sau). */
+        public final boolean faceEnrolled;
+
         Summary(@NonNull Kind kind, @NonNull Customer customer, @Nullable String tempPassword,
                 @Nullable Account account) {
+            this(kind, customer, tempPassword, account, false);
+        }
+
+        Summary(@NonNull Kind kind, @NonNull Customer customer, @Nullable String tempPassword,
+                @Nullable Account account, boolean faceEnrolled) {
+            this.faceEnrolled = faceEnrolled;
             this.kind = kind;
             this.customer = customer;
             this.tempPassword = tempPassword;
@@ -444,8 +454,11 @@ public class OfficerViewModel extends ViewModel {
 
     // ---- Tạo khách hàng: khuôn mặt xong thì lưu hồ sơ ----
 
-    /** Hoàn tất eKYC khuôn mặt (giả lập): lưu khách, ghi audit log và phát kết quả. */
-    public void finishFaceEnrollment() {
+    /**
+     * Hoàn tất bước khuôn mặt: lưu khách (kèm kyc đầy đủ nếu có {@code face}), ghi audit log và phát kết quả.
+     * {@code face} null nghĩa là cán bộ chọn "Bỏ qua, đăng ký sau": khách vẫn được tạo nhưng chưa có khuôn mặt.
+     */
+    public void finishFaceEnrollment(@Nullable FaceCapture face) {
         CustomerDraft current = draft;
         User officer = auth.getCurrentUser();
         if (current == null || officer == null || !isCccdComplete()) {
@@ -453,13 +466,13 @@ public class OfficerViewModel extends ViewModel {
             return;
         }
         runSubmit(() -> {
-            OfficerResult<CreateCustomerUseCase.Created> result = createCustomerUseCase.execute(officer, current);
+            OfficerResult<CreateCustomerUseCase.Created> result = createCustomerUseCase.execute(officer, current, face);
             if (!result.isSuccess()) {
                 return new SubmitResult(null, result.getError());
             }
             CreateCustomerUseCase.Created created = result.getValue();
             return new SubmitResult(new Summary(Summary.Kind.CUSTOMER, created.getCustomer(),
-                    created.getTempPassword(), null), null);
+                    created.getTempPassword(), null, created.isFaceEnrolled()), null);
         });
     }
 

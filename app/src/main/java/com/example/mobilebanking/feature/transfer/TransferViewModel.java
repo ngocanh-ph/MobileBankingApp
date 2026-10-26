@@ -37,8 +37,6 @@ import com.example.mobilebanking.domain.rules.ValidationResult;
 import com.example.mobilebanking.domain.model.TransferFailure;
 import com.example.mobilebanking.domain.model.TransferRequest;
 import com.example.mobilebanking.domain.model.TransferResult;
-import com.example.mobilebanking.domain.security.FaceVerifier;
-import com.example.mobilebanking.domain.security.LivenessChallenge;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
@@ -89,7 +87,6 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private final TransferDeviceRepository devices;
     private final TransferUseCase useCase;
     private final OtpVerifier otpVerifier;
-    private final FaceVerifier faceVerifier;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final AccountDirectoryRepository directory;
     private final BeneficiaryRepository beneficiaryRepository;
@@ -126,7 +123,6 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
-    private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
     private final FaceAttempts faceAttempts = new FaceAttempts();
 
@@ -141,11 +137,10 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
                              @NonNull BeneficiaryRepository beneficiaryRepository, @NonNull BankRepository bankRepository,
                              @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policyRepository,
                              @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase useCase,
-                             @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier) {
+                             @NonNull OtpVerifier otpVerifier) {
         this.devices = devices;
         this.useCase = useCase;
         this.otpVerifier = otpVerifier;
-        this.faceVerifier = faceVerifier;
         this.directory = directory;
         this.beneficiaryRepository = beneficiaryRepository;
         this.user = auth.getCurrentUser();
@@ -561,23 +556,15 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
-        fingerprintVerified = false;
         attempts.reset();
         faceAttempts.reset();
         lastResult.setValue(null);
-    }
-
-    /** Các bước liveness hiển thị ở màn khuôn mặt. */
-    @NonNull
-    public List<LivenessChallenge> livenessChallenges() {
-        return faceVerifier.challenges();
     }
 
     /** Khuôn mặt vừa quét đã khớp kyc/{uid}: ghi nhận để sang Smart OTP (authMethod OTP_FACE). */
     @Override
     public boolean completeFaceVerification() {
         faceVerified = user != null;
-        fingerprintVerified = false;
         return faceVerified;
     }
 
@@ -597,13 +584,6 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     @Override
     public String currentTransactionId() {
         return txnIds.current();
-    }
-
-    @Override
-    public boolean completeFingerprintVerification() {
-        faceVerified = user != null;
-        fingerprintVerified = faceVerified;
-        return faceVerified;
     }
 
     @Override
@@ -700,8 +680,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
         Account account = source.getValue();
         Recipient to = recipient.getValue();
         return new TransferRequest(txnIds.current(), user.getId(), user.getDisplayName(), account.getNumber(), to, amount, note,
-                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()))
-                .withFingerprint(fingerprintVerified);
+                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()));
     }
 
     /** Chạy tác vụ trên luồng nền sau một độ trễ ngắn giả lập mạng; xong thì phát kết quả về luồng chính. */

@@ -93,7 +93,6 @@ import com.example.mobilebanking.data.MockAuditLogRepository;
 import com.example.mobilebanking.data.MockCustomerRepository;
 import com.example.mobilebanking.data.MockInterestRateRepository;
 import com.example.mobilebanking.data.MockBankStore;
-import com.example.mobilebanking.data.MockFaceVerifier;
 import com.example.mobilebanking.data.MockOtpVerifier;
 import com.example.mobilebanking.data.MockTransferFaultInjector;
 import com.example.mobilebanking.data.MockAccountRepository;
@@ -120,7 +119,6 @@ import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
-import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
@@ -173,7 +171,6 @@ public final class ServiceLocator {
     private static TransferUseCase transferUseCase;
     private static TransactionService transactionService;
     private static OtpVerifier otpVerifier;
-    private static FaceVerifier faceVerifier;
     private static CustomerRepository customerRepository;
     private static AuditLogRepository auditLogRepository;
     private static InterestRateRepository interestRateRepository;
@@ -483,8 +480,8 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized CreateCustomerUseCase createCustomerUseCase() {
         if (createCustomerUseCase == null) {
-            createCustomerUseCase = new CreateCustomerUseCase(customerRepository(), auditLogRepository(),
-                    Clock.systemUTC(), SECURE_RANDOM);
+            createCustomerUseCase = new CreateCustomerUseCase(customerRepository(), kycRepository(),
+                    auditLogRepository(), Clock.systemUTC(), SECURE_RANDOM);
         }
         return createCustomerUseCase;
     }
@@ -738,14 +735,6 @@ public final class ServiceLocator {
         return otpVerifier;
     }
 
-    @NonNull
-    public static synchronized FaceVerifier faceVerifier() {
-        if (faceVerifier == null) {
-            faceVerifier = new MockFaceVerifier();
-        }
-        return faceVerifier;
-    }
-
     private static com.example.mobilebanking.data.face.TfliteFaceEmbedder faceEmbedder;
     private static com.example.mobilebanking.data.face.FacePipeline facePipeline;
 
@@ -872,7 +861,7 @@ public final class ServiceLocator {
                 unlockCustomerUseCase()));
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
-                catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), paymentGateway()));
+                catalogRepository(), topupProvider(), otpVerifier(), paymentGateway()));
         suppliers.put(BranchMapViewModel.class,
                 () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC()));
         suppliers.put(RouteViewModel.class, () -> new RouteViewModel(branchRepository(), routingService()));
@@ -882,7 +871,7 @@ public final class ServiceLocator {
         registerProductViewModels(suppliers);
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
                 notificationRepository(), beneficiaryRepository(), bankRepository(), accountDirectoryRepository(),
-                policyRepository(), transferDeviceRepository(), transferUseCase(), otpVerifier(), faceVerifier(),
+                policyRepository(), transferDeviceRepository(), transferUseCase(), otpVerifier(),
                 refreshProductsUseCase(), suppliers);
     }
 
@@ -895,7 +884,7 @@ public final class ServiceLocator {
         suppliers.put(LoanDetailViewModel.class, () -> new LoanDetailViewModel(accountRepository()));
         suppliers.put(ProductActionViewModel.class, () -> new ProductActionViewModel(authRepository(),
                 accountRepository(), policyRepository(), transferDeviceRepository(), loanRepaymentUseCase(),
-                settleSavingUseCase(), otpVerifier(), faceVerifier()));
+                settleSavingUseCase(), otpVerifier()));
         suppliers.put(HistoryViewModel.class, () -> new HistoryViewModel(authRepository(), accountRepository(),
                 transactionRepository(), Clock.systemUTC()));
         suppliers.put(PersonalInfoViewModel.class,

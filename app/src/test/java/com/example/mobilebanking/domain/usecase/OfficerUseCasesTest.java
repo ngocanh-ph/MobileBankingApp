@@ -44,6 +44,7 @@ public class OfficerUseCasesTest {
     private Fakes.FakeAccounts accounts;
     private Fakes.FakeRates rates;
     private Fakes.FakeAudit audit;
+    private Fakes.FakeKyc kyc;
 
     private CreateCustomerUseCase createCustomer;
     private OpenAccountUseCase openAccount;
@@ -58,7 +59,8 @@ public class OfficerUseCasesTest {
         rates = new Fakes.FakeRates();
         audit = new Fakes.FakeAudit();
         Random random = new Random(11);
-        createCustomer = new CreateCustomerUseCase(customers, audit, Fakes.CLOCK, random);
+        kyc = new Fakes.FakeKyc();
+        createCustomer = new CreateCustomerUseCase(customers, kyc, audit, Fakes.CLOCK, random);
         transactionService = new TransactionService(accounts, Fakes.CLOCK,
                 new TransferLimitRule(Policy.simulatedDefault()));
         openAccount = new OpenAccountUseCase(accounts, customers, rates, audit, transactionService, Fakes.CLOCK,

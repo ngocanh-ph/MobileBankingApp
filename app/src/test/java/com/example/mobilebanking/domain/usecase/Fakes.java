@@ -13,6 +13,7 @@ import com.example.mobilebanking.domain.model.CustomerDraft;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.KycRecord;
 import com.example.mobilebanking.domain.model.KycStatus;
 import com.example.mobilebanking.domain.model.Role;
 import com.example.mobilebanking.domain.model.User;
@@ -20,6 +21,7 @@ import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 import com.example.mobilebanking.domain.repository.InterestRateRepository;
+import com.example.mobilebanking.domain.repository.KycRepository;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -139,6 +141,29 @@ final class Fakes {
         public void create(@NonNull Customer customer, @NonNull String tempPassword) {
             list.add(customer);
             passwords.put(customer.getUid(), tempPassword);
+        }
+    }
+
+    static final class FakeKyc implements KycRepository {
+        final Map<String, KycRecord> records = new HashMap<>();
+        boolean failOnSave;
+        boolean failOnFind;
+
+        @Nullable
+        @Override
+        public KycRecord find(@NonNull String uid) {
+            if (failOnFind) {
+                throw new IllegalStateException("offline");
+            }
+            return records.get(uid);
+        }
+
+        @Override
+        public void save(@NonNull KycRecord record) {
+            if (failOnSave) {
+                throw new IllegalStateException("offline");
+            }
+            records.put(record.getUid(), record);
         }
     }
 

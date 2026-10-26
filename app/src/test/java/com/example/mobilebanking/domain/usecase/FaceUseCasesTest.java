@@ -6,54 +6,24 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
 import com.example.mobilebanking.domain.face.FaceMatcher;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.model.KycRecord;
 import com.example.mobilebanking.domain.model.KycStatus;
-import com.example.mobilebanking.domain.repository.KycRepository;
 
 import org.junit.Before;
 import org.junit.Test;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class FaceUseCasesTest {
 
     private static final String UID = "cus-0901234567";
     private static final String MODEL = "tflite-112-128-nchw-x2";
 
-    private static final class FakeKyc implements KycRepository {
-        final Map<String, KycRecord> records = new HashMap<>();
-        boolean failOnSave;
-        boolean failOnFind;
-
-        @Nullable
-        @Override
-        public KycRecord find(@NonNull String uid) {
-            if (failOnFind) {
-                throw new IllegalStateException("offline");
-            }
-            return records.get(uid);
-        }
-
-        @Override
-        public void save(@NonNull KycRecord record) {
-            if (failOnSave) {
-                throw new IllegalStateException("offline");
-            }
-            records.put(record.getUid(), record);
-        }
-    }
-
     private Fakes.FakeCustomers customers;
     private Fakes.FakeAudit audit;
-    private FakeKyc kyc;
+    private Fakes.FakeKyc kyc;
     private FaceVerifyUseCase verify;
     private ReEnrollFaceUseCase reEnroll;
 
@@ -62,7 +32,7 @@ public class FaceUseCasesTest {
         customers = new Fakes.FakeCustomers();
         customers.list.add(Fakes.customer(UID, "0901234567", "079201001234", CustomerStatus.ACTIVE, KycStatus.ENROLLED));
         audit = new Fakes.FakeAudit();
-        kyc = new FakeKyc();
+        kyc = new Fakes.FakeKyc();
         verify = new FaceVerifyUseCase(kyc, audit, Fakes.CLOCK);
         reEnroll = new ReEnrollFaceUseCase(customers, kyc, audit, Fakes.CLOCK);
     }

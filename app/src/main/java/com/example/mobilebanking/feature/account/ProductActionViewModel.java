@@ -26,7 +26,6 @@ import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.BiometricRule;
-import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.LoanRepaymentUseCase;
 import com.example.mobilebanking.domain.usecase.SettleMaturedSavingUseCase;
@@ -77,7 +76,6 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private final LoanRepaymentUseCase loans;
     private final SettleMaturedSavingUseCase savings;
     private final OtpVerifier otpVerifier;
-    private final FaceVerifier faceVerifier;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final User user;
 
@@ -97,21 +95,19 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
-    private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
     private final FaceAttempts faceAttempts = new FaceAttempts();
 
     public ProductActionViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                   @NonNull PolicyRepository policyRepository, @NonNull TransferDeviceRepository devices,
                                   @NonNull LoanRepaymentUseCase loans, @NonNull SettleMaturedSavingUseCase savings,
-                                  @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier) {
+                                  @NonNull OtpVerifier otpVerifier) {
         this.auth = auth;
         this.accounts = accounts;
         this.devices = devices;
         this.loans = loans;
         this.savings = savings;
         this.otpVerifier = otpVerifier;
-        this.faceVerifier = faceVerifier;
         this.user = auth.getCurrentUser();
         policySource = policyRepository.getPolicy();
         policyObserver = resource -> {
@@ -193,7 +189,6 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
-        fingerprintVerified = false;
         attempts.reset();
         faceAttempts.reset();
         lastResult.setValue(null);
@@ -225,7 +220,6 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     @Override
     public boolean completeFaceVerification() {
         faceVerified = user != null;
-        fingerprintVerified = false;
         return faceVerified;
     }
 
@@ -244,13 +238,6 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     @Override
     public String currentTransactionId() {
         return txnIds.current();
-    }
-
-    @Override
-    public boolean completeFingerprintVerification() {
-        faceVerified = user != null;
-        fingerprintVerified = faceVerified;
-        return faceVerified;
     }
 
     @Override
@@ -320,7 +307,6 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         final String id = txnIds.current();
         final boolean otp = otpVerified;
         final boolean face = faceVerified;
-        final boolean finger = fingerprintVerified;
         final Policy p = policy.getValue();
         final String uid = user.getId();
         final boolean newDevice = devices.isNewDeviceForTransfer(uid);
@@ -329,7 +315,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
             Result result;
             if (runKind == Kind.REPAY) {
                 LoanRepaymentUseCase.Request request =
-                        new LoanRepaymentUseCase.Request(id, uid, number, no, otp, face, newDevice).withFingerprint(finger);
+                        new LoanRepaymentUseCase.Request(id, uid, number, no, otp, face, newDevice);
                 LoanRepaymentUseCase.Outcome outcome = authFailure != null
                         ? loans.fail(request, authFailure) : loans.execute(request, p);
                 result = new Result(runKind, outcome.getTransaction(), outcome.getFailure());

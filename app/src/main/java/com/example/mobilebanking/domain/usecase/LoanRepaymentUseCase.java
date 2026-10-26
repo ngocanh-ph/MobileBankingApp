@@ -50,16 +50,9 @@ public final class LoanRepaymentUseCase {
         private final boolean otpVerified;
         private final boolean faceVerified;
         private final boolean newDevice;
-        private final boolean fingerprint;
 
         public Request(@NonNull String txnId, @NonNull String ownerUid, @NonNull String loanNumber, int installmentNo,
                        boolean otpVerified, boolean faceVerified, boolean newDevice) {
-            this(txnId, ownerUid, loanNumber, installmentNo, otpVerified, faceVerified, newDevice, false);
-        }
-
-        private Request(@NonNull String txnId, @NonNull String ownerUid, @NonNull String loanNumber, int installmentNo,
-                        boolean otpVerified, boolean faceVerified, boolean newDevice, boolean fingerprint) {
-            this.fingerprint = fingerprint;
             this.txnId = txnId;
             this.ownerUid = ownerUid;
             this.loanNumber = loanNumber;
@@ -69,11 +62,6 @@ public final class LoanRepaymentUseCase {
             this.newDevice = newDevice;
         }
 
-        /** Bản sao đánh dấu bước sinh trắc đã làm bằng vân tay (ghi OTP_FINGERPRINT). */
-        @NonNull
-        public Request withFingerprint(boolean value) {
-            return new Request(txnId, ownerUid, loanNumber, installmentNo, otpVerified, faceVerified, newDevice, value);
-        }
     }
 
     /** Kết quả: thành công kèm giao dịch và kỳ vừa trả, hoặc thất bại kèm lý do. */
@@ -192,8 +180,7 @@ public final class LoanRepaymentUseCase {
             long amount = target.getTotal();
             boolean needFace = new BiometricRule(policy)
                     .requiresBiometric(amount, source.getEffectiveDailyUsed(today), request.newDevice);
-            AuthMethod method = request.faceVerified && request.fingerprint ? AuthMethod.OTP_FINGERPRINT
-                    : needFace || request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
+            AuthMethod method = needFace || request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
             PaymentCommand command = command(request, source, amount, target, method);
 
             if (!request.otpVerified) {

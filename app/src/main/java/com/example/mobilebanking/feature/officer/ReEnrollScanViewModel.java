@@ -16,6 +16,7 @@ import com.example.mobilebanking.domain.face.FaceFrame;
 import com.example.mobilebanking.domain.face.LivenessAction;
 import com.example.mobilebanking.domain.face.LivenessFlow;
 import com.example.mobilebanking.domain.face.LivenessPlan;
+import com.example.mobilebanking.domain.model.FaceCapture;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
@@ -33,22 +34,6 @@ public class ReEnrollScanViewModel extends ViewModel {
     public enum Phase { LIVENESS, CAPTURING, DONE, PROBLEM }
 
     public enum Problem { NONE, TIMED_OUT, MULTIPLE_FACES, NO_FACE, MODEL_UNAVAILABLE }
-
-    /** Kết quả quét: vector đã gộp, ảnh mặt nén Base64 và phiên bản model sinh vector. */
-    public static final class Captured {
-        @NonNull
-        public final float[] embedding;
-        @Nullable
-        public final String faceJpegBase64;
-        @NonNull
-        public final String modelVersion;
-
-        Captured(@NonNull float[] embedding, @Nullable String faceJpegBase64, @NonNull String modelVersion) {
-            this.embedding = embedding;
-            this.faceJpegBase64 = faceJpegBase64;
-            this.modelVersion = modelVersion;
-        }
-    }
 
     public static final class State {
         @NonNull
@@ -86,7 +71,7 @@ public class ReEnrollScanViewModel extends ViewModel {
     private final List<float[]> embeddings = new ArrayList<>();
     private String jpeg;
     private long lastCaptureMs = -MIN_FRAME_GAP_MS;
-    private Captured captured;
+    private FaceCapture captured;
     private boolean consumed;
 
     public ReEnrollScanViewModel(@NonNull FacePipeline pipeline, @NonNull MlKitFaceDetector frameDetector) {
@@ -117,7 +102,7 @@ public class ReEnrollScanViewModel extends ViewModel {
 
     /** Lấy kết quả đúng một lần; null nếu chưa xong hoặc đã lấy. */
     @Nullable
-    public Captured consumeCaptured() {
+    public FaceCapture consumeCaptured() {
         synchronized (lock) {
             if (captured == null || consumed) {
                 return null;
@@ -210,7 +195,7 @@ public class ReEnrollScanViewModel extends ViewModel {
                 jpeg = firstJpeg;
             }
             if (embeddings.size() >= FRAMES_TO_AVERAGE) {
-                captured = new Captured(EmbeddingAverager.average(embeddings), jpeg,
+                captured = new FaceCapture(EmbeddingAverager.average(embeddings), jpeg,
                         pipeline.getEmbedder().modelVersion());
                 embeddings.clear();
                 phase = Phase.DONE;

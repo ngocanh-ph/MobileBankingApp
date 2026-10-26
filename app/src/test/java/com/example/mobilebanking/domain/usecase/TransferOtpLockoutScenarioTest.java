@@ -33,8 +33,6 @@ import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 import com.example.mobilebanking.domain.rules.PinHasher;
-import com.example.mobilebanking.domain.security.FaceVerifier;
-import com.example.mobilebanking.domain.security.LivenessChallenge;
 import com.example.mobilebanking.feature.authstep.AuthStepHost.OtpOutcome;
 import com.example.mobilebanking.feature.transfer.TransferViewModel;
 
@@ -244,11 +242,7 @@ public class TransferOtpLockoutScenarioTest {
             @NonNull @Override public LiveData<Resource<Boolean>> remove(@NonNull String o, @NonNull String id) { return null; }
         }, () -> done(Collections.singletonList(vcb)), new AccountDirectoryRepository() {
             @NonNull @Override public LiveData<Resource<AccountLookup>> lookup(@NonNull String b, @NonNull String a) { return null; }
-        }, () -> done(Policy.simulatedDefault()), (TransferDeviceRepository) u -> false, null, verifier,
-                new FaceVerifier() {
-                    @NonNull @Override public List<LivenessChallenge> challenges() { return Collections.emptyList(); }
-                    @Override public boolean verify(@NonNull String u) { return true; }
-                });
+        }, () -> done(Policy.simulatedDefault()), (TransferDeviceRepository) u -> false, null, verifier);
         transfer.selectRecipient(new Recipient("VCB", "Vietcombank", "0123456789", "NGUYEN VAN A"));
         transfer.setAmountAndNote(5_000_000L, "tien an trua");
         assertTrue(transfer.isReadyForAuthentication());

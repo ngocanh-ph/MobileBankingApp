@@ -10,7 +10,6 @@ import com.example.mobilebanking.domain.repository.BankRepository;
 import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
-import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.RefreshProductsUseCase;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
@@ -47,7 +46,6 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     private final TransferDeviceRepository devices;
     private final TransferUseCase transferUseCase;
     private final OtpVerifier otpVerifier;
-    private final FaceVerifier faceVerifier;
     private final RefreshProductsUseCase refreshProducts;
     private final Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers;
 
@@ -57,7 +55,8 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
                                @NonNull BeneficiaryRepository beneficiaries, @NonNull BankRepository banks,
                                @NonNull AccountDirectoryRepository directory, @NonNull PolicyRepository policy,
                                @NonNull TransferDeviceRepository devices, @NonNull TransferUseCase transferUseCase,
-                               @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier, @NonNull RefreshProductsUseCase refreshProducts,                               @NonNull Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers) {
+                               @NonNull OtpVerifier otpVerifier, @NonNull RefreshProductsUseCase refreshProducts,
+                               @NonNull Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers) {
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -69,7 +68,6 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         this.devices = devices;
         this.transferUseCase = transferUseCase;
         this.otpVerifier = otpVerifier;
-        this.faceVerifier = faceVerifier;
         this.refreshProducts = refreshProducts;
         this.suppliers = suppliers;
     }
@@ -98,7 +96,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(TransferViewModel.class)) {
             return (T) new TransferViewModel(auth, accounts, beneficiaries, banks, directory, policy, devices,
-                    transferUseCase, otpVerifier, faceVerifier);
+                    transferUseCase, otpVerifier);
         }
         Supplier<? extends ViewModel> supplier = suppliers.get(modelClass);
         if (supplier != null) {

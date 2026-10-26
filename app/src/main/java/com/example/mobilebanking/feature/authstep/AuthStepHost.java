@@ -51,12 +51,6 @@ public interface AuthStepHost {
         return null;
     }
 
-    /**
-     * Gọi khi khách đã xác thực bằng vân tay (BiometricPrompt thật) thay cho khuôn mặt; thay thế bước sinh trắc của
-     * BiometricRule và ghi authMethod OTP_FINGERPRINT. true nếu được chấp nhận.
-     */
-    boolean completeFingerprintVerification();
-
     int remainingOtpAttempts();
 
     /** Bộ đếm lần nhập của lượt xác thực hiện tại (còn bao nhiêu lần, bị khóa bao lâu). */

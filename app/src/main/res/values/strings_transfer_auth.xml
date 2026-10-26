@@ -9,8 +9,6 @@
     <string name="face_step_look">Nhìn thẳng camera</string>
     <string name="face_step_blink">Chớp mắt</string>
     <string name="face_step_turn">Quay đầu sang trái</string>
-    <string name="face_use_fingerprint">Dùng vân tay thay thế</string>
-    <string name="face_fingerprint_unavailable">Máy chưa đăng ký vân tay. Hãy thêm vân tay trong Cài đặt của máy để xác thực giao dịch lớn.</string>
     <string name="bio_prompt_transaction">Xác nhận giao dịch bằng vân tay</string>
     <string name="face_cancel">Hủy</string>
     <string name="face_failed">Xác thực khuôn mặt không thành công. Vui lòng thử lại.</string>

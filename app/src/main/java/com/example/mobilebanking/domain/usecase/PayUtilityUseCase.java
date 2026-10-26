@@ -47,18 +47,10 @@ public final class PayUtilityUseCase {
         private final boolean otpVerified;
         private final boolean faceVerified;
         private final boolean newDevice;
-        private final boolean fingerprint;
 
         public Request(@NonNull String txnId, @NonNull String senderUid, @NonNull String fromAccountNumber,
                        @NonNull UtilityRequest utility, boolean otpVerified, boolean faceVerified,
                        boolean newDevice) {
-            this(txnId, senderUid, fromAccountNumber, utility, otpVerified, faceVerified, newDevice, false);
-        }
-
-        private Request(@NonNull String txnId, @NonNull String senderUid, @NonNull String fromAccountNumber,
-                        @NonNull UtilityRequest utility, boolean otpVerified, boolean faceVerified,
-                        boolean newDevice, boolean fingerprint) {
-            this.fingerprint = fingerprint;
             this.txnId = txnId;
             this.senderUid = senderUid;
             this.fromAccountNumber = fromAccountNumber;
@@ -66,13 +58,6 @@ public final class PayUtilityUseCase {
             this.otpVerified = otpVerified;
             this.faceVerified = faceVerified;
             this.newDevice = newDevice;
-        }
-
-        /** Bản sao đánh dấu bước sinh trắc đã làm bằng vân tay (ghi OTP_FINGERPRINT). */
-        @NonNull
-        public Request withFingerprint(boolean value) {
-            return new Request(txnId, senderUid, fromAccountNumber, utility, otpVerified, faceVerified, newDevice,
-                    value);
         }
 
         @NonNull
@@ -196,8 +181,7 @@ public final class PayUtilityUseCase {
             long dailyUsed = source == null ? 0 : source.getEffectiveDailyUsed(today);
             boolean needFace = new BiometricRule(policy)
                     .requiresBiometric(quote.getAmount(), dailyUsed, request.newDevice);
-            AuthMethod method = request.faceVerified && request.fingerprint ? AuthMethod.OTP_FINGERPRINT
-                    : needFace || request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
+            AuthMethod method = needFace || request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
             String description = descriptionOf(quote);
             PaymentCommand command = new PaymentCommand(request.txnId, request.senderUid, request.fromAccountNumber,
                     quote.getAmount(), UTILITY_FEE, request.utility.getServiceType().getTransactionType(),

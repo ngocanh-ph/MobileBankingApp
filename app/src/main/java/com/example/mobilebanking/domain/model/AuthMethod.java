@@ -4,7 +4,7 @@ package com.example.mobilebanking.domain.model;
 public enum AuthMethod {
     OTP,
     OTP_FACE,
-    /** Smart OTP kèm vân tay (BiometricPrompt thật) thay cho khuôn mặt khi BiometricRule yêu cầu sinh trắc. */
+    /** KHÔNG còn được ghi cho giao dịch mới (vòng 2 pha B bỏ vân tay thay khuôn mặt); giữ để đọc lịch sử cũ. */
     OTP_FINGERPRINT,
     /** Giao dịch do cán bộ thực hiện tại quầy (nạp tiền ban đầu, giải ngân), không qua OTP của khách. */
     OFFICER,

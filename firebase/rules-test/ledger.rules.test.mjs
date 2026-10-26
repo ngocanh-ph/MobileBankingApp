@@ -156,6 +156,7 @@ test('chuyển nội bộ: gian lận số dư, phí, idempotency và mạo danh
       if (w[i].path.startsWith('transactions/') || w[i].path.startsWith('refCodes/') || w[i].path.startsWith('accounts/')) w.splice(i, 1);
     }
   } });
+  await denied('authMethod vân tay không còn được ghi cho giao dịch mới (vòng 2 pha B)', n, { mutate: (w) => { txOf(w).data.authMethod = 'OTP_FINGERPRINT'; } });
   await denied('audit log mạo vai trò', n, { mutate: (w) => { findWrite(w, 'auditLogs/txn-t-int').data.actorRole = 'OFFICER'; } });
   await denied('chuyển sang tài khoản không hoạt động', n, { mutatePre: (pre) => { pre[`accounts/${TO}`].status = 'FROZEN'; } });
   await denied('tài khoản gửi bị khóa', n, { mutatePre: (pre) => { pre[`accounts/${FROM}`].status = 'FROZEN'; } });

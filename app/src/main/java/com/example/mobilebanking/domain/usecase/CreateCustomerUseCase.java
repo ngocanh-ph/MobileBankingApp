@@ -1,26 +1,33 @@
 package com.example.mobilebanking.domain.usecase;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerDraft;
 import com.example.mobilebanking.domain.model.CustomerStatus;
+import com.example.mobilebanking.domain.model.FaceCapture;
+import com.example.mobilebanking.domain.model.KycRecord;
 import com.example.mobilebanking.domain.model.KycStatus;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
+import com.example.mobilebanking.domain.repository.KycRepository;
 import com.example.mobilebanking.domain.rules.RoleGuard;
 import com.example.mobilebanking.domain.rules.TempPasswordGenerator;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
 /**
- * Cán bộ tạo khách hàng sau khi đã nhập thông tin và hoàn tất eKYC ở quầy: cấp CIF, sinh mật khẩu tạm, lưu hồ sơ
- * ở trạng thái ACTIVE/ENROLLED và ghi audit log CREATE_CUSTOMER rồi ENROLL_KYC. Mật khẩu tạm và CCCD không vào log.
+ * Cán bộ tạo khách hàng sau khi đã nhập thông tin và chụp CCCD ở quầy: cấp CIF, sinh mật khẩu tạm, lưu hồ sơ ở trạng thái
+ * ACTIVE/ENROLLED rồi ghi audit log CREATE_CUSTOMER và ENROLL_KYC. Nếu cán bộ đã quét khuôn mặt thì ghi thêm
+ * kyc/{uid} đầy đủ (vector, ảnh nén, modelVersion, enrolledBy, enrolledAt); chọn "đăng ký sau" thì khách vẫn được tạo nhưng
+ * CHƯA có khuôn mặt (kyc giữ chỗ, không vector). Mật khẩu tạm, CCCD, vector và ảnh không vào log.
  */
 public class CreateCustomerUseCase {
 
@@ -28,10 +35,12 @@ public class CreateCustomerUseCase {
     public static final class Created {
         private final Customer customer;
         private final String tempPassword;
+        private final boolean faceEnrolled;
 
-        Created(@NonNull Customer customer, @NonNull String tempPassword) {
+        Created(@NonNull Customer customer, @NonNull String tempPassword, boolean faceEnrolled) {
             this.customer = customer;
             this.tempPassword = tempPassword;
+            this.faceEnrolled = faceEnrolled;
         }
 
         @NonNull
@@ -43,23 +52,38 @@ public class CreateCustomerUseCase {
         public String getTempPassword() {
             return tempPassword;
         }
+
+        /** true khi kyc/{uid} đã có vector khuôn mặt thật. */
+        public boolean isFaceEnrolled() {
+            return faceEnrolled;
+        }
     }
 
     private final CustomerRepository customers;
+    private final KycRepository kyc;
     private final AuditTrail audit;
     private final Clock clock;
     private final Random random;
 
-    public CreateCustomerUseCase(@NonNull CustomerRepository customers, @NonNull AuditLogRepository auditLogs,
-                                 @NonNull Clock clock, @NonNull Random random) {
+    public CreateCustomerUseCase(@NonNull CustomerRepository customers, @NonNull KycRepository kyc,
+                                 @NonNull AuditLogRepository auditLogs, @NonNull Clock clock, @NonNull Random random) {
         this.customers = customers;
+        this.kyc = kyc;
         this.audit = new AuditTrail(auditLogs, clock);
         this.clock = clock;
         this.random = random;
     }
 
+    /** Tạo khách chưa có khuôn mặt ("đăng ký sau"). */
     @NonNull
     public OfficerResult<Created> execute(@NonNull User actor, @NonNull CustomerDraft draft) {
+        return execute(actor, draft, null);
+    }
+
+    /** @param face kết quả quét mặt tại quầy, hoặc null khi cán bộ chọn đăng ký sau. */
+    @NonNull
+    public OfficerResult<Created> execute(@NonNull User actor, @NonNull CustomerDraft draft,
+                                          @Nullable FaceCapture face) {
         if (!RoleGuard.canAccessOfficer(actor)) {
             return OfficerResult.fail(OfficerError.FORBIDDEN);
         }
@@ -87,14 +111,33 @@ public class CreateCustomerUseCase {
         created.put("kycStatus", KycStatus.NONE.name());
         audit.recordCreate(actor.getId(), AuditAction.CREATE_CUSTOMER, uid, created);
 
+        // Khách đã được tạo cùng kyc giữ chỗ; có khuôn mặt thì ghi đè bằng hồ sơ đầy đủ. Ghi lỗi không làm mất khách vừa tạo:
+        // khách coi như chưa đăng ký mặt và cán bộ đăng ký sau.
+        Instant enrolledAt = clock.instant();
+        boolean faceEnrolled = false;
+        if (face != null) {
+            try {
+                kyc.save(new KycRecord(uid, face.getEmbedding(), face.getFaceJpegBase64(), face.getModelVersion(),
+                        actor.getId(), enrolledAt));
+                faceEnrolled = true;
+            } catch (RuntimeException e) {
+                faceEnrolled = false;
+            }
+        }
+
         Map<String, String> before = new LinkedHashMap<>();
         before.put("status", CustomerStatus.PENDING_KYC.name());
         before.put("kycStatus", KycStatus.NONE.name());
         Map<String, String> after = new LinkedHashMap<>();
         after.put("status", CustomerStatus.ACTIVE.name());
         after.put("kycStatus", KycStatus.ENROLLED.name());
+        after.put("face", faceEnrolled ? "ENROLLED" : "NOT_ENROLLED");
+        if (faceEnrolled) {
+            after.put("modelVersion", face.getModelVersion());
+            after.put("enrolledAt", enrolledAt.toString());
+        }
         audit.record(actor.getId(), AuditAction.ENROLL_KYC, uid, before, after);
 
-        return OfficerResult.ok(new Created(customer, tempPassword));
+        return OfficerResult.ok(new Created(customer, tempPassword, faceEnrolled));
     }
 }

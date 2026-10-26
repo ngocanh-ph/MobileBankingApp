@@ -35,7 +35,6 @@ import com.example.mobilebanking.domain.repository.CatalogRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.BiometricRule;
-import com.example.mobilebanking.domain.security.FaceVerifier;
 import com.example.mobilebanking.domain.security.OtpVerifier;
 import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
 import com.example.mobilebanking.domain.usecase.PayUtilityUseCase;
@@ -137,7 +136,6 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private final CatalogRepository catalog;
     private final TopupOptions topupOptions;
     private final OtpVerifier otpVerifier;
-    private final FaceVerifier faceVerifier;
     private final GatewayReturnSimulator returnSimulator;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final User user;
@@ -159,7 +157,6 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
-    private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
     private final FaceAttempts faceAttempts = new FaceAttempts();
 
@@ -175,7 +172,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
                               @NonNull PolicyRepository policyRepository, @NonNull TransferDeviceRepository devices,
                               @NonNull PayUtilityUseCase payUseCase, @NonNull GatewayDepositUseCase depositUseCase,
                               @NonNull CatalogRepository catalog, @NonNull TopupOptions topupOptions,
-                              @NonNull OtpVerifier otpVerifier, @NonNull FaceVerifier faceVerifier,
+                              @NonNull OtpVerifier otpVerifier,
                               @NonNull GatewayReturnSimulator returnSimulator) {
         this.auth = auth;
         this.devices = devices;
@@ -184,7 +181,6 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         this.catalog = catalog;
         this.topupOptions = topupOptions;
         this.otpVerifier = otpVerifier;
-        this.faceVerifier = faceVerifier;
         this.returnSimulator = returnSimulator;
         this.user = auth.getCurrentUser();
         String uid = user == null ? "" : user.getId();
@@ -365,7 +361,6 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
-        fingerprintVerified = false;
         attempts.reset();
         faceAttempts.reset();
         lastOutcome.setValue(null);
@@ -392,7 +387,6 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     @Override
     public boolean completeFaceVerification() {
         faceVerified = user != null;
-        fingerprintVerified = false;
         return faceVerified;
     }
 
@@ -411,13 +405,6 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     @Override
     public String currentTransactionId() {
         return txnIds.current();
-    }
-
-    @Override
-    public boolean completeFingerprintVerification() {
-        faceVerified = user != null;
-        fingerprintVerified = faceVerified;
-        return faceVerified;
     }
 
     @Override
@@ -481,8 +468,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private PayUtilityUseCase.Request buildRequest() {
         Purchase current = purchase.getValue();
         return new PayUtilityUseCase.Request(txnIds.current(), user.getId(), source.getValue().getNumber(), current.request,
-                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()))
-                .withFingerprint(fingerprintVerified);
+                otpVerified, faceVerified, devices.isNewDeviceForTransfer(user.getId()));
     }
 
     /** Chạy trên luồng nền sau một độ trễ ngắn giả lập mạng; xong thì phát kết quả về luồng chính. */

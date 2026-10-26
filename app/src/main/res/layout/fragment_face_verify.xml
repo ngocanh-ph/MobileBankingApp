@@ -222,19 +222,6 @@
                 android:layout_marginTop="@dimen/mav_space_lg"
                 android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/tvFingerprint"
-                style="@style/MAV.TextAppearance.ButtonSmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_lg"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="@dimen/mav_space_xs"
-                android:text="@string/face_use_fingerprint"
-                android:textColor="@color/mav_text_on_brand_muted" />
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancel"
                 style="@style/MAV.Button.Glass"

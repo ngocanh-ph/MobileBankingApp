@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.ServiceLocator;
@@ -23,7 +22,6 @@ import com.example.mobilebanking.domain.face.LivenessAction;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
 import com.example.mobilebanking.feature.ekyc.FaceCameraController;
-import com.example.mobilebanking.feature.settings.BiometricHelper;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
@@ -86,7 +84,6 @@ public class FaceVerifyFragment extends AuthStepFragment {
             }
         });
         binding.btnCancel.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
-        binding.tvFingerprint.setOnClickListener(v -> useFingerprint());
     }
 
     @Override
@@ -162,7 +159,6 @@ public class FaceVerifyFragment extends AuthStepFragment {
             stopCamera();
         }
         binding.btnPrimary.setVisibility(View.GONE);
-        binding.tvFingerprint.setVisibility(View.GONE);
         binding.btnCancel.setVisibility(View.VISIBLE);
         binding.btnCancel.setEnabled(true);
         binding.btnCancel.setText(R.string.face_cancel);
@@ -226,7 +222,6 @@ public class FaceVerifyFragment extends AuthStepFragment {
         }
         binding.tvStepTitle.setText(title);
         binding.faceProgress.setProgressCompat(s.rowsDone * 100 / 3, true);
-        binding.tvFingerprint.setVisibility(View.VISIBLE);
     }
 
     private void renderMatch() {
@@ -318,7 +313,6 @@ public class FaceVerifyFragment extends AuthStepFragment {
         binding.btnPrimary.setText(R.string.face_retry);
         binding.btnPrimary.setVisibility(View.VISIBLE);
         binding.btnPrimary.setOnClickListener(v -> viewModel.retry());
-        binding.tvFingerprint.setVisibility(View.VISIBLE);
         binding.btnCancel.setVisibility(View.VISIBLE);
     }
 
@@ -388,42 +382,6 @@ public class FaceVerifyFragment extends AuthStepFragment {
                 return R.string.face_title_smile;
             default:
                 return R.string.face_title_blink;
-        }
-    }
-
-    // ---- Vân tay thay thế (Khối 11) ----
-
-    /**
-     * "Dùng vân tay thay thế": BiometricPrompt thật (sinh trắc mạnh). Đạt thì thay bước khuôn mặt và sang Smart OTP với
-     * authMethod OTP_FINGERPRINT. Máy chưa đăng ký vân tay thì báo rõ (chỉ build debug có công tắc cho máy ảo).
-     */
-    private void useFingerprint() {
-        boolean simulated = BuildConfig.DEBUG && ServiceLocator.debugSettings().isAllowFixedOtp()
-                && !BiometricHelper.isFingerprintAvailable(requireContext());
-        if (simulated) {
-            onFingerprintVerified();
-            return;
-        }
-        if (!BiometricHelper.isFingerprintAvailable(requireContext())) {
-            Snackbar.make(binding.getRoot(), R.string.face_fingerprint_unavailable, Snackbar.LENGTH_LONG).show();
-            return;
-        }
-        BiometricHelper.authenticateFingerprint(requireActivity(), R.string.bio_prompt_transaction,
-                this::onFingerprintVerified, () -> {
-                    if (binding != null) {
-                        Snackbar.make(binding.getRoot(), R.string.bio_failed, Snackbar.LENGTH_SHORT).show();
-                    }
-                });
-    }
-
-    private void onFingerprintVerified() {
-        if (binding == null) {
-            return;
-        }
-        if (host.completeFingerprintVerification()) {
-            NavHostFragment.findNavController(this).navigate(R.id.action_face_to_smart_otp);
-        } else {
-            Snackbar.make(binding.getRoot(), R.string.face_failed, Snackbar.LENGTH_LONG).show();
         }
     }
 }

@@ -93,7 +93,7 @@ ownerName, type, status, bankCode ("MAV"). Được tạo cùng lúc với accou
 | status | string | PENDING, SUCCESS, FAILED, REVERSED |
 | refCode | string | Mã tham chiếu hiển thị cho người dùng |
 | description | string | |
-| authMethod | string | OTP, OTP_FACE, OTP_FINGERPRINT |
+| authMethod | string | OTP, OTP_FACE (OTP_FINGERPRINT chỉ còn trong lịch sử cũ, Rules không cho tạo mới) |
 | deviceId | string | |
 | orderId | string | Nếu là thanh toán tiện ích |
 | createdAt | timestamp | |

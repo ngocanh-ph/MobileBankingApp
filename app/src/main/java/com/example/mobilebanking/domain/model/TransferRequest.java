@@ -18,20 +18,10 @@ public final class TransferRequest {
     private final boolean otpVerified;
     private final boolean faceVerified;
     private final boolean newDevice;
-    private final boolean fingerprintVerified;
 
     public TransferRequest(@NonNull String txnId, @NonNull String senderUid, @NonNull String senderName,
                            @NonNull String fromAccountNumber, @NonNull Recipient recipient, long amount,
                            @NonNull String note, boolean otpVerified, boolean faceVerified, boolean newDevice) {
-        this(txnId, senderUid, senderName, fromAccountNumber, recipient, amount, note, otpVerified, faceVerified,
-                newDevice, false);
-    }
-
-    private TransferRequest(@NonNull String txnId, @NonNull String senderUid, @NonNull String senderName,
-                            @NonNull String fromAccountNumber, @NonNull Recipient recipient, long amount,
-                            @NonNull String note, boolean otpVerified, boolean faceVerified, boolean newDevice,
-                            boolean fingerprintVerified) {
-        this.fingerprintVerified = fingerprintVerified;
         this.txnId = txnId;
         this.senderUid = senderUid;
         this.senderName = senderName;
@@ -42,20 +32,6 @@ public final class TransferRequest {
         this.otpVerified = otpVerified;
         this.faceVerified = faceVerified;
         this.newDevice = newDevice;
-    }
-
-    /**
-     * Bản sao đánh dấu bước sinh trắc đã làm bằng vân tay (ghi OTP_FINGERPRINT thay vì OTP_FACE); chỉ có nghĩa khi
-     * {@code faceVerified} (bước sinh trắc đạt) là true.
-     */
-    @NonNull
-    public TransferRequest withFingerprint(boolean fingerprint) {
-        return new TransferRequest(txnId, senderUid, senderName, fromAccountNumber, recipient, amount, note,
-                otpVerified, faceVerified, newDevice, fingerprint);
-    }
-
-    public boolean isFingerprintVerified() {
-        return fingerprintVerified;
     }
 
     @NonNull

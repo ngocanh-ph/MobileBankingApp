@@ -101,6 +101,8 @@ public class OfficerSuccessFragment extends OfficerFragment {
                 addRow(R.string.officer_success_cif, customer.getCif());
                 addRow(R.string.officer_success_login, customer.getPhone());
                 addRow(R.string.officer_success_temp_password, summary.tempPassword == null ? "" : summary.tempPassword);
+                addRow(R.string.officer_success_face, getString(summary.faceEnrolled
+                        ? R.string.officer_success_face_enrolled : R.string.officer_success_face_later));
                 binding.btnOpenAccount.setVisibility(View.VISIBLE);
                 binding.btnOpenAccount.setOnClickListener(v -> {
                     viewModel.selectCustomerByUid(customer.getUid());
