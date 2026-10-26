@@ -117,6 +117,53 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/tvPairScore"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:textAppearance="@style/MAV.TextAppearance.BodyDefault"
+                android:textColor="@color/mav_text_brand"
+                android:visibility="gone" />
+
+            <EditText
+                android:id="@+id/etNote"
+                style="@style/MAV.TextAppearance.BodyRegular"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:hint="@string/lab_note_hint"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLength="60"
+                android:maxLines="1" />
+
+            <LinearLayout
+                android:id="@+id/pairLabelRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/btnSame"
+                    style="@style/MAV.Button.Primary.Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/lab_label_same" />
+
+                <Button
+                    android:id="@+id/btnDifferent"
+                    style="@style/MAV.Button.Dark.Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:text="@string/lab_label_different" />
+            </LinearLayout>
+
+            <TextView
                 android:id="@+id/tvLogTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -131,7 +178,34 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_2xs"
                 android:textAppearance="@style/MAV.TextAppearance.CaptionDefault"
+                android:fontFamily="monospace"
                 android:textColor="@color/mav_text_primary"
+                android:textIsSelectable="true" />
+
+            <TextView
+                android:id="@+id/tvSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:textAppearance="@style/MAV.TextAppearance.CaptionDefault"
+                android:textColor="@color/mav_text_secondary"
+                android:textIsSelectable="true" />
+
+            <Button
+                android:id="@+id/btnExport"
+                style="@style/MAV.Button.Soft.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs"
+                android:text="@string/lab_export" />
+
+            <TextView
+                android:id="@+id/tvExportInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_2xs"
+                android:textAppearance="@style/MAV.TextAppearance.CaptionDefault"
+                android:textColor="@color/mav_text_secondary"
                 android:textIsSelectable="true" />
 
             <Button

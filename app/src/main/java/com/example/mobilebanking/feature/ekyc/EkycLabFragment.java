@@ -16,8 +16,16 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentEkycLabBinding;
 import com.example.mobilebanking.domain.face.FaceFrame;
+import com.example.mobilebanking.domain.face.LabMeasurement;
+import com.example.mobilebanking.domain.face.LabReport;
 import com.example.mobilebanking.domain.face.LivenessSession;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -52,12 +60,33 @@ public class EkycLabFragment extends Fragment {
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         binding.btnCapture.setOnClickListener(v -> viewModel.requestCapture());
         binding.btnReset.setOnClickListener(v -> viewModel.resetCaptures());
+        binding.btnSame.setOnClickListener(v -> labelPair(LabMeasurement.Label.SAME));
+        binding.btnDifferent.setOnClickListener(v -> labelPair(LabMeasurement.Label.DIFFERENT));
+        binding.btnExport.setOnClickListener(v -> exportCsv());
         binding.btnLiveness.setOnClickListener(v -> viewModel.startLiveness());
         binding.btnSwitchCamera.setOnClickListener(v -> {
             front = !front;
             startCamera();
         });
         permission.ensure(this::startCamera, () -> NavHostFragment.findNavController(this).popBackStack());
+    }
+
+    private void labelPair(@NonNull LabMeasurement.Label label) {
+        viewModel.labelPair(label, String.valueOf(binding.etNote.getText()));
+    }
+
+    /** Ghi CSV vào thư mục cache của app; lấy ra bằng adb (xem TEST_CHECKLIST mục J). */
+    private void exportCsv() {
+        String name = "ekyc_lab_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".csv";
+        File file = new File(requireContext().getCacheDir(), name);
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            // BOM để Excel đọc đúng tiếng Việt trong cột ghi chú
+            out.write("\uFEFF".getBytes(StandardCharsets.UTF_8));
+            out.write(viewModel.exportCsv().getBytes(StandardCharsets.UTF_8));
+            binding.tvExportInfo.setText(getString(R.string.lab_export_done, file.getAbsolutePath(), name));
+        } catch (IOException e) {
+            binding.tvExportInfo.setText(getString(R.string.lab_export_failed, e.getMessage()));
+        }
     }
 
     private void startCamera() {
@@ -106,6 +135,11 @@ public class EkycLabFragment extends Fragment {
         binding.btnCapture.setText(s.capturePending ? R.string.lab_capture_pending
                 : both ? R.string.lab_capture_again
                 : s.faceA == null ? R.string.lab_capture_first : R.string.lab_capture_second);
+        binding.pairLabelRow.setVisibility(s.pendingScore == null ? View.GONE : View.VISIBLE);
+        binding.tvPairScore.setVisibility(s.pendingScore == null ? View.GONE : View.VISIBLE);
+        if (s.pendingScore != null) {
+            binding.tvPairScore.setText(getString(R.string.lab_pair_score, s.pendingScore));
+        }
         binding.ivFaceA.setImageBitmap(s.faceA);
         binding.ivFaceB.setImageBitmap(s.faceB);
 
@@ -122,6 +156,7 @@ public class EkycLabFragment extends Fragment {
         }
 
         binding.tvLog.setText(logText(s.measurements));
+        binding.tvSummary.setText(summaryText(s));
         binding.tvLiveness.setText(livenessText(s));
     }
 
@@ -130,21 +165,30 @@ public class EkycLabFragment extends Fragment {
         binding.tvProblem.setVisibility(View.VISIBLE);
     }
 
-    private String logText(List<EkycLabViewModel.Measurement> list) {
+    /** Bảng số đo, dòng mới nhất ở trên cùng; font monospace để các cột thẳng hàng. */
+    private String logText(List<LabMeasurement> list) {
         if (list.isEmpty()) {
             return getString(R.string.lab_log_empty);
         }
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(getString(R.string.lab_table_header));
         for (int i = list.size() - 1; i >= 0; i--) {
-            EkycLabViewModel.Measurement m = list.get(i);
-            if (sb.length() > 0) {
-                sb.append('\n');
-            }
-            sb.append(getString(R.string.lab_log_line, i + 1, m.score,
-                    getString(m.match ? R.string.lab_verdict_match : R.string.lab_verdict_mismatch),
+            LabMeasurement m = list.get(i);
+            sb.append('\n').append(getString(R.string.lab_log_line, i + 1,
+                    getString(m.label == LabMeasurement.Label.SAME ? R.string.lab_label_same_short
+                            : R.string.lab_label_different_short),
+                    m.score, getString(m.isMatch() ? R.string.lab_verdict_match : R.string.lab_verdict_mismatch),
                     m.detectMs, m.embedMs));
         }
         return sb.toString();
+    }
+
+    private String summaryText(EkycLabViewModel.State s) {
+        if (s.measurements.isEmpty()) {
+            return "";
+        }
+        LabReport.Summary r = LabReport.summary(s.measurements);
+        return getString(R.string.lab_summary, r.sameCount, r.sameMin, r.sameMean, r.differentCount,
+                r.differentMax, r.differentMean, s.threshold, r.falseRejects, r.falseAccepts);
     }
 
     private String livenessText(EkycLabViewModel.State s) {

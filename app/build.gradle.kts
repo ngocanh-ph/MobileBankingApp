@@ -51,6 +51,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Bản debug chỉ cần máy ảo x86_64 và máy thật arm64-v8a; bỏ armeabi-v7a và x86 để APK nhỏ hơn
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
+        }
         release {
             optimization {
                 enable = false

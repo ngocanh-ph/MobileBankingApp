@@ -12,6 +12,8 @@ import com.example.mobilebanking.data.face.FacePipeline;
 import com.example.mobilebanking.data.face.MlKitFaceDetector;
 import com.example.mobilebanking.domain.face.FaceFrame;
 import com.example.mobilebanking.domain.face.FaceMath;
+import com.example.mobilebanking.domain.face.LabMeasurement;
+import com.example.mobilebanking.domain.face.LabReport;
 import com.example.mobilebanking.domain.face.LivenessAction;
 import com.example.mobilebanking.domain.face.LivenessSession;
 
@@ -22,25 +24,11 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * eKYC Lab (chỉ bản debug): chụp hai ảnh liên tiếp, đo cosine và thời gian suy luận; chạy thử liveness. Để nhóm đo
+ * eKYC Lab (chỉ bản debug): chụp từng cặp ảnh, đo cosine và thời gian suy luận, người đo gán nhãn cùng người hoặc khác người
+ * rồi chụp cặp kế tiếp; bảng số đo xuất ra CSV; chạy thử liveness. Để nhóm đo
  * ngưỡng bằng máy thật. Mọi xử lý trên máy; ảnh chỉ nằm trong bộ nhớ của màn này và bị hủy khi thoát.
  */
 public class EkycLabViewModel extends ViewModel {
-
-    /** Một lần so khớp để nhóm ghi lại. */
-    public static final class Measurement {
-        public final double score;
-        public final long detectMs;
-        public final long embedMs;
-        public final boolean match;
-
-        Measurement(double score, long detectMs, long embedMs, boolean match) {
-            this.score = score;
-            this.detectMs = detectMs;
-            this.embedMs = embedMs;
-            this.match = match;
-        }
-    }
 
     /** Ảnh chụp thất bại vì sao. */
     public enum CaptureProblem {
@@ -60,7 +48,10 @@ public class EkycLabViewModel extends ViewModel {
         public final Bitmap faceA;
         @Nullable
         public final Bitmap faceB;
-        public final List<Measurement> measurements;
+        public final List<LabMeasurement> measurements;
+        /** Điểm cosine của cặp vừa chụp đang chờ người đo chọn nhãn; null nếu chưa đủ hai ảnh. */
+        @Nullable
+        public final Double pendingScore;
         @Nullable
         public final LivenessAction action;
         @Nullable
@@ -72,7 +63,8 @@ public class EkycLabViewModel extends ViewModel {
         public final FaceFrame lastFrame;
 
         State(boolean modelReady, String modelVersion, double threshold, boolean capturePending, CaptureProblem problem,
-              @Nullable Bitmap faceA, @Nullable Bitmap faceB, List<Measurement> measurements,
+              @Nullable Bitmap faceA, @Nullable Bitmap faceB, List<LabMeasurement> measurements,
+              @Nullable Double pendingScore,
               @Nullable LivenessAction action, @Nullable LivenessSession.State livenessState, int livenessStep,
               int livenessTotal, long remainingMs, boolean hasFace, FaceFrame lastFrame) {
             this.modelReady = modelReady;
@@ -83,6 +75,7 @@ public class EkycLabViewModel extends ViewModel {
             this.faceA = faceA;
             this.faceB = faceB;
             this.measurements = measurements;
+            this.pendingScore = pendingScore;
             this.action = action;
             this.livenessState = livenessState;
             this.livenessStep = livenessStep;
@@ -105,7 +98,10 @@ public class EkycLabViewModel extends ViewModel {
     private Bitmap faceA;
     private Bitmap faceB;
     private CaptureProblem problem = CaptureProblem.NONE;
-    private final List<Measurement> measurements = new ArrayList<>();
+    private final List<LabMeasurement> measurements = new ArrayList<>();
+    private Double pendingScore;
+    private long pendingDetectMs;
+    private long pendingEmbedMs;
     private LivenessSession session;
     private FaceFrame lastFrame = FaceFrame.noFace(0);
     private boolean hasFace;
@@ -132,6 +128,31 @@ public class EkycLabViewModel extends ViewModel {
         }
         capturePending.set(true);
         publish();
+    }
+
+    /**
+     * Ghi cặp vừa chụp với nhãn do người đo chọn rồi xóa hai ảnh để chụp cặp kế tiếp ngay (chụp liên tiếp nhiều cặp).
+     * Không làm gì nếu chưa đủ hai ảnh.
+     */
+    public void labelPair(@NonNull LabMeasurement.Label label, @NonNull String note) {
+        synchronized (lock) {
+            if (pendingScore == null) {
+                return;
+            }
+            measurements.add(new LabMeasurement(pendingScore, pendingDetectMs, pendingEmbedMs, label, threshold,
+                    note.trim()));
+            clearCaptures();
+            problem = CaptureProblem.NONE;
+        }
+        publish();
+    }
+
+    /** Nội dung CSV của mọi số đo đã gán nhãn (để ghi ra thư mục cache). */
+    @NonNull
+    public String exportCsv() {
+        synchronized (lock) {
+            return LabReport.csv(measurements, pipeline.getEmbedder().modelVersion());
+        }
     }
 
     /** Hủy hai ảnh đã chụp để đo cặp mới; giữ nguyên bảng số đo. */
@@ -194,8 +215,9 @@ public class EkycLabViewModel extends ViewModel {
             return;
         }
         faceB = result.aligned;
-        double score = FaceMath.cosine(embeddingA, result.embedding);
-        measurements.add(new Measurement(score, result.detectMs, result.embedMs, FaceMath.isMatch(score, threshold)));
+        pendingScore = FaceMath.cosine(embeddingA, result.embedding);
+        pendingDetectMs = result.detectMs;
+        pendingEmbedMs = result.embedMs;
     }
 
     private void clearCaptures() {
@@ -203,6 +225,7 @@ public class EkycLabViewModel extends ViewModel {
         faceA = null;
         faceB = null;
         embeddingA = null;
+        pendingScore = null;
     }
 
     private void publish() {
@@ -211,7 +234,7 @@ public class EkycLabViewModel extends ViewModel {
             long now = System.currentTimeMillis();
             snapshot = new State(pipeline.getEmbedder().isAvailable(), pipeline.getEmbedder().modelVersion(),
                     threshold, capturePending.get(), problem, faceA, faceB,
-                    Collections.unmodifiableList(new ArrayList<>(measurements)),
+                    Collections.unmodifiableList(new ArrayList<>(measurements)), pendingScore,
                     session == null ? null : session.getAction(), session == null ? null : session.getState(),
                     session == null ? 0 : session.getStep(), session == null ? 0 : session.getTotalSteps(),
                     session == null ? 0 : session.remainingMs(now), hasFace, lastFrame);

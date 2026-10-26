@@ -127,3 +127,28 @@ Cần máy có vân tay đã đăng ký (máy ảo: Settings, Security, Fingerpr
 - [ ] Đăng xuất từ Cá nhân: về Login, nút Back không quay lại Home.
 - [ ] `.\gradlew.bat testDebugUnitTest` và `.\gradlew.bat lintDebug` xanh trước khi nộp.
 - [ ] `local.properties` không nằm trong commit (`git ls-files | findstr local.properties` chỉ ra `local.properties.example`).
+
+### Kế hoạch đo ngưỡng eKYC (`faceMatchThreshold`)
+Mục đích: có số liệu thật cho report và chọn ngưỡng cosine. Cần model đã đặt vào `assets/face/` (xem `docs/THIRD_PARTY.md`). Mở eKYC Lab ở bản debug (Cá nhân → eKYC Lab).
+
+**Ai làm:** cả 3 thành viên, mỗi người dùng máy của mình; mỗi người là "người A" của chính mình, và người của một thành viên khác làm "người B" khi chụp cặp khác người.
+
+**Số mẫu tối thiểu (mỗi người):** 30 cặp CÙNG người và 30 cặp KHÁC người, tổng khoảng 180 cặp cả nhóm. Cặp CÙNG: chụp hai ảnh của cùng một người trong cùng điều kiện, rồi đổi điều kiện. Cặp KHÁC: ảnh thứ nhất của người này, ảnh thứ hai của người kia.
+
+**Điều kiện cần phủ (ghi vào ô ghi chú, mỗi nhóm ít nhất 5 cặp CÙNG và 5 cặp KHÁC):**
+- [ ] Ánh sáng: phòng sáng, phòng tối vừa, ngược sáng cửa sổ.
+- [ ] Góc: nhìn thẳng, lệch trái/phải khoảng 15°, ngẩng/cúi nhẹ.
+- [ ] Đeo kính / không đeo kính; có/không khẩu trang (nếu muốn biết giới hạn).
+- [ ] Ảnh in (giấy) đưa trước camera: ghi chú `in`. Dùng để xem điểm của ảnh giả mạo.
+- [ ] Ảnh trên màn hình điện thoại khác: ghi chú `man hinh`. Cũng là ảnh giả mạo, kỳ vọng điểm thấp hoặc liveness chặn.
+- [ ] Camera trước và camera sau (nút Đổi camera) nếu eKYC dùng cả hai.
+
+**Cách đo:** bấm Chụp ảnh thứ nhất, Chụp ảnh thứ hai, xem cosine, rồi bấm **Cùng người** hoặc **Khác người** (nhãn do người đo quyết định, đừng dựa vào điểm). Gõ điều kiện vào ô ghi chú trước khi bấm nhãn. Chụp xong bấm **Xuất CSV**, lấy file ra máy tính:
+`adb exec-out run-as com.example.mobilebanking cat cache/<tên file>.csv > <tên file>.csv` (tên file hiện trên màn hình). Gộp các CSV của cả nhóm vào một bảng tính.
+
+**Cách đọc kết quả để chọn ngưỡng:**
+1. Tách hai nhóm theo cột `label`. Tính với CÙNG: thấp nhất, trung bình, phân vị 5%; với KHÁC: cao nhất, trung bình, phân vị 95%.
+2. Nếu phân vị 5% của CÙNG lớn hơn phân vị 95% của KHÁC thì hai nhóm tách được: chọn ngưỡng ở giữa hai giá trị đó, nghiêng về phía cao hơn một chút (ngân hàng ưu tiên không chấp nhận nhầm).
+3. Nếu chồng lấn: với mỗi ngưỡng từ 0.30 đến 0.90 bước 0.02, đếm chấp nhận nhầm (KHÁC mà điểm ≥ ngưỡng) và từ chối nhầm (CÙNG mà điểm < ngưỡng). Chọn ngưỡng có chấp nhận nhầm bằng 0 trên mẫu ảnh in/màn hình và từ chối nhầm thấp nhất, rồi ghi tỉ lệ từ chối nhầm vào report.
+4. Số `Ở ngưỡng X: từ chối nhầm / chấp nhận nhầm` dưới bảng trên màn hình chỉ tính ở ngưỡng đang cấu hình; dùng để kiểm tra nhanh, số liệu cho report lấy từ CSV gộp.
+5. Đặt ngưỡng đã chọn vào `policy/main.faceMatchThreshold` (Firestore) hoặc `DEFAULT_MATCH_THRESHOLD`, đo lại 20 cặp để xác nhận, và ghi vào report: số mẫu, điều kiện, ngưỡng, tỉ lệ chấp nhận nhầm/từ chối nhầm, thời gian suy luận trung bình trên từng máy.
