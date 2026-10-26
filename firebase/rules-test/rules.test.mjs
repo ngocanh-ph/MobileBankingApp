@@ -2,8 +2,9 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
 import { test, before, after } from 'node:test';
+import assert from 'node:assert';
 import {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch, Timestamp,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, writeBatch, Timestamp, serverTimestamp,
 } from 'firebase/firestore';
 
 // Mặc định đọc firestore.rules ở gốc repo; đặt RULES_PATH để thử file khác
@@ -253,7 +254,8 @@ test('v3 users: officer unlocks (status ACTIVE + reset counters) and may lock; o
   await assertFails(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: inHours(1) }));
   await assertFails(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null, phone: '0999999999' }));
   await assertFails(updateDoc(ref, { status: 'CLOSED' }));
-  await assertSucceeds(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null }));
+  await assertFails(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null }));   // v3.1: thiếu unlockedAt
+  await assertSucceeds(updateDoc(ref, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null, unlockedAt: serverTimestamp() }));
   await assertSucceeds(updateDoc(ref, { status: 'LOCKED' }));
   // Khách không phải cán bộ không mở khóa được khách khác
   await assertFails(updateDoc(doc(as('a'), 'users/c6'), { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null }));
@@ -301,4 +303,52 @@ test('v3 auditLogs: new security actions; UNLOCK_CUSTOMER only by officer', asyn
   }
   await assertFails(setDoc(doc(as('e1'), 'auditLogs/unlock-self'), auditDoc('e1', 'CUSTOMER', 'UNLOCK_CUSTOMER')));
   await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/unlock-off'), auditDoc('off', 'OFFICER', 'UNLOCK_CUSTOMER', { targetId: 'e1' })));
+});
+
+// ---- v3.1: đối chiếu đúng các lần ghi của app (FirestoreAuthLockRepository) và unlockedAt ----
+
+// App luôn gửi CẢ HAI field: failedAuthCount kiểu long và lockedUntil là Timestamp hoặc null.
+const appWrite = (db, uid, count, lockedUntil) => updateDoc(doc(db, 'users/' + uid), { failedAuthCount: count, lockedUntil });
+
+test('v3.1 app replay: chuỗi ghi của app khi sai 5 lần, hết khóa, sai tiếp, rồi nhập đúng', async () => {
+  await seedUser('r1');
+  const db = as('r1');
+  for (let n = 1; n <= 4; n++) await assertSucceeds(appWrite(db, 'r1', n, null));
+  await assertSucceeds(appWrite(db, 'r1', 5, inHours(0.25)));   // chạm ngưỡng: khóa 15 phút
+  await assertSucceeds(appWrite(db, 'r1', 6, null));            // hết khóa, sai tiếp: lockedUntil về null
+  await assertSucceeds(appWrite(db, 'r1', 0, null));            // PIN đúng: reset
+});
+
+test('v3.1 app replay: doc khách thiếu field bộ đếm vẫn ghi được (get mặc định 0)', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const d = customerDoc();
+    delete d.failedAuthCount; delete d.lockedUntil;
+    await setDoc(doc(ctx.firestore(), 'users/r2'), d);
+  });
+  await assertSucceeds(appWrite(as('r2'), 'r2', 1, null));
+});
+
+test('v3.1 một lần ghi lỗi làm hỏng mọi lần ghi sau nếu app ghi số tuyệt đối (lý do app phải ghi lần lượt +1)', async () => {
+  await seedUser('r3', { failedAuthCount: 1 });
+  const db = as('r3');
+  await assertFails(appWrite(db, 'r3', 3, null));               // server=1, nhảy lên 3
+  await assertFails(appWrite(db, 'r3', 4, null));
+  await assertSucceeds(appWrite(db, 'r3', 2, null));            // phát lại tuần tự thì được
+  await assertSucceeds(appWrite(db, 'r3', 3, null));
+  await assertSucceeds(appWrite(db, 'r3', 4, inHours(0.25)));
+});
+
+test('v3.1 unlockedAt: chỉ cán bộ ghi, phải đúng thời điểm máy chủ, khách không tự ghi được', async () => {
+  await seedUser('u1', { status: 'LOCKED', failedAuthCount: 9, lockedUntil: inHours(1) });
+  const owner = doc(as('u1'), 'users/u1');
+  await assertFails(updateDoc(owner, { unlockedAt: serverTimestamp() }));
+  await assertFails(updateDoc(owner, { failedAuthCount: 0, lockedUntil: null, unlockedAt: serverTimestamp() }));
+  await assertFails(updateDoc(owner, { status: 'ACTIVE', unlockedAt: serverTimestamp() }));
+  const officer = doc(as('off'), 'users/u1');
+  await assertFails(updateDoc(officer, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null, unlockedAt: Timestamp.fromMillis(Date.now() + 86400000) }));
+  await assertFails(updateDoc(officer, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null, unlockedAt: 'now' }));
+  await assertSucceeds(updateDoc(officer, { status: 'ACTIVE', failedAuthCount: 0, lockedUntil: null, unlockedAt: serverTimestamp() }));
+  // Khách đọc được unlockedAt của mình để biết đã được mở khóa
+  const snap = await getDoc(owner);
+  assert.ok(snap.data().unlockedAt);
 });

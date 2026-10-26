@@ -31,7 +31,6 @@ import java.util.concurrent.Executors;
  */
 public class SettingsActionViewModel extends ViewModel implements AuthStepHost {
 
-    public static final int MAX_OTP_ATTEMPTS = 3;
     private static final long PROCESSING_DELAY_MS = 600;
 
     private final OtpVerifier otpVerifier;

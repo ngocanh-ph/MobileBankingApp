@@ -169,6 +169,8 @@ public class LoginFragment extends AuthFragment {
             return;
         }
         ServiceLocator.refreshLockPolicy(); // ngưỡng khóa Smart OTP lấy từ policy/main
+        // Áp dụng mở khóa của cán bộ và gửi lại phần bộ đếm chưa đồng bộ (nếu có)
+        ServiceLocator.smartOtpManager().syncLockState(result.getUser().getId());
         int action;
         if (result.requiresPasswordChange()) {
             // Khách dùng mật khẩu tạm: BẮT BUỘC đổi mật khẩu trước mọi bước khác, không vào được Home khi chưa đổi

@@ -5,26 +5,25 @@ import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Bộ nhớ đệm bộ đếm sai của {@link FirestoreAuthLockRepository}. Việc đọc server chạy ngầm và có thể về SAU khi máy đã ghi
- * lần sai mới; nếu cứ nhận thì bộ đếm cũ ghi đè bộ đếm mới và PIN sai không bao giờ tích đủ ngưỡng khóa. Vì vậy một kết quả
- * đọc chỉ được nhận khi không có lần ghi nào xảy ra hoặc đang chờ kể từ lúc nó được gửi đi.
- *
- * <p>Cùng lỗi đó còn xảy ra khi lệnh ghi THẤT BẠI (Rules từ chối, mất quyền, doc thiếu field): server giữ số cũ thấp hơn, lần
- * đọc sau trả số cũ và xóa sạch bộ đếm cục bộ nên không bao giờ khóa. Sau một lần ghi thất bại, bộ đếm của máy ({@code
- * diverged}) thắng mọi kết quả đọc thấp hơn nó cho tới khi một lần ghi thành công đưa server theo kịp. Thuần Java để test
- * bằng JUnit.
+ * Bộ nhớ đệm của {@link FirestoreAuthLockRepository}: góc nhìn về server (bộ đếm, lockedUntil, unlockedAt) và số đếm server
+ * đã được xác nhận để phát lại các lần ghi theo từng bước +1. Việc đọc server chạy ngầm và có thể về SAU khi máy đã ghi lần
+ * sai mới, nên một kết quả đọc chỉ được nhận vào "góc nhìn" khi không có lần ghi nào xảy ra hoặc đang chờ kể từ lúc nó được
+ * gửi đi. Đây chỉ là ĐỀ XUẤT từ server: quyết định cuối cùng (không bao giờ hạ bộ đếm cục bộ) nằm ở SmartOtpManager. Thuần
+ * Java để test bằng JUnit.
  */
 final class AuthLockCache {
 
     private static final class Entry {
-        LockoutPolicy.State state;
+        LockoutPolicy.State view;
+        LockoutPolicy.State confirmed;
+        Instant unlockedAt;
         long writes;
         int inFlight;
-        boolean diverged;
     }
 
     private final Map<String, Entry> entries = new HashMap<>();
@@ -41,7 +40,25 @@ final class AuthLockCache {
     @Nullable
     synchronized LockoutPolicy.State get(@NonNull String userId) {
         Entry entry = entries.get(userId);
-        return entry == null ? null : entry.state;
+        return entry == null ? null : entry.view;
+    }
+
+    /** Thời điểm cán bộ mở khóa lớn nhất đã thấy trên server (luôn nhận, vì giá trị cũ hơn không gây hại). */
+    @Nullable
+    synchronized Instant getUnlockedAt(@NonNull String userId) {
+        Entry entry = entries.get(userId);
+        return entry == null ? null : entry.unlockedAt;
+    }
+
+    /** Trạng thái server đã xác nhận (đọc về hoặc ghi thành công); null nếu chưa biết. */
+    @Nullable
+    synchronized LockoutPolicy.State confirmed(@NonNull String userId) {
+        Entry entry = entries.get(userId);
+        return entry == null ? null : entry.confirmed;
+    }
+
+    synchronized void setConfirmed(@NonNull String userId, @NonNull LockoutPolicy.State state) {
+        entry(userId).confirmed = state;
     }
 
     /** Gọi ngay trước khi gửi lệnh đọc; giữ lại số hiệu trả về để đưa vào {@link #applyRead}. */
@@ -50,52 +67,33 @@ final class AuthLockCache {
     }
 
     /** Nhận kết quả đọc nếu không có lần ghi nào từ lúc gửi lệnh đọc và không còn lần ghi nào đang chờ. */
-    synchronized boolean applyRead(@NonNull String userId, long ticket, @NonNull LockoutPolicy.State fromServer) {
+    synchronized boolean applyRead(@NonNull String userId, long ticket, @NonNull LockoutPolicy.State fromServer,
+                                   @Nullable Instant unlockedAt) {
         Entry entry = entry(userId);
+        if (unlockedAt != null && (entry.unlockedAt == null || unlockedAt.isAfter(entry.unlockedAt))) {
+            entry.unlockedAt = unlockedAt;
+        }
         if (entry.writes != ticket || entry.inFlight > 0) {
             return false;
         }
-        if (entry.diverged && entry.state != null) {
-            if (!isBehind(fromServer, entry.state)) {
-                entry.diverged = false; // server đã theo kịp (hoặc cán bộ đặt cao hơn): tin server trở lại
-                entry.state = fromServer;
-                return true;
-            }
-            return false;
-        }
-        entry.state = fromServer;
+        entry.view = fromServer;
+        entry.confirmed = fromServer;
         return true;
-    }
-
-    /** Server thấp hơn máy về số lần sai hoặc hết khóa sớm hơn: dấu hiệu lệnh ghi của máy không đến được server. */
-    private static boolean isBehind(LockoutPolicy.State server, LockoutPolicy.State local) {
-        if (server.getFailedCount() < local.getFailedCount()) {
-            return true;
-        }
-        return local.getLockedUntil() != null
-                && (server.getLockedUntil() == null || server.getLockedUntil().isBefore(local.getLockedUntil()));
-    }
-
-    /** Lần ghi gần nhất thất bại và server chưa theo kịp: bộ đếm của máy đang đi trước server. */
-    synchronized boolean isDiverged(@NonNull String userId) {
-        Entry entry = entries.get(userId);
-        return entry != null && entry.diverged;
     }
 
     /** Máy vừa ghi trạng thái mới: giữ ngay trong bộ nhớ đệm và coi mọi lần đọc đã gửi trước đó là cũ. */
     synchronized void beginWrite(@NonNull String userId, @NonNull LockoutPolicy.State state) {
         Entry entry = entry(userId);
-        entry.state = state;
+        entry.view = state;
         entry.writes++;
         entry.inFlight++;
     }
 
-    /** Lệnh ghi đã xong. Thất bại thì máy đi trước server (diverged); thành công thì server đã bằng máy. */
-    synchronized void endWrite(@NonNull String userId, boolean success) {
+    /** Một yêu cầu ghi đã xong (thành công hay thất bại). */
+    synchronized void endWrite(@NonNull String userId) {
         Entry entry = entry(userId);
         if (entry.inFlight > 0) {
             entry.inFlight--;
         }
-        entry.diverged = !success;
     }
 }

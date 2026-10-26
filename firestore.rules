@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// MAV Bank: Firestore Security Rules v3 (Khối 11).
+// MAV Bank: Firestore Security Rules v3.1 (Khối 11).
 // Dán nguyên file này vào Firebase console, Firestore Database, tab Rules, rồi Publish.
 // Đối chiếu: docs/MAV Bank Security and Data Model.md (Phần A threat model, Phần B data model, mục G Rules v2 và v3).
 //
@@ -18,6 +18,9 @@ rules_version = '2';
 //  - Rules v3 (Khối 11, Smart OTP thật): chủ tài khoản chỉ được tăng failedAuthCount đúng 1 mỗi lần (hoặc về 0) và đặt
 //    lockedUntil trong 24 giờ tới, tự chuyển status ACTIVE sang LOCKED (không tự mở). Cán bộ đổi status ACTIVE/LOCKED và
 //    đặt lại hai trường đếm. devices chỉ nhận đúng các field hợp lệ; cán bộ chỉ thu hồi tin cậy (trusted=false).
+//  - Rules v3.1: users.unlockedAt là dấu "cán bộ đã mở khóa" mà app dùng để biết bộ đếm cục bộ được phép xóa. CHỈ cán bộ
+//    ghi được, và phải đúng bằng request.time (serverTimestamp, không giả được thời điểm). Chuyển LOCKED sang ACTIVE bắt buộc
+//    kèm unlockedAt. Chủ tài khoản không ghi được unlockedAt (không nằm trong hasOnly của luật chủ tài khoản).
 //  - GIỚI HẠN CÒN LẠI (T6): Rules không phân biệt được "khách tự đặt lại bộ đếm về 0" với "app đặt lại sau PIN đúng", nên kẻ
 //    sửa APK vẫn xóa được bộ đếm trên server. Lớp chống chính là PBKDF2 + Keystore + khóa tạm cục bộ; xem Security and Data Model.
 //  - GIỚI HẠN CÒN LẠI: không có server nên không kiểm chứng được OTP/sinh trắc (authMethod là trường tự khai, T12),
@@ -144,9 +147,12 @@ service cloud.firestore {
               && changedKeys().hasOnly(['phone', 'email', 'address']))
           || (isOfficer()
               && resource.data.role == 'CUSTOMER'
-              && changedKeys().hasOnly(['status', 'failedAuthCount', 'lockedUntil'])
+              && changedKeys().hasOnly(['status', 'failedAuthCount', 'lockedUntil', 'unlockedAt'])
               && resource.data.status in ['ACTIVE', 'LOCKED']
               && request.resource.data.status in ['ACTIVE', 'LOCKED']
+              && (!('unlockedAt' in changedKeys()) || request.resource.data.unlockedAt == request.time)
+              && !(resource.data.status == 'LOCKED' && request.resource.data.status == 'ACTIVE'
+                   && !('unlockedAt' in changedKeys()))
               && (!('failedAuthCount' in changedKeys()) || request.resource.data.failedAuthCount == 0)
               && (!('lockedUntil' in changedKeys()) || request.resource.data.lockedUntil == null));
 

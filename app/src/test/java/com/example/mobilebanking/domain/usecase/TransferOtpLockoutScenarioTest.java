@@ -29,9 +29,7 @@ import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AccountDirectoryRepository;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
-import com.example.mobilebanking.domain.repository.BankRepository;
 import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
-import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 import com.example.mobilebanking.domain.rules.PinHasher;
@@ -60,8 +58,8 @@ import java.util.function.Supplier;
  * Kịch bản của người dùng ở mức ViewModel: chuyển tiền, tới bước Smart OTP, nhập sai PIN liên tiếp. Dùng
  * {@link TransferViewModel} THẬT, {@code OtpAttempts}, {@link SmartOtpVerifier}, {@link SmartOtpManager} và
  * {@link FirestoreAuthLockRepository} thật; chỉ Keystore, SharedPreferences và Firestore là bản giả. Firestore giả giữ đúng
- * hai điều kiện của Rules v3: mỗi lần sai chỉ được tăng đúng 1 (hoặc về 0), và đọc về TRỄ (kết quả đọc chỉ đến khi test
- * gọi {@link FakeFirestore#deliverReads()}, giống callback bất đồng bộ thật).
+ * Rules v3.1 (mỗi lần sai chỉ +1 hoặc về 0) và đọc về TRỄ (kết quả đọc chỉ đến khi test gọi {@link FakeFirestore#settle()}).
+ * {@link #restartApp()} dựng lại toàn bộ đối tượng trên CÙNG kho cục bộ và CÙNG server, như tắt rồi mở lại app.
  */
 public class TransferOtpLockoutScenarioTest {
 
@@ -91,48 +89,41 @@ public class TransferOtpLockoutScenarioTest {
         }
     }
 
-    /** Firestore giả cho users/{uid}: trạng thái server + hàng đợi kết quả đọc + luật +1. */
+    /** Firestore giả cho users/{uid}: trạng thái server, unlockedAt, hàng đợi kết quả đọc và luật +1. */
     private static final class FakeFirestore implements FirestoreAuthLockRepository.Backend {
         LockoutPolicy.State server = LockoutPolicy.State.none();
-        /** Từ chối mọi lệnh ghi (Rules chưa triển khai, mất quyền...). */
-        boolean rejectAllWrites;
-        /** Số lệnh ghi kế tiếp bị lỗi tạm thời (mất mạng) trước khi hoạt động lại. */
-        int transientFailures;
-        final List<LockoutPolicy.State> acceptedWrites = new ArrayList<>();
-        final List<String> rejectedWrites = new ArrayList<>();
+        Instant unlockedAt;
+        /** Từ chối mọi lệnh ghi (Rules chưa triển khai, mất mạng...). */
+        boolean offline;
+        final List<Integer> acceptedCounts = new ArrayList<>();
+        int rejected;
         private final List<Runnable> pendingReads = new ArrayList<>();
 
         @Override
-        public void read(@NonNull String userId, @NonNull Consumer<LockoutPolicy.State> onSuccess,
+        public void read(@NonNull String userId, @NonNull Consumer<FirestoreAuthLockRepository.ServerDoc> onSuccess,
                          @NonNull Consumer<Exception> onFailure) {
-            LockoutPolicy.State snapshot = server; // chụp lúc gửi lệnh đọc, giao sau
+            if (offline) {
+                pendingReads.add(() -> onFailure.accept(new IllegalStateException("UNAVAILABLE")));
+                return;
+            }
+            FirestoreAuthLockRepository.ServerDoc snapshot =
+                    new FirestoreAuthLockRepository.ServerDoc(server, unlockedAt); // chụp lúc gửi lệnh đọc, giao sau
             pendingReads.add(() -> onSuccess.accept(snapshot));
         }
 
         @Override
         public void write(@NonNull String userId, @NonNull LockoutPolicy.State state, @NonNull Runnable onSuccess,
                           @NonNull Consumer<Exception> onFailure) {
-            if (rejectAllWrites) {
-                rejectedWrites.add("count=" + state.getFailedCount() + " PERMISSION_DENIED");
-                onFailure.accept(new SecurityException("PERMISSION_DENIED"));
-                return;
-            }
-            if (transientFailures > 0) {
-                transientFailures--;
-                rejectedWrites.add("count=" + state.getFailedCount() + " UNAVAILABLE");
-                onFailure.accept(new IllegalStateException("UNAVAILABLE"));
-                return;
-            }
             boolean plusOne = state.getFailedCount() == server.getFailedCount() + 1;
+            boolean sameCount = state.getFailedCount() == server.getFailedCount();
             boolean reset = state.getFailedCount() == 0;
-            if (!plusOne && !reset) {
-                rejectedWrites.add("count=" + state.getFailedCount() + " PERMISSION_DENIED (Rules: chỉ +1 hoặc về 0, server="
-                        + server.getFailedCount() + ")");
-                onFailure.accept(new SecurityException("PERMISSION_DENIED"));
+            if (offline || !(plusOne || sameCount || reset)) {
+                rejected++;
+                onFailure.accept(new SecurityException(offline ? "UNAVAILABLE" : "PERMISSION_DENIED (Rules: chỉ +1 hoặc về 0)"));
                 return;
             }
             server = state;
-            acceptedWrites.add(state);
+            acceptedCounts.add(state.getFailedCount());
             onSuccess.run();
         }
 
@@ -141,11 +132,20 @@ public class TransferOtpLockoutScenarioTest {
             onSuccess.run();
         }
 
-        void deliverReads() {
-            List<Runnable> batch = new ArrayList<>(pendingReads);
-            pendingReads.clear();
-            for (Runnable read : batch) {
-                read.run();
+        /** Cán bộ mở khóa thật: server về 0 và ghi unlockedAt. */
+        void officerUnlocks(Instant at) {
+            server = LockoutPolicy.State.none();
+            unlockedAt = at;
+        }
+
+        /** Giao hết các callback đọc đang chờ (kể cả callback sinh thêm lệnh đọc). */
+        void settle() {
+            while (!pendingReads.isEmpty()) {
+                List<Runnable> batch = new ArrayList<>(pendingReads);
+                pendingReads.clear();
+                for (Runnable read : batch) {
+                    read.run();
+                }
             }
         }
     }
@@ -174,6 +174,7 @@ public class TransferOtpLockoutScenarioTest {
 
     private final MutableClock clock = new MutableClock();
     private final SmartOtpManagerTest.MemoryStore store = new SmartOtpManagerTest.MemoryStore();
+    private final SmartOtpManagerTest.FlipVault vault = new SmartOtpManagerTest.FlipVault();
     private final FakeFirestore firestore = new FakeFirestore();
     private final List<String> logs = new ArrayList<>();
     private Supplier<LockoutPolicy> policySupplier = () -> LockoutPolicy.fromPolicyValues(5, 15);
@@ -211,16 +212,24 @@ public class TransferOtpLockoutScenarioTest {
         ArchTaskExecutor.getInstance().setDelegate(null);
     }
 
-    /** Dựng luồng "chuyển tiền tới bước Smart OTP" sau khi test đã chọn ngưỡng. */
+    /** Lần đầu: kích hoạt Smart OTP rồi mở luồng chuyển tiền tới bước OTP. */
     private void startTransferAtOtpStep() {
-        manager = new SmartOtpManager(store, new SmartOtpManagerTest.FlipVault(), new PinHasher(1_000),
-                new FirestoreAuthLockRepository(firestore), () -> policySupplier.get(), new Fakes.FakeAudit(), clock,
-                new SecureRandom());
+        launch();
         assertTrue(manager.activate(UID, PIN));
+    }
+
+    /** Dựng lại mọi đối tượng (như tắt hẳn rồi mở lại app) trên cùng kho cục bộ và cùng server. */
+    private void restartApp() {
+        launch();
+    }
+
+    private void launch() {
+        manager = new SmartOtpManager(store, vault, new PinHasher(1_000), new FirestoreAuthLockRepository(firestore),
+                () -> policySupplier.get(), new Fakes.FakeAudit(), clock, new SecureRandom());
         SmartOtpVerifier verifier = new SmartOtpVerifier(manager, () -> fixedCodeSwitch);
 
         Bank vcb = new Bank("VCB", "Vietcombank", true);
-        // Không có tài khoản nguồn nên khi OTP đúng/quá lần ViewModel không chạy use case (runAsync thoát sớm)
+        // Không có tài khoản nguồn nên khi OTP đúng/hủy ViewModel không chạy use case (runAsync thoát sớm)
         transfer = new TransferViewModel(new FakeAuth(), new AccountRepository() {
             @NonNull @Override public LiveData<Resource<List<Account>>> getAccounts(@NonNull String o) { return done(Collections.<Account>emptyList()); }
             @NonNull @Override public LiveData<Resource<Account>> getAccount(@NonNull String n) { return null; }
@@ -251,88 +260,223 @@ public class TransferOtpLockoutScenarioTest {
     /** Một lần gõ đủ 6 số ở màn Smart OTP; sau đó các callback đọc Firestore (bất đồng bộ) mới kịp về. */
     private OtpOutcome enter(String code) {
         OtpOutcome outcome = transfer.onOtpEntered(code);
-        firestore.deliverReads();
+        firestore.settle();
         return outcome;
+    }
+
+    /** Sai liên tiếp tới khi chạm ngưỡng: 4 lần báo còn N lần, lần thứ 5 kích hoạt khóa và hủy giao dịch. */
+    private void wrongUntilLocked() {
+        for (int attempt = 1; attempt <= 4; attempt++) {
+            assertEquals(OtpOutcome.WRONG, enter(WRONG));
+            assertEquals("Còn N lần sau lần sai thứ " + attempt, 5 - attempt, transfer.remainingOtpAttempts());
+        }
+        assertEquals(OtpOutcome.TOO_MANY, enter(WRONG));
     }
 
     private void newTransferAttempt() {
         transfer.beginAuthentication();
     }
 
-    // ---- Kịch bản ----
+    // ---- 1. Một ngưỡng cộng dồn ----
 
     @Test
-    public void fiveWrongPins_acrossTwoAttempts_lockAtTheThresholdAndNothingIsAcceptedAfter() {
+    public void wrongPinsAccumulateToTheSingleThreshold_thenTheTransferIsCancelledAndLocked() {
         startTransferAtOtpStep();
 
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));      // 1
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));      // 2
-        assertEquals(OtpOutcome.TOO_MANY, enter(WRONG));   // 3: hết 3 lần của lượt xác thực -> giao dịch thất bại
-        newTransferAttempt();                              // chuyển tiền lại, tới bước OTP
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));      // 4
-        assertEquals(OtpOutcome.LOCKED, enter(WRONG));     // 5 = ngưỡng -> khóa tạm
-        assertTrue(transfer.otpAttempts().lockedFor().compareTo(Duration.ofMinutes(15)) <= 0);
+        wrongUntilLocked();
+
+        assertEquals(Duration.ofMinutes(15), transfer.otpAttempts().lockedFor());
         assertEquals(5, firestore.server.getFailedCount());
         assertEquals(T0.plus(Duration.ofMinutes(15)), firestore.server.getLockedUntil());
-
-        // Quá ngưỡng: nhập tiếp (kể cả PIN ĐÚNG) đều bị chặn, bộ đếm không đổi
+        // Quá ngưỡng: nhập tiếp (kể cả PIN ĐÚNG) đều bị chặn và không đếm thêm
+        newTransferAttempt();
         for (int i = 0; i < 4; i++) {
             assertEquals(OtpOutcome.LOCKED, enter(i == 2 ? PIN : WRONG));
         }
         assertEquals(5, firestore.server.getFailedCount());
-        assertFalse(logs.isEmpty());
     }
 
     @Test
-    public void firestoreRejectsEveryWrite_localCounterStillLocksAtTheThreshold() {
-        firestore.rejectAllWrites = true; // ví dụ Rules v3 chưa triển khai: PERMISSION_DENIED ở mọi lệnh ghi
+    public void thresholdAccumulatesAcrossTransferAttempts_notPerAttempt() {
         startTransferAtOtpStep();
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        newTransferAttempt();                                // chuyển tiền lại: bộ đếm KHÔNG về 0
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(2, transfer.remainingOtpAttempts());    // đã sai 3, còn 2
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(OtpOutcome.TOO_MANY, enter(WRONG));
+    }
 
-        OtpOutcome last = null;
-        for (int i = 1; i <= 5; i++) {
-            if (i == 4) {
-                newTransferAttempt();
-            }
-            last = enter(WRONG);
-        }
+    // ---- 2. Tắt và tạo lại app ----
 
-        assertEquals("sau 5 PIN sai phải bị khóa dù Firestore từ chối ghi (server vẫn là 0)", OtpOutcome.LOCKED, last);
-        // Lần thử lúc đang khóa không ghi gì, nên kết quả đọc cũ (server=0) về sau đó từng xóa sạch khóa cục bộ
+    @Test
+    public void afterRestartingTheApp_theLockSurvives_evenWhenFirestoreNeverSawIt() {
+        firestore.offline = true;                            // server không nhận gì, đọc cũng lỗi
+        startTransferAtOtpStep();
+        wrongUntilLocked();
+
+        restartApp();
+
+        assertEquals(OtpOutcome.LOCKED, enter(PIN));
+        assertEquals(OtpOutcome.LOCKED, enter(PIN));
+        assertTrue(store.getLockout(UID).getLockedUntil() != null);
+        assertTrue(store.getLockSync(UID).isDirty());        // cờ chưa đồng bộ sống qua khởi động lại
+    }
+
+    // ---- 3. Server trả 0 không mở khóa ----
+
+    @Test
+    public void serverReportingZero_neverUnlocksALocalLock() {
+        firestore.offline = true;
+        startTransferAtOtpStep();
+        wrongUntilLocked();
+        firestore.offline = false;                           // có mạng lại, nhưng server vẫn là 0 vì chưa ai đồng bộ
+        firestore.server = LockoutPolicy.State.none();
+        restartApp();
+
+        firestore.settle();
         for (int i = 0; i < 3; i++) {
-            assertEquals("lần thử thứ " + (i + 1) + " sau khi khóa", OtpOutcome.LOCKED, enter(i == 0 ? WRONG : PIN));
+            assertEquals("lần thử thứ " + (i + 1), OtpOutcome.LOCKED, enter(i == 0 ? WRONG : PIN));
         }
+    }
+
+    @Test
+    public void serverCountersNeverLowerALocalCounterBelowTheThreshold() {
+        startTransferAtOtpStep();
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        firestore.server = LockoutPolicy.State.none();       // ai đó (hoặc lỗi) đặt server về 0
+        restartApp();
+        firestore.settle();
+
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(2, transfer.remainingOtpAttempts());    // đã sai 3 (không phải 1)
+    }
+
+    // ---- 4. Hết giờ thì mở ----
+
+    @Test
+    public void lockExpires_thenCorrectPinIsAcceptedAndCounterResets() {
+        startTransferAtOtpStep();
+        wrongUntilLocked();
+        clock.now = T0.plus(Duration.ofMinutes(15)).plusSeconds(1);
+        newTransferAttempt();
+
+        assertEquals(OtpOutcome.ACCEPTED, enter(PIN));
+
+        assertEquals(0, store.getLockout(UID).getFailedCount());
         assertEquals(0, firestore.server.getFailedCount());
     }
 
     @Test
-    public void oneTransientWriteFailure_thenRulesPlusOneRejectsTheRest_localCounterStillLocks() {
+    public void lockExpiresWhileFirestoreIsStillUnreachable_pinWorksAndResetIsQueued() {
+        firestore.offline = true;
         startTransferAtOtpStep();
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));      // ghi 1 -> thành công (server=1)
-        firestore.transientFailures = 1;
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));      // ghi 2 -> lỗi (server=1, máy=2)
+        wrongUntilLocked();
+        clock.now = T0.plus(Duration.ofMinutes(15)).plusSeconds(1);
+        restartApp();
 
-        assertEquals(OtpOutcome.TOO_MANY, enter(WRONG));   // 3 (ghi 3 bị Rules từ chối: 3 != 1+1)
-        newTransferAttempt();
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));      // 4
-        assertEquals(OtpOutcome.LOCKED, enter(WRONG));     // 5
+        assertEquals(OtpOutcome.ACCEPTED, enter(PIN));
 
-        assertFalse(firestore.rejectedWrites.isEmpty());
-        for (int i = 0; i < 3; i++) {
-            assertEquals("lần thử thứ " + (i + 1) + " sau khi khóa", OtpOutcome.LOCKED, enter(i == 0 ? WRONG : PIN));
-        }
+        assertEquals(0, store.getLockout(UID).getFailedCount());
+        assertTrue(store.getLockSync(UID).isDirty());
     }
+
+    // ---- 5. Cán bộ mở khóa (unlockedAt) ----
+
+    @Test
+    public void officerUnlock_withNewerUnlockedAt_unlocksAndResets() {
+        startTransferAtOtpStep();
+        wrongUntilLocked();
+        clock.now = T0.plus(Duration.ofMinutes(2));
+        firestore.officerUnlocks(T0.plus(Duration.ofMinutes(1)));   // sau lần sai gần nhất của máy
+        restartApp();
+        manager.syncLockState(UID);                          // như sau khi đăng nhập: đọc server
+        firestore.settle();
+
+        assertEquals(OtpOutcome.ACCEPTED, enter(PIN));
+
+        assertEquals(0, store.getLockout(UID).getFailedCount());
+        assertEquals(T0.plus(Duration.ofMinutes(1)), store.getLockSync(UID).getUnlockSeen());
+    }
+
+    @Test
+    public void officerUnlock_olderThanTheLastLocalFailure_isIgnored() {
+        startTransferAtOtpStep();
+        clock.now = T0.plus(Duration.ofMinutes(10));
+        wrongUntilLocked();                                  // lần sai gần nhất: T0 + 10 phút
+        firestore.officerUnlocks(T0.plus(Duration.ofMinutes(1)));   // mở khóa CŨ hơn lần sai
+        restartApp();
+        manager.syncLockState(UID);
+        firestore.settle();
+
+        assertEquals(OtpOutcome.LOCKED, enter(PIN));
+    }
+
+    @Test
+    public void officerUnlock_isAppliedOnce_laterFailuresStayEvenIfServerStillShowsTheOldMark() {
+        startTransferAtOtpStep();
+        wrongUntilLocked();
+        clock.now = T0.plus(Duration.ofMinutes(2));
+        firestore.officerUnlocks(T0.plus(Duration.ofMinutes(1)));
+        restartApp();
+        manager.syncLockState(UID);
+        firestore.settle();
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));        // áp dụng mở khóa, rồi sai 1 lần
+
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(3, transfer.remainingOtpAttempts());    // đã sai 2: mốc cũ không xóa bộ đếm lần nữa
+    }
+
+    // ---- 6. Ghi lỗi, có mạng thì đồng bộ lại ----
+
+    @Test
+    public void failedWritesAreReplayedStepByStep_whenTheNetworkComesBack() {
+        firestore.offline = true;
+        startTransferAtOtpStep();
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(0, firestore.server.getFailedCount());
+        assertTrue(store.getLockSync(UID).isDirty());
+
+        restartApp();                                        // tắt app, mở lại
+        firestore.offline = false;                           // có mạng
+        manager.syncLockState(UID);                          // như sau khi đăng nhập
+        firestore.settle();
+
+        assertEquals(3, firestore.server.getFailedCount());
+        assertEquals(java.util.Arrays.asList(1, 2, 3), firestore.acceptedCounts);   // Rules +1 được tôn trọng
+        assertFalse(store.getLockSync(UID).isDirty());
+        assertEquals(3, store.getLockout(UID).getFailedCount());
+    }
+
+    @Test
+    public void lockStartedOffline_isReplayedWithLockedUntilOnTheLastStep() {
+        firestore.offline = true;
+        startTransferAtOtpStep();
+        wrongUntilLocked();
+        firestore.offline = false;
+
+        restartApp();
+        enter(PIN);                                          // đang khóa: bị chặn, nhưng lần kiểm tra này đẩy phần chưa đồng bộ
+        firestore.settle();
+
+        assertEquals(5, firestore.server.getFailedCount());
+        assertEquals(T0.plus(Duration.ofMinutes(15)), firestore.server.getLockedUntil());
+        assertFalse(store.getLockSync(UID).isDirty());
+    }
+
+    // ---- Ngưỡng policy và mã cố định ----
 
     @Test
     public void policyReturnsZero_fallsBackToDefaultFiveInsteadOfCrashing() {
         policySupplier = () -> LockoutPolicy.fromPolicyValues(0, 0);
         startTransferAtOtpStep();
 
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));
-        assertEquals(OtpOutcome.TOO_MANY, enter(WRONG));
-        newTransferAttempt();
-        assertEquals(OtpOutcome.WRONG, enter(WRONG));
-        assertEquals(OtpOutcome.LOCKED, enter(WRONG));
+        wrongUntilLocked();
+
         assertTrue(joined(logs).contains("không hợp lệ"));
         assertTrue(joined(logs).contains("ngưỡng=5 nguồn=mặc định"));
     }
@@ -342,47 +486,31 @@ public class TransferOtpLockoutScenarioTest {
         policySupplier = () -> LockoutPolicy.fromPolicyValues(1_000_000, 15);
         startTransferAtOtpStep();
 
-        for (int i = 1; i <= 5; i++) {
-            if (i == 4) {
-                newTransferAttempt();
-            }
-            enter(WRONG);
-        }
+        wrongUntilLocked();
 
-        assertEquals(OtpOutcome.LOCKED, enter(WRONG));
         assertEquals(5, firestore.server.getFailedCount());
+    }
+
+    @Test
+    public void policyThresholdOfThree_isTheOnlyThreshold() {
+        policySupplier = () -> LockoutPolicy.fromPolicyValues(3, 15);
+        startTransferAtOtpStep();
+
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(2, transfer.remainingOtpAttempts());
+        assertEquals(OtpOutcome.WRONG, enter(WRONG));
+        assertEquals(1, transfer.remainingOtpAttempts());
+        assertEquals(OtpOutcome.TOO_MANY, enter(WRONG));
     }
 
     @Test
     public void debugFixedCodeSwitchOn_doesNotBypassAnActiveLock() {
         fixedCodeSwitch = true;
         startTransferAtOtpStep();
-        for (int i = 1; i <= 5; i++) {
-            if (i == 4) {
-                newTransferAttempt();
-            }
-            enter(WRONG);
-        }
-        assertEquals(OtpOutcome.LOCKED, enter(WRONG));
-
-        assertEquals("123456 không được vượt khóa", OtpOutcome.LOCKED, enter("123456"));
-    }
-
-    @Test
-    public void lockExpires_thenCorrectPinIsAcceptedAndCounterResets() {
-        startTransferAtOtpStep();
-        for (int i = 1; i <= 5; i++) {
-            if (i == 4) {
-                newTransferAttempt();
-            }
-            enter(WRONG);
-        }
-        clock.now = T0.plus(Duration.ofMinutes(15)).plusSeconds(1);
+        wrongUntilLocked();
         newTransferAttempt();
 
-        assertEquals(OtpOutcome.ACCEPTED, enter(PIN));
-
-        assertEquals(0, firestore.server.getFailedCount());
+        assertEquals("123456 không được vượt khóa", OtpOutcome.LOCKED, enter("123456"));
     }
 
     @Test
@@ -393,13 +521,12 @@ public class TransferOtpLockoutScenarioTest {
 
         String line = null;
         for (String candidate : logs) {
-            if (candidate.startsWith("[verify]")) {
+            if (candidate.startsWith("[verify]") && candidate.contains("kq=SAI")) {
                 line = candidate;
             }
         }
-        assertNotNull(line);
+        assertNotNull(logs.toString(), line);
         assertTrue(line, line.contains("màn=SmartOtpFragment[TransferViewModel]"));
-        assertTrue(line, line.contains("kq=SAI"));
         assertTrue(line, line.contains("trước=0"));
         assertTrue(line, line.contains("sau=1"));
         assertTrue(line, line.contains("ngưỡng=5 nguồn=policy/main"));

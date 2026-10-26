@@ -234,6 +234,8 @@ public class FirebaseCustomerRepository implements CustomerRepository {
         changes.put("status", CustomerStatus.ACTIVE.name());
         changes.put("failedAuthCount", 0L);
         changes.put("lockedUntil", null);
+        // Dấu "cán bộ đã mở khóa": app của khách chỉ xóa bộ đếm cục bộ khi thấy mốc này mới hơn lần sai gần nhất (Rules v3.1)
+        changes.put("unlockedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
         try {
             FirebaseEnv.await(db.collection(FirestoreMappers.USERS).document(uid).update(changes));
         } catch (FirebaseDataException e) {

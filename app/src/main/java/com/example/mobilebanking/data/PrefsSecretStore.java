@@ -88,6 +88,7 @@ public final class PrefsSecretStore implements SecretStore {
 
     @Override
     public void clear(@NonNull String userId) {
+        // Bộ đếm sai và trạng thái đồng bộ của nó (lockout, locksync) cố ý được giữ lại
         prefs.edit().remove(key(userId, "pin")).remove(key(userId, "secret")).remove(key(userId, "bio"))
                 .remove(key(userId, "bioiv")).apply();
     }
@@ -111,6 +112,48 @@ public final class PrefsSecretStore implements SecretStore {
         } catch (RuntimeException e) {
             return new LockoutPolicy.State(1, Instant.now().plus(TAMPER_LOCK));
         }
+    }
+
+    @NonNull
+    @Override
+    public LockSync getLockSync(@NonNull String userId) {
+        String stored = prefs.getString(key(userId, "locksync"), null);
+        if (stored == null) {
+            return LockSync.none();
+        }
+        byte[] sealed = decode(stored);
+        byte[] plain = sealed == null ? null : vault.open(sealed);
+        if (plain == null) {
+            // Dữ liệu bị sửa: coi như chưa đồng bộ để thử ghi lại, không áp dụng mốc mở khóa nào
+            return new LockSync(true, null, Instant.now());
+        }
+        try {
+            String[] parts = new String(plain, StandardCharsets.UTF_8).split("\\|", -1);
+            return new LockSync("1".equals(parts[0]), millis(parts[1]), millis(parts[2]));
+        } catch (RuntimeException e) {
+            return new LockSync(true, null, Instant.now());
+        }
+    }
+
+    @Override
+    public void putLockSync(@NonNull String userId, @NonNull LockSync sync) {
+        if (!sync.isDirty() && sync.getUnlockSeen() == null && sync.getLastFailureAt() == null) {
+            prefs.edit().remove(key(userId, "locksync")).apply();
+            return;
+        }
+        byte[] plain = ((sync.isDirty() ? "1" : "0") + "|" + text(sync.getUnlockSeen()) + "|"
+                + text(sync.getLastFailureAt())).getBytes(StandardCharsets.UTF_8);
+        prefs.edit().putString(key(userId, "locksync"), encode(vault.seal(plain))).apply();
+    }
+
+    @NonNull
+    private static String text(@Nullable Instant instant) {
+        return instant == null ? "" : Long.toString(instant.toEpochMilli());
+    }
+
+    @Nullable
+    private static Instant millis(@NonNull String text) {
+        return text.isEmpty() ? null : Instant.ofEpochMilli(Long.parseLong(text));
     }
 
     @Override

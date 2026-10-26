@@ -75,6 +75,20 @@ public class SmartOtpManagerTest {
         public void putLockout(@NonNull String userId, @NonNull LockoutPolicy.State state) {
             lockouts.put(userId, state);
         }
+
+        final Map<String, LockSync> syncs = new HashMap<>();
+
+        @NonNull
+        @Override
+        public LockSync getLockSync(@NonNull String userId) {
+            LockSync sync = syncs.get(userId);
+            return sync == null ? LockSync.none() : sync;
+        }
+
+        @Override
+        public void putLockSync(@NonNull String userId, @NonNull LockSync sync) {
+            syncs.put(userId, sync);
+        }
     }
 
     /** "Mã hóa" bằng đảo bit: đủ để kiểm tra bản bọc khác bản rõ và dữ liệu bị sửa thì mở không ra. */
@@ -109,7 +123,14 @@ public class SmartOtpManagerTest {
     /** Server giả: có thể đặt sẵn trạng thái (cán bộ mở khóa) và ghi lại các lần ghi. */
     static final class FakeRemote implements AuthLockRepository {
         LockoutPolicy.State server;
+        Instant unlockedAt;
         final List<LockoutPolicy.State> writes = new ArrayList<>();
+
+        @Nullable
+        @Override
+        public Instant readUnlockedAt(@NonNull String userId) {
+            return unlockedAt;
+        }
         final List<String> lockedAccounts = new ArrayList<>();
 
         @Nullable
@@ -310,14 +331,40 @@ public class SmartOtpManagerTest {
     }
 
     @Test
-    public void whenTheServerIsReadable_anOfficerUnlockTakesEffectOnThisDevice() {
+    public void whenTheServerIsReadable_anOfficerUnlockWithNewerUnlockedAtTakesEffectOnThisDevice() {
         manager.activate(UID, PIN);
         wrongPins(5);
         assertEquals(OtpCheck.Status.LOCKED, manager.lockStatus(UID).getStatus());
 
-        remote.server = LockoutPolicy.State.none(); // cán bộ mở khóa
+        clock.now = T0.plusSeconds(60);
+        remote.server = LockoutPolicy.State.none(); // cán bộ mở khóa: bộ đếm về 0 và có dấu unlockedAt
+        remote.unlockedAt = T0.plusSeconds(30);
         assertTrue(manager.authorizeWithPin(UID, PIN).isOk());
         assertEquals(LockoutPolicy.State.none(), store.getLockout(UID));
+    }
+
+    @Test
+    public void aServerCounterOfZeroWithoutUnlockedAt_neverUnlocksTheDevice() {
+        manager.activate(UID, PIN);
+        wrongPins(5);
+
+        remote.server = LockoutPolicy.State.none(); // lệch/lỗi đồng bộ, không phải cán bộ mở khóa
+        remote.unlockedAt = null;
+
+        assertEquals(OtpCheck.Status.LOCKED, manager.authorizeWithPin(UID, PIN).getStatus());
+        assertEquals(5, store.getLockout(UID).getFailedCount());
+    }
+
+    @Test
+    public void unlockedAtOlderThanTheLastLocalFailure_isIgnored() {
+        manager.activate(UID, PIN);
+        clock.now = T0.plusSeconds(120);
+        wrongPins(5);
+
+        remote.server = LockoutPolicy.State.none();
+        remote.unlockedAt = T0.plusSeconds(30);
+
+        assertEquals(OtpCheck.Status.LOCKED, manager.authorizeWithPin(UID, PIN).getStatus());
     }
 
     @Test

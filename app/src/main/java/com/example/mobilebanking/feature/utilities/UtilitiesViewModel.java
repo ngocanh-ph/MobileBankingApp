@@ -60,7 +60,6 @@ import java.util.function.Supplier;
  */
 public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
 
-    public static final int MAX_OTP_ATTEMPTS = 3;
     /** Độ trễ giả lập mạng để thấy trạng thái loading. */
     private static final long PROCESSING_DELAY_MS = 700;
     private static final long LOOKUP_DELAY_MS = 500;

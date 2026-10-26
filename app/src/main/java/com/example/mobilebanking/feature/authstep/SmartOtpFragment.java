@@ -40,6 +40,8 @@ public class SmartOtpFragment extends AuthStepFragment {
     private boolean processing;
     /** Đang bị khóa tạm hoặc khóa tài khoản (hoặc chưa kích hoạt): bàn phím không nhận số cho tới khi hết khóa. */
     private boolean inputBlocked;
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable tick = () -> refreshLockState(true);
 
     @Nullable
     @Override
@@ -137,7 +139,7 @@ public class SmartOtpFragment extends AuthStepFragment {
         MavLock.d("[ui] SmartOtpFragment[" + viewModel.getClass().getSimpleName() + "] nhận outcome=" + outcome);
         binding.pinDots.setFilledCount(0);
         showOutcome(outcome);
-        refreshLockState(false);
+        refreshLockState(outcome == AuthStepHost.OtpOutcome.TOO_MANY);
     }
 
     /**
@@ -151,17 +153,23 @@ public class SmartOtpFragment extends AuthStepFragment {
         }
         SmartOtpManager manager = ServiceLocator.smartOtpManager();
         OtpCheck lock = manager.lockStatus(uid);
+        boolean wasBlocked = inputBlocked;
         inputBlocked = !lock.isOk();
         if (inputBlocked && showMessage) {
             showLockMessage(lock);
+        } else if (wasBlocked && !inputBlocked) {
+            binding.tvOtpError.setVisibility(View.INVISIBLE); // hết khóa: cho nhập lại
+        }
+        handler.removeCallbacks(tick);
+        if (inputBlocked && lock.getStatus() == OtpCheck.Status.LOCKED) {
+            handler.postDelayed(tick, 1000); // đếm ngược từng giây tới khi hết khóa
         }
         if (BuildConfig.DEBUG) {
             SmartOtpManager.Diagnostics d = manager.diagnostics(uid);
             String until = d.lockedUntil == null ? getString(R.string.debug_lock_none)
                     : getString(R.string.debug_lock_until, java.time.format.DateTimeFormatter.ofPattern("HH:mm")
                             .format(d.lockedUntil.atZone(java.time.ZoneId.systemDefault())));
-            binding.tvOtpDiag.setText(getString(R.string.debug_lock_diag, d.failedCount, d.maxAttempts, d.source,
-                    OtpAttempts.MAX, until));
+            binding.tvOtpDiag.setText(getString(R.string.debug_lock_diag, d.failedCount, d.maxAttempts, d.source, until));
             binding.tvOtpDiag.setVisibility(View.VISIBLE);
         }
     }
@@ -274,6 +282,7 @@ public class SmartOtpFragment extends AuthStepFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        handler.removeCallbacks(tick);
         binding = null;
     }
 }

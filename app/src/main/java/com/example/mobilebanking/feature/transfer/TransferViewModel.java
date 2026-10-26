@@ -82,8 +82,6 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     private static final int RECENT_LIMIT = 4;
     public static final int NOTE_MAX_LENGTH = 120;
-    /** Sai mã Smart OTP quá số lần này thì giao dịch thất bại. */
-    public static final int MAX_OTP_ATTEMPTS = 3;
     /** Độ trễ giả lập xử lý của hệ thống để thấy trạng thái loading. */
     private static final long PROCESSING_DELAY_MS = 700;
 
@@ -594,7 +592,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     /**
      * Kiểm tra mã Smart OTP người dùng nhập. Đúng thì thực hiện chuyển tiền (kết quả qua {@link #getResultEvents()});
-     * sai thì đếm, quá {@link #MAX_OTP_ATTEMPTS} lần thì ghi nhận giao dịch thất bại.
+     * sai thì đếm, chạm ngưỡng khóa của chính sách thì ghi nhận giao dịch thất bại.
      */
     @NonNull
     @Override

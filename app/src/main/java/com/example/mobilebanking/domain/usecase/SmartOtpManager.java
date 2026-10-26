@@ -175,7 +175,7 @@ public final class SmartOtpManager {
                 Arrays.fill(expected, (byte) 0);
             }
         }
-        String write = persistState(userId, policy.onSuccess());
+        String write = persistState(userId, policy.onSuccess(), false);
         MavLock.d(logHead("authorizeWithSecret") + "kq=ĐÚNG (vân tay) " + stateText("trước", state) + " "
                 + stateText("sau", policy.onSuccess()) + policyText(policy) + " ghiFirestore=" + write);
         return finishAuthorization(OtpCheck.ok(), secret.clone());
@@ -204,7 +204,7 @@ public final class SmartOtpManager {
         }
         String write = "KHÔNG (bộ đếm đã bằng 0, không cần ghi)";
         if (state.getFailedCount() > 0 || state.getLockedUntil() != null) {
-            write = persistState(userId, policy.onSuccess());
+            write = persistState(userId, policy.onSuccess(), false);
         }
         MavLock.d(logHead("unlockWithPin") + "kq=ĐÚNG " + stateText("trước", state) + " "
                 + stateText("sau", policy.onSuccess()) + policyText(policy) + " ghiFirestore=" + write);
@@ -244,7 +244,7 @@ public final class SmartOtpManager {
 
     private OtpCheck recordFailure(String userId, LockoutPolicy policy, LockoutPolicy.State state, Instant now) {
         LockoutPolicy.Failure failure = policy.onFailure(state, now);
-        String write = persistState(userId, failure.getState());
+        String write = persistState(userId, failure.getState(), true);
         MavLock.d(logHead("unlockWithPin") + "kq=SAI " + stateText("trước", state) + " "
                 + stateText("sau", failure.getState()) + policyText(policy) + " khóaTạm=" + failure.isTemporarilyLocked()
                 + " khóaTàiKhoản=" + failure.isAccountLocked() + " ghiFirestore=" + write);
@@ -261,49 +261,116 @@ public final class SmartOtpManager {
             } catch (RuntimeException ignored) {
                 // audit lỗi không được làm mất việc khóa
             }
-            return OtpCheck.accountLocked();
+            return OtpCheck.accountLockedNow();
         }
         if (failure.isTemporarilyLocked()) {
-            return OtpCheck.locked(policy.remaining(failure.getState(), now));
+            return OtpCheck.lockedNow(policy.remaining(failure.getState(), now));
         }
         return OtpCheck.wrong(policy.attemptsLeft(failure.getState()));
     }
 
+    /** Gọi sau đăng nhập / khi có mạng: áp dụng mở khóa của cán bộ và thử ghi lại phần chưa đồng bộ. */
+    public void syncLockState(@NonNull String userId) {
+        effectiveState(userId);
+    }
+
     /**
-     * Server (nếu đọc được) là nguồn sự thật để cán bộ mở khóa có hiệu lực trên máy này; không đọc được thì dùng bộ đếm
-     * cục bộ. Kết quả được ghi lại cục bộ.
+     * Trạng thái dùng để CHẶN. Nguồn sự thật là bộ đếm và lockedUntil lưu cục bộ (bọc Keystore, sống qua tắt app). Dữ liệu
+     * từ server KHÔNG BAO GIỜ hạ bộ đếm hay xóa khóa cục bộ (chỉ được nâng lên, ví dụ máy khác ghi thêm lần sai), trừ hai
+     * trường hợp:
+     * (a) lockedUntil cục bộ đã quá hạn và không còn gì chưa đồng bộ: nhận số của server;
+     * (b) cán bộ mở khóa thật: users.unlockedAt trên server lớn hơn lần sai gần nhất của máy và lớn hơn mốc đã áp dụng.
+     * Nếu còn thay đổi chưa gửi lên server (cờ dirty bền vững) thì thử ghi lại ngay.
      */
     @NonNull
     private LockoutPolicy.State effectiveState(String userId) {
         LockoutPolicy.State local = store.getLockout(userId);
+        SecretStore.LockSync sync = store.getLockSync(userId);
+        Instant now = clock.instant();
         LockoutPolicy.State server = null;
+        Instant unlockedAt = null;
         try {
             server = remote.read(userId);
+            unlockedAt = remote.readUnlockedAt(userId);
         } catch (RuntimeException ignored) {
             // dùng bộ đếm cục bộ
         }
-        if (server == null) {
-            return local;
+
+        // (b) cán bộ mở khóa thật
+        if (unlockedAt != null && isAfter(unlockedAt, sync.getUnlockSeen()) && isAfter(unlockedAt, sync.getLastFailureAt())) {
+            LockoutPolicy.State cleared = LockoutPolicy.State.none();
+            store.putLockout(userId, cleared);
+            store.putLockSync(userId, sync.withDirty(false).withUnlockSeen(unlockedAt));
+            MavLock.d(logHead("effectiveState") + "cán bộ mở khóa: unlockedAt=" + unlockedAt + " > lần sai gần nhất "
+                    + sync.getLastFailureAt() + " -> xóa bộ đếm cục bộ " + stateText("trước", local));
+            return cleared;
         }
-        if (!server.equals(local)) {
-            store.putLockout(userId, server);
+
+        LockoutPolicy.State result = local;
+        if (server != null) {
+            boolean expired = local.getLockedUntil() != null && !now.isBefore(local.getLockedUntil());
+            if (expired && !sync.isDirty()) {
+                result = server; // (a) khóa cục bộ đã hết hạn
+            } else {
+                result = local.mergedWith(server); // chỉ nâng lên, không bao giờ hạ
+            }
+            if (!server.equals(local) && !result.equals(server)) {
+                MavLock.d(logHead("effectiveState") + "server " + stateText("server", server) + " KHÔNG được hạ bộ đếm cục bộ "
+                        + stateText("cục bộ", local) + (sync.isDirty() ? " (chưa đồng bộ)" : ""));
+            }
         }
-        return server;
+        if (!result.equals(local)) {
+            store.putLockout(userId, result);
+        }
+        if (sync.isDirty()) {
+            pushPending(userId, result);
+        }
+        return result;
     }
 
-    /** Ghi cục bộ rồi gửi lên server; trả mô tả để ghi log (kết quả thật của lệnh ghi nền do repository ghi log). */
-    private String persistState(String userId, LockoutPolicy.State state) {
-        store.putLockout(userId, state);
+    private static boolean isAfter(Instant value, @Nullable Instant other) {
+        return other == null || value.isAfter(other);
+    }
+
+    /** Thử gửi lại trạng thái cục bộ lên server (gọi mỗi lần kiểm tra khi cờ dirty còn bật). */
+    private void pushPending(String userId, LockoutPolicy.State state) {
         if (remote == AuthLockRepository.NONE) {
+            store.putLockSync(userId, store.getLockSync(userId).withDirty(false));
+            return;
+        }
+        MavLock.d(logHead("pushPending") + "còn thay đổi chưa đồng bộ -> thử ghi lại " + stateText("trạng thái", state));
+        sendToServer(userId, state);
+    }
+
+    private void sendToServer(String userId, LockoutPolicy.State state) {
+        try {
+            remote.write(userId, state, ok -> {
+                if (ok) {
+                    synchronized (SmartOtpManager.this) {
+                        if (store.getLockout(userId).equals(state)) {
+                            store.putLockSync(userId, store.getLockSync(userId).withDirty(false));
+                        }
+                    }
+                }
+            });
+        } catch (RuntimeException e) {
+            // giữ cờ dirty, thử lại lần sau
+        }
+    }
+
+    /** Ghi cục bộ (bền vững) kèm cờ chưa đồng bộ, rồi gửi lên server; trả mô tả để ghi log. */
+    private String persistState(String userId, LockoutPolicy.State state, boolean failure) {
+        synchronized (this) {
+            store.putLockout(userId, state);
+            SecretStore.LockSync sync = store.getLockSync(userId).withDirty(true);
+            store.putLockSync(userId, failure ? sync.withLastFailureAt(clock.instant()) : sync);
+        }
+        if (remote == AuthLockRepository.NONE) {
+            store.putLockSync(userId, store.getLockSync(userId).withDirty(false));
             return "KHÔNG (AuthLockRepository.NONE: chế độ mock, chỉ lưu cục bộ)";
         }
-        try {
-            remote.write(userId, state);
-            return "GỬI qua " + remote.getClass().getSimpleName() + " (kết quả xem dòng [firestore.write])";
-        } catch (RuntimeException e) {
-            // đồng bộ lần sau
-            return "LỖI ném ngoại lệ " + e;
-        }
+        sendToServer(userId, state);
+        return "GỬI qua " + remote.getClass().getSimpleName() + " (kết quả xem dòng [firestore.write])";
     }
 
     // ---- Log MAV_LOCK ----

@@ -18,6 +18,25 @@ public interface AuthLockRepository {
 
     void write(@NonNull String userId, @NonNull LockoutPolicy.State state);
 
+    /**
+     * Ghi và báo kết quả khi xong ({@code true}: server đã nhận đúng {@code state}; {@code false}: lỗi, người gọi giữ cờ
+     * "chưa đồng bộ" để thử lại). Bản mặc định coi như xong ngay (mock, test).
+     */
+    default void write(@NonNull String userId, @NonNull LockoutPolicy.State state,
+                       @NonNull java.util.function.Consumer<Boolean> done) {
+        write(userId, state);
+        done.accept(true);
+    }
+
+    /**
+     * Thời điểm cán bộ mở khóa gần nhất (users.unlockedAt), null nếu chưa từng hoặc chưa đọc được. Đây là dấu DUY NHẤT cho
+     * phép app xóa bộ đếm cục bộ theo server.
+     */
+    @Nullable
+    default java.time.Instant readUnlockedAt(@NonNull String userId) {
+        return null;
+    }
+
     /** Đặt users/{uid}.status = LOCKED (vượt ngưỡng sai); chỉ cán bộ mở lại được. */
     void lockAccount(@NonNull String userId);
 

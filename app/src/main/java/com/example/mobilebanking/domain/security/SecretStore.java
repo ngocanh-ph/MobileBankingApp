@@ -5,6 +5,8 @@ import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 
+import java.time.Instant;
+
 import java.util.Arrays;
 
 /**
@@ -91,4 +93,64 @@ public interface SecretStore {
     LockoutPolicy.State getLockout(@NonNull String userId);
 
     void putLockout(@NonNull String userId, @NonNull LockoutPolicy.State state);
+
+    /**
+     * Phần đồng bộ bền vững của bộ đếm: cờ "chưa gửi lên server" (sống qua tắt app để thử ghi lại khi có mạng), thời điểm
+     * cán bộ mở khóa mà máy đã áp dụng, và thời điểm lần sai gần nhất của máy.
+     */
+    final class LockSync {
+        private static final LockSync NONE = new LockSync(false, null, null);
+
+        private final boolean dirty;
+        private final Instant unlockSeen;
+        private final Instant lastFailureAt;
+
+        public LockSync(boolean dirty, @Nullable Instant unlockSeen, @Nullable Instant lastFailureAt) {
+            this.dirty = dirty;
+            this.unlockSeen = unlockSeen;
+            this.lastFailureAt = lastFailureAt;
+        }
+
+        @NonNull
+        public static LockSync none() {
+            return NONE;
+        }
+
+        /** Bộ đếm cục bộ có thay đổi chưa gửi lên server. */
+        public boolean isDirty() {
+            return dirty;
+        }
+
+        /** Mốc unlockedAt lớn nhất của cán bộ mà máy đã áp dụng (null: chưa lần nào). */
+        @Nullable
+        public Instant getUnlockSeen() {
+            return unlockSeen;
+        }
+
+        /** Thời điểm lần sai gần nhất ghi trên máy này (null: chưa có). */
+        @Nullable
+        public Instant getLastFailureAt() {
+            return lastFailureAt;
+        }
+
+        @NonNull
+        public LockSync withDirty(boolean value) {
+            return new LockSync(value, unlockSeen, lastFailureAt);
+        }
+
+        @NonNull
+        public LockSync withUnlockSeen(@Nullable Instant value) {
+            return new LockSync(dirty, value, lastFailureAt);
+        }
+
+        @NonNull
+        public LockSync withLastFailureAt(@Nullable Instant value) {
+            return new LockSync(dirty, unlockSeen, value);
+        }
+    }
+
+    @NonNull
+    LockSync getLockSync(@NonNull String userId);
+
+    void putLockSync(@NonNull String userId, @NonNull LockSync sync);
 }

@@ -16,11 +16,17 @@ public final class OtpCheck {
     private final Status status;
     private final int attemptsLeft;
     private final Duration lockedFor;
+    private final boolean triggered;
 
     private OtpCheck(Status status, int attemptsLeft, Duration lockedFor) {
+        this(status, attemptsLeft, lockedFor, false);
+    }
+
+    private OtpCheck(Status status, int attemptsLeft, Duration lockedFor, boolean triggered) {
         this.status = status;
         this.attemptsLeft = attemptsLeft;
         this.lockedFor = lockedFor;
+        this.triggered = triggered;
     }
 
     @NonNull
@@ -36,6 +42,18 @@ public final class OtpCheck {
     @NonNull
     public static OtpCheck locked(@NonNull Duration lockedFor) {
         return new OtpCheck(Status.LOCKED, 0, lockedFor);
+    }
+
+    /** Lần sai VỪA RỒI chạm ngưỡng và kích hoạt khóa tạm (khác với việc đang khóa từ trước). */
+    @NonNull
+    public static OtpCheck lockedNow(@NonNull Duration lockedFor) {
+        return new OtpCheck(Status.LOCKED, 0, lockedFor, true);
+    }
+
+    /** Lần sai vừa rồi chạm ngưỡng khóa tài khoản. */
+    @NonNull
+    public static OtpCheck accountLockedNow() {
+        return new OtpCheck(Status.ACCOUNT_LOCKED, 0, Duration.ZERO, true);
     }
 
     @NonNull
@@ -66,6 +84,11 @@ public final class OtpCheck {
     @NonNull
     public Duration getLockedFor() {
         return lockedFor;
+    }
+
+    /** true nếu chính lần nhập này vừa kích hoạt khóa (hết ngưỡng): luồng giao dịch phải hủy giao dịch. */
+    public boolean isTriggered() {
+        return triggered;
     }
 
     /** Bị chặn hẳn (khóa tạm, khóa tài khoản hoặc chưa kích hoạt): không tính là một lần sai của luồng giao dịch. */

@@ -8,28 +8,28 @@ import com.example.mobilebanking.domain.security.OtpVerifier;
 import java.time.Duration;
 
 /**
- * Bộ đếm lần nhập Smart OTP của MỘT lượt xác thực giao dịch, dùng chung cho cả bốn luồng (chuyển tiền, tiện ích, sản phẩm,
- * hạn mức). Sai quá {@value #MAX} lần trong lượt thì hủy giao dịch (TOO_MANY). Khóa tạm và khóa tài khoản theo thời gian
- * (T6) do {@link OtpVerifier} quyết định và bền qua các lượt; khi bị chặn thì lượt này không bị tính thêm lần sai.
+ * Kết quả nhập Smart OTP của MỘT lượt xác thực giao dịch, dùng chung cho cả bốn luồng (chuyển tiền, tiện ích, sản phẩm,
+ * hạn mức). Chỉ có MỘT ngưỡng: bộ đếm sai cộng dồn và bền do {@link OtpVerifier} (LockoutPolicy theo policy.otpMaxAttempts)
+ * quyết định, lượt này không tự đếm riêng. Mỗi lần sai báo "còn N lần"; lần sai chạm ngưỡng (khóa vừa kích hoạt) thì trả
+ * TOO_MANY để luồng hủy giao dịch. Đang bị khóa từ trước thì trả LOCKED (không tính là một lần sai).
  */
 public final class OtpAttempts {
 
-    public static final int MAX = 3;
-
-    private int failures;
+    private int remaining;
     private Duration lockedFor = Duration.ZERO;
     private boolean accountLocked;
     private boolean notActive;
 
     public void reset() {
-        failures = 0;
+        remaining = 0;
         lockedFor = Duration.ZERO;
         accountLocked = false;
         notActive = false;
     }
 
+    /** Số lần nhập sai nữa thì bị khóa, theo lần kiểm gần nhất (chỉ có nghĩa sau một kết quả WRONG). */
     public int remaining() {
-        return Math.max(0, MAX - failures);
+        return remaining;
     }
 
     /** Thời gian khóa tạm còn lại ở lần kiểm gần nhất (0 nếu không bị khóa). */
@@ -70,17 +70,17 @@ public final class OtpAttempts {
         notActive = false;
         switch (check.getStatus()) {
             case OK:
-                failures = 0;
+                remaining = 0;
                 return AuthStepHost.OtpOutcome.ACCEPTED;
             case WRONG:
-                failures++;
-                return failures >= MAX ? AuthStepHost.OtpOutcome.TOO_MANY : AuthStepHost.OtpOutcome.WRONG;
+                remaining = check.getAttemptsLeft();
+                return AuthStepHost.OtpOutcome.WRONG;
             case LOCKED:
                 lockedFor = check.getLockedFor();
-                return AuthStepHost.OtpOutcome.LOCKED;
+                return check.isTriggered() ? AuthStepHost.OtpOutcome.TOO_MANY : AuthStepHost.OtpOutcome.LOCKED;
             case ACCOUNT_LOCKED:
                 accountLocked = true;
-                return AuthStepHost.OtpOutcome.LOCKED;
+                return check.isTriggered() ? AuthStepHost.OtpOutcome.TOO_MANY : AuthStepHost.OtpOutcome.LOCKED;
             default:
                 notActive = true;
                 return AuthStepHost.OtpOutcome.LOCKED;

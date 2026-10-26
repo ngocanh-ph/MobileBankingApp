@@ -46,7 +46,6 @@ import java.util.concurrent.Executors;
  */
 public class ProductActionViewModel extends ViewModel implements AuthStepHost {
 
-    public static final int MAX_OTP_ATTEMPTS = 3;
     private static final long PROCESSING_DELAY_MS = 700;
 
     /** Việc đang làm. */

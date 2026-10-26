@@ -196,8 +196,8 @@ public class SmartOtpPinEntryPathTest {
 
         assertEquals(AuthStepHost.OtpOutcome.WRONG, attempts.enter(verifier, UID, WRONG));
         assertEquals(AuthStepHost.OtpOutcome.WRONG, attempts.enter(verifier, UID, WRONG));
-        // Lần thứ ba chạm ngưỡng (3) của LockoutPolicy nên manager trả LOCKED chứ không phải WRONG
-        assertEquals(AuthStepHost.OtpOutcome.LOCKED, attempts.enter(verifier, UID, WRONG));
+        // Lần thứ ba chạm ngưỡng (3) của LockoutPolicy: khóa vừa kích hoạt nên luồng giao dịch phải hủy (TOO_MANY)
+        assertEquals(AuthStepHost.OtpOutcome.TOO_MANY, attempts.enter(verifier, UID, WRONG));
 
         assertEquals(Duration.ofMinutes(LOCK_MINUTES), attempts.lockedFor());
         assertFalse(attempts.isAccountLocked());
