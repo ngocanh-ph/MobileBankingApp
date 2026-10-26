@@ -152,6 +152,16 @@
     <string name="vnpay_web_success_body">Đã cộng %1$s vào tài khoản. Số dư mới %2$s. Mã tham chiếu %3$s.</string>
     <string name="vnpay_web_failed_title">Nạp tiền không thành công</string>
     <string name="vnpay_web_fail_signature">Chữ ký kết quả không hợp lệ. Không có khoản tiền nào được cộng.</string>
+    <string name="vnpay_decline_cancelled">Bạn đã hủy giao dịch. Chưa có khoản tiền nào được cộng.</string>
+    <string name="vnpay_decline_insufficient_funds">Tài khoản thanh toán của bạn không đủ số dư. Chưa có khoản tiền nào được cộng.</string>
+    <string name="vnpay_decline_limit_exceeded">Giao dịch vượt hạn mức của ngân hàng thanh toán. Hãy thử số tiền nhỏ hơn.</string>
+    <string name="vnpay_decline_expired">Giao dịch đã hết thời gian chờ thanh toán. Hãy thử lại.</string>
+    <string name="vnpay_decline_wrong_otp">Bạn nhập sai mã OTP. Chưa có khoản tiền nào được cộng.</string>
+    <string name="vnpay_decline_auth_failed">Xác thực thất bại quá số lần cho phép. Hãy thử lại sau.</string>
+    <string name="vnpay_decline_account_locked">Thẻ hoặc tài khoản của bạn đang bị khóa. Hãy liên hệ ngân hàng.</string>
+    <string name="vnpay_decline_not_registered">Thẻ hoặc tài khoản chưa đăng ký Internet Banking.</string>
+    <string name="vnpay_decline_bank_maintenance">Ngân hàng đang bảo trì. Hãy thử lại sau.</string>
+    <string name="vnpay_decline_suspicious">Giao dịch bị nghi ngờ. Vui lòng liên hệ ngân hàng để được hỗ trợ.</string>
     <string name="vnpay_web_fail_declined">Giao dịch đã bị hủy hoặc không thành công. Chưa có khoản tiền nào được cộng.</string>
     <string name="vnpay_web_fail_mismatch">Kết quả không khớp với yêu cầu nạp tiền. Không có khoản tiền nào được cộng.</string>
     <string name="vnpay_web_fail_unknown">Không tìm thấy yêu cầu nạp tiền tương ứng. Không có khoản tiền nào được cộng.</string>

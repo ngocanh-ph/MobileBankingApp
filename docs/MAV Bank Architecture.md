@@ -79,7 +79,7 @@ Nguyên tắc:
 2. Ảnh eKYC trong Firestore thay vì object storage mã hóa.
 3. Liveness chặn ảnh tĩnh, không chống video phát lại/deepfake.
 4. Provider tiện ích và liên ngân hàng là mô phỏng qua interface chuẩn.
-5. VNPay sandbox: không có IPN callback (cần server), xác nhận kết quả qua return URL trong WebView.
+5. VNPay sandbox thật (cờ `USE_VNPAY_SANDBOX`, mock làm dự phòng khi thiếu khóa hoặc mất mạng): không có IPN callback (cần server), xác nhận kết quả qua return URL giả `https://mavbank.app/vnpay-return` bị chặn trong WebView. Tiền chỉ cộng khi chữ ký HMAC SHA512, mã TMN, số tiền khớp đơn và `vnp_ResponseCode` = `vnp_TransactionStatus` = `00`; idempotent theo `vnp_TxnRef` (= `txnId`). Một APK bị sửa vẫn có thể bỏ qua bước kiểm tra này (xem Security T13).
 6. Không đăng Google Play theo thỏa thuận với giảng viên.
 7. Giới hạn miễn phí Firestore (Spark): hạn chế listener realtime thừa.
 ## 9. Cấu trúc source

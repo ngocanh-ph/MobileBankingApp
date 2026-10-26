@@ -1,6 +1,8 @@
 package com.example.mobilebanking.core;
 
 import android.app.Application;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
@@ -82,9 +84,11 @@ import com.example.mobilebanking.data.MockAccountDirectoryRepository;
 import com.example.mobilebanking.data.MockBillProvider;
 import com.example.mobilebanking.data.MockCatalogProvider;
 import com.example.mobilebanking.data.MockOrderRepository;
+import com.example.mobilebanking.data.FallbackPaymentGateway;
 import com.example.mobilebanking.data.MockPaymentGateway;
 import com.example.mobilebanking.data.MockTopupProvider;
 import com.example.mobilebanking.data.MockVnPayServer;
+import com.example.mobilebanking.data.VnPaySandboxGateway;
 import com.example.mobilebanking.data.MockAuditLogRepository;
 import com.example.mobilebanking.data.MockCustomerRepository;
 import com.example.mobilebanking.data.MockInterestRateRepository;
@@ -189,8 +193,7 @@ public final class ServiceLocator {
     private static RefreshProductsUseCase refreshProductsUseCase;
     private static RoutingService routingService;
     private static UserLocationHolder userLocationHolder;
-    private static MockPaymentGateway paymentGateway;
-    private static MockVnPayServer vnPayServer;
+    private static FallbackPaymentGateway paymentGateway;
     private static GatewayDepositUseCase gatewayDepositUseCase;
     private static CredentialStore credentialStore;
     private static SmartOtpManager smartOtpManager;
@@ -640,22 +643,31 @@ public final class ServiceLocator {
         return payUtilityUseCase;
     }
 
-    /** Cổng nạp tiền: mock giả lập VNPay, khóa đọc từ local.properties qua BuildConfig (không hardcode). */
+    /**
+     * Cổng nạp tiền: VNPay sandbox thật khi USE_VNPAY_SANDBOX bật, có khóa và có mạng; ngược lại mock. Khóa đọc từ
+     * local.properties qua BuildConfig (không hardcode, không ghi log).
+     */
     @NonNull
-    public static synchronized PaymentGateway paymentGateway() {
+    public static synchronized FallbackPaymentGateway paymentGateway() {
         if (paymentGateway == null) {
-            paymentGateway = new MockPaymentGateway(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET,
-                    Clock.systemUTC());
+            paymentGateway = new FallbackPaymentGateway(
+                    new VnPaySandboxGateway(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET,
+                            Clock.systemUTC()),
+                    new MockPaymentGateway(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET,
+                            Clock.systemUTC()),
+                    new MockVnPayServer(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET),
+                    BuildConfig.USE_VNPAY_SANDBOX, ServiceLocator::isOnline);
         }
         return paymentGateway;
     }
 
-    @NonNull
-    public static synchronized MockVnPayServer vnPayServer() {
-        if (vnPayServer == null) {
-            vnPayServer = new MockVnPayServer(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET);
+    private static boolean isOnline() {
+        ConnectivityManager cm = application.getSystemService(ConnectivityManager.class);
+        if (cm == null) {
+            return false;
         }
-        return vnPayServer;
+        NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
+        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     @NonNull
@@ -822,7 +834,7 @@ public final class ServiceLocator {
                 unlockCustomerUseCase()));
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
-                catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), vnPayServer()));
+                catalogRepository(), topupProvider(), otpVerifier(), faceVerifier(), paymentGateway()));
         suppliers.put(BranchMapViewModel.class,
                 () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC()));
         suppliers.put(RouteViewModel.class, () -> new RouteViewModel(branchRepository(), routingService()));

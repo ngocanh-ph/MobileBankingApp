@@ -23,7 +23,9 @@ import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.data.MockPaymentGateway;
+import com.example.mobilebanking.data.VnPaySandboxGateway;
 import com.example.mobilebanking.databinding.FragmentVnpayWebBinding;
+import com.example.mobilebanking.domain.payment.DeclineReason;
 import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
 
 import java.io.ByteArrayInputStream;
@@ -31,14 +33,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Trang cổng thanh toán giả lập (WebView) rồi nhận kết quả qua return URL mavbank://vnpay/return. WebView CHỈ được mở
- * trang giả trong assets: tắt truy cập file ngoài và content provider, không có cầu nối JavaScript, mọi điều hướng
- * khác bị chặn. Tham số kết quả đưa cho cổng ký và kiểm tra chữ ký; chỉ khi hợp lệ mới cộng tiền, kết quả hiện ở bảng
- * trạng thái phủ lên WebView. Có FLAG_SECURE vì trang nhập thông tin thanh toán.
+ * Trang cổng thanh toán (WebView): VNPay sandbox thật hoặc trang giả trong assets (dự phòng), rồi nhận kết quả qua
+ * return URL (https://mavbank.app/vnpay-return cho sandbox, mavbank://vnpay/return cho mock) được chặn ở
+ * shouldOverrideUrlLoading nên không tải trang thật. Chỉ điều hướng tới trang giả hoặc host vnpayment.vn qua https,
+ * tắt truy cập file ngoài và content provider, không có cầu nối JavaScript. Tham số kết quả đưa cho cổng kiểm tra chữ
+ * ký; chỉ khi hợp lệ mới cộng tiền, kết quả hiện ở bảng trạng thái phủ lên WebView. Có FLAG_SECURE vì trang nhập thông
+ * tin thanh toán.
  */
 public class VnPayWebFragment extends UtilityFragment {
 
     private static final String PAGE_PREFIX = MockPaymentGateway.PAYMENT_PAGE;
+    private static final String SANDBOX_HOST_SUFFIX = "vnpayment.vn";
     private static final String RETURN_SCHEME = "mavbank";
     private static final String RETURN_HOST = "vnpay";
     private static final String RETURN_PATH = "/return";
@@ -47,6 +52,7 @@ public class VnPayWebFragment extends UtilityFragment {
     private UtilitiesViewModel viewModel;
     private long amount;
     private boolean returned;
+    private boolean sandboxSession;
 
     @Nullable
     @Override
@@ -66,6 +72,7 @@ public class VnPayWebFragment extends UtilityFragment {
         Bundle args = getArguments();
         String url = args == null ? null : args.getString(VnPayFragment.ARG_PAYMENT_URL);
         amount = args == null ? 0 : args.getLong(VnPayFragment.ARG_AMOUNT);
+        sandboxSession = url != null && isSandboxPage(Uri.parse(url));
         if (url == null || !isAllowedPage(url)) {
             view.post(() -> nav.popBackStack());
             return;
@@ -112,7 +119,8 @@ public class VnPayWebFragment extends UtilityFragment {
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
-        settings.setDomStorageEnabled(false);
+        // Trang VNPay sandbox cần DOM storage; trang giả thì không
+        settings.setDomStorageEnabled(sandboxSession);
         settings.setDatabaseEnabled(false);
         settings.setGeolocationEnabled(false);
         settings.setSaveFormData(false);
@@ -121,11 +129,26 @@ public class VnPayWebFragment extends UtilityFragment {
         web.setWebViewClient(new GatewayClient());
     }
 
-    private static boolean isAllowedPage(@NonNull String url) {
+    private static boolean isMockPage(@NonNull String url) {
         return url.equals(PAGE_PREFIX) || url.startsWith(PAGE_PREFIX + "?");
     }
 
+    /** Trang VNPay thật: https và host thuộc vnpayment.vn (sandbox.vnpayment.vn...). */
+    private static boolean isSandboxPage(@NonNull Uri uri) {
+        String host = uri.getHost();
+        return "https".equals(uri.getScheme()) && host != null
+                && (host.equals(SANDBOX_HOST_SUFFIX) || host.endsWith("." + SANDBOX_HOST_SUFFIX));
+    }
+
+    private static boolean isAllowedPage(@NonNull String url) {
+        return isMockPage(url) || isSandboxPage(Uri.parse(url));
+    }
+
     private static boolean isReturnUrl(@NonNull Uri uri) {
+        Uri sandboxReturn = Uri.parse(VnPaySandboxGateway.RETURN_URL);
+        if ("https".equals(uri.getScheme())) {
+            return sandboxReturn.getHost().equals(uri.getHost()) && sandboxReturn.getPath().equals(uri.getPath());
+        }
         return RETURN_SCHEME.equals(uri.getScheme()) && RETURN_HOST.equals(uri.getHost())
                 && RETURN_PATH.equals(uri.getPath());
     }
@@ -146,7 +169,16 @@ public class VnPayWebFragment extends UtilityFragment {
         @Nullable
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-            if (isAllowedPage(request.getUrl().toString())) {
+            Uri uri = request.getUrl();
+            if (isReturnUrl(uri)) {
+                // Return URL là địa chỉ giả: không để WebView gọi ra mạng thật
+                return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
+            }
+            if (isAllowedPage(uri.toString())) {
+                return null;
+            }
+            // Phiên sandbox: trang VNPay nạp thêm script, ảnh, font qua https; mọi thứ không phải https bị chặn
+            if (sandboxSession && "https".equals(uri.getScheme())) {
                 return null;
             }
             // Mọi tài nguyên khác (ảnh, script, kết nối ngoài) trả rỗng
@@ -196,7 +228,7 @@ public class VnPayWebFragment extends UtilityFragment {
                 binding.resultIcon.setBackgroundResource(R.drawable.bg_circle_state_danger);
                 binding.ivResult.setImageResource(R.drawable.ic_x);
                 binding.tvStatusTitle.setText(R.string.vnpay_web_failed_title);
-                binding.tvStatusBody.setText(failureMessage(state.error));
+                binding.tvStatusBody.setText(failureMessage(state.error, state.declineReason));
                 binding.btnRetry.setVisibility(View.VISIBLE);
                 break;
             case PROCESSING:
@@ -210,7 +242,8 @@ public class VnPayWebFragment extends UtilityFragment {
     }
 
     @NonNull
-    private String failureMessage(@Nullable GatewayDepositUseCase.Error error) {
+    private String failureMessage(@Nullable GatewayDepositUseCase.Error error,
+                                  @Nullable DeclineReason declineReason) {
         if (error == null) {
             return getString(R.string.vnpay_web_fail_other);
         }
@@ -218,7 +251,7 @@ public class VnPayWebFragment extends UtilityFragment {
             case SIGNATURE_INVALID:
                 return getString(R.string.vnpay_web_fail_signature);
             case PAYMENT_DECLINED:
-                return getString(R.string.vnpay_web_fail_declined);
+                return declineMessage(declineReason);
             case MISMATCH:
                 return getString(R.string.vnpay_web_fail_mismatch);
             case UNKNOWN_TRANSACTION:
@@ -227,6 +260,37 @@ public class VnPayWebFragment extends UtilityFragment {
                 return getString(R.string.vnpay_error_not_configured);
             default:
                 return getString(R.string.vnpay_web_fail_other);
+        }
+    }
+
+    @NonNull
+    private String declineMessage(@Nullable DeclineReason reason) {
+        if (reason == null) {
+            return getString(R.string.vnpay_web_fail_declined);
+        }
+        switch (reason) {
+            case CANCELLED:
+                return getString(R.string.vnpay_decline_cancelled);
+            case INSUFFICIENT_FUNDS:
+                return getString(R.string.vnpay_decline_insufficient_funds);
+            case LIMIT_EXCEEDED:
+                return getString(R.string.vnpay_decline_limit_exceeded);
+            case EXPIRED:
+                return getString(R.string.vnpay_decline_expired);
+            case WRONG_OTP:
+                return getString(R.string.vnpay_decline_wrong_otp);
+            case AUTH_FAILED:
+                return getString(R.string.vnpay_decline_auth_failed);
+            case ACCOUNT_LOCKED:
+                return getString(R.string.vnpay_decline_account_locked);
+            case NOT_REGISTERED:
+                return getString(R.string.vnpay_decline_not_registered);
+            case BANK_MAINTENANCE:
+                return getString(R.string.vnpay_decline_bank_maintenance);
+            case SUSPICIOUS:
+                return getString(R.string.vnpay_decline_suspicious);
+            default:
+                return getString(R.string.vnpay_web_fail_declined);
         }
     }
 

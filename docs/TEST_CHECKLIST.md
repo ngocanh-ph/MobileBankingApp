@@ -51,6 +51,7 @@ Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201
 - [ ] Hóa đơn điện (`PE0123456789`) và nước (`WA0123456789`): tra cứu, thanh toán; trả lần hai báo đã thanh toán.
 - [ ] Nạp điện thoại, vé máy bay, vé phim (ghế liên tiếp), khách sạn, mua sắm: có xác nhận đơn, Smart OTP, màn thành công có mã vé hoặc mã đơn.
 - [ ] Nạp tiền VNPay: nhập số tiền, WebView mở trang giả lập, OTP `123456`, về app cộng tiền đúng; đóng trang giữa chừng thì không cộng.
+- [ ] Nạp tiền VNPay sandbox thật (cần `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `USE_VNPAY_SANDBOX=true` trong `local.properties`): WebView mở `sandbox.vnpayment.vn`, chọn ngân hàng NCB, thẻ test **9704198526191432198**, tên **NGUYEN VAN A**, ngày phát hành **07/15**, OTP **123456**; về app cộng tiền đúng một lần, mở lại màn kết quả không cộng thêm. Bấm "Hủy thanh toán" ở trang VNPay (mã 24) báo bạn đã hủy, không cộng. Tắt mạng rồi nạp: app tự dùng trang giả lập (dự phòng). Tắt `USE_VNPAY_SANDBOX` hoặc thiếu khóa: cũng dùng trang giả lập.
 - [ ] Hết hàng, mất mạng giả lập: báo lỗi, không trừ tiền.
 
 ## E. Tài khoản, thống kê, tiết kiệm, khoản vay, lịch sử, sao kê (Section 02, 07)

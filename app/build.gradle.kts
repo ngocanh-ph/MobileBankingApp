@@ -44,6 +44,8 @@ android {
                 "\"${localProperty("ORS_BASE_URL").ifEmpty { "https://api.heigit.org" }}\"")
         buildConfigField("String", "ORS_LEGACY_BASE_URL",
                 "\"${localProperty("ORS_LEGACY_BASE_URL").ifEmpty { "https://api.openrouteservice.org" }}\"")
+        // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mock
+        buildConfigField("boolean", "USE_VNPAY_SANDBOX", localProperty("USE_VNPAY_SANDBOX").equals("true").toString())
         // true: dùng Firebase Spark (Auth + Firestore); false hoặc thiếu: dùng dữ liệu mock trong bộ nhớ (demo offline)
         buildConfigField("boolean", "USE_FIREBASE", localProperty("USE_FIREBASE").equals("true").toString())
     }

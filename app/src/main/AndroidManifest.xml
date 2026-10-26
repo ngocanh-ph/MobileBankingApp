@@ -4,6 +4,7 @@
 
     <!-- Bản đồ OSM (tải tile), chỉ đường OpenRouteService -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Vị trí để tìm chi nhánh gần nhất; xin lúc chạy, từ chối vẫn dùng được với vị trí mặc định -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

@@ -24,6 +24,7 @@ import com.example.mobilebanking.domain.model.ServiceType;
 import com.example.mobilebanking.domain.model.TransferFailure;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.model.UtilityRequest;
+import com.example.mobilebanking.domain.payment.DeclineReason;
 import com.example.mobilebanking.domain.payment.GatewayReturnSimulator;
 import com.example.mobilebanking.domain.provider.ProviderException;
 import com.example.mobilebanking.domain.provider.TopupOptions;
@@ -108,9 +109,18 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         public final String refCode;
         @Nullable
         public final Long balanceAfter;
+        /** Lý do cổng từ chối (mã lỗi VNPay), chỉ có khi {@link GatewayDepositUseCase.Error#PAYMENT_DECLINED}. */
+        @Nullable
+        public final DeclineReason declineReason;
 
         TopUpState(@NonNull Status status, @Nullable GatewayDepositUseCase.Error error, long amount,
                    @Nullable String refCode, @Nullable Long balanceAfter) {
+            this(status, error, amount, refCode, balanceAfter, null);
+        }
+
+        TopUpState(@NonNull Status status, @Nullable GatewayDepositUseCase.Error error, long amount,
+                   @Nullable String refCode, @Nullable Long balanceAfter, @Nullable DeclineReason declineReason) {
+            this.declineReason = declineReason;
             this.status = status;
             this.error = error;
             this.amount = amount;
@@ -490,7 +500,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     }
 
     /**
-     * Nhận tham số kết quả từ return URL của cổng. Cổng mock ký giùm (như máy chủ VNPay) rồi use case kiểm tra chữ ký;
+     * Nhận tham số kết quả từ return URL của cổng. Cổng mock ký giùm (như máy chủ VNPay), cổng sandbox thì giữ nguyên chữ ký của VNPay; rồi use case kiểm tra chữ ký;
      * chỉ khi hợp lệ mới cộng tiền. Kết quả qua {@link #getTopUpState()}.
      */
     public void onGatewayReturn(@NonNull Map<String, String> rawParams, long expectedAmount) {
@@ -514,7 +524,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
                         outcome.getTransaction().getToBalanceAfter()));
             } else {
                 topUpState.postValue(new TopUpState(TopUpState.Status.FAILED, outcome.getError(), expectedAmount,
-                        null, null));
+                        null, null, outcome.getDeclineReason()));
             }
         });
     }

@@ -20,7 +20,7 @@ Bối cảnh: không có server (0 đồng), nên mọi kiểm tra chạy ở cl
 | T10 | Lộ khóa trong APK | Giải nén APK lấy key | Key trong local.properties, không commit; chỉ dùng khóa free/sandbox; **Smart OTP secret 20 byte bọc AES-GCM trong Keystore, không bao giờ lên Firestore hay log; PIN chỉ lưu băm PBKDF2**; `trusted` của thiết bị do khách tự khai (BACKLOG #86) | Chấp nhận (khóa sandbox) |
 | T11 | Lộ màn hình | Chụp/ghi màn hình số dư, OTP | FLAG_SECURE ở màn hình nhạy cảm | Thấp |
 | T12 | APK bị sửa để bỏ qua OTP/sinh trắc | Kẻ có kỹ năng chỉnh app | Rules vẫn chặn những gì kiểm chứng được từ dữ liệu (T1, T3, T5). Không chặn được việc giả mạo trường authMethod | **Cao, ghi vào report** (cần server để giải quyết) |
-| T13 | Giả mạo phiên VNPay | Sửa kết quả trả về | Kiểm tra chữ ký HMAC của kết quả; không cộng tiền nếu chữ ký sai | Trung bình (không có IPN) |
+| T13 | Giả mạo phiên VNPay | Sửa kết quả trả về | Kiểm tra chữ ký HMAC SHA512 của kết quả (bỏ `vnp_SecureHash`, `vnp_SecureHashType`), `vnp_TmnCode`, `vnp_Amount` khớp đơn, `vnp_ResponseCode` và `vnp_TransactionStatus` đều `00`; không cộng tiền nếu sai; cộng qua `TransactionService` idempotent theo `vnp_TxnRef`. Cổng sandbox không bao giờ được app ký giùm kết quả | Trung bình (sandbox thật nhưng không có IPN) |
 | T14 | Dò tên chủ tài khoản và spam thông báo | Duyệt accountDirectory để thu thập tên; gửi thông báo rác cho người khác | accountDirectory chỉ cho get theo số tài khoản, cấm list; notification chỉ cho create với type và field hợp lệ, chỉ chủ nhân đọc và đánh dấu đã đọc | Thấp đến trung bình (chấp nhận, ghi report) |
 
 Các biện pháp "an toàn mặc định" khác: TLS (Firebase mặc định), mã hóa at-rest do Google, không log dữ liệu nhạy cảm, không hardcode secret.

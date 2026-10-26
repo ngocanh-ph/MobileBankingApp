@@ -8,6 +8,7 @@ import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.domain.payment.DeclineReason;
 import com.example.mobilebanking.domain.payment.GatewayResult;
 import com.example.mobilebanking.domain.payment.PaymentGateway;
 import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
@@ -18,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Nạp tiền vào tài khoản thanh toán qua cổng (VNPay mock hoặc thật). {@link #start} kiểm tra yêu cầu, sinh txnId và
+ * Nạp tiền vào tài khoản thanh toán qua cổng (VNPay sandbox thật hoặc mock dự phòng). {@link #start} kiểm tra yêu cầu, sinh txnId và
  * trả URL của cổng. {@link #complete} nhận tham số cổng trả về: CHỈ khi chữ ký hợp lệ, mã phản hồi "00", txnId đã
  * khởi tạo, đúng chủ tài khoản và số tiền khớp với lúc khởi tạo thì mới cộng tiền (Security and Data Model, T13), bằng
  * giao dịch DEPOSIT không có tài khoản nguồn. Gửi lại cùng kết quả không cộng hai lần.
@@ -86,10 +87,23 @@ public final class GatewayDepositUseCase {
     public static final class Outcome {
         private final Transaction transaction;
         private final Error error;
+        private final DeclineReason declineReason;
 
         private Outcome(@Nullable Transaction transaction, @Nullable Error error) {
+            this(transaction, error, null);
+        }
+
+        private Outcome(@Nullable Transaction transaction, @Nullable Error error,
+                        @Nullable DeclineReason declineReason) {
             this.transaction = transaction;
             this.error = error;
+            this.declineReason = declineReason;
+        }
+
+        /** Lý do cổng từ chối, chỉ có khi {@link Error#PAYMENT_DECLINED}. */
+        @Nullable
+        public DeclineReason getDeclineReason() {
+            return declineReason;
         }
 
         public boolean isSuccess() {
@@ -186,7 +200,7 @@ public final class GatewayDepositUseCase {
             return new Outcome(null, Error.MISMATCH);
         }
         if (!result.isSuccess()) {
-            return new Outcome(null, Error.PAYMENT_DECLINED);
+            return new Outcome(null, Error.PAYMENT_DECLINED, DeclineReason.fromCode(result.getResponseCode()));
         }
         try {
             Transaction deposit = service.deposit(pending.txnId, pending.accountNumber, pending.amount, DESCRIPTION,
