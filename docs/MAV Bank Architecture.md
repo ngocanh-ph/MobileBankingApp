@@ -60,7 +60,7 @@ Nguyên tắc:
     2. Sau khi liveness đạt, chụp khung hình, TFLite tạo vector, tính cosine similarity với vector đã lưu; vượt ngưỡng thì chấp nhận.
 - Dự phòng: vân tay (BiometricPrompt) hoặc Officer xác minh trực tiếp.
 - Giới hạn (ghi trong report): liveness kiểu này chặn ảnh tĩnh và ảnh in, không chặn video phát lại hoặc deepfake; đề không yêu cầu mức đó.
-- Rủi ro: chọn model .tflite mã nguồn mở (kiểm tra giấy phép), tinh chỉnh ngưỡng bằng thử thực tế. Làm prototype (phát hiện, liveness, so khớp) trong tuần đầu để quyết định sớm.
+- Model so khớp: Qualcomm AI Hub MobileFaceNet (Apache-2.0 theo model card, 3.988.392 byte, vector 128 chiều), chạy trên máy bằng TFLite; nguồn, giấy phép và dữ liệu huấn luyện ghi ở `docs/THIRD_PARTY.md`. Giới hạn phải ghi trong report: trọng số huấn luyện trên MS-Celeb-1M (điều khoản chỉ cho nghiên cứu, bộ dữ liệu đã bị gỡ), nên model chỉ dùng cho đồ án học thuật, không phát hành; ngưỡng cosine chọn bằng số đo thực tế ở eKYC Lab (TEST_CHECKLIST mục J), không lấy theo tài liệu.
 ## 6. Chatbot
 - Lớp 1 (trong app, 0 đồng): nhận diện ý định bằng từ khóa và mẫu câu, trả lời kèm deep link tới màn hình (nạp điện thoại, hóa đơn, giao dịch tháng, v.v.).
 - Lớp 2 (fallback): nếu không hiểu, gửi câu hỏi cho LLM miễn phí với chỉ thị chỉ trả JSON {intent, params}. App map intent sang deep link.

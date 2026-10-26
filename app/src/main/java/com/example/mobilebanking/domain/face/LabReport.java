@@ -8,7 +8,7 @@ import java.util.Locale;
 /** Xuất CSV và tóm tắt số đo của eKYC Lab để chọn faceMatchThreshold. Thuần Java. */
 public final class LabReport {
 
-    public static final String CSV_HEADER = "index,label,cosine,detect_ms,embed_ms,threshold,verdict,model,note";
+    public static final String CSV_HEADER = "index,label,cosine,detect_ms,embed_ms,threshold,verdict,norm,model,note";
 
     private LabReport() {
     }
@@ -44,8 +44,8 @@ public final class LabReport {
         StringBuilder sb = new StringBuilder(CSV_HEADER).append('\n');
         for (int i = 0; i < rows.size(); i++) {
             LabMeasurement m = rows.get(i);
-            sb.append(String.format(Locale.US, "%d,%s,%.4f,%d,%d,%.2f,%s,", i + 1, m.label.name(), m.score,
-                    m.detectMs, m.embedMs, m.threshold, m.isMatch() ? "MATCH" : "MISMATCH"));
+            sb.append(String.format(Locale.US, "%d,%s,%.4f,%d,%d,%.2f,%s,%s,", i + 1, m.label.name(), m.score,
+                    m.detectMs, m.embedMs, m.threshold, m.isMatch() ? "MATCH" : "MISMATCH", m.normalization));
             sb.append(escape(modelVersion)).append(',').append(escape(m.note)).append('\n');
         }
         return sb.toString();

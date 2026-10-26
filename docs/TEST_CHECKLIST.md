@@ -133,6 +133,8 @@ Mục đích: có số liệu thật cho report và chọn ngưỡng cosine. C�
 
 **Ai làm:** cả 3 thành viên, mỗi người dùng máy của mình; mỗi người là "người A" của chính mình, và người của một thành viên khác làm "người B" khi chụp cặp khác người.
 
+**Chọn chuẩn hóa ảnh trước (làm một lần, khoảng 15 cặp CÙNG và 15 cặp KHÁC cho mỗi kiểu):** nút "Chuẩn hóa ảnh" ở eKYC Lab đổi giữa `pixel / 255` (mặc định theo model), `(pixel − 127,5) / 128` và `(pixel − 127,5) / 127,5`. Đổi kiểu sẽ hủy cặp đang chụp dở. Cột `norm` trong CSV ghi kiểu đã dùng (`255`, `128`, `127`). Chọn kiểu có khoảng cách lớn nhất giữa cosine thấp nhất của CÙNG và cao nhất của KHÁC, rồi dùng kiểu đó cho toàn bộ phép đo bên dưới (đổi kiểu thì phải đo lại).
+
 **Số mẫu tối thiểu (mỗi người):** 30 cặp CÙNG người và 30 cặp KHÁC người, tổng khoảng 180 cặp cả nhóm. Cặp CÙNG: chụp hai ảnh của cùng một người trong cùng điều kiện, rồi đổi điều kiện. Cặp KHÁC: ảnh thứ nhất của người này, ảnh thứ hai của người kia.
 
 **Điều kiện cần phủ (ghi vào ô ghi chú, mỗi nhóm ít nhất 5 cặp CÙNG và 5 cặp KHÁC):**

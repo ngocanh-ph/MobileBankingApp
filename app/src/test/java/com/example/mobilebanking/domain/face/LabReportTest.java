@@ -10,7 +10,7 @@ import java.util.Collections;
 public class LabReportTest {
 
     private static LabMeasurement m(double score, LabMeasurement.Label label, String note) {
-        return new LabMeasurement(score, 30, 45, label, 0.60, note);
+        return new LabMeasurement(score, 30, 45, label, 0.60, "255", note);
     }
 
     @Test
@@ -20,8 +20,8 @@ public class LabReportTest {
                 m(0.31, LabMeasurement.Label.DIFFERENT, "ảnh \"in\"")), "mfn-1");
         String[] lines = csv.split("\n");
         assertEquals(LabReport.CSV_HEADER, lines[0]);
-        assertEquals("1,SAME,0.8123,30,45,0.60,MATCH,mfn-1,\"sáng, thẳng\"", lines[1]);
-        assertEquals("2,DIFFERENT,0.3100,30,45,0.60,MISMATCH,mfn-1,\"ảnh \"\"in\"\"\"", lines[2]);
+        assertEquals("1,SAME,0.8123,30,45,0.60,MATCH,255,mfn-1,\"sáng, thẳng\"", lines[1]);
+        assertEquals("2,DIFFERENT,0.3100,30,45,0.60,MISMATCH,255,mfn-1,\"ảnh \"\"in\"\"\"", lines[2]);
     }
 
     @Test

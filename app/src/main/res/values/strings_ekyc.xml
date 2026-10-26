@@ -27,8 +27,12 @@
     <string name="lab_capture_pending">Đang chụp…</string>
     <string name="lab_log_title">Số đo (ghi lại để chọn ngưỡng)</string>
     <string name="lab_log_empty">Chưa có số đo. Chụp hai ảnh rồi chọn Cùng người hoặc Khác người để ghi vào bảng.</string>
-    <string name="lab_table_header">STT  Nhãn   Cosine  Kết quả      Dò    Nhúng</string>
-    <string name="lab_log_line">#%1$02d  %2$-5s  %3$.3f  %4$-10s  %5$3d ms  %6$3d ms</string>
+    <string name="lab_table_header">STT  Chuẩn  Nhãn   Cosine  Kết quả      Dò    Nhúng</string>
+    <string name="lab_log_line">#%1$02d  %2$-5s  %3$-5s  %4$.3f  %5$-10s  %6$3d ms  %7$3d ms</string>
+    <string name="lab_normalization">Chuẩn hóa ảnh: %1$s (bấm để đổi, hủy cặp đang chụp)</string>
+    <string name="lab_norm_255">pixel / 255</string>
+    <string name="lab_norm_128">(pixel − 127,5) / 128</string>
+    <string name="lab_norm_127">(pixel − 127,5) / 127,5</string>
     <string name="lab_label_same">Cùng người</string>
     <string name="lab_label_different">Khác người</string>
     <string name="lab_label_same_short">CÙNG</string>

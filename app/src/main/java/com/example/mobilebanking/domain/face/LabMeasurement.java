@@ -13,11 +13,15 @@ public final class LabMeasurement {
     public final long embedMs;
     public final Label label;
     public final double threshold;
+    /** Nhãn chuẩn hóa ảnh lúc đo ({@link ImageNormalization#tag()}), để so các kiểu chuẩn hóa bằng số đo. */
+    @NonNull
+    public final String normalization;
     @NonNull
     public final String note;
 
     public LabMeasurement(double score, long detectMs, long embedMs, @NonNull Label label, double threshold,
-                          @NonNull String note) {
+                          @NonNull String normalization, @NonNull String note) {
+        this.normalization = normalization;
         this.score = score;
         this.detectMs = detectMs;
         this.embedMs = embedMs;

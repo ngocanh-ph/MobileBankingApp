@@ -16,6 +16,7 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentEkycLabBinding;
 import com.example.mobilebanking.domain.face.FaceFrame;
+import com.example.mobilebanking.domain.face.ImageNormalization;
 import com.example.mobilebanking.domain.face.LabMeasurement;
 import com.example.mobilebanking.domain.face.LabReport;
 import com.example.mobilebanking.domain.face.LivenessSession;
@@ -62,6 +63,7 @@ public class EkycLabFragment extends Fragment {
         binding.btnReset.setOnClickListener(v -> viewModel.resetCaptures());
         binding.btnSame.setOnClickListener(v -> labelPair(LabMeasurement.Label.SAME));
         binding.btnDifferent.setOnClickListener(v -> labelPair(LabMeasurement.Label.DIFFERENT));
+        binding.btnNormalization.setOnClickListener(v -> viewModel.cycleNormalization());
         binding.btnExport.setOnClickListener(v -> exportCsv());
         binding.btnLiveness.setOnClickListener(v -> viewModel.startLiveness());
         binding.btnSwitchCamera.setOnClickListener(v -> {
@@ -125,6 +127,7 @@ public class EkycLabFragment extends Fragment {
         binding.tvModel.setText(s.modelReady
                 ? getString(R.string.lab_model_ready, s.modelVersion, s.threshold)
                 : getString(R.string.lab_model_missing));
+        binding.btnNormalization.setText(getString(R.string.lab_normalization, normalizationName(s.normalization)));
         FaceFrame f = s.lastFrame;
         binding.tvMetrics.setText(s.hasFace
                 ? getString(R.string.lab_live_metrics, f.leftEyeOpen, f.rightEyeOpen, f.smile, f.yaw)
@@ -160,6 +163,17 @@ public class EkycLabFragment extends Fragment {
         binding.tvLiveness.setText(livenessText(s));
     }
 
+    private String normalizationName(ImageNormalization n) {
+        switch (n) {
+            case MEAN_127_STD_128:
+                return getString(R.string.lab_norm_128);
+            case MEAN_127_STD_127:
+                return getString(R.string.lab_norm_127);
+            default:
+                return getString(R.string.lab_norm_255);
+        }
+    }
+
     private void showProblem(int res) {
         binding.tvProblem.setText(res);
         binding.tvProblem.setVisibility(View.VISIBLE);
@@ -173,7 +187,7 @@ public class EkycLabFragment extends Fragment {
         StringBuilder sb = new StringBuilder(getString(R.string.lab_table_header));
         for (int i = list.size() - 1; i >= 0; i--) {
             LabMeasurement m = list.get(i);
-            sb.append('\n').append(getString(R.string.lab_log_line, i + 1,
+            sb.append('\n').append(getString(R.string.lab_log_line, i + 1, m.normalization,
                     getString(m.label == LabMeasurement.Label.SAME ? R.string.lab_label_same_short
                             : R.string.lab_label_different_short),
                     m.score, getString(m.isMatch() ? R.string.lab_verdict_match : R.string.lab_verdict_mismatch),

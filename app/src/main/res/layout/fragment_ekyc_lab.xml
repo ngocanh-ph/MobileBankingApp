@@ -83,6 +83,13 @@
                     android:text="@string/lab_reset" />
             </LinearLayout>
 
+            <Button
+                android:id="@+id/btnNormalization"
+                style="@style/MAV.Button.Soft.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xs" />
+
             <TextView
                 android:id="@+id/tvProblem"
                 android:layout_width="match_parent"

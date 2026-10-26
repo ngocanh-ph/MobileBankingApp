@@ -12,6 +12,7 @@ import com.example.mobilebanking.data.face.FacePipeline;
 import com.example.mobilebanking.data.face.MlKitFaceDetector;
 import com.example.mobilebanking.domain.face.FaceFrame;
 import com.example.mobilebanking.domain.face.FaceMath;
+import com.example.mobilebanking.domain.face.ImageNormalization;
 import com.example.mobilebanking.domain.face.LabMeasurement;
 import com.example.mobilebanking.domain.face.LabReport;
 import com.example.mobilebanking.domain.face.LivenessAction;
@@ -52,6 +53,7 @@ public class EkycLabViewModel extends ViewModel {
         /** Điểm cosine của cặp vừa chụp đang chờ người đo chọn nhãn; null nếu chưa đủ hai ảnh. */
         @Nullable
         public final Double pendingScore;
+        public final ImageNormalization normalization;
         @Nullable
         public final LivenessAction action;
         @Nullable
@@ -64,7 +66,7 @@ public class EkycLabViewModel extends ViewModel {
 
         State(boolean modelReady, String modelVersion, double threshold, boolean capturePending, CaptureProblem problem,
               @Nullable Bitmap faceA, @Nullable Bitmap faceB, List<LabMeasurement> measurements,
-              @Nullable Double pendingScore,
+              @Nullable Double pendingScore, ImageNormalization normalization,
               @Nullable LivenessAction action, @Nullable LivenessSession.State livenessState, int livenessStep,
               int livenessTotal, long remainingMs, boolean hasFace, FaceFrame lastFrame) {
             this.modelReady = modelReady;
@@ -76,6 +78,7 @@ public class EkycLabViewModel extends ViewModel {
             this.faceB = faceB;
             this.measurements = measurements;
             this.pendingScore = pendingScore;
+            this.normalization = normalization;
             this.action = action;
             this.livenessState = livenessState;
             this.livenessStep = livenessStep;
@@ -102,6 +105,7 @@ public class EkycLabViewModel extends ViewModel {
     private Double pendingScore;
     private long pendingDetectMs;
     private long pendingEmbedMs;
+    private String pendingNormalization = "";
     private LivenessSession session;
     private FaceFrame lastFrame = FaceFrame.noFace(0);
     private boolean hasFace;
@@ -140,7 +144,20 @@ public class EkycLabViewModel extends ViewModel {
                 return;
             }
             measurements.add(new LabMeasurement(pendingScore, pendingDetectMs, pendingEmbedMs, label, threshold,
-                    note.trim()));
+                    pendingNormalization, note.trim()));
+            clearCaptures();
+            problem = CaptureProblem.NONE;
+        }
+        publish();
+    }
+
+    /**
+     * Đổi sang kiểu chuẩn hóa kế tiếp. Vector của ảnh A đã chụp tính theo kiểu cũ nên không so được với ảnh B mới:
+     * hủy hai ảnh đang chụp dở, giữ nguyên bảng số đo.
+     */
+    public void cycleNormalization() {
+        synchronized (lock) {
+            pipeline.getEmbedder().setNormalization(pipeline.getEmbedder().getNormalization().next());
             clearCaptures();
             problem = CaptureProblem.NONE;
         }
@@ -218,6 +235,7 @@ public class EkycLabViewModel extends ViewModel {
         pendingScore = FaceMath.cosine(embeddingA, result.embedding);
         pendingDetectMs = result.detectMs;
         pendingEmbedMs = result.embedMs;
+        pendingNormalization = pipeline.getEmbedder().getNormalization().tag();
     }
 
     private void clearCaptures() {
@@ -235,6 +253,7 @@ public class EkycLabViewModel extends ViewModel {
             snapshot = new State(pipeline.getEmbedder().isAvailable(), pipeline.getEmbedder().modelVersion(),
                     threshold, capturePending.get(), problem, faceA, faceB,
                     Collections.unmodifiableList(new ArrayList<>(measurements)), pendingScore,
+                    pipeline.getEmbedder().getNormalization(),
                     session == null ? null : session.getAction(), session == null ? null : session.getState(),
                     session == null ? 0 : session.getStep(), session == null ? 0 : session.getTotalSteps(),
                     session == null ? 0 : session.remainingMs(now), hasFace, lastFrame);

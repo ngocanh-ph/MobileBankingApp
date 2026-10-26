@@ -25,4 +25,14 @@ public interface FaceEmbedder {
 
     @NonNull
     float[] embed(@NonNull Bitmap alignedFace);
+
+    /** Cách chuẩn hóa điểm ảnh đang dùng; bản mock không dùng nên trả mặc định. */
+    @NonNull
+    default ImageNormalization getNormalization() {
+        return ImageNormalization.SCALE_255;
+    }
+
+    /** Đổi cách chuẩn hóa (eKYC Lab so bằng số đo); vector đã tính trước đó không còn so được với vector mới. */
+    default void setNormalization(@NonNull ImageNormalization normalization) {
+    }
 }
