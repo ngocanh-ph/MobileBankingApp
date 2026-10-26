@@ -600,6 +600,9 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     @Override
     public OtpOutcome onOtpEntered(@NonNull String code) {
         if (user == null || Boolean.TRUE.equals(processing.getValue())) {
+            com.example.mobilebanking.core.MavLock.d("[verify] màn=TransferViewModel.onOtpEntered BỎ QUA: user="
+                    + (user == null ? "NULL" : user.getId()) + " processing=" + processing.getValue()
+                    + " -> trả WRONG, KHÔNG gọi verifier, KHÔNG đếm");
             return OtpOutcome.WRONG;
         }
         return afterOtp(attempts.enter(otpVerifier, user.getId(), code));

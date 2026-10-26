@@ -81,6 +81,16 @@
                     android:textColor="@color/mav_text_negative"
                     android:visibility="invisible" />
 
+                <TextView
+                    android:id="@+id/tvOtpDiag"
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_sm"
+                    android:gravity="center"
+                    android:textColor="@color/mav_text_secondary"
+                    android:visibility="gone" />
+
                 <Space
                     android:layout_width="match_parent"
                     android:layout_height="0dp"

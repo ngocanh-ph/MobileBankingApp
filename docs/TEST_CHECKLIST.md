@@ -113,6 +113,7 @@ Cần máy có vân tay đã đăng ký (máy ảo: Settings, Security, Fingerpr
 - [ ] **Tự khóa nền:** đang ở Home, bấm Home hệ thống, đợi hơn 2 phút, mở lại app: nội dung bị ẩn, hộp thoại yêu cầu PIN/vân tay; sai PIN báo còn mấy lần; đúng thì về đúng màn đang xem; "Đăng xuất" về Login. Quay lại sau dưới 2 phút thì không bị khóa. Với `officer01` (không có Smart OTP): quay lại sau hơn 2 phút bị đăng xuất.
 - [ ] **FLAG_SECURE:** chụp màn hình ở màn Thiết bị mới, tạo PIN, nhập Smart OTP, Quản lý Smart OTP, hộp thoại khóa nền: bị chặn (ảnh đen hoặc báo không chụp được).
 - [ ] **Rules v3 (Rules Playground hoặc script):** khách tự đặt `failedAuthCount` từ 0 lên 5, tự đặt `status` về `ACTIVE` khi đang `LOCKED`, ghi device với field lạ: đều bị từ chối.
+- [ ] **Khóa PIN Smart OTP (log MAV_LOCK, build debug):** `adb logcat -s MAV_LOCK`; chuyển tiền tới bước Smart OTP, nhập sai liên tiếp. Mỗi lần có một dòng `[verify] màn=... kq=SAI trước=N sau=N+1 ngưỡng=5 nguồn=... ghiFirestore=...` và một dòng `[firestore.write] THÀNH CÔNG` hoặc `LỖI ...`. Dòng chẩn đoán dưới ô PIN: "Sai N / ngưỡng M (nguồn), lượt này tối đa 3 lần, khóa đến HH:mm". Chạm ngưỡng thì bàn phím không nhận số nữa (kể cả PIN đúng) cho tới khi hết khóa. Nếu thấy `[firestore.write] LỖI ... PERMISSION_DENIED`: Rules v3 chưa được triển khai lên dự án Firebase (bộ đếm vẫn khóa theo máy, nhưng cán bộ không thấy bộ đếm trên server).
 
 ## J. Cuối cùng
 - [ ] Đăng xuất từ Cá nhân: về Login, nút Back không quay lại Home.

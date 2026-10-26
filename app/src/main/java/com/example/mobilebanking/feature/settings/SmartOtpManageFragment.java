@@ -17,6 +17,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Background;
+import com.example.mobilebanking.core.MavLock;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.security.SmartOtpBiometrics;
 import com.example.mobilebanking.core.ui.SecureWindow;
@@ -128,6 +129,7 @@ public class SmartOtpManageFragment extends Fragment {
                             Arrays.fill(secret, (byte) 0);
                             return;
                         }
+                        MavLock.screen("SmartOtpManageFragment(vân tay)");
                         OtpCheck check = viewModel.unlockWithSecret(secret);
                         if (!check.isOk()) {
                             showBlocked(check);
@@ -165,7 +167,10 @@ public class SmartOtpManageFragment extends Fragment {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String pin = String.valueOf(dialogBinding.etUnlockPin.getText());
             dialogBinding.etUnlockPin.setText("");
-            Background.run(() -> viewModel.unlockWithPin(pin), check -> {
+            Background.run(() -> {
+                MavLock.screen("SmartOtpManageFragment");
+                return viewModel.unlockWithPin(pin);
+            }, check -> {
                 if (!isAdded()) {
                     return;
                 }

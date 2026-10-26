@@ -19,6 +19,10 @@
     <string name="transfer_otp_title">Nhập mã PIN Smart OTP</string>
     <string name="transfer_otp_body">Xác nhận chuyển %1$s cho %2$s.</string>
     <string name="transfer_otp_wrong">Mã không đúng. Bạn còn %1$d lần thử.</string>
+    <!-- Chỉ hiện ở build debug: chẩn đoán bộ đếm khóa -->
+    <string name="debug_lock_diag">Sai %1$d / ngưỡng %2$d (%3$s), lượt này tối đa %4$d lần, %5$s</string>
+    <string name="debug_lock_until">khóa đến %1$s</string>
+    <string name="debug_lock_none">chưa khóa</string>
     <string name="transfer_otp_locked">Nhập sai quá nhiều lần. Thử lại sau %1$d phút %2$02d giây.</string>
     <string name="transfer_otp_account_locked">Tài khoản đã bị khóa vì nhập sai quá nhiều lần. Vui lòng đến quầy để được mở khóa.</string>
     <string name="transfer_otp_not_active">Smart OTP chưa được kích hoạt trên thiết bị này. Hãy đăng xuất rồi đăng nhập lại để thiết lập.</string>

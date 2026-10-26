@@ -154,4 +154,25 @@ public class LockoutPolicyTest {
     public void rejectsNonsensePolicy() {
         new LockoutPolicy(0, 15);
     }
+
+    @Test
+    public void invalidPolicyValues_fallBackToTheDefaultFiveAttemptsAndFifteenMinutes() {
+        int[][] bad = {{0, 15}, {-1, 15}, {1_000_000, 15}, {11, 15}, {5, 0}, {5, 100_000}, {0, 0}};
+        for (int[] values : bad) {
+            LockoutPolicy policy = LockoutPolicy.fromPolicyValues(values[0], values[1]);
+            boolean attemptsBad = values[0] < 1 || values[0] > LockoutPolicy.MAX_SANE_ATTEMPTS;
+            boolean minutesBad = values[1] < 1 || values[1] > LockoutPolicy.MAX_SANE_LOCK_MINUTES;
+            assertEquals(attemptsBad ? 5 : values[0], policy.getMaxAttempts());
+            assertEquals(minutesBad ? 15 : values[1], policy.getLockMinutes());
+            assertTrue(policy.getSource().startsWith(LockoutPolicy.SOURCE_DEFAULT));
+        }
+    }
+
+    @Test
+    public void validPolicyValues_areUsedAndReportedAsFromPolicy() {
+        LockoutPolicy policy = LockoutPolicy.fromPolicyValues(3, 1);
+        assertEquals(3, policy.getMaxAttempts());
+        assertEquals(1, policy.getLockMinutes());
+        assertEquals(LockoutPolicy.SOURCE_POLICY, policy.getSource());
+    }
 }

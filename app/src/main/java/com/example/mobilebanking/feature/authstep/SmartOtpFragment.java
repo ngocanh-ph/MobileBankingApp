@@ -12,10 +12,13 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.MavLock;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.security.SmartOtpBiometrics;
 import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.security.OtpCheck;
 import com.example.mobilebanking.domain.security.SecretStore;
+import com.example.mobilebanking.domain.usecase.SmartOtpManager;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSmartOtpBinding;
@@ -35,6 +38,8 @@ public class SmartOtpFragment extends AuthStepFragment {
     private AuthStepHost viewModel;
     private final StringBuilder pin = new StringBuilder();
     private boolean processing;
+    /** Đang bị khóa tạm hoặc khóa tài khoản (hoặc chưa kích hoạt): bàn phím không nhận số cho tới khi hết khóa. */
+    private boolean inputBlocked;
 
     @Nullable
     @Override
@@ -71,6 +76,12 @@ public class SmartOtpFragment extends AuthStepFragment {
         binding.pinKeypad.setOnPinKeyListener(new PinKeypadView.OnKeyListener() {
             @Override
             public void onDigit(int digit) {
+                if (!processing && inputBlocked) {
+                    refreshLockState(true);
+                    if (inputBlocked) {
+                        return; // vẫn khóa: không nhận số, chỉ hiện lại lý do
+                    }
+                }
                 if (!processing && pin.length() < PIN_LENGTH) {
                     pin.append(digit);
                     binding.tvOtpError.setVisibility(View.INVISIBLE);
@@ -97,6 +108,7 @@ public class SmartOtpFragment extends AuthStepFragment {
             }
         });
         setupFingerprint(savedInstanceState == null);
+        refreshLockState(true);
 
         viewModel.getProcessing().observe(getViewLifecycleOwner(), value -> {
             processing = Boolean.TRUE.equals(value);
@@ -120,9 +132,50 @@ public class SmartOtpFragment extends AuthStepFragment {
     private void submit() {
         String code = pin.toString();
         pin.setLength(0);
+        MavLock.screen("SmartOtpFragment[" + viewModel.getClass().getSimpleName() + "]");
         AuthStepHost.OtpOutcome outcome = viewModel.onOtpEntered(code);
+        MavLock.d("[ui] SmartOtpFragment[" + viewModel.getClass().getSimpleName() + "] nhận outcome=" + outcome);
         binding.pinDots.setFilledCount(0);
         showOutcome(outcome);
+        refreshLockState(false);
+    }
+
+    /**
+     * Đọc trạng thái khóa (không đếm) để chặn bàn phím khi đang khóa, và cập nhật dòng chẩn đoán ở build debug.
+     * {@code showMessage} true thì hiện lại lý do chặn (khi vừa vào màn hoặc khi chạm phím lúc đang khóa).
+     */
+    private void refreshLockState(boolean showMessage) {
+        String uid = currentUserId();
+        if (binding == null || uid == null) {
+            return;
+        }
+        SmartOtpManager manager = ServiceLocator.smartOtpManager();
+        OtpCheck lock = manager.lockStatus(uid);
+        inputBlocked = !lock.isOk();
+        if (inputBlocked && showMessage) {
+            showLockMessage(lock);
+        }
+        if (BuildConfig.DEBUG) {
+            SmartOtpManager.Diagnostics d = manager.diagnostics(uid);
+            String until = d.lockedUntil == null ? getString(R.string.debug_lock_none)
+                    : getString(R.string.debug_lock_until, java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+                            .format(d.lockedUntil.atZone(java.time.ZoneId.systemDefault())));
+            binding.tvOtpDiag.setText(getString(R.string.debug_lock_diag, d.failedCount, d.maxAttempts, d.source,
+                    OtpAttempts.MAX, until));
+            binding.tvOtpDiag.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void showLockMessage(@NonNull OtpCheck lock) {
+        if (lock.getStatus() == OtpCheck.Status.ACCOUNT_LOCKED) {
+            binding.tvOtpError.setText(R.string.transfer_otp_account_locked);
+        } else if (lock.getStatus() == OtpCheck.Status.NOT_ACTIVE) {
+            binding.tvOtpError.setText(R.string.transfer_otp_not_active);
+        } else {
+            long seconds = Math.max(1, lock.getLockedFor() == null ? 1 : lock.getLockedFor().getSeconds());
+            binding.tvOtpError.setText(getString(R.string.transfer_otp_locked, seconds / 60, seconds % 60));
+        }
+        binding.tvOtpError.setVisibility(View.VISIBLE);
     }
 
     /** Báo lỗi theo kết quả nhập: sai (còn mấy lần), đang khóa (còn bao lâu), khóa tài khoản, chưa kích hoạt. */
@@ -181,7 +234,9 @@ public class SmartOtpFragment extends AuthStepFragment {
                     @Override
                     public void onUnlocked(@NonNull byte[] secret) {
                         if (binding != null) {
+                            MavLock.screen("SmartOtpFragment[" + viewModel.getClass().getSimpleName() + "](vân tay)");
                             showOutcome(viewModel.onBiometricUnlocked(secret));
+                            refreshLockState(false);
                         }
                     }
 

@@ -162,6 +162,7 @@ public final class ServiceLocator {
     private static SecretStore secretStore;
     private static AuthLockRepository authLockRepository;
     private static volatile Policy lockPolicySource = Policy.simulatedDefault();
+    private static volatile boolean lockPolicyLoaded;
     private static FirestoreTransferLedger firestoreLedger;
     private static DebugSettings debugSettings;
     private static MockBankStore bankStore;
@@ -281,11 +282,18 @@ public final class ServiceLocator {
         return authLockRepository;
     }
 
-    /** Ngưỡng khóa lấy từ policy/main (otpMaxAttempts, lockMinutes); chưa tải được thì dùng giá trị mặc định mô phỏng. */
+    /**
+     * Ngưỡng khóa lấy từ policy/main (otpMaxAttempts, lockMinutes). Chưa tải được, hoặc giá trị không hợp lệ (0, âm, quá
+     * lớn) thì dùng mặc định 5 lần / 15 phút; nguồn được ghi vào log MAV_LOCK.
+     */
     @NonNull
     public static LockoutPolicy lockoutPolicy() {
+        if (!lockPolicyLoaded) {
+            return new LockoutPolicy(LockoutPolicy.DEFAULT_MAX_ATTEMPTS, LockoutPolicy.DEFAULT_LOCK_MINUTES,
+                    LockoutPolicy.SOURCE_DEFAULT + " (policy/main chưa tải)");
+        }
         Policy policy = lockPolicySource;
-        return new LockoutPolicy(policy.getOtpMaxAttempts(), policy.getLockMinutes());
+        return LockoutPolicy.fromPolicyValues(policy.getOtpMaxAttempts(), policy.getLockMinutes());
     }
 
     /** Nạp policy/main để lấy ngưỡng khóa; gọi sau khi đăng nhập (cần quyền đọc). An toàn khi gọi nhiều lần. */
@@ -299,6 +307,15 @@ public final class ServiceLocator {
                     if (resource.status == com.example.mobilebanking.core.Resource.Status.SUCCESS
                             && resource.data != null) {
                         lockPolicySource = resource.data;
+                        lockPolicyLoaded = true;
+                        com.example.mobilebanking.core.MavLock.d("[policy] đã tải policy/main otpMaxAttempts="
+                                + resource.data.getOtpMaxAttempts() + " lockMinutes=" + resource.data.getLockMinutes()
+                                + " -> ngưỡng dùng: " + lockoutPolicy().getMaxAttempts() + " lần / "
+                                + lockoutPolicy().getLockMinutes() + " phút, nguồn " + lockoutPolicy().getSource());
+                    }
+                    if (resource.status == com.example.mobilebanking.core.Resource.Status.ERROR) {
+                        com.example.mobilebanking.core.MavLock.d("[policy] đọc policy/main LỖI: " + resource.message
+                                + " -> dùng ngưỡng mặc định");
                     }
                     if (resource.status != com.example.mobilebanking.core.Resource.Status.LOADING) {
                         source.removeObserver(this);

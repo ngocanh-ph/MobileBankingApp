@@ -3,6 +3,7 @@ package com.example.mobilebanking.domain.usecase;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.mobilebanking.core.MavLock;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.AuthLockRepository;
@@ -117,6 +118,7 @@ public final class SmartOtpManager {
     public Unlock unlockWithPin(@NonNull String userId, @NonNull String pin) {
         SecretStore.Credential credential = store.get(userId);
         if (credential == null) {
+            MavLock.d(logHead("unlockWithPin") + "kq=CHƯA KÍCH HOẠT (không có credential) -> không đếm, không ghi");
             return new Unlock(OtpCheck.notActive(), null);
         }
         LockoutPolicy policy = lockoutPolicy.get();
@@ -124,10 +126,13 @@ public final class SmartOtpManager {
         LockoutPolicy.State state = effectiveState(userId);
         OtpCheck blocked = blockedBy(policy, state, now);
         if (blocked != null) {
+            MavLock.d(logHead("unlockWithPin") + "kq=BỊ CHẶN " + blocked.getStatus() + " (không kiểm PIN, không đếm) "
+                    + stateText("trạng thái", state) + policyText(policy) + " ghiFirestore=KHÔNG");
             return new Unlock(blocked, null);
         }
         if (!hasher.matches(pin, credential.getPinHash())) {
-            return new Unlock(recordFailure(userId, policy, state, now), null);
+            OtpCheck failure = recordFailure(userId, policy, state, now);
+            return new Unlock(failure, null);
         }
         return openSecret(userId, credential.getSealedSecret(), state, policy);
     }
@@ -147,18 +152,22 @@ public final class SmartOtpManager {
     public OtpCheck authorizeWithSecret(@NonNull String userId, @NonNull byte[] secret) {
         SecretStore.Credential credential = store.get(userId);
         if (credential == null) {
+            MavLock.d(logHead("authorizeWithSecret") + "kq=CHƯA KÍCH HOẠT -> không đếm, không ghi");
             return OtpCheck.notActive();
         }
         LockoutPolicy policy = lockoutPolicy.get();
         LockoutPolicy.State state = effectiveState(userId);
         OtpCheck blocked = blockedBy(policy, state, clock.instant());
         if (blocked != null) {
+            MavLock.d(logHead("authorizeWithSecret") + "kq=BỊ CHẶN " + blocked.getStatus() + " "
+                    + stateText("trạng thái", state) + policyText(policy) + " ghiFirestore=KHÔNG");
             return blocked;
         }
         byte[] expected = vault.open(credential.getSealedSecret());
         try {
             // Secret do khóa sinh trắc giải mã phải đúng bằng secret đã kích hoạt (chống bản bọc cũ hoặc bị tráo)
             if (expected == null || !java.security.MessageDigest.isEqual(expected, secret)) {
+                MavLock.d(logHead("authorizeWithSecret") + "kq=SECRET KHÔNG KHỚP (bản bọc sinh trắc cũ/bị tráo) -> không đếm");
                 return OtpCheck.notActive();
             }
         } finally {
@@ -166,7 +175,9 @@ public final class SmartOtpManager {
                 Arrays.fill(expected, (byte) 0);
             }
         }
-        persistState(userId, policy.onSuccess());
+        String write = persistState(userId, policy.onSuccess());
+        MavLock.d(logHead("authorizeWithSecret") + "kq=ĐÚNG (vân tay) " + stateText("trước", state) + " "
+                + stateText("sau", policy.onSuccess()) + policyText(policy) + " ghiFirestore=" + write);
         return finishAuthorization(OtpCheck.ok(), secret.clone());
     }
 
@@ -188,11 +199,15 @@ public final class SmartOtpManager {
         byte[] secret = vault.open(sealed);
         if (secret == null) {
             // Khóa Keystore không còn hoặc dữ liệu bị sửa: phải kích hoạt lại
+            MavLock.d(logHead("unlockWithPin") + "kq=PIN ĐÚNG nhưng không mở được secret (Keystore) -> NOT_ACTIVE");
             return new Unlock(OtpCheck.notActive(), null);
         }
+        String write = "KHÔNG (bộ đếm đã bằng 0, không cần ghi)";
         if (state.getFailedCount() > 0 || state.getLockedUntil() != null) {
-            persistState(userId, policy.onSuccess());
+            write = persistState(userId, policy.onSuccess());
         }
+        MavLock.d(logHead("unlockWithPin") + "kq=ĐÚNG " + stateText("trước", state) + " "
+                + stateText("sau", policy.onSuccess()) + policyText(policy) + " ghiFirestore=" + write);
         return new Unlock(OtpCheck.ok(), secret);
     }
 
@@ -229,7 +244,10 @@ public final class SmartOtpManager {
 
     private OtpCheck recordFailure(String userId, LockoutPolicy policy, LockoutPolicy.State state, Instant now) {
         LockoutPolicy.Failure failure = policy.onFailure(state, now);
-        persistState(userId, failure.getState());
+        String write = persistState(userId, failure.getState());
+        MavLock.d(logHead("unlockWithPin") + "kq=SAI " + stateText("trước", state) + " "
+                + stateText("sau", failure.getState()) + policyText(policy) + " khóaTạm=" + failure.isTemporarilyLocked()
+                + " khóaTàiKhoản=" + failure.isAccountLocked() + " ghiFirestore=" + write);
         if (failure.isAccountLocked()) {
             try {
                 remote.lockAccount(userId);
@@ -273,13 +291,57 @@ public final class SmartOtpManager {
         return server;
     }
 
-    private void persistState(String userId, LockoutPolicy.State state) {
+    /** Ghi cục bộ rồi gửi lên server; trả mô tả để ghi log (kết quả thật của lệnh ghi nền do repository ghi log). */
+    private String persistState(String userId, LockoutPolicy.State state) {
         store.putLockout(userId, state);
+        if (remote == AuthLockRepository.NONE) {
+            return "KHÔNG (AuthLockRepository.NONE: chế độ mock, chỉ lưu cục bộ)";
+        }
         try {
             remote.write(userId, state);
-        } catch (RuntimeException ignored) {
+            return "GỬI qua " + remote.getClass().getSimpleName() + " (kết quả xem dòng [firestore.write])";
+        } catch (RuntimeException e) {
             // đồng bộ lần sau
+            return "LỖI ném ngoại lệ " + e;
         }
+    }
+
+    // ---- Log MAV_LOCK ----
+
+    private static String logHead(String op) {
+        return "[verify] màn=" + MavLock.currentScreen() + " hàm=" + op + " ";
+    }
+
+    private static String stateText(String label, LockoutPolicy.State state) {
+        return label + "=" + state.getFailedCount() + " lockedUntil=" + state.getLockedUntil();
+    }
+
+    private static String policyText(LockoutPolicy policy) {
+        return " ngưỡng=" + policy.getMaxAttempts() + " nguồn=" + policy.getSource();
+    }
+
+    /** Ảnh chụp trạng thái khóa để màn nhập PIN (build debug) hiện "Sai N / ngưỡng M, khóa đến HH:mm". */
+    public static final class Diagnostics {
+        public final int failedCount;
+        public final int maxAttempts;
+        public final String source;
+        @Nullable
+        public final Instant lockedUntil;
+
+        Diagnostics(int failedCount, int maxAttempts, String source, @Nullable Instant lockedUntil) {
+            this.failedCount = failedCount;
+            this.maxAttempts = maxAttempts;
+            this.source = source;
+            this.lockedUntil = lockedUntil;
+        }
+    }
+
+    @NonNull
+    public Diagnostics diagnostics(@NonNull String userId) {
+        LockoutPolicy policy = lockoutPolicy.get();
+        LockoutPolicy.State state = effectiveState(userId);
+        return new Diagnostics(state.getFailedCount(), policy.getMaxAttempts(), policy.getSource(),
+                state.getLockedUntil());
     }
 
     // ---- PIN, sinh trắc, hủy ----

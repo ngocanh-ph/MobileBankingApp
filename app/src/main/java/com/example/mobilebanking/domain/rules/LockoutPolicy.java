@@ -105,19 +105,69 @@ public final class LockoutPolicy {
         }
     }
 
+    public static final int DEFAULT_MAX_ATTEMPTS = 5;
+    public static final int DEFAULT_LOCK_MINUTES = 15;
+    /** Ngưỡng cấu hình quá lớn coi như hỏng (khóa tài khoản nằm ở maxAttempts x 3 lần sai). */
+    public static final int MAX_SANE_ATTEMPTS = 10;
+    public static final int MAX_SANE_LOCK_MINUTES = 24 * 60;
+
+    public static final String SOURCE_POLICY = "policy/main";
+    public static final String SOURCE_DEFAULT = "mặc định";
+
     private final int maxAttempts;
     private final Duration lockDuration;
+    private final int lockMinutes;
+    private final String source;
 
     public LockoutPolicy(int maxAttempts, int lockMinutes) {
+        this(maxAttempts, lockMinutes, SOURCE_POLICY);
+    }
+
+    public LockoutPolicy(int maxAttempts, int lockMinutes, @NonNull String source) {
         if (maxAttempts < 1 || lockMinutes < 1) {
             throw new IllegalArgumentException("maxAttempts và lockMinutes phải dương");
         }
         this.maxAttempts = maxAttempts;
+        this.lockMinutes = lockMinutes;
         this.lockDuration = Duration.ofMinutes(lockMinutes);
+        this.source = source;
+    }
+
+    /**
+     * Ngưỡng từ policy/main: chỉ nhận khi trong khoảng hợp lý (1..{@value #MAX_SANE_ATTEMPTS} lần,
+     * 1..{@value #MAX_SANE_LOCK_MINUTES} phút). Giá trị 0, âm hoặc quá lớn (seed sai, đọc lỗi) thì dùng mặc định 5 lần /
+     * 15 phút, không bao giờ ném lỗi và không bao giờ biến thành "không khóa".
+     */
+    @NonNull
+    public static LockoutPolicy fromPolicyValues(int otpMaxAttempts, int lockMinutes) {
+        boolean attemptsOk = otpMaxAttempts >= 1 && otpMaxAttempts <= MAX_SANE_ATTEMPTS;
+        boolean minutesOk = lockMinutes >= 1 && lockMinutes <= MAX_SANE_LOCK_MINUTES;
+        if (attemptsOk && minutesOk) {
+            return new LockoutPolicy(otpMaxAttempts, lockMinutes, SOURCE_POLICY);
+        }
+        return new LockoutPolicy(attemptsOk ? otpMaxAttempts : DEFAULT_MAX_ATTEMPTS,
+                minutesOk ? lockMinutes : DEFAULT_LOCK_MINUTES,
+                SOURCE_DEFAULT + " (policy trả otpMaxAttempts=" + otpMaxAttempts + ", lockMinutes=" + lockMinutes
+                        + " không hợp lệ)");
+    }
+
+    @NonNull
+    public static LockoutPolicy defaults() {
+        return new LockoutPolicy(DEFAULT_MAX_ATTEMPTS, DEFAULT_LOCK_MINUTES, SOURCE_DEFAULT);
     }
 
     public int getMaxAttempts() {
         return maxAttempts;
+    }
+
+    public int getLockMinutes() {
+        return lockMinutes;
+    }
+
+    /** Nguồn ngưỡng (policy/main hay mặc định) để ghi log. */
+    @NonNull
+    public String getSource() {
+        return source;
     }
 
     /** Đang trong thời gian khóa tạm tại {@code now}. */

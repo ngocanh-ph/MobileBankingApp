@@ -10,6 +10,7 @@ import androidx.fragment.app.FragmentActivity;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Background;
+import com.example.mobilebanking.core.MavLock;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.security.SmartOtpBiometrics;
 import com.example.mobilebanking.core.ui.SecureWindow;
@@ -105,7 +106,10 @@ public final class AppLock {
         shown.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String value = String.valueOf(pin.etUnlockPin.getText());
             pin.etUnlockPin.setText("");
-            Background.run(() -> manager.unlockWithPin(user.getId(), value), unlock -> {
+            Background.run(() -> {
+                MavLock.screen("AppLock");
+                return manager.unlockWithPin(user.getId(), value);
+            }, unlock -> {
                 byte[] secret = unlock.getSecret();
                 if (secret != null) {
                     Arrays.fill(secret, (byte) 0);
