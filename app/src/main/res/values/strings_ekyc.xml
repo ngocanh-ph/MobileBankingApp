@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Xin quyền camera -->
+    <string name="camera_perm_title">Cho phép dùng camera</string>
+    <string name="camera_perm_message">MAV Bank cần camera để chụp khuôn mặt xác minh danh tính. Ảnh được xử lý ngay trên điện thoại của bạn và không gửi tới dịch vụ bên ngoài.</string>
+    <string name="camera_perm_allow">Cho phép</string>
+    <string name="camera_perm_cancel">Để sau</string>
+    <string name="camera_perm_denied_title">Chưa có quyền camera</string>
+    <string name="camera_perm_denied_message">Bạn đã từ chối quyền camera. Hãy mở Cài đặt, chọn Quyền rồi bật Camera để tiếp tục.</string>
+    <string name="camera_perm_open_settings">Mở Cài đặt</string>
+    <string name="camera_open_failed">Không mở được camera: %1$s</string>
+
+    <!-- eKYC Lab (chỉ bản debug) -->
+    <string name="profile_ekyc_lab">eKYC Lab (đo khuôn mặt)</string>
+    <string name="lab_title">eKYC Lab</string>
+    <string name="lab_model_ready">Model %1$s · ngưỡng cosine %2$.2f</string>
+    <string name="lab_model_missing">Chưa có model: đặt file face_embedder.tflite vào app/src/main/assets/face/ (xem docs/THIRD_PARTY.md). Phát hiện mặt và liveness vẫn chạy được.</string>
+    <string name="lab_live_metrics">Mắt %1$.2f / %2$.2f · Cười %3$.2f · Yaw %4$.0f°</string>
+    <string name="lab_no_face">Chưa thấy khuôn mặt</string>
+    <string name="lab_switch_camera">Đổi camera</string>
+    <string name="lab_capture_first">Chụp ảnh thứ nhất</string>
+    <string name="lab_capture_second">Chụp ảnh thứ hai</string>
+    <string name="lab_capture_again">Chụp cặp mới</string>
+    <string name="lab_reset">Xóa hai ảnh</string>
+    <string name="lab_problem_no_face">Không thấy khuôn mặt trong ảnh, hãy chụp lại.</string>
+    <string name="lab_problem_multiple">Có nhiều hơn một khuôn mặt trong ảnh, hãy chụp lại.</string>
+    <string name="lab_capture_pending">Đang chụp…</string>
+    <string name="lab_log_title">Số đo (ghi lại để chọn ngưỡng)</string>
+    <string name="lab_log_empty">Chưa có số đo. Chụp hai ảnh liên tiếp để có điểm cosine.</string>
+    <string name="lab_log_line">#%1$d · cosine %2$.3f · %3$s · phát hiện %4$d ms · suy luận %5$d ms</string>
+    <string name="lab_verdict_match">KHỚP</string>
+    <string name="lab_verdict_mismatch">KHÔNG KHỚP</string>
+    <string name="lab_liveness_start">Thử liveness</string>
+    <string name="lab_liveness_blink">Hãy chớp mắt</string>
+    <string name="lab_liveness_turn_left">Hãy quay đầu sang trái</string>
+    <string name="lab_liveness_turn_right">Hãy quay đầu sang phải</string>
+    <string name="lab_liveness_smile">Hãy mỉm cười</string>
+    <string name="lab_liveness_progress">%1$s · bước %2$d/%3$d · còn %4$d giây</string>
+    <string name="lab_liveness_passed">Liveness ĐẠT</string>
+    <string name="lab_liveness_timeout">Hết giờ, liveness THẤT BẠI</string>
+</resources>

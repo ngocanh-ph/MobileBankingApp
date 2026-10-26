@@ -101,6 +101,8 @@ public class ProfileFragment extends Fragment {
         fixedOtpToggle.setChecked(settings.isAllowFixedOtp());
         fixedOtpToggle.setOnCheckedChangeListener((button, checked) -> settings.setAllowFixedOtp(checked));
         binding.rowAllowFixedOtp.setOnClickListener(v -> fixedOtpToggle.toggle());
+
+        open(binding.rowEkycLab, R.id.ekycLabFragment);
     }
 
     private void open(@NonNull View row, int destination) {

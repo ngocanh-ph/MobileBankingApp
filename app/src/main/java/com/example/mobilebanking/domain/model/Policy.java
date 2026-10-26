@@ -2,6 +2,8 @@ package com.example.mobilebanking.domain.model;
 
 import androidx.annotation.NonNull;
 
+import com.example.mobilebanking.domain.face.FaceMath;
+
 /**
  * Chính sách MAV Bank (document policy/main trong Firestore, Officer chỉnh được): ngưỡng sinh trắc,
  * hạn mức mặc định, hạn mức liên ngân hàng, bảng phí và cấu hình khóa tạm. Bất biến; tiền là long (VND).
@@ -17,6 +19,7 @@ public final class Policy {
     private final int otpMaxAttempts;
     private final int lockMinutes;
     private final double demandRatePercent;
+    private final double faceMatchThreshold;
 
     /** Lãi suất không kỳ hạn mô phỏng (%/năm), dùng khi rút sổ tiết kiệm trước hạn. */
     public static final double SIMULATED_DEMAND_RATE_PERCENT = 0.5;
@@ -30,6 +33,13 @@ public final class Policy {
     public Policy(long biometricPerTxn, long biometricDaily, long defaultPerTxnLimit, long defaultDailyLimit,
                   long interbankMaxPerTxn, @NonNull FeeTable feeTable, int otpMaxAttempts, int lockMinutes,
                   double demandRatePercent) {
+        this(biometricPerTxn, biometricDaily, defaultPerTxnLimit, defaultDailyLimit, interbankMaxPerTxn, feeTable,
+                otpMaxAttempts, lockMinutes, demandRatePercent, FaceMath.DEFAULT_MATCH_THRESHOLD);
+    }
+
+    public Policy(long biometricPerTxn, long biometricDaily, long defaultPerTxnLimit, long defaultDailyLimit,
+                  long interbankMaxPerTxn, @NonNull FeeTable feeTable, int otpMaxAttempts, int lockMinutes,
+                  double demandRatePercent, double faceMatchThreshold) {
         this.biometricPerTxn = biometricPerTxn;
         this.biometricDaily = biometricDaily;
         this.defaultPerTxnLimit = defaultPerTxnLimit;
@@ -39,6 +49,7 @@ public final class Policy {
         this.otpMaxAttempts = otpMaxAttempts;
         this.lockMinutes = lockMinutes;
         this.demandRatePercent = demandRatePercent;
+        this.faceMatchThreshold = FaceMath.sanitizeThreshold(faceMatchThreshold);
     }
 
     /**
@@ -94,5 +105,13 @@ public final class Policy {
     /** Lãi suất không kỳ hạn (%/năm) áp cho sổ tiết kiệm rút trước hạn (Product Definition mục 7). */
     public double getDemandRatePercent() {
         return demandRatePercent;
+    }
+
+    /**
+     * Ngưỡng cosine để coi hai khuôn mặt là cùng một người (eKYC). Cấu hình ở policy/main.faceMatchThreshold; giá trị
+     * ngoài (0, 1] bị thay bằng {@link FaceMath#DEFAULT_MATCH_THRESHOLD}.
+     */
+    public double getFaceMatchThreshold() {
+        return faceMatchThreshold;
     }
 }

@@ -47,6 +47,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -268,6 +269,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -467,6 +469,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -666,6 +669,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -821,6 +825,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -1041,6 +1046,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -1261,6 +1267,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -1453,6 +1460,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -1665,6 +1673,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -1858,6 +1867,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -2051,6 +2061,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -2344,6 +2355,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -2575,6 +2587,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -2796,6 +2809,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -3080,6 +3094,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {
@@ -3218,6 +3233,7 @@
           "defaultDailyLimit": 1000000000,
           "defaultPerTxnLimit": 500000000,
           "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
           "feeTable": {
             "externalTiers": [
               {

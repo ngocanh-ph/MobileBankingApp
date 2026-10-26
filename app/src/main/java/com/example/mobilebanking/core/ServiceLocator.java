@@ -701,6 +701,35 @@ public final class ServiceLocator {
         return faceVerifier;
     }
 
+    private static com.example.mobilebanking.data.face.TfliteFaceEmbedder faceEmbedder;
+    private static com.example.mobilebanking.data.face.FacePipeline facePipeline;
+
+    /** Model TFLite nhận diện mặt; thiếu file trong assets thì {@code isAvailable()} là false. */
+    @NonNull
+    public static synchronized com.example.mobilebanking.data.face.TfliteFaceEmbedder faceEmbedder() {
+        if (faceEmbedder == null) {
+            faceEmbedder = new com.example.mobilebanking.data.face.TfliteFaceEmbedder(application);
+        }
+        return faceEmbedder;
+    }
+
+    /** Đường ống ảnh tĩnh (enroll, so khớp): ML Kit chế độ chính xác, căn chỉnh, TFLite. */
+    @NonNull
+    public static synchronized com.example.mobilebanking.data.face.FacePipeline facePipeline() {
+        if (facePipeline == null) {
+            facePipeline = new com.example.mobilebanking.data.face.FacePipeline(
+                    new com.example.mobilebanking.data.face.MlKitFaceDetector(true), faceEmbedder());
+        }
+        return facePipeline;
+    }
+
+    /** Ngưỡng cosine từ policy/main.faceMatchThreshold; policy chưa tải thì dùng mặc định. */
+    public static double faceMatchThreshold() {
+        return lockPolicyLoaded
+                ? lockPolicySource.getFaceMatchThreshold()
+                : com.example.mobilebanking.domain.face.FaceMath.DEFAULT_MATCH_THRESHOLD;
+    }
+
     /** Cài đặt chỉ dùng khi phát triển (giả lập thiết bị mới, lỗi giao dịch...). */
     @NonNull
     public static synchronized DebugSettings debugSettings() {
@@ -825,6 +854,9 @@ public final class ServiceLocator {
                 accountRepository(), policyRepository(), Clock.systemUTC()));
         suppliers.put(SettingsActionViewModel.class, () -> new SettingsActionViewModel(authRepository(),
                 policyRepository(), otpVerifier(), updateLimitsUseCase()));
+        suppliers.put(com.example.mobilebanking.feature.ekyc.EkycLabViewModel.class,
+                () -> new com.example.mobilebanking.feature.ekyc.EkycLabViewModel(facePipeline(),
+                        new com.example.mobilebanking.data.face.MlKitFaceDetector(false), faceMatchThreshold()));
         suppliers.put(DevicesViewModel.class,
                 () -> new DevicesViewModel(authRepository(), deviceRepository(), removeDeviceUseCase()));
         suppliers.put(SmartOtpManageViewModel.class, () -> new SmartOtpManageViewModel(authRepository(),

@@ -71,6 +71,7 @@
     <!-- Auth -->
     <dimen name="mav_size_logo_lg">96dp</dimen>
     <dimen name="mav_size_logo_md">56dp</dimen>
+    <dimen name="mav_size_lab_thumb">112dp</dimen>
     <dimen name="mav_size_hero_tile">72dp</dimen>
     <dimen name="mav_size_icon_lg">32dp</dimen>
     <dimen name="mav_size_pin_dot">16dp</dimen>

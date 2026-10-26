@@ -68,6 +68,13 @@ dependencies {
     implementation(libs.navigation.ui)
     implementation(libs.osmdroid)
     implementation(libs.biometric)
+    // eKYC chạy hoàn toàn trên máy: CameraX, ML Kit Face Detection bản bundled (offline), TensorFlow Lite
+    implementation(libs.camera.core)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.mlkit.face.detection)
+    implementation(libs.tensorflow.lite)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)

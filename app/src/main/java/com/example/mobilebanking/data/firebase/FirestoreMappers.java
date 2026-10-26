@@ -486,6 +486,7 @@ public final class FirestoreMappers {
         data.put("otpMaxAttempts", policy.getOtpMaxAttempts());
         data.put("lockMinutes", policy.getLockMinutes());
         data.put("demandRate", policy.getDemandRatePercent());
+        data.put("faceMatchThreshold", policy.getFaceMatchThreshold());
         return data;
     }
 
@@ -523,7 +524,8 @@ public final class FirestoreMappers {
                 num(data, "interbankMaxPerTxn", fallback.getInterbankMaxPerTxn()), feeTable,
                 (int) num(data, "otpMaxAttempts", fallback.getOtpMaxAttempts()),
                 (int) num(data, "lockMinutes", fallback.getLockMinutes()),
-                dec(data, "demandRate", fallback.getDemandRatePercent()));
+                dec(data, "demandRate", fallback.getDemandRatePercent()),
+                dec(data, "faceMatchThreshold", fallback.getFaceMatchThreshold()));
     }
 
     @NonNull

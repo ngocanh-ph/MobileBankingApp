@@ -737,6 +737,12 @@
         android:name="com.example.mobilebanking.feature.profile.PersonalInfoFragment"
         android:label="PersonalInfoFragment"
         tools:layout="@layout/fragment_personal_info" />
+    <!-- eKYC Lab (chỉ mở từ Cá nhân ở bản debug) -->
+    <fragment
+        android:id="@+id/ekycLabFragment"
+        android:name="com.example.mobilebanking.feature.ekyc.EkycLabFragment"
+        android:label="EkycLabFragment"
+        tools:layout="@layout/fragment_ekyc_lab" />
     <fragment
         android:id="@+id/devicesFragment"
         android:name="com.example.mobilebanking.feature.settings.DevicesFragment"
