@@ -38,6 +38,12 @@ android {
         buildConfigField("String", "VNPAY_TMN_CODE", "\"${localProperty("VNPAY_TMN_CODE")}\"")
         buildConfigField("String", "VNPAY_HASH_SECRET", "\"${localProperty("VNPAY_HASH_SECRET")}\"")
         buildConfigField("String", "ORS_API_KEY", "\"${localProperty("ORS_API_KEY")}\"")
+        // Base URL OpenRouteService: heigit.org là tên miền mới, openrouteservice.org là tên cũ (thử lại một lần khi
+        // tên mới lỗi). Đổi ở đây hoặc đặt ORS_BASE_URL / ORS_LEGACY_BASE_URL trong local.properties; không đặt URL ở nơi khác.
+        buildConfigField("String", "ORS_BASE_URL",
+                "\"${localProperty("ORS_BASE_URL").ifEmpty { "https://api.heigit.org" }}\"")
+        buildConfigField("String", "ORS_LEGACY_BASE_URL",
+                "\"${localProperty("ORS_LEGACY_BASE_URL").ifEmpty { "https://api.openrouteservice.org" }}\"")
         // true: dùng Firebase Spark (Auth + Firestore); false hoặc thiếu: dùng dữ liệu mock trong bộ nhớ (demo offline)
         buildConfigField("boolean", "USE_FIREBASE", localProperty("USE_FIREBASE").equals("true").toString())
     }

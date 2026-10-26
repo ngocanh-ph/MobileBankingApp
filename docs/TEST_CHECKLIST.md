@@ -76,6 +76,7 @@ Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201
 - [ ] Vị trí ngoài vùng (emulator ở Mỹ): dùng vị trí mặc định và báo.
 - [ ] Marker chi nhánh, lọc Chi nhánh/ATM/Đang mở cửa, tìm theo tên; chạm marker chọn điểm, thẻ hiện địa chỉ, giờ mở cửa, khoảng cách, Hotline 1900 6868.
 - [ ] "Gọi" mở bàn phím gọi với số điện thoại (không tự gọi). "Chỉ đường": đường chấm tím, thời gian và khoảng cách; không có `ORS_API_KEY` thì hiện "Đang dùng ước tính".
+- [ ] Có `ORS_API_KEY` thật và mạng bật: "Chỉ đường" đi bộ ra tuyến thật bám đường (có chỉ dẫn từng bước, không hiện "Đang dùng ước tính"). Rồi tắt mạng (chế độ máy bay) và bấm lại: vẫn ra đường thẳng kèm "Đang dùng ước tính", không văng.
 - [ ] Xoay màn hình và quay lại từ app khác: bản đồ vẫn hiển thị đúng, không trắng.
 - [ ] Trợ lý: câu chào theo tên; hỏi "số dư", "so du", "sd", "chi nhánh gần nhất", "lãi suất tiết kiệm", "chuyển tiền", "nạp điện thoại"; nút trong bong bóng mở đúng màn; câu không liên quan được trả lời lịch sự.
 

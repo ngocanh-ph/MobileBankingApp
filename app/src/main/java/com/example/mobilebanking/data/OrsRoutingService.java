@@ -2,6 +2,7 @@ package com.example.mobilebanking.data;
 
 import androidx.annotation.NonNull;
 
+import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.domain.map.OrsRouteParser;
 import com.example.mobilebanking.domain.map.Route;
 import com.example.mobilebanking.domain.map.RoutingException;
@@ -15,6 +16,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -23,7 +26,8 @@ import java.util.Locale;
  */
 public class OrsRoutingService implements RoutingService {
 
-    static final String ENDPOINT = "https://api.openrouteservice.org/v2/directions/foot-walking/geojson";
+    /** Đường dẫn dịch vụ; phần tên miền lấy từ BuildConfig.ORS_BASE_URL (một chỗ duy nhất, xem app/build.gradle.kts). */
+    static final String PATH = "/v2/directions/foot-walking/geojson";
     private static final int TIMEOUT_MS = 8000;
 
     /** Lớp mạng tách riêng để test không cần internet. */
@@ -45,14 +49,28 @@ public class OrsRoutingService implements RoutingService {
 
     private final String apiKey;
     private final Transport transport;
+    private final List<String> baseUrls;
 
     public OrsRoutingService(@NonNull String apiKey) {
-        this(apiKey, new HttpTransport());
+        this(apiKey, new HttpTransport(), BuildConfig.ORS_BASE_URL, BuildConfig.ORS_LEGACY_BASE_URL);
     }
 
     public OrsRoutingService(@NonNull String apiKey, @NonNull Transport transport) {
+        this(apiKey, transport, BuildConfig.ORS_BASE_URL, BuildConfig.ORS_LEGACY_BASE_URL);
+    }
+
+    /** {@code baseUrls}: thử lần lượt (tên miền mới trước, cũ sau); chuỗi rỗng và trùng bị bỏ. */
+    public OrsRoutingService(@NonNull String apiKey, @NonNull Transport transport, @NonNull String... baseUrls) {
         this.apiKey = apiKey.trim();
         this.transport = transport;
+        List<String> urls = new ArrayList<>();
+        for (String base : baseUrls) {
+            String trimmed = base.trim().replaceAll("/+$", "");
+            if (!trimmed.isEmpty() && !urls.contains(trimmed)) {
+                urls.add(trimmed);
+            }
+        }
+        this.baseUrls = urls;
     }
 
     @NonNull
@@ -64,11 +82,25 @@ public class OrsRoutingService implements RoutingService {
         String body = String.format(Locale.ROOT,
                 "{\"coordinates\":[[%.6f,%.6f],[%.6f,%.6f]],\"language\":\"vi\",\"instructions\":true}",
                 from.getLongitude(), from.getLatitude(), to.getLongitude(), to.getLatitude());
-        Response response;
-        try {
-            response = transport.post(ENDPOINT, apiKey, body);
-        } catch (IOException e) {
-            throw new RoutingException(RoutingException.Reason.NETWORK, "Không kết nối được dịch vụ chỉ đường", e);
+        Response response = null;
+        IOException lastError = null;
+        for (int i = 0; i < baseUrls.size(); i++) {
+            try {
+                response = transport.post(baseUrls.get(i) + PATH, apiKey, body);
+                lastError = null;
+                // 404 nghĩa là tên miền này không còn phục vụ đường dẫn: thử tên miền kế tiếp (tối đa một lần thử lại)
+                if (response.code != 404) {
+                    break;
+                }
+            } catch (IOException e) {
+                lastError = e;
+            }
+        }
+        if (lastError != null) {
+            throw new RoutingException(RoutingException.Reason.NETWORK, "Không kết nối được dịch vụ chỉ đường", lastError);
+        }
+        if (response == null) {
+            throw new RoutingException(RoutingException.Reason.NOT_CONFIGURED, "Chưa cấu hình base URL chỉ đường");
         }
         if (response.code < 200 || response.code >= 300) {
             throw new RoutingException(RoutingException.Reason.SERVICE_ERROR,

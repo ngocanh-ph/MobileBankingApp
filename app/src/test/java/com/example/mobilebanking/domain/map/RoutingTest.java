@@ -82,6 +82,62 @@ public class RoutingTest {
     // ---- OrsRoutingService ----
 
     @Test
+    public void ors_newHostFailsThenLegacyHostIsTriedOnce() throws Exception {
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        OrsRoutingService.Transport t = (url, key, json) -> {
+            urls.add(url);
+            if (url.startsWith("https://new.example")) {
+                throw new java.io.IOException("host không phản hồi");
+            }
+            return new OrsRoutingService.Response(200, SAMPLE);
+        };
+        Route route = new OrsRoutingService("k", t, "https://new.example/", "https://old.example").route(FROM, TO);
+        assertEquals(2, urls.size());
+        assertEquals("https://new.example/v2/directions/foot-walking/geojson", urls.get(0));
+        assertEquals("https://old.example/v2/directions/foot-walking/geojson", urls.get(1));
+        assertFalse(route.getPoints().isEmpty());
+    }
+
+    @Test
+    public void ors_404OnNewHostFallsBackToLegacyButOtherErrorsDoNot() throws Exception {
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        OrsRoutingService.Transport notFound = (url, key, json) -> {
+            urls.add(url);
+            return new OrsRoutingService.Response(url.startsWith("https://new") ? 404 : 200, SAMPLE);
+        };
+        new OrsRoutingService("k", notFound, "https://new.example", "https://old.example").route(FROM, TO);
+        assertEquals(2, urls.size());
+
+        urls.clear();
+        OrsRoutingService.Transport quota = (url, key, json) -> {
+            urls.add(url);
+            return new OrsRoutingService.Response(429, "{}");
+        };
+        try {
+            new OrsRoutingService("k", quota, "https://new.example", "https://old.example").route(FROM, TO);
+            fail();
+        } catch (RoutingException e) {
+            assertEquals(1, urls.size());
+        }
+    }
+
+    @Test
+    public void ors_bothHostsDownThrowsNetworkSoFallbackTakesOver() {
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        OrsRoutingService.Transport down = (url, key, json) -> {
+            calls.incrementAndGet();
+            throw new java.io.IOException("offline");
+        };
+        try {
+            new OrsRoutingService("k", down, "https://new.example", "https://old.example").route(FROM, TO);
+            fail();
+        } catch (RoutingException e) {
+            assertEquals(RoutingException.Reason.NETWORK, e.getReason());
+            assertEquals(2, calls.get());
+        }
+    }
+
+    @Test
     public void ors_success_returnsParsedRoute() throws Exception {
         Route route = new OrsRoutingService("key", reply(200, SAMPLE)).route(FROM, TO);
         assertFalse(route.isEstimated());

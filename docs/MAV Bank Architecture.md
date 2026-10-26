@@ -40,7 +40,7 @@ Nguyên tắc:
 | OTP | Smart OTP (TOTP RFC 6238): secret 20 byte bọc AES-GCM trong Android Keystore, PIN băm PBKDF2, mở bằng PIN hoặc vân tay (khóa Keystore gắn sinh trắc), đếm sai và khóa tạm (`SmartOtpManager`, `LockoutPolicy`) | Miễn phí, giống ngân hàng VN | SMS OTP (tốn phí), email OTP (cần server) |
 | Thanh toán | VNPay sandbox qua WebView + chữ ký HMAC | Sát thực tế VN, không cần server | Stripe (cần server) |
 | Map | osmdroid (OpenStreetMap) | Miễn phí, không key | Google Maps (cần billing) |
-| Routing đi bộ | OpenRouteService foot-walking | Key miễn phí, không thẻ | OSRM demo (chỉ xe hơi) |
+| Routing đi bộ | OpenRouteService foot-walking. Base URL cấu hình một chỗ (`ORS_BASE_URL` trong `app/build.gradle.kts`, mặc định `https://api.heigit.org`; tên cũ `api.openrouteservice.org` ở `ORS_LEGACY_BASE_URL`). Gọi tên miền mới lỗi (host không phản hồi hoặc 404) thì thử tên cũ đúng một lần, vẫn lỗi thì `FallbackRoutingService` dùng đường thẳng. Key `ORS_API_KEY` đọc từ `local.properties`, gửi qua header `Authorization`, không nằm trong URL và không ghi log | Key miễn phí, không thẻ | OSRM demo (chỉ xe hơi) |
 | Chatbot | Rule-based intent + deep link; lớp LLM (Gemini free tier, cần xác minh điều kiện) làm fallback | Luôn chạy được khi demo | Claude API / LLM trả phí |
 | Test | JUnit, Mockito | Test domain rules | |
 
