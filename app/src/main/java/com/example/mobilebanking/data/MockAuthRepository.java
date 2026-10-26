@@ -43,14 +43,12 @@ import java.util.function.Supplier;
 public class MockAuthRepository implements AuthRepository {
 
     public static final String MOCK_PASSWORD = "Mav@12345";
-    public static final String MOCK_OTP = MockOtpVerifier.ACCEPTED_CODE;
     public static final String CUSTOMER_UID = "cus-0901234567";
 
     private static final String PREFS = "mav_mock_auth";
     private static final long LATENCY_MS = 800;
 
     private static final String MSG_WRONG_CREDENTIALS = "Thông tin đăng nhập hoặc mật khẩu không đúng.";
-    private static final String MSG_WRONG_OTP = "Mã OTP không đúng. Vui lòng kiểm tra lại.";
     private static final String MSG_MUST_CHANGE_PASSWORD = "Bạn cần đổi mật khẩu tạm trước khi tiếp tục.";
     private static final String MSG_BIOMETRIC_UNAVAILABLE = "Vui lòng đăng nhập bằng mật khẩu.";
     private static final String MSG_UNKNOWN_USER = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
@@ -119,35 +117,6 @@ public class MockAuthRepository implements AuthRepository {
         return async(() -> AuthValidator.validatePhone(phone) == null
                 ? Resource.success(true)
                 : Resource.error("Số điện thoại không hợp lệ."));
-    }
-
-    @NonNull
-    @Override
-    public LiveData<Resource<Boolean>> requestDeviceOtp(@NonNull String userId) {
-        return async(() -> Resource.success(true));
-    }
-
-    @NonNull
-    @Override
-    public LiveData<Resource<LoginResult>> verifyDeviceOtp(@NonNull String userId, @NonNull String otp) {
-        return async(() -> {
-            User user = findUser(userId);
-            if (user == null) {
-                return Resource.error(MSG_UNKNOWN_USER);
-            }
-            if (credentials.mustChangePassword(userId)) {
-                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
-            }
-            if (!MOCK_OTP.equals(otp)) {
-                return Resource.error(MSG_WRONG_OTP);
-            }
-            trustDevice(userId);
-            LoginResult result = new LoginResult(user, false, !hasSmartOtp(userId));
-            if (result.isComplete()) {
-                sessionUser = user;
-            }
-            return Resource.success(result);
-        });
     }
 
     @NonNull

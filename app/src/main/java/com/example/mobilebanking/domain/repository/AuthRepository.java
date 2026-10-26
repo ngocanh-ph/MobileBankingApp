@@ -22,14 +22,6 @@ public interface AuthRepository {
     @NonNull
     LiveData<Resource<Boolean>> requestPasswordReset(@NonNull String phone);
 
-    /** Gửi lại OTP xác thực thiết bị mới. */
-    @NonNull
-    LiveData<Resource<Boolean>> requestDeviceOtp(@NonNull String userId);
-
-    /** Xác thực OTP thiết bị mới; thành công thì thiết bị được tin cậy. */
-    @NonNull
-    LiveData<Resource<LoginResult>> verifyDeviceOtp(@NonNull String userId, @NonNull String otp);
-
     /**
      * Xác thực thiết bị mới bằng sinh trắc học (vân tay; hệ điều hành đã xác minh ở màn hình trước khi gọi). Thiết bị này
      * chưa nằm trong users/{uid}/devices nên SAU bước này khách vẫn phải tạo PIN Smart OTP mới ({@link #setupSmartOtp}),

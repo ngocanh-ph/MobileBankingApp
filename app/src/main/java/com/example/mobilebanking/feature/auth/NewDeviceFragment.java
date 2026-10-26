@@ -61,7 +61,7 @@ public class NewDeviceFragment extends AuthFragment {
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading ->
                 ButtonLoading.set(binding.btnConfirm, Boolean.TRUE.equals(loading),
                         R.string.new_device_confirm, R.string.login_loading));
-        viewModel.getOtpEvents().observe(getViewLifecycleOwner(), this::onVerifyEvent);
+        viewModel.getDeviceEvents().observe(getViewLifecycleOwner(), this::onVerifyEvent);
     }
 
     @Override
@@ -122,7 +122,7 @@ public class NewDeviceFragment extends AuthFragment {
         if (binding == null) {
             return;
         }
-        binding.tvOtpError.setText(message);
-        binding.tvOtpError.setVisibility(message == null ? View.GONE : View.VISIBLE);
+        binding.tvDeviceError.setText(message);
+        binding.tvDeviceError.setVisibility(message == null ? View.GONE : View.VISIBLE);
     }
 }

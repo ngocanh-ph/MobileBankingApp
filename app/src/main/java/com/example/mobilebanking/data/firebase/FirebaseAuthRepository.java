@@ -63,7 +63,6 @@ public class FirebaseAuthRepository implements AuthRepository {
     private static final String PREFS = "mav_firebase_auth";
 
     private static final String MSG_WRONG_CREDENTIALS = "Thông tin đăng nhập hoặc mật khẩu không đúng.";
-    private static final String MSG_WRONG_OTP = "Mã OTP không đúng. Vui lòng kiểm tra lại.";
     private static final String MSG_MUST_CHANGE_PASSWORD = "Bạn cần đổi mật khẩu tạm trước khi tiếp tục.";
     private static final String MSG_BIOMETRIC_UNAVAILABLE = "Vui lòng đăng nhập bằng mật khẩu.";
     private static final String MSG_UNKNOWN_USER = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
@@ -71,7 +70,6 @@ public class FirebaseAuthRepository implements AuthRepository {
     private static final String MSG_NETWORK = "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.";
     private static final String MSG_TOO_MANY = "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.";
     private static final String MSG_ACCOUNT_LOCKED = "Tài khoản đã bị khóa vì nhập sai quá nhiều lần. Vui lòng đến quầy để được mở khóa.";
-    private static final String MSG_USE_BIOMETRIC = "Thiết bị mới được xác thực bằng vân tay, không dùng mã OTP.";
     private static final String MSG_GENERIC = "Không thể thực hiện lúc này. Vui lòng thử lại.";
 
     private final Context context;
@@ -157,28 +155,6 @@ public class FirebaseAuthRepository implements AuthRepository {
         return async(() -> AuthValidator.validatePhone(phone) == null
                 ? Resource.success(true)
                 : Resource.error("Số điện thoại không hợp lệ."));
-    }
-
-    @NonNull
-    @Override
-    public LiveData<Resource<Boolean>> requestDeviceOtp(@NonNull String userId) {
-        return async(() -> Resource.success(true));
-    }
-
-    @NonNull
-    @Override
-    public LiveData<Resource<LoginResult>> verifyDeviceOtp(@NonNull String userId, @NonNull String otp) {
-        return async(() -> {
-            User user = findUser(userId);
-            if (user == null) {
-                return Resource.error(MSG_UNKNOWN_USER);
-            }
-            if (credentials.mustChangePassword(userId)) {
-                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
-            }
-            // Không còn OTP gửi qua SMS (không có dịch vụ miễn phí): thiết bị mới xác thực bằng vân tay
-            return Resource.error(MSG_USE_BIOMETRIC);
-        });
     }
 
     /**

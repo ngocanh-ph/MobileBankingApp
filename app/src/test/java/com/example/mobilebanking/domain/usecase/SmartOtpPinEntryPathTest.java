@@ -75,8 +75,6 @@ public class SmartOtpPinEntryPathTest {
     private static final class FakeAuth implements AuthRepository {
         @NonNull @Override public LiveData<Resource<LoginResult>> login(@NonNull String l, @NonNull String p) { return null; }
         @NonNull @Override public LiveData<Resource<Boolean>> requestPasswordReset(@NonNull String p) { return null; }
-        @NonNull @Override public LiveData<Resource<Boolean>> requestDeviceOtp(@NonNull String u) { return null; }
-        @NonNull @Override public LiveData<Resource<LoginResult>> verifyDeviceOtp(@NonNull String u, @NonNull String o) { return null; }
         @NonNull @Override public LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String u) { return null; }
         @NonNull @Override public LiveData<Resource<Boolean>> setupSmartOtp(@NonNull String u, @NonNull String p) { return null; }
         @NonNull @Override public LiveData<Resource<LoginResult>> loginWithBiometric(@NonNull String l) { return null; }

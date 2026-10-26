@@ -48,9 +48,7 @@ public class AuthViewModel extends ViewModel {
     private final MutableLiveData<ValidationError> forgotPhoneError = new MutableLiveData<>();
     private final MediatorLiveData<Event<Resource<Boolean>>> resetEvents = new MediatorLiveData<>();
 
-    private final MutableLiveData<ValidationError> otpError = new MutableLiveData<>();
-    private final MediatorLiveData<Event<Resource<LoginResult>>> otpEvents = new MediatorLiveData<>();
-    private final MediatorLiveData<Event<Resource<Boolean>>> resendEvents = new MediatorLiveData<>();
+    private final MediatorLiveData<Event<Resource<LoginResult>>> deviceEvents = new MediatorLiveData<>();
 
     private final MutableLiveData<PinState> pinState = new MutableLiveData<>(new PinState(PinStep.ENTER, 0));
     private final MutableLiveData<Event<Boolean>> pinMismatch = new MutableLiveData<>();
@@ -155,7 +153,6 @@ public class AuthViewModel extends ViewModel {
     public void cancelLogin() {
         repository.logout();
         pendingLogin = null;
-        otpError.setValue(null);
         resetPin();
     }
 
@@ -181,16 +178,8 @@ public class AuthViewModel extends ViewModel {
 
     // ---- Thiết bị mới (OTP) ----
 
-    public LiveData<ValidationError> getOtpError() {
-        return otpError;
-    }
-
-    public LiveData<Event<Resource<LoginResult>>> getOtpEvents() {
-        return otpEvents;
-    }
-
-    public LiveData<Event<Resource<Boolean>>> getResendEvents() {
-        return resendEvents;
+    public LiveData<Event<Resource<LoginResult>>> getDeviceEvents() {
+        return deviceEvents;
     }
 
     /** 3 số cuối số điện thoại để che trong nội dung "đã gửi đến số ••• ••• 567". */
@@ -203,36 +192,16 @@ public class AuthViewModel extends ViewModel {
         return phone.substring(phone.length() - 3);
     }
 
-    public void verifyOtp(@Nullable String code) {
-        ValidationError error = AuthValidator.validateOtp(code);
-        otpError.setValue(error);
-        if (error != null || pendingLogin == null || isLoading()) {
-            return;
-        }
-        execute(otpEvents, repository.verifyDeviceOtp(pendingLogin.getUser().getId(), code), resource -> {
-            if (resource.status == Resource.Status.SUCCESS) {
-                pendingLogin = resource.data;
-            }
-        });
-    }
-
     /** Thiết bị mới: vân tay đã được hệ điều hành xác minh; kế tiếp khách tạo PIN Smart OTP mới. */
     public void verifyDeviceBiometric() {
         if (pendingLogin == null || isLoading()) {
             return;
         }
-        execute(otpEvents, repository.verifyDeviceBiometric(pendingLogin.getUser().getId()), resource -> {
+        execute(deviceEvents, repository.verifyDeviceBiometric(pendingLogin.getUser().getId()), resource -> {
             if (resource.status == Resource.Status.SUCCESS) {
                 pendingLogin = resource.data;
             }
         });
-    }
-
-    public void resendOtp() {
-        if (pendingLogin == null || isLoading()) {
-            return;
-        }
-        execute(resendEvents, repository.requestDeviceOtp(pendingLogin.getUser().getId()), null);
     }
 
     // ---- Smart OTP: tạo PIN 6 số, nhập hai lần phải khớp ----

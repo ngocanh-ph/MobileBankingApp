@@ -63,7 +63,7 @@
                 android:textColor="@color/mav_text_secondary" />
 
             <TextView
-                android:id="@+id/tvOtpError"
+                android:id="@+id/tvDeviceError"
                 style="@style/MAV.TextAppearance.CaptionDefault"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

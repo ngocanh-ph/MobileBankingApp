@@ -4,7 +4,7 @@ Cập nhật: 19/10/2026. Làm theo thứ tự. Mỗi màn hình phải đạt t
 
 ## Tài khoản demo trên Firebase (USE_FIREBASE=true)
 
-Nạp bằng nút **"[Debug] Nạp dữ liệu mẫu lên Firebase"** ở cuối màn Đăng nhập (chỉ bản debug khi `USE_FIREBASE=true`). Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Đăng nhập Firebase chỉ bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ), KHÔNG dùng CCCD. OTP thiết bị mới vẫn là `123456` (mô phỏng).
+Nạp bằng nút **"[Debug] Nạp dữ liệu mẫu lên Firebase"** ở cuối màn Đăng nhập (chỉ bản debug khi `USE_FIREBASE=true`). Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Đăng nhập Firebase chỉ bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ), KHÔNG dùng CCCD. Thiết bị mới xác thực bằng vân tay (không có mã OTP).
 
 | Vai trò | Đăng nhập | Họ tên | Ghi chú |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Dữ liệu tham chiếu cũng được nạp: 9 ngân hàng, 6 chi nhánh/ATM, 
 
 **Khối 10 (dòng tiền trên Firestore):** chuyển tiền, thanh toán tiện ích, nạp VNPay, đáo hạn/tất toán, trả nợ, nạp ban đầu và giải ngân đều ghi lên Firestore qua `FirestoreTransferLedger`. Cần **dán `firestore.rules` v2** sau khi nạp dữ liệu mẫu. Muốn có lịch sử giao dịch mẫu và số dư gốc thì nạp lại dữ liệu mẫu khi Firestore đang ở **test mode** (Rules v2 chặn ghi số dư từ client). Thông báo `RATE_CHANGED` của cán bộ cũng đã ghi lên Firestore.
 
-Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201001234`, mật khẩu `Mav@12345`; cán bộ `officer01` / `Mav@12345`; OTP thiết bị mới và OTP quên mật khẩu `123456`. **Smart OTP là PIN bạn tạo ở màn thiết lập** (nếu chưa tạo PIN thì mã thử `123456`). Mã VNPay giả lập `123456`.
+Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201001234`, mật khẩu `Mav@12345`; cán bộ `officer01` / `Mav@12345`; OTP quên mật khẩu `123456`; thiết bị mới xác thực bằng vân tay (không có mã OTP). **Smart OTP là PIN bạn tạo ở màn thiết lập** (nếu chưa tạo PIN thì mã thử `123456`). Mã VNPay giả lập `123456`.
 
 ## A. Kiểm tra chung trên mỗi cỡ máy (làm cho MỌI màn dưới đây)
 - [ ] Không chữ bị cắt, không nút bị che bởi thanh điều hướng hệ thống hoặc bàn phím.
@@ -29,7 +29,7 @@ Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201
 ## B. Đăng nhập và bảo mật (Section 01, 08)
 - [ ] Đăng nhập sai mật khẩu: báo lỗi, không vào Home.
 - [ ] Đăng nhập khách mẫu lần đầu: màn "Thiết bị mới" xác thực bằng VÂN TAY (không còn ô OTP), tạo PIN 6 số (PIN yếu như 111111, 123456 bị từ chối), vào Home.
-- [ ] **Khách do cán bộ tạo (mục F):** đăng nhập bằng SĐT và mật khẩu tạm, bị chuyển ngay sang "Đổi mật khẩu lần đầu"; nút Back trên màn và Back hệ thống không thoát được; sau khi đổi mới sang OTP thiết bị mới, Smart OTP rồi Home.
+- [ ] **Khách do cán bộ tạo (mục F):** đăng nhập bằng SĐT và mật khẩu tạm, bị chuyển ngay sang "Đổi mật khẩu lần đầu"; nút Back trên màn và Back hệ thống không thoát được; sau khi đổi mới sang màn "Xác thực thiết bị" (vân tay), tạo PIN Smart OTP rồi Home.
 - [ ] Đổi mật khẩu: sai mật khẩu hiện tại báo lỗi; mật khẩu yếu báo thiếu điều kiện (các dòng tick/trống đúng); trùng mật khẩu cũ bị từ chối; nhập lại không khớp báo lỗi; thanh độ mạnh đổi màu theo độ mạnh; đổi xong đăng xuất và đăng nhập bằng mật khẩu mới được, mật khẩu cũ thì không.
 - [ ] Màn Đổi mật khẩu, Smart OTP, Quản lý Smart OTP: chụp màn hình bị chặn (FLAG_SECURE).
 - [ ] Quản lý Smart OTP: mã 6 số đổi mỗi 30 giây, đếm ngược khớp; Đổi PIN: PIN cũ sai báo lỗi, PIN mới khác 6 số báo lỗi, đổi xong chuyển tiền phải nhập PIN MỚI; Hủy kích hoạt: sai mật khẩu báo lỗi, đúng thì đăng xuất và lần đăng nhập sau phải tạo PIN mới.
@@ -80,7 +80,7 @@ Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201
 - [ ] Trợ lý: câu chào theo tên; hỏi "số dư", "so du", "sd", "chi nhánh gần nhất", "lãi suất tiết kiệm", "chuyển tiền", "nạp điện thoại"; nút trong bong bóng mở đúng màn; câu không liên quan được trả lời lịch sự.
 
 ## H. Dòng tiền trên Firebase (Khối 10), chạy với USE_FIREBASE=true và Rules v2 đã dán
-Các quy tắc của Rules đã được kiểm tự động bằng Emulator (`firebase/rules-test`); mục này kiểm đường đi qua Firestore SDK thật trên máy ảo, thứ mà JUnit và Emulator chưa chạm tới. Dùng tài khoản demo ở đầu file; tick `Mav@12345` và OTP thiết bị mới `123456`.
+Các quy tắc của Rules đã được kiểm tự động bằng Emulator (`firebase/rules-test`); mục này kiểm đường đi qua Firestore SDK thật trên máy ảo, thứ mà JUnit và Emulator chưa chạm tới. Dùng tài khoản demo ở đầu file; tick `Mav@12345`; thiết bị mới xác thực bằng vân tay.
 - [ ] Chuyển nội bộ 2.000.000 ₫ từ `3344345334` sang `1122334455`: Home đổi số dư ngay, màn Thành công có mã tham chiếu dạng `MAVyyyyMMdd` + 6 số, trong Firestore có `transactions/<txnId>` (accountIds, participantUids, fromBalanceAfter, toBalanceAfter), `refCodes`, `auditLogs/txn-<txnId>` và hai thông báo. Đăng nhập `0933221100`: số dư `1122334455` tăng đúng 2.000.000 ₫ và có thông báo nhận tiền.
 - [ ] Chuyển liên ngân hàng 5.000.000 ₫ (VCB): chỉ trừ bên gửi, phí 1.100 ₫; từ 10 triệu (cần khuôn mặt/vân tay) phí 5.500 ₫.
 - [ ] Chuyển vượt số dư, vượt hạn mức mỗi lần, vượt hạn mức ngày: màn Thất bại đúng lý do (Figma), số dư không đổi, lịch sử có dòng thất bại.
@@ -119,6 +119,7 @@ Cần máy có vân tay đã đăng ký (máy ảo: Settings, Security, Fingerpr
 - [ ] **Server không mở khóa được:** trong console đặt tay `failedAuthCount` = 0 và `lockedUntil` = null cho khách đang khóa: app vẫn khóa (log `KHÔNG được hạ bộ đếm cục bộ`). Đặt thêm `unlockedAt` bằng tay trong console KHÔNG có tác dụng bảo mật (console bỏ qua Rules), chỉ Officer qua app mới đúng đường.
 - [ ] **Officer mở khóa:** Officer vào Tra cứu khách, Sửa thông tin, Mở khóa (có lý do): users/{uid} có `status` ACTIVE, `failedAuthCount` 0, `lockedUntil` null và `unlockedAt` mới. Trên máy khách (đã có mạng, đăng nhập lại hoặc nhập PIN lần kế tiếp) bộ đếm về 0 và nhập PIN được; sau đó sai tiếp thì đếm lại từ 1 (mốc `unlockedAt` cũ không xóa lần nữa).
 - [ ] **Rules v3.1 (Emulator):** `cd firebase/rules-test ; npm test` (cần JDK 21, ví dụ `jbr` của Android Studio) xanh, gồm 4 ca `v3.1`: chuỗi ghi thật của app, doc thiếu field, ghi nhảy số bị từ chối, `unlockedAt` chỉ Officer ghi và phải bằng thời điểm server.
+- [ ] **Phạm vi khóa PIN:** bộ đếm sai/khóa CHỈ áp dụng cho PIN Smart OTP 6 số và CHỈ test ở 3 nơi: (1) Chuyển tiền (bước Smart OTP, cũng là tiện ích, sản phẩm, hạn mức), (2) Quản lý Smart OTP, (3) hộp thoại khóa nền. Màn "Xác thực thiết bị" chỉ có nút "Xác thực bằng vân tay" và "Không phải tôi, hủy đăng nhập", không có ô nhập mã nên không đếm sai.
 
 ## J. Cuối cùng
 - [ ] Đăng xuất từ Cá nhân: về Login, nút Back không quay lại Home.

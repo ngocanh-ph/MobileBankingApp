@@ -22,11 +22,6 @@ public class MockVerifiersTest {
     }
 
     @Test
-    public void otpCodeIsDeclaredInOnePlaceAndSharedWithDeviceOtp() {
-        assertEquals(MockOtpVerifier.ACCEPTED_CODE, MockAuthRepository.MOCK_OTP);
-    }
-
-    @Test
     public void face_simulatesSuccessfulLivenessWithThreeSteps() {
         MockFaceVerifier verifier = new MockFaceVerifier();
         assertEquals(Arrays.asList(LivenessChallenge.LOOK_STRAIGHT, LivenessChallenge.BLINK, LivenessChallenge.TURN_LEFT),
