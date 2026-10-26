@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel;
 import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.face.FaceAttempts;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountLookup;
 import com.example.mobilebanking.domain.model.AccountType;
@@ -127,6 +128,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private boolean faceVerified;
     private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
+    private final FaceAttempts faceAttempts = new FaceAttempts();
 
     private final Observer<Resource<Policy>> policyObserver;
     private final Observer<Resource<List<Account>>> accountsObserver;
@@ -561,6 +563,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
         faceVerified = false;
         fingerprintVerified = false;
         attempts.reset();
+        faceAttempts.reset();
         lastResult.setValue(null);
     }
 
@@ -570,12 +573,30 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
         return faceVerifier.challenges();
     }
 
-    /** Gọi khi người dùng đã hoàn thành các thử thách liveness; trả true nếu xác thực khuôn mặt đạt. */
+    /** Khuôn mặt vừa quét đã khớp kyc/{uid}: ghi nhận để sang Smart OTP (authMethod OTP_FACE). */
     @Override
     public boolean completeFaceVerification() {
-        faceVerified = user != null && faceVerifier.verify(user.getId());
+        faceVerified = user != null;
         fingerprintVerified = false;
         return faceVerified;
+    }
+
+    @NonNull
+    @Override
+    public FaceAttempts faceAttempts() {
+        return faceAttempts;
+    }
+
+    /** Hết lượt quét mặt: ghi giao dịch thất bại FACE_VERIFY_FAILED (tiền chưa bị trừ). */
+    @Override
+    public void onFaceExhausted() {
+        runAsync(() -> useCase.fail(buildRequest(), policy.getValue(), TransferFailure.FACE_VERIFY_FAILED));
+    }
+
+    @Nullable
+    @Override
+    public String currentTransactionId() {
+        return txnIds.current();
     }
 
     @Override

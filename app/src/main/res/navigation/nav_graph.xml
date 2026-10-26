@@ -91,7 +91,25 @@
             android:id="@+id/editCustomerFragment"
             android:name="com.example.mobilebanking.feature.officer.EditCustomerFragment"
             android:label="EditCustomerFragment"
-            tools:layout="@layout/fragment_edit_customer" />
+            tools:layout="@layout/fragment_edit_customer">
+            <action
+                android:id="@+id/action_edit_customer_to_re_enroll"
+                app:destination="@id/reEnrollFaceFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/reEnrollFaceFragment"
+            android:name="com.example.mobilebanking.feature.officer.ReEnrollFaceFragment"
+            android:label="ReEnrollFaceFragment"
+            tools:layout="@layout/fragment_re_enroll_face">
+            <action
+                android:id="@+id/action_re_enroll_to_scan"
+                app:destination="@id/reEnrollScanFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/reEnrollScanFragment"
+            android:name="com.example.mobilebanking.feature.officer.ReEnrollScanFragment"
+            android:label="ReEnrollScanFragment"
+            tools:layout="@layout/fragment_re_enroll_scan" />
         <fragment
             android:id="@+id/interestRatesFragment"
             android:name="com.example.mobilebanking.feature.officer.InterestRatesFragment"
@@ -338,6 +356,11 @@
                 app:destination="@id/smartOtpFragment"
                 app:popUpTo="@id/faceVerifyFragment"
                 app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_face_to_fail"
+                app:destination="@id/transferFailFragment"
+                app:popUpTo="@id/faceVerifyFragment"
+                app:popUpToInclusive="true" />
         </fragment>
         <fragment
             android:id="@+id/smartOtpFragment"
@@ -483,6 +506,11 @@
                 app:destination="@id/utilSmartOtpFragment"
                 app:popUpTo="@id/utilFaceVerifyFragment"
                 app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_face_to_fail"
+                app:destination="@id/utilityFailFragment"
+                app:popUpTo="@id/utilFaceVerifyFragment"
+                app:popUpToInclusive="true" />
         </fragment>
         <fragment
             android:id="@+id/utilSmartOtpFragment"
@@ -566,6 +594,11 @@
                 app:destination="@id/savingSmartOtpFragment"
                 app:popUpTo="@id/savingFaceVerifyFragment"
                 app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_face_to_fail"
+                app:destination="@id/savingResultFragment"
+                app:popUpTo="@id/savingFaceVerifyFragment"
+                app:popUpToInclusive="true" />
         </fragment>
         <fragment
             android:id="@+id/savingSmartOtpFragment"
@@ -616,6 +649,11 @@
             <action
                 android:id="@+id/action_face_to_smart_otp"
                 app:destination="@id/loanSmartOtpFragment"
+                app:popUpTo="@id/loanFaceVerifyFragment"
+                app:popUpToInclusive="true" />
+            <action
+                android:id="@+id/action_face_to_fail"
+                app:destination="@id/loanResultFragment"
                 app:popUpTo="@id/loanFaceVerifyFragment"
                 app:popUpToInclusive="true" />
         </fragment>

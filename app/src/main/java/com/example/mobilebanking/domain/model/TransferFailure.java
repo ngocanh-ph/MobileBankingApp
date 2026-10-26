@@ -21,6 +21,8 @@ public enum TransferFailure {
     FACE_REQUIRED,
     /** Nhập sai mã Smart OTP quá số lần cho phép. */
     OTP_ATTEMPTS_EXCEEDED,
+    /** Quét khuôn mặt không khớp hết số lần cho phép của giao dịch này. */
+    FACE_VERIFY_FAILED,
     /** Hóa đơn, mặt hàng hoặc chuyến không tồn tại (tiện ích). */
     ITEM_NOT_FOUND,
     /** Hết hàng hoặc hết chỗ (tiện ích). */

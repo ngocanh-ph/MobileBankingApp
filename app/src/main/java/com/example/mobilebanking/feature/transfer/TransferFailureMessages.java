@@ -38,6 +38,8 @@ public final class TransferFailureMessages {
                 return R.string.fail_msg_face_required;
             case OTP_ATTEMPTS_EXCEEDED:
                 return R.string.fail_msg_otp_attempts;
+            case FACE_VERIFY_FAILED:
+                return R.string.fail_msg_face_verify_failed;
             case ITEM_NOT_FOUND:
                 return R.string.fail_msg_not_found;
             case OUT_OF_STOCK:
@@ -81,6 +83,8 @@ public final class TransferFailureMessages {
                 return R.string.fail_short_face_required;
             case OTP_ATTEMPTS_EXCEEDED:
                 return R.string.fail_short_otp_attempts;
+            case FACE_VERIFY_FAILED:
+                return R.string.fail_short_face_verify_failed;
             case ITEM_NOT_FOUND:
                 return R.string.fail_short_not_found;
             case OUT_OF_STOCK:

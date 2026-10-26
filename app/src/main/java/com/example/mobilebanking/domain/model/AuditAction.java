@@ -27,5 +27,9 @@ public enum AuditAction {
     /** Khách bị khóa vì sai PIN/OTP quá nhiều lần. */
     LOCK_CUSTOMER,
     /** Cán bộ mở khóa khách (Officer). */
-    UNLOCK_CUSTOMER
+    UNLOCK_CUSTOMER,
+    /** Cán bộ đăng ký lại khuôn mặt cho khách (ghi đè kyc); log chỉ có modelVersion, enrolledAt và lý do, không có vector hay ảnh. */
+    RE_ENROLL_FACE,
+    /** Khách hết lượt quét mặt cho một giao dịch lớn (giao dịch bị hủy); không ghi ảnh hay vector. */
+    FACE_VERIFY_FAILED
 }

@@ -15,6 +15,7 @@ import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.face.FaceAttempts;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.CatalogItem;
@@ -160,6 +161,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private boolean faceVerified;
     private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
+    private final FaceAttempts faceAttempts = new FaceAttempts();
 
     private final MutableLiveData<TopUpState> topUpState =
             new MutableLiveData<>(new TopUpState(TopUpState.Status.IDLE, null, 0, null, null));
@@ -365,6 +367,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         faceVerified = false;
         fingerprintVerified = false;
         attempts.reset();
+        faceAttempts.reset();
         lastOutcome.setValue(null);
     }
 
@@ -388,9 +391,26 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public boolean completeFaceVerification() {
-        faceVerified = user != null && faceVerifier.verify(user.getId());
+        faceVerified = user != null;
         fingerprintVerified = false;
         return faceVerified;
+    }
+
+    @NonNull
+    @Override
+    public FaceAttempts faceAttempts() {
+        return faceAttempts;
+    }
+
+    @Override
+    public void onFaceExhausted() {
+        run(() -> payUseCase.fail(buildRequest(), TransferFailure.FACE_VERIFY_FAILED));
+    }
+
+    @Nullable
+    @Override
+    public String currentTransactionId() {
+        return txnIds.current();
     }
 
     @Override

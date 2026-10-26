@@ -11,7 +11,9 @@ Nạp bằng nút **"[Debug] Nạp dữ liệu mẫu lên Firebase"** ở cuối
 | Cán bộ | `officer01` | Trần Minh Quân | Email Auth `officer01@mavbank.app` |
 | Khách 1 | `0901234567` | Phạm Ngọc Anh | CIF 0012345. 3 tài khoản thanh toán: `3344345334` (4.055.000 ₫, hạn mức 50 triệu/lần, 100 triệu/ngày), `7788120944` (1.200.000 ₫), **`5588776611` (150.000.000 ₫, thử sinh trắc học)**; sổ tiết kiệm `5566001122` (50 triệu, 6 tháng, đáo hạn sau 6 ngày); khoản vay `9900112233` (850 triệu, giảm dần, 20 năm); 4 người nhận trong danh bạ; 5 thông báo |
 | Khách 2 | `0933221100` | Trần Minh Khoa | CIF 0012301. Tài khoản thanh toán `1122334455` (8.500.000 ₫), người nhận nội bộ trong danh bạ của Khách 1 |
-| Khách 3 | `0912345678` | Đỗ Thị Mai | CIF 0012346. Tài khoản thanh toán `6677889900` (0 ₫). **Cờ `mustChangePassword=true`**: lần đăng nhập đầu bắt buộc đổi mật khẩu |
+| Khách 3 | `0912345678` | Đỗ Thị Mai | CIF 0012346. Tài khoản thanh toán `6677889900` (0 ₫). **Cờ `mustChangePassword=true`**: lần đăng nhập đầu bắt buộc đổi mật khẩu. **Chưa có khuôn mặt** (`kyc` là bản giữ chỗ, không vector) |
+
+**Khuôn mặt (Khối 12 pha B):** Khách 1 và Khách 2 có `kyc` với vector GIẢ LẬP cố định theo CIF (cùng model và số chiều với model đang chạy, KHÔNG phải mặt của ai nên không khớp mặt thật nào; repo không có ảnh test nào để sinh vector thật). Dùng để thử "sai mặt". Muốn thử "Khớp" thì đăng nhập `officer01`, Tra cứu khách, Đăng ký lại khuôn mặt cho Khách 1 bằng mặt người thử. Ở chế độ mock (`USE_FIREBASE=false`) mọi khách bắt đầu CHƯA có khuôn mặt và hồ sơ mất khi tắt app.
 
 Dữ liệu tham chiếu cũng được nạp: 9 ngân hàng, 6 chi nhánh/ATM, lãi suất 5 kỳ hạn (0, 1, 3, 6, 12 tháng; kỳ hạn 0 là không kỳ hạn), `policy/main`, danh bạ Napas mô phỏng (VCB, TCB, MB) trong `accountDirectory`.
 
@@ -127,6 +129,19 @@ Cần máy có vân tay đã đăng ký (máy ảo: Settings, Security, Fingerpr
 - [ ] Đăng xuất từ Cá nhân: về Login, nút Back không quay lại Home.
 - [ ] `.\gradlew.bat testDebugUnitTest` và `.\gradlew.bat lintDebug` xanh trước khi nộp.
 - [ ] `local.properties` không nằm trong commit (`git ls-files | findstr local.properties` chỉ ra `local.properties.example`).
+
+### Khối 12 pha B: quét mặt thật khi chuyển tiền và Officer đăng ký lại khuôn mặt
+Chạy với `USE_FIREBASE=true`, đã nạp dữ liệu mẫu và dán `firestore.rules` mới. Máy thật (camera trước), ánh sáng đủ, thử trên 3 cỡ màn hình. Model đã đặt vào `assets/face/`.
+- [ ] **Chuẩn bị "Khớp":** đăng nhập `officer01`, Tra cứu khách, mở Khách 1 (`0901234567`), bấm "Đăng ký lại khuôn mặt": màn hiện "Đã đăng ký <ngày>" (từ vector giả lập); để trống lý do bấm "Bắt đầu quét khuôn mặt" báo lỗi; nhập lý do, quét theo hướng dẫn (nhìn thẳng, hai thử thách ngẫu nhiên, giữ yên để chụp 3 khung): quay lại màn Sửa thông tin khách với thông báo thành công. Console Firestore: `kyc/{uid}` có `embedding` 128 số, `faceJpegBase64`, `modelVersion`, `enrolledBy`, `enrolledAt`; `auditLogs` có `RE_ENROLL_FACE` với `before` và `after` chỉ có `modelVersion`, `enrolledAt` (và `reason` ở `after`), KHÔNG có vector hay ảnh.
+- [ ] **Chuyển 5 triệu (không quét mặt):** Khách 1 chuyển 5.000.000 ₫, tổng trong ngày còn dưới 20 triệu, máy không "thiết bị mới": đi thẳng Xác nhận, Smart OTP, Thành công; `transactions.authMethod` là `OTP`.
+- [ ] **Chuyển 12 triệu (phải quét mặt):** Khách 1 chuyển 12.000.000 ₫: Xác nhận chuyển sang màn khuôn mặt với camera trong khung tròn; hàng "Nhìn thẳng camera" rồi HAI thử thách ngẫu nhiên (lặp lại vài lần để thấy các thử thách khác nhau), sau đó chụp khi thẳng mặt. Mặt đúng: ring xanh, "Khuôn mặt đã khớp", "Tiếp tục" sang Smart OTP; sau OTP thành công `transactions.authMethod` là `OTP_FACE`. Không có ảnh khuôn mặt nào được ghi ra Firestore hay bộ nhớ máy lúc verify.
+- [ ] **Tổng ngày vượt 20 triệu:** chuyển 9 triệu hai lần liên tiếp: lần thứ hai (tổng 18 triệu) không quét; lần thứ ba 3 triệu (tổng 21 triệu) bắt buộc quét mặt.
+- [ ] **Sai mặt 3 lần:** quét bằng mặt người khác (hoặc đăng nhập Khách 2 `0933221100`, vector giả lập): lần 1 "Khuôn mặt chưa khớp", hàng "Còn 2 lần thử", "Thử lại" làm lại liveness với thử thách mới; lần 2 "Còn 1 lần thử"; lần 3: giao dịch bị hủy, màn Thất bại "Khuôn mặt không khớp quá 3 lần", tiền không đổi; `auditLogs` có `FACE_VERIFY_FAILED` (khách ghi, `after` chỉ có `txnId` và `attempts`); `transactions` có dòng FAILED lý do `FACE_VERIFY_FAILED`. "Hủy giao dịch" ở lần 1 hoặc 2 chỉ quay về, không ghi gì. Giao dịch mới thì bộ đếm là 3 lần mới; bộ đếm này không liên quan Smart OTP.
+- [ ] **Chưa đăng ký:** Khách 3 (`0912345678`, đã đổi mật khẩu lần đầu, có tiền do cán bộ nạp) chuyển 12.000.000 ₫: màn "Chưa có dữ liệu khuôn mặt" nêu ngưỡng 10.000.000 ₫, KHÔNG bật camera, "Đã hiểu" quay về; chuyển 5 triệu vẫn bình thường.
+- [ ] **Không chụp được (không tính là một lần sai):** che camera hoặc có 2 người trong khung: màn "Chưa chụp được khuôn mặt" với lý do đúng, "Thử lại" không làm giảm số lần thử; từ chối quyền camera thì quay lại màn trước.
+- [ ] **Vân tay thay thế** (Khối 11, giữ nguyên): từ màn quét mặt bấm "Dùng vân tay thay thế": đạt thì sang Smart OTP với `authMethod` `OTP_FINGERPRINT`. Đây là đường vòng qua khuôn mặt, đã nêu ở mục Cần duyệt của báo cáo pha B (BACKLOG 92).
+- [ ] **Rules (`npm test` trong `firebase/rules-test`, JDK 21 trở lên):** 40 ca xanh, gồm: khách không ghi được `kyc`, không đọc `kyc` của khách khác, `kyc` sai kiểu bị từ chối, `RE_ENROLL_FACE` chỉ cán bộ và không chứa vector, `FACE_VERIFY_FAILED` chỉ khách.
+- [ ] FLAG_SECURE: chụp màn hình bị chặn ở màn quét mặt (cả khách lẫn cán bộ).
 
 ### Kế hoạch đo ngưỡng eKYC (`faceMatchThreshold`)
 Mục đích: có số liệu thật cho report và chọn ngưỡng cosine. Cần model đã đặt vào `assets/face/` (xem `docs/THIRD_PARTY.md`). Mở eKYC Lab ở bản debug (Cá nhân → eKYC Lab).

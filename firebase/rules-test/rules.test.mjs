@@ -199,11 +199,18 @@ test('reference data: read when signed in; only officer edits interest rates', a
   await assertFails(setDoc(doc(as('off'), 'banks/XXX'), { name: 'x' }));
 });
 
+// Bản ghi kyc đúng như app ghi: bản giữ chỗ (không vector) hoặc đầy đủ (Khối 12 pha B)
+const kycStub = (by = 'off') => ({ modelVersion: 'mock', enrolledBy: by, enrolledAt: now() });
+const kycFull = (by = 'off', extra = {}) => ({
+  embedding: Array.from({ length: 128 }, (_, i) => (i % 7) / 10), faceJpegBase64: '/9j/4AAQ', modelVersion: 'tflite-112-128-nchw-x2',
+  enrolledBy: by, enrolledAt: now(), ...extra,
+});
+
 test('kyc and unknown collections', async () => {
-  await assertSucceeds(setDoc(doc(as('off'), 'kyc/a'), { modelVersion: 'mock' }));
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/a'), kycStub()));
   await assertSucceeds(getDoc(doc(as('a'), 'kyc/a')));
   await assertFails(getDoc(doc(as('b'), 'kyc/a')));
-  await assertFails(setDoc(doc(as('a'), 'kyc/a'), { modelVersion: 'x' }));
+  await assertFails(setDoc(doc(as('a'), 'kyc/a'), kycStub('a')));
   // transactions có Rules riêng từ v2 (xem ledger.rules.test.mjs); ở đây chỉ kiểm collection hoàn toàn lạ
   await assertFails(setDoc(doc(as('a'), 'mockBills/x1'), { amount: 1 }));
   await assertFails(getDoc(doc(as('off'), 'mockBills/x1')));
@@ -303,6 +310,51 @@ test('v3 auditLogs: new security actions; UNLOCK_CUSTOMER only by officer', asyn
   }
   await assertFails(setDoc(doc(as('e1'), 'auditLogs/unlock-self'), auditDoc('e1', 'CUSTOMER', 'UNLOCK_CUSTOMER')));
   await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/unlock-off'), auditDoc('off', 'OFFICER', 'UNLOCK_CUSTOMER', { targetId: 'e1' })));
+});
+
+// ---- Khối 12 pha B: kyc có vector, đăng ký lại khuôn mặt, quét mặt hết lượt ----
+
+test('kyc: only officer writes, customer reads only own embedding', async () => {
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/a'), kycFull()));
+  const own = await assertSucceeds(getDoc(doc(as('a'), 'kyc/a')));
+  assert.equal(own.data().embedding.length, 128);
+  await assertFails(getDoc(doc(as('b'), 'kyc/a')));
+  await assertFails(getDoc(doc(anon(), 'kyc/a')));
+  await assertSucceeds(getDoc(doc(as('off'), 'kyc/a')));
+  // Khách không ghi được kể cả hồ sơ của chính mình, không sửa, không xóa
+  await assertFails(setDoc(doc(as('a'), 'kyc/a'), kycFull('a')));
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { modelVersion: 'x' }));
+  await assertFails(deleteDoc(doc(as('a'), 'kyc/a')));
+  await assertFails(deleteDoc(doc(as('off'), 'kyc/a')));
+  // Cán bộ ghi đè được (đăng ký lại)
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/a'), kycFull('off', { modelVersion: 'tflite-112-128-nchw-x2' })));
+});
+
+test('kyc: officer cannot write malformed or foreign-attributed records', async () => {
+  await assertFails(setDoc(doc(as('off'), 'kyc/b'), kycFull('someone-else')));                 // enrolledBy phải là chính cán bộ
+  await assertFails(setDoc(doc(as('off'), 'kyc/b'), kycFull('off', { extra: 1 })));              // field lạ
+  await assertFails(setDoc(doc(as('off'), 'kyc/b'), kycFull('off', { embedding: [0.1, 0.2] }))); // vector quá ngắn
+  await assertFails(setDoc(doc(as('off'), 'kyc/b'), kycFull('off', { embedding: 'abc' })));
+  await assertFails(setDoc(doc(as('off'), 'kyc/b'), kycFull('off', { modelVersion: '' })));
+  await assertFails(setDoc(doc(as('off'), 'kyc/b'), kycFull('off', { enrolledAt: 'hôm nay' })));
+  await assertFails(setDoc(doc(as('off'), 'kyc/b'), kycFull('off', { faceJpegBase64: 'x'.repeat(60001) })));
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/b'), kycStub()));
+});
+
+test('auditLogs: RE_ENROLL_FACE officer only and without biometrics; FACE_VERIFY_FAILED customer only', async () => {
+  const reEnroll = (extra = {}) => auditDoc('off', 'OFFICER', 'RE_ENROLL_FACE', {
+    targetId: 'a', before: { modelVersion: 'old', enrolledAt: '2026-10-12T00:00:00Z' },
+    after: { modelVersion: 'new', enrolledAt: '2026-10-26T00:00:00Z', reason: 'Khách thay đổi diện mạo' }, ...extra,
+  });
+  await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/re1'), reEnroll()));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/re2'), auditDoc('a', 'CUSTOMER', 'RE_ENROLL_FACE')));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/re3'), reEnroll({ after: { modelVersion: 'new', enrolledAt: 'x', reason: 'r', embedding: [0.1] } })));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/re4'), reEnroll({ before: { modelVersion: 'old', faceJpegBase64: '/9j' } })));
+  const failed = (extra = {}) => auditDoc('a', 'CUSTOMER', 'FACE_VERIFY_FAILED', { after: { txnId: 't-1', attempts: '3' }, ...extra });
+  await assertSucceeds(setDoc(doc(as('a'), 'auditLogs/ff1'), failed()));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/ff2'), auditDoc('off', 'OFFICER', 'FACE_VERIFY_FAILED', { after: { txnId: 't', attempts: '3' } })));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/ff3'), failed({ after: { txnId: 't-1', attempts: '3', score: '0.12' } })));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/ff4'), failed({ before: { x: '1' } })));
 });
 
 // ---- v3.1: đối chiếu đúng các lần ghi của app (FirestoreAuthLockRepository) và unlockedAt ----

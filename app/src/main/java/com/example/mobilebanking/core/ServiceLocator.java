@@ -400,6 +400,39 @@ public final class ServiceLocator {
         return unlockCustomerUseCase;
     }
 
+    private static com.example.mobilebanking.domain.repository.KycRepository kycRepository;
+    private static com.example.mobilebanking.domain.usecase.FaceVerifyUseCase faceVerifyUseCase;
+    private static com.example.mobilebanking.domain.usecase.ReEnrollFaceUseCase reEnrollFaceUseCase;
+
+    /** Hồ sơ khuôn mặt kyc/{uid}: Firestore khi USE_FIREBASE, ngược lại bản rỗng trong bộ nhớ. */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.repository.KycRepository kycRepository() {
+        if (kycRepository == null) {
+            kycRepository = useFirebase()
+                    ? new com.example.mobilebanking.data.firebase.FirebaseKycRepository(FirebaseEnv.db())
+                    : new com.example.mobilebanking.data.MockKycRepository();
+        }
+        return kycRepository;
+    }
+
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.FaceVerifyUseCase faceVerifyUseCase() {
+        if (faceVerifyUseCase == null) {
+            faceVerifyUseCase = new com.example.mobilebanking.domain.usecase.FaceVerifyUseCase(kycRepository(),
+                    auditLogRepository(), Clock.systemUTC());
+        }
+        return faceVerifyUseCase;
+    }
+
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.ReEnrollFaceUseCase reEnrollFaceUseCase() {
+        if (reEnrollFaceUseCase == null) {
+            reEnrollFaceUseCase = new com.example.mobilebanking.domain.usecase.ReEnrollFaceUseCase(
+                    customerRepository(), kycRepository(), auditLogRepository(), Clock.systemUTC());
+        }
+        return reEnrollFaceUseCase;
+    }
+
     @NonNull
     public static synchronized UpdateProfileUseCase updateProfileUseCase() {
         if (updateProfileUseCase == null) {
@@ -742,6 +775,11 @@ public final class ServiceLocator {
                 : com.example.mobilebanking.domain.face.FaceMath.DEFAULT_MATCH_THRESHOLD;
     }
 
+    /** Ngưỡng một lần cần sinh trắc từ policy/main (cho câu chữ ở màn khuôn mặt); chưa tải thì dùng mặc định. */
+    public static long biometricPerTxnThreshold() {
+        return lockPolicySource.getBiometricPerTxn();
+    }
+
     /** Cài đặt chỉ dùng khi phát triển (giả lập thiết bị mới, lỗi giao dịch...). */
     @NonNull
     public static synchronized DebugSettings debugSettings() {
@@ -869,6 +907,16 @@ public final class ServiceLocator {
         suppliers.put(com.example.mobilebanking.feature.ekyc.EkycLabViewModel.class,
                 () -> new com.example.mobilebanking.feature.ekyc.EkycLabViewModel(facePipeline(),
                         new com.example.mobilebanking.data.face.MlKitFaceDetector(false), faceMatchThreshold()));
+        suppliers.put(com.example.mobilebanking.feature.officer.ReEnrollFaceViewModel.class,
+                () -> new com.example.mobilebanking.feature.officer.ReEnrollFaceViewModel(authRepository(),
+                        reEnrollFaceUseCase()));
+        suppliers.put(com.example.mobilebanking.feature.officer.ReEnrollScanViewModel.class,
+                () -> new com.example.mobilebanking.feature.officer.ReEnrollScanViewModel(facePipeline(),
+                        new com.example.mobilebanking.data.face.MlKitFaceDetector(false)));
+        suppliers.put(com.example.mobilebanking.feature.authstep.FaceVerifyViewModel.class,
+                () -> new com.example.mobilebanking.feature.authstep.FaceVerifyViewModel(facePipeline(),
+                        new com.example.mobilebanking.data.face.MlKitFaceDetector(false), faceVerifyUseCase(),
+                        faceMatchThreshold()));
         suppliers.put(DevicesViewModel.class,
                 () -> new DevicesViewModel(authRepository(), deviceRepository(), removeDeviceUseCase()));
         suppliers.put(SmartOtpManageViewModel.class, () -> new SmartOtpManageViewModel(authRepository(),

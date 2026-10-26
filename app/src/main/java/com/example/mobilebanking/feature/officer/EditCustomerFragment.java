@@ -66,6 +66,8 @@ public class EditCustomerFragment extends OfficerFragment {
 
         binding.blockUnlock.setVisibility(customer.getStatus() == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
         binding.btnUnlock.setOnClickListener(v -> askUnlockReason());
+        binding.btnReEnrollFace.setOnClickListener(
+                v -> NavHostFragment.findNavController(this).navigate(R.id.action_edit_customer_to_re_enroll));
         viewModel.getSelectedCustomer().observe(getViewLifecycleOwner(), selected -> {
             if (selected != null) {
                 binding.blockUnlock.setVisibility(selected.getStatus() == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);

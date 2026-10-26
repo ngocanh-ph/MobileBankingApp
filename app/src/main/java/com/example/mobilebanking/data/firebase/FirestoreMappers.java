@@ -18,6 +18,7 @@ import com.example.mobilebanking.domain.model.FeeTable;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.InstallmentStatus;
 import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.KycRecord;
 import com.example.mobilebanking.domain.model.KycStatus;
 import com.example.mobilebanking.domain.model.LoanStatus;
 import com.example.mobilebanking.domain.model.LoanTerms;
@@ -65,7 +66,8 @@ public final class FirestoreMappers {
     /** Hành động chỉ cán bộ thực hiện; còn lại là của chính khách (đổi mật khẩu, hạn mức, PIN, thiết bị). */
     private static final Set<AuditAction> OFFICER_ACTIONS = EnumSet.of(AuditAction.CREATE_CUSTOMER,
             AuditAction.ENROLL_KYC, AuditAction.CREATE_ACCOUNT, AuditAction.CREATE_LOAN, AuditAction.DEPOSIT,
-            AuditAction.UPDATE_INTEREST_RATE, AuditAction.EDIT_CUSTOMER, AuditAction.UNLOCK_CUSTOMER);
+            AuditAction.UPDATE_INTEREST_RATE, AuditAction.EDIT_CUSTOMER, AuditAction.UNLOCK_CUSTOMER,
+            AuditAction.RE_ENROLL_FACE);
     // TRANSFER và TRANSACTION do cả khách lẫn cán bộ ghi: vai trò thật do sổ cái điền (FirestoreTransferLedger).
 
     private FirestoreMappers() {
@@ -217,6 +219,53 @@ public final class FirestoreMappers {
         data.put("enrolledBy", enrolledBy);
         data.put("enrolledAt", timestamp(enrolledAt));
         return data;
+    }
+
+    /** kyc/{uid} đầy đủ: vector (mảng số), ảnh mặt JPEG Base64 (có thể vắng), modelVersion, người và lúc đăng ký. */
+    @NonNull
+    public static Map<String, Object> kycDoc(@NonNull KycRecord record) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        float[] embedding = record.getEmbedding();
+        if (embedding != null) {
+            List<Double> values = new ArrayList<>(embedding.length);
+            for (float v : embedding) {
+                values.add((double) v);
+            }
+            data.put("embedding", values);
+        }
+        if (record.getFaceJpegBase64() != null) {
+            data.put("faceJpegBase64", record.getFaceJpegBase64());
+        }
+        data.put("modelVersion", record.getModelVersion());
+        data.put("enrolledBy", record.getEnrolledBy());
+        data.put("enrolledAt", timestamp(record.getEnrolledAt()));
+        return data;
+    }
+
+    /** Đọc kyc/{uid}; bản ghi giữ chỗ (không có embedding) vẫn trả về nhưng {@link KycRecord#hasEmbedding()} là false. */
+    @Nullable
+    public static KycRecord kyc(@NonNull String uid, @NonNull Map<String, Object> data) {
+        Instant enrolledAt = instant(data.get("enrolledAt"));
+        if (enrolledAt == null) {
+            return null;
+        }
+        float[] embedding = null;
+        Object raw = data.get("embedding");
+        if (raw instanceof List && !((List<?>) raw).isEmpty()) {
+            List<?> list = (List<?>) raw;
+            embedding = new float[list.size()];
+            for (int i = 0; i < embedding.length; i++) {
+                Object item = list.get(i);
+                if (!(item instanceof Number)) {
+                    embedding = null;
+                    break;
+                }
+                embedding[i] = ((Number) item).floatValue();
+            }
+        }
+        String jpeg = str(data, "faceJpegBase64");
+        return new KycRecord(uid, embedding, jpeg.isEmpty() ? null : jpeg, str(data, "modelVersion"),
+                str(data, "enrolledBy"), enrolledAt);
     }
 
     // ---- accounts (B3) ----

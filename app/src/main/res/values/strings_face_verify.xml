@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Khối 12 pha B: xác thực khuôn mặt thật trong giao dịch lớn (Figma Section 03 và 09) -->
+    <string name="face_checking">Đang kiểm tra hồ sơ khuôn mặt…</string>
+    <string name="face_verifying">Đang so khớp khuôn mặt…</string>
+    <string name="face_title_blink">Nhìn thẳng và chớp mắt</string>
+    <string name="face_title_turn_left">Hãy quay đầu sang trái</string>
+    <string name="face_title_turn_right">Hãy quay đầu sang phải</string>
+    <string name="face_title_smile">Hãy mỉm cười</string>
+    <string name="face_row_blink">Chớp mắt</string>
+    <string name="face_row_turn_left">Quay đầu sang trái</string>
+    <string name="face_row_turn_right">Quay đầu sang phải</string>
+    <string name="face_row_smile">Mỉm cười</string>
+    <string name="face_hold_still">Giữ mặt thẳng, nhìn vào camera để chụp</string>
+
+    <string name="face_match_title">Khuôn mặt đã khớp</string>
+    <string name="face_match_body">Đã xác minh bạn là chủ tài khoản. Tiếp tục nhập mã Smart OTP để hoàn tất giao dịch.</string>
+    <string name="face_continue">Tiếp tục</string>
+
+    <string name="face_mismatch_title">Khuôn mặt chưa khớp</string>
+    <string name="face_mismatch_body">Không nhận ra khuôn mặt với hồ sơ đã đăng ký. Hãy tháo khẩu trang, kính tối màu và thử lại nơi đủ sáng.</string>
+    <string name="face_row_live">Phát hiện người thật</string>
+    <string name="face_row_match">Khớp hồ sơ khuôn mặt</string>
+    <string name="face_row_attempts_left">Còn %1$d lần thử</string>
+    <string name="face_retry">Thử lại</string>
+    <string name="face_cancel_transaction">Hủy giao dịch</string>
+
+    <string name="face_not_enrolled_title">Chưa có dữ liệu khuôn mặt</string>
+    <string name="face_not_enrolled_body">Giao dịch trên %1$s cần xác thực khuôn mặt. Vui lòng đến quầy để cán bộ đăng ký khuôn mặt cho bạn.</string>
+    <string name="face_not_enrolled_small_ok">Giao dịch đến %1$s vẫn thực hiện bình thường</string>
+    <string name="face_understood">Đã hiểu</string>
+
+    <string name="face_problem_title">Chưa chụp được khuôn mặt</string>
+    <string name="face_problem_timeout">Hết thời gian làm theo hướng dẫn. Hãy thử lại, giữ mặt trong khung tròn nơi đủ sáng.</string>
+    <string name="face_problem_multiple">Có nhiều hơn một khuôn mặt trong khung hình. Chỉ mình bạn được ở trước camera.</string>
+    <string name="face_problem_no_face">Không thấy khuôn mặt rõ nét. Hãy giữ mặt trong khung tròn nơi đủ sáng.</string>
+    <string name="face_problem_model">Chưa dùng được tính năng nhận diện khuôn mặt trên máy này. Bạn có thể dùng vân tay thay thế hoặc đến quầy.</string>
+    <string name="face_problem_stale">Hồ sơ khuôn mặt được tạo bằng phiên bản cũ. Vui lòng đến quầy để cán bộ đăng ký lại khuôn mặt cho bạn.</string>
+    <string name="face_camera_error">Không mở được camera: %1$s</string>
+
+    <string name="fail_msg_face_verify_failed">Khuôn mặt không khớp quá 3 lần nên giao dịch bị hủy. Tiền chưa bị trừ khỏi tài khoản.</string>
+    <string name="fail_short_face_verify_failed">Sai khuôn mặt quá số lần</string>
+</resources>

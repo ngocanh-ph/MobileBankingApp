@@ -22,6 +22,7 @@ import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.KycRecord;
 import com.example.mobilebanking.domain.model.KycStatus;
 import com.example.mobilebanking.domain.model.LoanTerms;
 import com.example.mobilebanking.domain.model.Notification;
@@ -113,14 +114,14 @@ public final class FirebaseSeeder {
                 FirestoreMappers.officerDoc("Trần Minh Quân", OFFICER_LOGIN, now));
         for (Customer customer : new Customer[]{anh, khoa}) {
             set(doc(FirestoreMappers.USERS, customer.getUid()), FirestoreMappers.customerDoc(customer, false));
-            set(doc(FirestoreMappers.KYC, customer.getUid()),
-                    FirestoreMappers.kycStubDoc(officerUid, customer.getCreatedAt()));
+            set(doc(FirestoreMappers.KYC, customer.getUid()), FirestoreMappers.kycDoc(syntheticKyc(customer.getUid(),
+                    customer.getCif(), officerUid, customer.getCreatedAt())));
         }
         // Mai dùng "mật khẩu tạm": lần đăng nhập đầu bắt buộc đổi mật khẩu
         set(doc(FirestoreMappers.USERS, maiUid), FirestoreMappers.customerDoc(mai, true));
         set(doc(FirestoreMappers.KYC, maiUid), FirestoreMappers.kycStubDoc(officerUid, mai.getCreatedAt()));
         flush();
-        line("users + kyc: 1 cán bộ, 3 khách");
+        line("users + kyc: 1 cán bộ, 3 khách (Anh và Khoa có vector giả lập, Mai chưa có khuôn mặt)");
 
         // ---- accounts + accountDirectory ----
         String primary = MockAccountRepository.PRIMARY_ACCOUNT_NUMBER;
@@ -304,5 +305,24 @@ public final class FirebaseSeeder {
     @NonNull
     private static Instant at(@NonNull LocalDate date, int hour, int minute) {
         return LocalDateTime.of(date, LocalTime.of(hour, minute)).atZone(DateUtils.VIETNAM).toInstant();
+    }
+
+    /**
+     * Hồ sơ khuôn mặt MẪU: vector ngẫu nhiên cố định theo CIF, cùng model và số chiều với model đang chạy để so được. Đây
+     * KHÔNG phải mặt của ai nên không khớp mặt thật nào: dùng thử "sai mặt" và "Chưa khớp". Muốn thử "Khớp" thì cán bộ
+     * đăng ký lại khuôn mặt cho khách bằng mặt người thử (TEST_CHECKLIST mục J).
+     */
+    private static KycRecord syntheticKyc(String uid, String cif, String officerUid, Instant enrolledAt) {
+        com.example.mobilebanking.domain.face.FaceEmbedder embedder =
+                com.example.mobilebanking.core.ServiceLocator.faceEmbedder();
+        int dimension = embedder.isAvailable() ? embedder.dimension() : 128;
+        String modelVersion = embedder.isAvailable() ? embedder.modelVersion() : "seed-synthetic";
+        java.util.Random random = new java.util.Random(Long.parseLong(cif));
+        float[] raw = new float[dimension];
+        for (int i = 0; i < dimension; i++) {
+            raw[i] = (float) random.nextGaussian();
+        }
+        return new KycRecord(uid, com.example.mobilebanking.domain.face.FaceMath.l2Normalize(raw), null, modelVersion,
+                officerUid, enrolledAt);
     }
 }

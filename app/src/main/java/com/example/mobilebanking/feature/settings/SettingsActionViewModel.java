@@ -13,6 +13,7 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.face.FaceAttempts;
 import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
@@ -49,6 +50,7 @@ public class SettingsActionViewModel extends ViewModel implements AuthStepHost {
     private long perTxnLimit;
     private long dailyLimit;
     private final OtpAttempts attempts = new OtpAttempts();
+    private final FaceAttempts faceAttempts = new FaceAttempts();
     private String lastAccountNumber = "";
 
     public SettingsActionViewModel(@NonNull AuthRepository auth, @NonNull PolicyRepository policyRepository,
@@ -111,6 +113,17 @@ public class SettingsActionViewModel extends ViewModel implements AuthStepHost {
     @Override
     public boolean completeFaceVerification() {
         return false; // đặt hạn mức chỉ cần Smart OTP
+    }
+
+    @NonNull
+    @Override
+    public FaceAttempts faceAttempts() {
+        return faceAttempts;
+    }
+
+    @Override
+    public void onFaceExhausted() {
+        // đặt hạn mức chỉ cần Smart OTP, không bao giờ quét mặt
     }
 
     @Override

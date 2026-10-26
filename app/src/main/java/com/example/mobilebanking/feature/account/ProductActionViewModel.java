@@ -13,6 +13,7 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.domain.face.FaceAttempts;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.Installment;
@@ -98,6 +99,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private boolean faceVerified;
     private boolean fingerprintVerified;
     private final OtpAttempts attempts = new OtpAttempts();
+    private final FaceAttempts faceAttempts = new FaceAttempts();
 
     public ProductActionViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                   @NonNull PolicyRepository policyRepository, @NonNull TransferDeviceRepository devices,
@@ -193,6 +195,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         faceVerified = false;
         fingerprintVerified = false;
         attempts.reset();
+        faceAttempts.reset();
         lastResult.setValue(null);
     }
 
@@ -221,9 +224,26 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public boolean completeFaceVerification() {
-        faceVerified = user != null && faceVerifier.verify(user.getId());
+        faceVerified = user != null;
         fingerprintVerified = false;
         return faceVerified;
+    }
+
+    @NonNull
+    @Override
+    public FaceAttempts faceAttempts() {
+        return faceAttempts;
+    }
+
+    @Override
+    public void onFaceExhausted() {
+        run(TransferFailure.FACE_VERIFY_FAILED);
+    }
+
+    @Nullable
+    @Override
+    public String currentTransactionId() {
+        return txnIds.current();
     }
 
     @Override
@@ -265,9 +285,9 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private OtpOutcome afterOtp(@NonNull OtpOutcome outcome) {
         if (outcome == OtpOutcome.ACCEPTED) {
             otpVerified = true;
-            run(false);
+            run(null);
         } else if (outcome == OtpOutcome.TOO_MANY) {
-            run(true);
+            run(TransferFailure.OTP_ATTEMPTS_EXCEEDED);
         }
         return outcome;
     }
@@ -291,8 +311,8 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
 
     // ---- Thực hiện ----
 
-    /** Chạy ở luồng nền sau một độ trễ ngắn giả lập mạng; {@code attemptsExceeded} ghi nhận thất bại do sai OTP quá số lần. */
-    private void run(boolean attemptsExceeded) {
+    /** Chạy ở luồng nền sau một độ trễ ngắn giả lập mạng; {@code authFailure} khác null thì ghi nhận thất bại ở bước xác thực (sai OTP quá số lần, sai mặt hết lượt). */
+    private void run(@Nullable TransferFailure authFailure) {
         processing.setValue(true);
         final Kind runKind = kind;
         final String number = accountNumber;
@@ -310,11 +330,11 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
             if (runKind == Kind.REPAY) {
                 LoanRepaymentUseCase.Request request =
                         new LoanRepaymentUseCase.Request(id, uid, number, no, otp, face, newDevice).withFingerprint(finger);
-                LoanRepaymentUseCase.Outcome outcome = attemptsExceeded
-                        ? loans.fail(request, TransferFailure.OTP_ATTEMPTS_EXCEEDED) : loans.execute(request, p);
+                LoanRepaymentUseCase.Outcome outcome = authFailure != null
+                        ? loans.fail(request, authFailure) : loans.execute(request, p);
                 result = new Result(runKind, outcome.getTransaction(), outcome.getFailure());
-            } else if (attemptsExceeded) {
-                result = new Result(runKind, null, TransferFailure.OTP_ATTEMPTS_EXCEEDED);
+            } else if (authFailure != null) {
+                result = new Result(runKind, null, authFailure);
             } else {
                 SettleMaturedSavingUseCase.EarlyResult early = savings.settleEarly(uid, number, p, otp);
                 result = new Result(runKind, early.isSuccess() ? early.getSettlement().getTransaction() : null,

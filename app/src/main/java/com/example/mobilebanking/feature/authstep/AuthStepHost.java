@@ -4,9 +4,11 @@ import android.content.Context;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.example.mobilebanking.core.Event;
+import com.example.mobilebanking.domain.face.FaceAttempts;
 
 /**
  * Hợp đồng giữa các màn xác thực dùng chung (khuôn mặt, Smart OTP) và luồng nghiệp vụ đang chạy (chuyển tiền, thanh
@@ -33,8 +35,21 @@ public interface AuthStepHost {
     @NonNull
     CharSequence otpPrompt(@NonNull Context context);
 
-    /** Gọi khi người dùng đã hoàn thành các thử thách liveness; true nếu xác thực khuôn mặt đạt. */
+    /** Gọi khi khuôn mặt vừa quét đã KHỚP hồ sơ kyc (màn khuôn mặt tự so khớp); ghi nhận để sang Smart OTP. */
     boolean completeFaceVerification();
+
+    /** Bộ đếm lần quét mặt không khớp của giao dịch đang làm (riêng, không dùng chung với bộ đếm Smart OTP). */
+    @NonNull
+    FaceAttempts faceAttempts();
+
+    /** Hết lượt quét mặt: luồng nghiệp vụ hủy giao dịch (kết quả thất bại qua {@link #getAuthResultEvents()}). */
+    void onFaceExhausted();
+
+    /** Mã giao dịch đang xác thực, để ghi audit FACE_VERIFY_FAILED; null nếu luồng không có mã. */
+    @Nullable
+    default String currentTransactionId() {
+        return null;
+    }
 
     /**
      * Gọi khi khách đã xác thực bằng vân tay (BiometricPrompt thật) thay cho khuôn mặt; thay thế bước sinh trắc của

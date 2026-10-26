@@ -48,9 +48,19 @@
                     android:layout_width="@dimen/mav_size_face_camera"
                     android:layout_height="@dimen/mav_size_face_camera"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_face_camera">
+                    android:background="@drawable/bg_face_camera"
+                    android:clipToOutline="true">
+
+                    <androidx.camera.view.PreviewView
+                        android:id="@+id/previewView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone"
+                        app:implementationMode="compatible"
+                        app:scaleType="fillCenter" />
 
                     <ImageView
+                        android:id="@+id/ivScanIcon"
                         android:layout_width="@dimen/mav_size_face_scan_icon"
                         android:layout_height="@dimen/mav_size_face_scan_icon"
                         android:layout_gravity="center"
@@ -70,6 +80,7 @@
                 android:textColor="@color/mav_text_on_brand" />
 
             <TextView
+                android:id="@+id/tvBody"
                 style="@style/MAV.TextAppearance.BodyRegular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -202,6 +213,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPrimary"
+                style="@style/MAV.Button.Primary.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_lg"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tvFingerprint"

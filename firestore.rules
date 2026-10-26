@@ -215,11 +215,23 @@ service cloud.firestore {
       }
     }
 
-    // ---- kyc (B2): chỉ chủ tài khoản và cán bộ đọc (T9); cán bộ ghi khi enroll ----
+    // ---- kyc (B2): chỉ chủ tài khoản (đã đăng nhập, chỉ hồ sơ của chính mình) và cán bộ đọc (T9); CHỈ cán bộ ghi ----
+    // Khách đọc được embedding của chính mình vì app so khớp khuôn mặt trên máy (không có server). Đó là giới hạn đã ghi ở T9.
+
+    function validKyc(data) {
+      return data.keys().hasOnly(['embedding', 'faceJpegBase64', 'modelVersion', 'enrolledBy', 'enrolledAt'])
+          && data.modelVersion is string && data.modelVersion.size() > 0 && data.modelVersion.size() <= 64
+          && data.enrolledBy == request.auth.uid
+          && data.enrolledAt is timestamp
+          // embedding vắng ở bản ghi giữ chỗ của luồng tạo khách; có thì phải là danh sách 16 đến 512 số
+          && (!('embedding' in data) || (data.embedding is list && data.embedding.size() >= 16
+                                         && data.embedding.size() <= 512))
+          && (!('faceJpegBase64' in data) || (data.faceJpegBase64 is string && data.faceJpegBase64.size() <= 60000));
+    }
 
     match /kyc/{userId} {
       allow read: if isOwner(userId) || isOfficer();
-      allow create, update: if isOfficer();
+      allow create, update: if isOfficer() && validKyc(request.resource.data);
       allow delete: if false;
     }
 
@@ -611,9 +623,20 @@ service cloud.firestore {
                                               'DEPOSIT', 'UPDATE_INTEREST_RATE', 'CHANGE_PASSWORD',
                                               'UPDATE_LIMITS', 'EDIT_CUSTOMER', 'CHANGE_SMART_OTP_PIN',
                                               'DEACTIVATE_SMART_OTP', 'ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER',
-                                              'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION']
+                                              'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION',
+                                              'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED']
           // Mở khóa chỉ cán bộ ghi; các hành động bảo mật còn lại là của chính khách
           && (request.resource.data.action != 'UNLOCK_CUSTOMER' || isOfficer())
+          // Đăng ký lại khuôn mặt: chỉ cán bộ, log chỉ có modelVersion, enrolledAt và lý do (không vector, không ảnh)
+          && (request.resource.data.action != 'RE_ENROLL_FACE'
+              || (isOfficer()
+                  && request.resource.data.before.keys().hasOnly(['modelVersion', 'enrolledAt'])
+                  && request.resource.data.after.keys().hasOnly(['modelVersion', 'enrolledAt', 'reason'])))
+          // Hết lượt quét mặt: chỉ khách tự ghi, chỉ có mã giao dịch và số lần
+          && (request.resource.data.action != 'FACE_VERIFY_FAILED'
+              || (!isOfficer()
+                  && request.resource.data.before.keys().size() == 0
+                  && request.resource.data.after.keys().hasOnly(['txnId', 'attempts'])))
           && request.resource.data.at is timestamp
           // Audit của dòng tiền phải đi cùng giao dịch có thật, id cố định theo txnId
           && (!(request.resource.data.action in ['TRANSFER', 'TRANSACTION'])
