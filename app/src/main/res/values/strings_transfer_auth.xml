@@ -46,6 +46,7 @@
     <string name="fail_msg_per_txn">Số tiền vượt hạn mức mỗi giao dịch. Tiền chưa bị trừ khỏi tài khoản.</string>
     <string name="fail_msg_daily">Giao dịch làm vượt hạn mức trong ngày. Tiền chưa bị trừ khỏi tài khoản.</string>
     <string name="fail_msg_interbank">Số tiền vượt mức tối đa cho một giao dịch liên ngân hàng. Tiền chưa bị trừ khỏi tài khoản.</string>
+    <string name="fail_msg_not_withdrawable">Chỉ tài khoản thanh toán mới rút được tiền. Tiền chưa bị trừ khỏi tài khoản.</string>
     <string name="fail_msg_not_active">Tài khoản nguồn không hoạt động. Tiền chưa bị trừ khỏi tài khoản.</string>
     <string name="fail_msg_same_account">Không thể chuyển cho chính tài khoản nguồn. Tiền chưa bị trừ khỏi tài khoản.</string>
     <string name="fail_msg_recipient">Không tìm thấy tài khoản người nhận. Tiền chưa bị trừ khỏi tài khoản.</string>
@@ -58,6 +59,7 @@
     <string name="fail_short_per_txn">Vượt hạn mức giao dịch</string>
     <string name="fail_short_daily">Vượt hạn mức ngày</string>
     <string name="fail_short_interbank">Vượt hạn mức liên ngân hàng</string>
+    <string name="fail_short_not_withdrawable">Không phải tài khoản thanh toán</string>
     <string name="fail_short_not_active">Tài khoản không hoạt động</string>
     <string name="fail_short_same_account">Trùng tài khoản nguồn</string>
     <string name="fail_short_recipient">Không tìm thấy người nhận</string>

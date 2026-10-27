@@ -245,7 +245,7 @@ test('nạp tiền và rút tiền', async () => {
     findWrite(w, `accounts/${FROM}`).data.balance += 1;
     txOf(w).data.toBalanceAfter += 1;
   } });
-  await denied('khách tự rút tiền mặt (chỉ cán bộ)', 'withdrawByOfficer', { actor: 'u2', mutate: (w) => {
+  await denied('khách mạo danh luồng rút tại quầy (authMethod OFFICER, không tính hạn mức)', 'withdrawByOfficer', { actor: 'u2', mutate: (w) => {
     txOf(w).data.actorUid = 'u2';
     findWrite(w, 'auditLogs/txn-wd-1').data.actorUid = 'u2';
     findWrite(w, 'auditLogs/txn-wd-1').data.actorRole = 'CUSTOMER';
@@ -253,6 +253,53 @@ test('nạp tiền và rút tiền', async () => {
   await denied('rút nhưng trừ ít hơn số tiền', 'withdrawByOfficer', { mutate: (w) => {
     findWrite(w, `accounts/${TO}`).data.balance += 1;
     txOf(w).data.fromBalanceAfter += 1;
+  } });
+});
+
+// ================= Khối 13B: khách tự rút tiền mặt =================
+
+test('khách tự rút tiền mặt: chấp nhận đúng nghiệp vụ, chặn vượt số dư, vượt hạn mức, gian lận', async () => {
+  await accepted('rút 2 triệu (OTP)', 'withdrawByCustomer');
+  await accepted('rút 12 triệu (OTP + quét mặt)', 'withdrawByCustomerWithFace');
+  await accepted('rút thất bại để lại giao dịch FAILED, không đổi số dư', 'failedWithdrawByCustomer');
+
+  const wideLimits = (pre) => { pre[`accounts/${FROM}`].perTxnLimit = 1_000_000_000; pre[`accounts/${FROM}`].dailyLimit = 1_000_000_000; };
+  const balance = 150_000_000;
+  // Rút vượt số dư: số dư mới âm (hạn mức đã nới để chỉ còn lý do số dư)
+  await denied('rút vượt số dư', 'withdrawByCustomer', { mutatePre: wideLimits, mutate: (w) => {
+    const amount = balance + 1;
+    txOf(w).data.amount = amount;
+    txOf(w).data.fromBalanceAfter = -1;
+    findWrite(w, `accounts/${FROM}`).data.balance = -1;
+    findWrite(w, `accounts/${FROM}`).data.dailyUsed = amount;
+  } });
+  await denied('rút nhưng trừ ít hơn số tiền', 'withdrawByCustomer', { mutate: (w) => {
+    findWrite(w, `accounts/${FROM}`).data.balance += 1;
+    txOf(w).data.fromBalanceAfter += 1;
+  } });
+  await denied('rút vượt hạn mức mỗi giao dịch', 'withdrawByCustomer', { mutatePre: (pre) => {
+    pre[`accounts/${FROM}`].perTxnLimit = 1_999_999;
+  } });
+  await denied('rút vượt hạn mức ngày', 'withdrawByCustomer', { mutatePre: (pre) => {
+    pre[`accounts/${FROM}`].dailyLimit = 1_999_999;
+  } });
+  await denied('rút nhưng không tính vào hạn mức ngày', 'withdrawByCustomer', { mutate: (w) => {
+    findWrite(w, `accounts/${FROM}`).data.dailyUsed = 0;
+  } });
+  await denied('rút nhưng khai là xác thực của cán bộ', 'withdrawByCustomer', { mutate: (w) => {
+    txOf(w).data.authMethod = 'OFFICER';
+  } });
+  await denied('rút nhưng không có giao dịch đi kèm (chỉ trừ số dư)', 'withdrawByCustomer', { mutate: (w) => {
+    w.splice(w.findIndex((x) => x.path.startsWith('transactions/')), 1);
+  } });
+  await denied('rút hộ tài khoản của người khác', 'withdrawByCustomer', { actor: 'u2', mutate: (w) => {
+    txOf(w).data.actorUid = 'u2';
+    txOf(w).data.participantUids = ['u2'];
+    findWrite(w, 'auditLogs/txn-wd-c1').data.actorUid = 'u2';
+  } });
+  await denied('rút sang loại giao dịch khác để lách (type TRANSFER_EXTERNAL không phí)', 'withdrawByCustomer', { mutate: (w) => {
+    txOf(w).data.type = 'TRANSFER_EXTERNAL';
+    txOf(w).data.toBankCode = 'VCB';
   } });
 });
 

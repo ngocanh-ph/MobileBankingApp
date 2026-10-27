@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sửa thông tin cá nhân (Khối 13B): khách chỉ sửa email và địa chỉ, xác nhận bằng Smart OTP -->
+    <string name="pe_title">Sửa thông tin</string>
+    <string name="pe_cif">CIF %1$s</string>
+    <string name="pe_email_label">Email</string>
+    <string name="pe_email_helper">Thông báo và sao kê gửi về email</string>
+    <string name="pe_address_label">Địa chỉ</string>
+    <string name="pe_address_helper">Dùng để liên hệ khi cần</string>
+    <string name="pe_note">Số điện thoại, họ tên, CCCD và ngày sinh do ngân hàng quản lý. Muốn thay đổi, vui lòng đến quầy giao dịch.</string>
+    <string name="pe_submit">Xác nhận bằng Smart OTP</string>
+    <string name="pe_otp_prompt">Xác nhận cập nhật email và địa chỉ của bạn.</string>
+    <string name="pe_err_email_empty">Vui lòng nhập email.</string>
+    <string name="pe_err_email_format">Email chưa đúng định dạng, ví dụ ten@email.com.</string>
+    <string name="pe_err_address_empty">Vui lòng nhập địa chỉ.</string>
+    <string name="pe_err_address_long">Địa chỉ tối đa %1$d ký tự.</string>
+    <string name="pe_err_no_change">Bạn chưa thay đổi email hoặc địa chỉ.</string>
+    <string name="pe_failed_otp">Chưa xác nhận được Smart OTP nên thông tin chưa được thay đổi.</string>
+    <string name="pe_failed_unavailable">Không kết nối được hệ thống. Thông tin chưa được thay đổi, vui lòng thử lại.</string>
+    <string name="pe_failed_generic">Không cập nhật được thông tin. Vui lòng thử lại sau.</string>
+</resources>

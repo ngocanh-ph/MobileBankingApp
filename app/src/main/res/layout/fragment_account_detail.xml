@@ -71,12 +71,12 @@
                     app:mavQuickStyle="tint" />
 
                 <com.example.mobilebanking.ui.components.QuickActionView
-                    android:id="@+id/actionLimits"
+                    android:id="@+id/actionWithdraw"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_sliders"
-                    app:mavQuickLabel="@string/account_detail_limits"
+                    app:mavQuickIcon="@drawable/ic_wallet"
+                    app:mavQuickLabel="@string/account_detail_withdraw"
                     app:mavQuickStyle="tint" />
             </LinearLayout>
 

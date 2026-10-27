@@ -19,6 +19,7 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountDetailBinding;
 import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.feature.withdraw.WithdrawFragment;
 import com.example.mobilebanking.ui.adapter.TransactionAdapter;
 
 /**
@@ -66,10 +67,19 @@ public class AccountDetailFragment extends Fragment {
         });
         binding.actionStatement.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.statement_graph));
-        binding.actionLimits.setOnClickListener(v -> {
-            Bundle limitArgs = new Bundle();
-            limitArgs.putString("accountNumber", accountNumber);
-            NavHostFragment.findNavController(this).navigate(R.id.settings_graph, limitArgs);
+        binding.actionWithdraw.setOnClickListener(v -> {
+            Resource<com.example.mobilebanking.domain.model.Account> current = viewModel.getAccount().getValue();
+            if (current == null || current.data == null) {
+                return;
+            }
+            if (current.data.getType() != AccountType.CHECKING) {
+                Toast.makeText(requireContext(), R.string.account_detail_withdraw_checking_only,
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Bundle withdrawArgs = new Bundle();
+            withdrawArgs.putString(WithdrawFragment.ARG_ACCOUNT_NUMBER, accountNumber);
+            NavHostFragment.findNavController(this).navigate(R.id.withdraw_graph, withdrawArgs);
         });
         binding.sectionHistory.setOnActionClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.historyFragment));

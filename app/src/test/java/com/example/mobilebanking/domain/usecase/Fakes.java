@@ -126,11 +126,43 @@ final class Fakes {
         }
 
         @Override
+        public boolean lock(@NonNull String uid) {
+            for (int i = 0; i < list.size(); i++) {
+                if (list.get(i).getUid().equals(uid)) {
+                    list.set(i, list.get(i).withStatus(CustomerStatus.LOCKED));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
         public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                                      @NonNull String address) {
             for (int i = 0; i < list.size(); i++) {
                 if (list.get(i).getUid().equals(uid)) {
                     list.set(i, list.get(i).withContact(phone, email, address));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Audit đi kèm lần khách tự sửa (bản Firebase ghi cùng batch); {@code failOnOwnEdit} giả lập mất mạng. */
+        final List<AuditLog> ownEditAudits = new ArrayList<>();
+        boolean failOnOwnEdit;
+
+        @Override
+        public boolean updateOwnContact(@NonNull String uid, @NonNull String email, @NonNull String address,
+                                        @NonNull AuditLog audit) {
+            if (failOnOwnEdit) {
+                throw new IllegalStateException("offline");
+            }
+            for (int i = 0; i < list.size(); i++) {
+                Customer current = list.get(i);
+                if (current.getUid().equals(uid)) {
+                    list.set(i, current.withContact(current.getPhone(), email, address));
+                    ownEditAudits.add(audit);
                     return true;
                 }
             }

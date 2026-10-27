@@ -34,7 +34,8 @@
     <string name="account_detail_title">Chi tiết tài khoản</string>
     <string name="account_detail_receive">Nhận tiền</string>
     <string name="account_detail_statement">Sao kê</string>
-    <string name="account_detail_limits">Hạn mức</string>
+    <string name="account_detail_withdraw">Rút tiền</string>
+    <string name="account_detail_withdraw_checking_only">Chỉ tài khoản thanh toán mới rút được tiền.</string>
     <string name="account_detail_income_month">Thu nhập tháng này</string>
     <string name="account_detail_expense_month">Chi tiêu tháng này</string>
     <string name="account_detail_history">Lịch sử giao dịch</string>

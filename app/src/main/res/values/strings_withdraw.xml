@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rút tiền (Khối 13B): khách tự rút tiền mặt từ tài khoản thanh toán, mô phỏng ATM hoặc quầy -->
+    <string name="withdraw_title">Rút tiền</string>
+    <string name="withdraw_method_label">Hình thức</string>
+    <string name="withdraw_method_value">Rút tiền mặt</string>
+    <string name="withdraw_method_sub">ATM hoặc quầy MAV Bank (mô phỏng)</string>
+    <string name="withdraw_method_symbol">₫</string>
+    <string name="withdraw_amount_label">Số tiền rút</string>
+    <string name="withdraw_note_label">Ghi chú (không bắt buộc)</string>
+    <string name="withdraw_note_helper">Tối đa 120 ký tự</string>
+    <string name="withdraw_continue">Tiếp tục</string>
+    <string name="withdraw_choose_source">Chọn tài khoản rút tiền</string>
+    <string name="withdraw_no_account">Bạn chưa có tài khoản thanh toán để rút tiền.</string>
+    <string name="withdraw_auth_biometric">Số tiền này cần quét khuôn mặt trước khi xác nhận Smart OTP.</string>
+    <string name="withdraw_otp_prompt">Xác nhận rút %1$s từ %2$s.</string>
+    <string name="withdraw_error_insufficient">Số dư không đủ. Khả dụng %1$s.</string>
+    <string name="withdraw_error_per_txn">Vượt hạn mức mỗi giao dịch (%1$s).</string>
+    <string name="withdraw_error_daily">Vượt hạn mức ngày. Còn lại hôm nay: %1$s.</string>
+    <string name="withdraw_error_not_active">Tài khoản đang bị khóa, không thể rút tiền.</string>
+
+    <string name="withdraw_success_title">Rút tiền thành công</string>
+    <string name="withdraw_success_time">Giao dịch đã được ghi nhận lúc %1$s, %2$s.</string>
+    <string name="withdraw_success_ref">Mã giao dịch</string>
+    <string name="withdraw_success_method">Hình thức</string>
+    <string name="withdraw_success_account">Từ tài khoản</string>
+    <string name="withdraw_success_balance">Số dư còn lại</string>
+    <string name="withdraw_success_history">Xem lịch sử giao dịch</string>
+    <string name="withdraw_success_home">Về trang chủ</string>
+
+    <string name="withdraw_fail_title">Rút tiền thất bại</string>
+    <string name="withdraw_fail_ref">Mã tham chiếu</string>
+    <string name="withdraw_fail_account">Từ tài khoản</string>
+    <string name="withdraw_fail_reason">Lý do</string>
+    <string name="withdraw_fail_retry">Thử lại</string>
+    <string name="withdraw_fail_home">Về trang chủ</string>
+</resources>

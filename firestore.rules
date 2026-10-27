@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// MAV Bank: Firestore Security Rules v3.1 (Khối 11).
+// MAV Bank: Firestore Security Rules v3.2 (Khối 13B).
 // Dán nguyên file này vào Firebase console, Firestore Database, tab Rules, rồi Publish.
 // Đối chiếu: docs/MAV Bank Security and Data Model.md (Phần A threat model, Phần B data model, mục G Rules v2 và v3).
 //
@@ -21,6 +21,10 @@ rules_version = '2';
 //  - Rules v3.1: users.unlockedAt là dấu "cán bộ đã mở khóa" mà app dùng để biết bộ đếm cục bộ được phép xóa. CHỈ cán bộ
 //    ghi được, và phải đúng bằng request.time (serverTimestamp, không giả được thời điểm). Chuyển LOCKED sang ACTIVE bắt buộc
 //    kèm unlockedAt. Chủ tài khoản không ghi được unlockedAt (không nằm trong hasOnly của luật chủ tài khoản).
+//  - Rules v3.2 (Khối 13B): khách tự sửa ĐÚNG hai trường email, address của chính mình (users, selfEditOk), bắt buộc kèm
+//    auditLogs CUSTOMER_SELF_EDIT cùng batch (before/after khớp hồ sơ, id cố định theo cặp trước/sau); phone, tên, CCCD,
+//    ngày sinh, role, status vẫn đóng. Chủ tài khoản thanh toán tự rút tiền mặt (transactions WITHDRAW authMethod OTP hoặc
+//    OTP_FACE): trừ đúng số tiền, không âm, tính vào perTxnLimit và dailyLimit như chuyển khoản; cán bộ rút tại quầy giữ nguyên.
 //  - GIỚI HẠN CÒN LẠI (T6): Rules không phân biệt được "khách tự đặt lại bộ đếm về 0" với "app đặt lại sau PIN đúng", nên kẻ
 //    sửa APK vẫn xóa được bộ đếm trên server. Lớp chống chính là PBKDF2 + Keystore + khóa tạm cục bộ; xem Security and Data Model.
 //  - GIỚI HẠN CÒN LẠI: không có server nên không kiểm chứng được OTP/sinh trắc (authMethod là trường tự khai, T12),
@@ -116,6 +120,29 @@ service cloud.firestore {
     // ---- users (B1) ----
 
     match /users/{userId} {
+
+      // Khách tự sửa email và address (Khối 13B): đúng hai trường này, dữ liệu hợp lệ, và BẮT BUỘC kèm auditLogs
+      // CUSTOMER_SELF_EDIT trong cùng batch. Id audit tính từ uid và cặp (trước, sau) nên không ghi kèm audit khác được.
+      function selfEditLogPath() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return /databases/$(database)/documents/auditLogs/$('selfedit-' + userId + '-'
+            + hashing.sha256((before.get('email', '') + '|' + before.get('address', '') + '|' + after.email + '|'
+                              + after.address).toUtf8()).toHexString());
+      }
+
+      function selfEditOk() {
+        let after = request.resource.data;
+        return isOwner(userId)
+            && resource.data.role == 'CUSTOMER'
+            && changedKeys().hasOnly(['email', 'address'])
+            && after.email is string && after.email.size() > 0 && after.email.size() <= 100
+            && after.email.matches('[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}')
+            && after.address is string && after.address.size() > 0 && after.address.size() <= 200
+            && existsAfter(selfEditLogPath())
+            && getAfter(selfEditLogPath()).data.action == 'CUSTOMER_SELF_EDIT';
+      }
+
       allow get: if isOwner(userId) || isOfficer();
       allow list: if isOfficer();
 
@@ -142,6 +169,7 @@ service cloud.firestore {
               && changedKeys().hasOnly(['status'])
               && resource.data.status == 'ACTIVE'
               && request.resource.data.status == 'LOCKED')
+          || selfEditOk()
           || (isOfficer()
               && resource.data.role == 'CUSTOMER'
               && changedKeys().hasOnly(['phone', 'email', 'address']))
@@ -219,14 +247,18 @@ service cloud.firestore {
     // Khách đọc được embedding của chính mình vì app so khớp khuôn mặt trên máy (không có server). Đó là giới hạn đã ghi ở T9.
 
     function validKyc(data) {
-      return data.keys().hasOnly(['embedding', 'faceJpegBase64', 'modelVersion', 'enrolledBy', 'enrolledAt'])
+      return data.keys().hasOnly(['embedding', 'faceJpegBase64', 'idFrontBase64', 'idBackBase64', 'modelVersion',
+                                  'enrolledBy', 'enrolledAt'])
           && data.modelVersion is string && data.modelVersion.size() > 0 && data.modelVersion.size() <= 64
           && data.enrolledBy == request.auth.uid
           && data.enrolledAt is timestamp
           // embedding vắng ở bản ghi giữ chỗ của luồng tạo khách; có thì phải là danh sách 16 đến 512 số
           && (!('embedding' in data) || (data.embedding is list && data.embedding.size() >= 16
                                          && data.embedding.size() <= 512))
-          && (!('faceJpegBase64' in data) || (data.faceJpegBase64 is string && data.faceJpegBase64.size() <= 60000));
+          && (!('faceJpegBase64' in data) || (data.faceJpegBase64 is string && data.faceJpegBase64.size() <= 60000))
+          // ảnh hai mặt CCCD (JPEG Base64 đã thu nhỏ, chỉ để cán bộ xem lại): mỗi ảnh tối đa 350.000 ký tự
+          && (!('idFrontBase64' in data) || (data.idFrontBase64 is string && data.idFrontBase64.size() <= 350000))
+          && (!('idBackBase64' in data) || (data.idBackBase64 is string && data.idBackBase64.size() <= 350000));
     }
 
     match /kyc/{userId} {
@@ -268,7 +300,8 @@ service cloud.firestore {
             && request.resource.data.loanStatus in ['CURRENT', 'OVERDUE'];
       }
 
-      // Trừ tiền tài khoản thanh toán: chuyển khoản, thanh toán, trả nợ (khách sở hữu) hoặc rút tại quầy (cán bộ)
+      // Trừ tiền tài khoản thanh toán: chuyển khoản, thanh toán, trả nợ, rút tiền mặt (khách sở hữu, tính vào hạn mức
+      // mỗi giao dịch và hạn mức ngày) hoặc rút tại quầy (cán bộ, không tính hạn mức khách)
       function isDebit(id) {
         let t = getAfter(txPath(id)).data;
         return t.fromAccount == accountNumber
@@ -283,8 +316,8 @@ service cloud.firestore {
             && request.resource.data.balance >= 0
             && request.resource.data.balance == t.fromBalanceAfter
             && resource.data.balance - request.resource.data.balance == t.amount + t.fee
-            && (t.type == 'WITHDRAW'
-                ? (isOfficer() && changedKeys().hasOnly(['balance', 'lastTxnId']))
+            && ((t.type == 'WITHDRAW' && isOfficer())
+                ? changedKeys().hasOnly(['balance', 'lastTxnId'])
                 : (isOwner(resource.data.ownerUid)
                     && changedKeys().hasOnly(['balance', 'dailyUsed', 'dailyDate', 'lastTxnId'])
                     && t.amount <= resource.data.perTxnLimit
@@ -487,10 +520,12 @@ service cloud.firestore {
             && (t.type != 'LOAN_REPAYMENT' || t.relatedAccount is string);
       }
 
-      // Rút tiền mặt tại quầy: chỉ cán bộ
+      // Rút tiền mặt: cán bộ rút tại quầy, hoặc chủ tài khoản tự rút (mô phỏng ATM, xác thực OTP hoặc OTP + mặt)
       function withdrawOk(t) {
-        return isOfficer()
-            && t.fromAccount is string && t.toAccount == null
+        return t.fromAccount is string && t.toAccount == null
+            && (isOfficer()
+                || (get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid
+                    && t.get('authMethod', null) in ['OTP', 'OTP_FACE']))
             && t.accountIds == [t.fromAccount]
             && t.fee == 0
             && getAfter(accPath(t.fromAccount)).data.balance == t.fromBalanceAfter
@@ -624,7 +659,7 @@ service cloud.firestore {
                                               'UPDATE_LIMITS', 'EDIT_CUSTOMER', 'CHANGE_SMART_OTP_PIN',
                                               'DEACTIVATE_SMART_OTP', 'ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER',
                                               'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION',
-                                              'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED']
+                                              'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED', 'CUSTOMER_SELF_EDIT']
           // Mở khóa chỉ cán bộ ghi; các hành động bảo mật còn lại là của chính khách
           && (request.resource.data.action != 'UNLOCK_CUSTOMER' || isOfficer())
           // Đăng ký lại khuôn mặt: chỉ cán bộ, log chỉ có modelVersion, enrolledAt và lý do (không vector, không ảnh)
@@ -637,6 +672,21 @@ service cloud.firestore {
               || (!isOfficer()
                   && request.resource.data.before.keys().size() == 0
                   && request.resource.data.after.keys().hasOnly(['txnId', 'attempts'])))
+          // Khách tự sửa hồ sơ: chỉ khách tự ghi, về chính mình, before/after chỉ có email và address và khớp đúng hồ sơ
+          // trước và sau của batch, id cố định theo cặp (trước, sau) (xem users, selfEditLogPath)
+          && (request.resource.data.action != 'CUSTOMER_SELF_EDIT'
+              || (!isOfficer()
+                  && request.resource.data.targetId == request.auth.uid
+                  && request.resource.data.before.keys().hasOnly(['email', 'address'])
+                  && request.resource.data.after.keys().hasOnly(['email', 'address'])
+                  && request.resource.data.before.email == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('email', '')
+                  && request.resource.data.before.address == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('address', '')
+                  && request.resource.data.after.email == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.email
+                  && request.resource.data.after.address == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.address
+                  && logId == 'selfedit-' + request.auth.uid + '-'
+                      + hashing.sha256((request.resource.data.before.email + '|' + request.resource.data.before.address
+                                        + '|' + request.resource.data.after.email + '|'
+                                        + request.resource.data.after.address).toUtf8()).toHexString()))
           && request.resource.data.at is timestamp
           // Audit của dòng tiền phải đi cùng giao dịch có thật, id cố định theo txnId
           && (!(request.resource.data.action in ['TRANSFER', 'TRANSACTION'])

@@ -6,9 +6,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 import com.example.mobilebanking.domain.rules.CustomerValidator;
 
@@ -43,8 +45,16 @@ public class MockCustomerRepository implements CustomerRepository {
     private final Map<String, String> tempPasswords = new HashMap<>();
     private final MutableLiveData<List<Customer>> live;
     private int lastCif;
+    @Nullable
+    private final AuditLogRepository auditSink;
 
     public MockCustomerRepository(@NonNull Clock clock) {
+        this(clock, null);
+    }
+
+    /** {@code auditSink} nhận audit của lần khách tự sửa (bản Firebase ghi audit cùng batch với hồ sơ). */
+    public MockCustomerRepository(@NonNull Clock clock, @Nullable AuditLogRepository auditSink) {
+        this.auditSink = auditSink;
         LocalDate today = LocalDate.now(clock.withZone(DateUtils.VIETNAM));
         seed(MockAuthRepository.CUSTOMER_UID, "0012345", "Phạm Ngọc Anh", "079201001234", "0901234567",
                 LocalDate.of(2005, 11, 25), "12 Nguyễn Văn Linh, Q.7, TP.HCM", "anh.pham@email.com",
@@ -189,6 +199,20 @@ public class MockCustomerRepository implements CustomerRepository {
     }
 
     @Override
+    public boolean lock(@NonNull String uid) {
+        synchronized (lock) {
+            for (int i = 0; i < customers.size(); i++) {
+                if (customers.get(i).getUid().equals(uid)) {
+                    customers.set(i, customers.get(i).withStatus(CustomerStatus.LOCKED));
+                    live.postValue(snapshot());
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    @Override
     public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                                  @NonNull String address) {
         synchronized (lock) {
@@ -196,6 +220,25 @@ public class MockCustomerRepository implements CustomerRepository {
                 if (customers.get(i).getUid().equals(uid)) {
                     customers.set(i, customers.get(i).withContact(phone, email, address));
                     live.postValue(snapshot());
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    @Override
+    public boolean updateOwnContact(@NonNull String uid, @NonNull String email, @NonNull String address,
+                                    @NonNull AuditLog audit) {
+        synchronized (lock) {
+            for (int i = 0; i < customers.size(); i++) {
+                Customer current = customers.get(i);
+                if (current.getUid().equals(uid)) {
+                    customers.set(i, current.withContact(current.getPhone(), email, address));
+                    live.postValue(snapshot());
+                    if (auditSink != null) {
+                        auditSink.append(audit);
+                    }
                     return true;
                 }
             }

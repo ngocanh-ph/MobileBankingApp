@@ -9,7 +9,10 @@ import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 
-/** Thông tin cá nhân của khách đang đăng nhập (chỉ đọc: chỉ cán bộ được sửa họ tên, CCCD, ngày sinh, số điện thoại). */
+/**
+ * Thông tin cá nhân của khách đang đăng nhập để hiển thị. Họ tên, CCCD, ngày sinh, số điện thoại chỉ cán bộ sửa; khách tự
+ * sửa email và địa chỉ qua profile_edit_graph ({@link SelfEditViewModel}).
+ */
 public class PersonalInfoViewModel extends ViewModel {
 
     private final User user;

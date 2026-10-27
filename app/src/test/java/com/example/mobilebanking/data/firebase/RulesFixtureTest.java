@@ -39,6 +39,7 @@ import com.example.mobilebanking.domain.usecase.PaymentCommand;
 import com.example.mobilebanking.domain.usecase.SettleMaturedSavingUseCase;
 import com.example.mobilebanking.domain.usecase.TransactionService;
 import com.example.mobilebanking.domain.usecase.TransferUseCase;
+import com.example.mobilebanking.domain.usecase.WithdrawUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateLimitsUseCase;
 import com.google.firebase.Timestamp;
 
@@ -217,6 +218,22 @@ public class RulesFixtureTest {
         scenario("withdrawByOfficer", "off", Role.OFFICER, base(), env -> assertEquals(
                 Transaction.Status.SUCCESS, env.service.withdraw("wd-1", TO, 3_000_000L, "Rút tiền mặt",
                         AuthMethod.OFFICER).getStatus()));
+
+        // Khối 13B: khách tự rút tiền mặt (mô phỏng ATM hoặc quầy); trên ngưỡng quét mặt thì kèm OTP_FACE
+        scenario("withdrawByCustomer", "u1", Role.CUSTOMER, base(), env -> assertTrue(
+                new WithdrawUseCase(env.ledger, env.service, CLOCK).execute(
+                        new WithdrawUseCase.Request("wd-c1", "u1", FROM, 2_000_000L, "Rút chi tiêu", true, false,
+                                false), POLICY).isSuccess()));
+
+        scenario("withdrawByCustomerWithFace", "u1", Role.CUSTOMER, base(), env -> assertTrue(
+                new WithdrawUseCase(env.ledger, env.service, CLOCK).execute(
+                        new WithdrawUseCase.Request("wd-c2", "u1", FROM, 12_000_000L, "", true, true, false), POLICY)
+                        .isSuccess()));
+
+        scenario("failedWithdrawByCustomer", "u1", Role.CUSTOMER, base(), env -> assertFalse(
+                new WithdrawUseCase(env.ledger, env.service, CLOCK).execute(
+                        new WithdrawUseCase.Request("wd-c3", "u1", SMALL, 12_000_000L, "", true, true, false), POLICY)
+                        .isSuccess()));
 
         scenario("billPaymentWithOrder", "u1", Role.CUSTOMER, base(), env -> env.ledger.atomically(() -> {
             PaymentCommand command = new PaymentCommand("bill-1", "u1", FROM, 842_000L, 0L,

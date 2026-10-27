@@ -48,9 +48,18 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 - Đổi mật khẩu: điều kiện "Khác 3 mật khẩu gần nhất" thành "Khác mật khẩu hiện tại" (chưa có lịch sử mật khẩu); thêm thanh độ mạnh và điều kiện chữ số.
 - Hạn mức giao dịch: Figma chỉ có một ô hạn mức ngày và ngưỡng 10 triệu; app thêm ô hạn mức mỗi giao dịch, chọn tài khoản, và ràng buộc theo policy (tối thiểu 1 triệu, tối đa 500 triệu mỗi giao dịch và 1 tỷ mỗi ngày). Thẻ "Mỗi giao dịch 10.000.000" của Figma là ngưỡng xác thực khuôn mặt (chỉ đọc).
 - Quản lý Smart OTP: mã TOTP 6 số tự làm mới 30 giây là mã mock; thêm nút "Hủy kích hoạt" (nhập lại mật khẩu).
-- Thông tin cá nhân: hoàn toàn chỉ đọc đúng Figma; khách không tự sửa dữ liệu, kể cả email và địa chỉ (đề bài: chỉ Officer sửa). `UpdateProfileUseCase` phục vụ màn "Sửa thông tin khách" của cán bộ, ghi audit `EDIT_CUSTOMER`.
+- Thông tin cá nhân: đúng Figma (Section 08) kèm nút "Chỉnh sửa email và địa chỉ" mở màn "Sửa thông tin cá nhân" (Section 09, Khối 13B). Khách chỉ sửa email và địa chỉ, xác nhận bằng Smart OTP, ghi audit `CUSTOMER_SELF_EDIT` (`SelfEditProfileUseCase`); SĐT, họ tên, CCCD, ngày sinh vẫn do cán bộ. `UpdateProfileUseCase` phục vụ màn "Sửa thông tin khách" của cán bộ, ghi audit `EDIT_CUSTOMER`.
+- Rút tiền (Section 09, Khối 13B): ô "Rút tiền" thay ô "Hạn mức" ở Chi tiết tài khoản (màn Hạn mức mở từ Cá nhân); màn Rút tiền, Rút tiền thành công, và màn Rút tiền thất bại (ngoài Figma, cùng khung màn Chuyển tiền thất bại).
 - Tất toán tiết kiệm trước hạn chỉ cần Smart OTP (không khuôn mặt), xem Product Definition mục 5.
 - Khách mới nhận mật khẩu tạm bị buộc đổi mật khẩu ngay sau đăng nhập đầu tiên: không có nút Back, không vào được Home khi chưa đổi.
+
+### Khối 13A: chỗ lệch Figma (UI chưa có trong Figma, dùng đúng component và token hiện có)
+- Sửa thông tin khách: thêm nút **Khóa tài khoản** (`MAV.Button.Outline.Large`, chữ và viền `mav_state_warning`) chỉ hiện khi khách đang hoạt động; bấm hiện hộp thoại nhập lý do (bắt buộc), giống hộp "Mở khóa tài khoản" đã có. Khi khách đang bị khóa thì ẩn nút này và hiện khối Mở khóa như cũ.
+- Nạp tiền VNPay: KHÔNG có màn mới. Sau "Tiếp tục" đi qua đúng hai màn xác thực dùng chung của chuyển tiền (Khuôn mặt nếu vượt ngưỡng, rồi Smart OTP) trước khi mở cổng. Xác thực thất bại thì hiện lại bảng kết quả của màn cổng với câu "Xác thực không thành công nên chưa mở cổng thanh toán".
+- Chi tiết tiết kiệm: thêm thẻ **Lãi theo tháng** (bảng 3 cột: Tháng, Lãi trong tháng, Lãi tích lũy) dưới thẻ thông tin; tháng đã qua dùng chữ `mav_text_primary`, tháng chưa tới dùng `mav_text_secondary`.
+- Chi tiết khoản vay: thêm nhãn nhỏ **Mỗi tháng** / **Mỗi 2 tuần** (`MAV.TextAppearance.CaptionDefault`) ngay cạnh số tiền phải trả mỗi kỳ.
+- Trợ lý: thêm chip gợi ý **Hạn mức hôm nay** và các nút link mới (Lịch sử giao dịch, Giao dịch trong tháng, Sổ tiết kiệm, Khoản vay, Đổi hạn mức) cùng kiểu nút link đã có.
+- Chụp CCCD: khung ảnh nay là xem trước camera thật (bỏ biểu tượng và dòng "Ảnh mô phỏng"), nhãn hướng dẫn chuyển xuống dưới khung; chạm vào ô Mặt trước/Mặt sau đã chụp để chụp lại (hướng dẫn nằm trong dòng gợi ý).
 
 ## Prototype
 - 133 liên kết: login, chuyển tiền (Face 2.5s, Smart OTP 2s tự chuyển), tiện ích, luồng cán bộ, bản đồ, sao kê, liên ngân hàng.

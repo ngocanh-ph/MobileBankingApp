@@ -8,6 +8,8 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
+import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
@@ -253,6 +255,25 @@ public class FirebaseCustomerRepository implements CustomerRepository {
     }
 
     @Override
+    public boolean lock(@NonNull String uid) {
+        try {
+            FirebaseEnv.await(db.collection(FirestoreMappers.USERS).document(uid)
+                    .update("status", CustomerStatus.LOCKED.name()));
+        } catch (FirebaseDataException e) {
+            if (e.getCause() instanceof FirebaseFirestoreException
+                    && ((FirebaseFirestoreException) e.getCause()).getCode() == FirebaseFirestoreException.Code.NOT_FOUND) {
+                return false;
+            }
+            throw e;
+        }
+        Customer current = cache.get(uid);
+        if (current != null) {
+            cache.put(uid, current.withStatus(CustomerStatus.LOCKED));
+        }
+        return true;
+    }
+
+    @Override
     public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                                  @NonNull String address) {
         Map<String, Object> changes = new LinkedHashMap<>();
@@ -271,6 +292,33 @@ public class FirebaseCustomerRepository implements CustomerRepository {
         Customer current = cache.get(uid);
         if (current != null) {
             cache.put(uid, current.withContact(phone, email, address));
+        }
+        return true;
+    }
+
+    /** Một batch: users/{uid} chỉ đổi email và address, kèm auditLogs/{id}; Rules đối chiếu hai document với nhau. */
+    @Override
+    public boolean updateOwnContact(@NonNull String uid, @NonNull String email, @NonNull String address,
+                                    @NonNull AuditLog audit) {
+        Map<String, Object> changes = new LinkedHashMap<>();
+        changes.put("email", email);
+        changes.put("address", address);
+        WriteBatch batch = db.batch();
+        batch.update(db.collection(FirestoreMappers.USERS).document(uid), changes);
+        batch.set(db.collection(FirestoreMappers.AUDIT_LOGS).document(audit.getId()),
+                FirestoreMappers.auditDoc(audit, DeviceId.get(context)));
+        try {
+            FirebaseEnv.await(batch.commit());
+        } catch (FirebaseDataException e) {
+            if (e.getCause() instanceof FirebaseFirestoreException
+                    && ((FirebaseFirestoreException) e.getCause()).getCode() == FirebaseFirestoreException.Code.NOT_FOUND) {
+                return false;
+            }
+            throw e;
+        }
+        Customer current = cache.get(uid);
+        if (current != null) {
+            cache.put(uid, current.withContact(current.getPhone(), email, address));
         }
         return true;
     }

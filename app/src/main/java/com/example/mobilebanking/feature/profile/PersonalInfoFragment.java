@@ -19,10 +19,11 @@ import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.Role;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.ui.components.InfoRowView;
+import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Thông tin cá nhân (Figma: Thông tin cá nhân): họ tên, CCCD che giữa, ngày sinh, điện thoại, email, địa chỉ. Hoàn toàn
- * chỉ đọc theo đề bài; muốn đổi phải đến quầy để cán bộ cập nhật.
+ * Thông tin cá nhân (Figma: Thông tin cá nhân): họ tên, CCCD che giữa, ngày sinh, điện thoại, email, địa chỉ. Khách chỉ
+ * tự sửa được email và địa chỉ (nút Chỉnh sửa, sang profile_edit_graph); các trường còn lại do cán bộ cập nhật ở quầy.
  */
 public class PersonalInfoFragment extends Fragment {
 
@@ -54,6 +55,7 @@ public class PersonalInfoFragment extends Fragment {
         if (customer == null) {
             binding.tvRole.setText(user.getRole() == Role.OFFICER ? R.string.role_officer : R.string.role_customer);
             binding.cardInfo.setVisibility(View.GONE);
+            binding.btnEdit.setVisibility(View.GONE);
             return;
         }
         binding.tvRole.setText(getString(R.string.pi_role_customer, customer.getCif()));
@@ -62,6 +64,11 @@ public class PersonalInfoFragment extends Fragment {
         row(binding.rowPhone, R.string.pi_phone, formatPhone(customer.getPhone()));
         row(binding.rowEmail, R.string.pi_email, orEmpty(customer.getEmail()));
         row(binding.rowAddress, R.string.pi_address, orEmpty(customer.getAddress()));
+        binding.btnEdit.setOnClickListener(v -> androidx.navigation.fragment.NavHostFragment.findNavController(this)
+                .navigate(R.id.profile_edit_graph));
+        if (getArguments() != null && getArguments().getBoolean("edited", false)) {
+            Snackbar.make(binding.getRoot(), R.string.pi_edit_done, Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void row(@NonNull InfoRowView row, int label, @NonNull String value) {

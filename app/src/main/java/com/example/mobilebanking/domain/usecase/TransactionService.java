@@ -7,6 +7,7 @@ import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountStatus;
+import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Notification;
 import com.example.mobilebanking.domain.model.Recipient;
@@ -239,6 +240,58 @@ public final class TransactionService {
                     "Tài khoản " + mask(accountNumber) + " " + Money.formatSigned(amount, false) + ": "
                             + description + ".", now, false, "account/" + accountNumber));
             return transaction;
+        });
+    }
+
+    /**
+     * Khách tự rút tiền mặt (mô phỏng ATM hoặc quầy) từ tài khoản thanh toán của mình. Trong một khối nguyên tử đọc lại
+     * tài khoản, kiểm tra chủ sở hữu, loại tài khoản (chỉ CHECKING), trạng thái, số dư, hạn mức mỗi giao dịch và hạn mức
+     * ngày bằng {@link TransferLimitRule} (không phí), rồi trừ tiền, tăng dailyUsed, ghi giao dịch WITHDRAW và thông báo.
+     * Thất bại có tài khoản hợp lệ được ghi thành giao dịch FAILED. Gửi lại cùng {@code txnId} trả kết quả cũ, không trừ
+     * lần hai. {@code command} phải có type WITHDRAW và fee 0.
+     */
+    @NonNull
+    public PaymentResult<Void> withdrawAsCustomer(@NonNull PaymentCommand command) {
+        try {
+            return doWithdrawAsCustomer(command);
+        } catch (LedgerUnavailableException e) {
+            return PaymentResult.<Void>failed(TransferFailure.UNAVAILABLE, null);
+        }
+    }
+
+    private PaymentResult<Void> doWithdrawAsCustomer(PaymentCommand command) {
+        return ledger.atomically(() -> {
+            Transaction existing = ledger.findTransaction(command.getTxnId() + "-out");
+            if (existing != null) {
+                return PaymentResult.<Void>replay(existing);
+            }
+            Instant now = clock.instant();
+            LocalDate today = DateUtils.toLocalDate(now);
+            Account source = ledger.findAccount(command.getFromAccountNumber());
+            if (source == null || !source.getOwnerUid().equals(command.getSenderUid())) {
+                return failPayment(command, TransferFailure.ACCOUNT_NOT_FOUND, now, today, null);
+            }
+            if (source.getType() != AccountType.CHECKING) {
+                return failPayment(command, TransferFailure.ACCOUNT_NOT_WITHDRAWABLE, now, today, source);
+            }
+            ValidationResult validation = limitRule.validate(source, command.getAmount(), 0, false, today);
+            if (!validation.isValid()) {
+                return failPayment(command, TransferFailure.fromValidation(validation.getCode()), now, today, source);
+            }
+            Account debited = source.afterDebit(command.getAmount(), 0, today);
+            ledger.saveAccount(debited);
+            String refCode = nextRefCode(today, command.getTxnId());
+            Transaction transaction = new Transaction.Builder(command.getTxnId() + "-out", source.getNumber(),
+                    Transaction.Type.WITHDRAW, Transaction.Direction.OUT, command.getDescription(), command.getAmount(),
+                    Transaction.Status.SUCCESS, now)
+                    .txnId(command.getTxnId()).refCode(refCode).authMethod(command.getAuthMethod())
+                    .fromBalanceAfter(debited.getBalance()).build();
+            ledger.addTransaction(transaction);
+            ledger.addNotification(source.getOwnerUid(), new Notification("ntf-" + command.getTxnId() + "-withdraw",
+                    Notification.Type.PAYMENT_SENT, "Rút tiền thành công",
+                    "Tài khoản " + mask(source.getNumber()) + " " + Money.formatSigned(command.getAmount(), false)
+                            + ": " + command.getDescription() + ".", now, false, "account/" + source.getNumber()));
+            return PaymentResult.<Void>success(transaction, null);
         });
     }
 

@@ -9,7 +9,9 @@
     <string name="pi_email">Email</string>
     <string name="pi_address">Địa chỉ</string>
     <string name="pi_empty">Chưa cập nhật</string>
-    <string name="pi_note">Thông tin do ngân hàng quản lý. Muốn thay đổi, vui lòng đến quầy giao dịch để cán bộ cập nhật.</string>
+    <string name="pi_note">Số điện thoại, họ tên, CCCD và ngày sinh do ngân hàng quản lý. Muốn đổi, vui lòng đến quầy giao dịch.</string>
+    <string name="pi_edit_button">Chỉnh sửa email và địa chỉ</string>
+    <string name="pi_edit_done">Đã cập nhật email và địa chỉ.</string>
 
     <!-- Đổi mật khẩu -->
     <string name="pw_title">Đổi mật khẩu</string>

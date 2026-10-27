@@ -1,6 +1,7 @@
 // Test Security Rules (users, accounts, danh bạ, thông báo...) bằng Firestore Emulator: npm install && npm test (cần JDK 21 trở lên). Xem README.md cùng thư mục.
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert';
 import {
@@ -341,6 +342,20 @@ test('kyc: officer cannot write malformed or foreign-attributed records', async 
   await assertSucceeds(setDoc(doc(as('off'), 'kyc/b'), kycStub()));
 });
 
+test('kyc: ảnh CCCD hai mặt chỉ cán bộ ghi, mỗi ảnh tối đa 350000 ký tự, kiểu chuỗi', async () => {
+  const photos = { idFrontBase64: 'a'.repeat(150000), idBackBase64: 'b'.repeat(150000) };
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/c'), kycFull('off', photos)));
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/c2'), { ...kycStub(), ...photos })); // chỉ ảnh, không vector
+  await assertSucceeds(getDoc(doc(as('c'), 'kyc/c')));                                  // khách đọc hồ sơ của mình
+  await assertFails(getDoc(doc(as('b'), 'kyc/c')));                                     // khách khác không đọc được
+  await assertFails(setDoc(doc(as('c'), 'kyc/c'), kycFull('c', photos)));               // khách không ghi
+  await assertFails(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idFrontBase64: 'x'.repeat(350001) })));
+  await assertFails(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idBackBase64: 'x'.repeat(350001) })));
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idBackBase64: 'x'.repeat(350000) })));
+  await assertFails(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idFrontBase64: 12345 })));
+  await assertFails(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idSelfieBase64: 'x' })));     // tên trường lạ
+});
+
 test('auditLogs: RE_ENROLL_FACE officer only and without biometrics; FACE_VERIFY_FAILED customer only', async () => {
   const reEnroll = (extra = {}) => auditDoc('off', 'OFFICER', 'RE_ENROLL_FACE', {
     targetId: 'a', before: { modelVersion: 'old', enrolledAt: '2026-10-12T00:00:00Z' },
@@ -390,6 +405,18 @@ test('v3.1 một lần ghi lỗi làm hỏng mọi lần ghi sau nếu app ghi s
   await assertSucceeds(appWrite(db, 'r3', 4, inHours(0.25)));
 });
 
+test('Khối 13A: cán bộ khóa khách ACTIVE sang LOCKED (không cần unlockedAt), khách không tự khóa người khác hay tự mở', async () => {
+  await seedUser('u1', { status: 'ACTIVE' });
+  await seedUser('u2', { status: 'ACTIVE' });
+  await assertFails(updateDoc(doc(as('u2'), 'users/u1'), { status: 'LOCKED' }));           // khách khác không khóa được
+  await assertFails(updateDoc(doc(as('off'), 'users/u1'), { status: 'FROZEN' }));          // chỉ ACTIVE hoặc LOCKED
+  await assertFails(updateDoc(doc(as('off'), 'users/u1'), { status: 'LOCKED', phone: '0900000000' })); // đúng một kiểu ghi
+  await assertSucceeds(updateDoc(doc(as('off'), 'users/u1'), { status: 'LOCKED' }));
+  await assertFails(updateDoc(doc(as('u1'), 'users/u1'), { status: 'ACTIVE' }));           // chủ tài khoản không tự mở khóa
+  await assertFails(updateDoc(doc(as('off'), 'users/u1'), { status: 'ACTIVE' }));          // mở khóa phải kèm unlockedAt
+  await assertSucceeds(updateDoc(doc(as('off'), 'users/u1'), { status: 'ACTIVE', unlockedAt: serverTimestamp() }));
+});
+
 test('v3.1 unlockedAt: chỉ cán bộ ghi, phải đúng thời điểm máy chủ, khách không tự ghi được', async () => {
   await seedUser('u1', { status: 'LOCKED', failedAuthCount: 9, lockedUntil: inHours(1) });
   const owner = doc(as('u1'), 'users/u1');
@@ -403,4 +430,78 @@ test('v3.1 unlockedAt: chỉ cán bộ ghi, phải đúng thời điểm máy ch
   // Khách đọc được unlockedAt của mình để biết đã được mở khóa
   const snap = await getDoc(owner);
   assert.ok(snap.data().unlockedAt);
+});
+
+// ---- Khối 13B: khách tự sửa email và address ----
+
+// toHexString() của Rules trả chữ HOA
+const selfEditId = (uid, before, after) => 'selfedit-' + uid + '-' + createHash('sha256')
+  .update(`${before.email}|${before.address}|${after.email}|${after.address}`, 'utf8').digest('hex').toUpperCase();
+const selfEditLog = (uid, before, after, extra = {}) => auditDoc(uid, 'CUSTOMER', 'CUSTOMER_SELF_EDIT', { before, after, ...extra });
+// Đúng như app: một batch gồm cập nhật users/{uid} và tạo auditLogs/{id}
+const selfEdit = (db, uid, before, after, { userChanges = after, logId, log } = {}) => {
+  const batch = writeBatch(db);
+  batch.update(doc(db, `users/${uid}`), userChanges);
+  batch.set(doc(db, `auditLogs/${logId || selfEditId(uid, before, after)}`), log || selfEditLog(uid, before, after));
+  return batch.commit();
+};
+const OLD = { email: 'cu@mail.com', address: '1 Đường Cũ' };
+const NEW = { email: 'moi@mail.com', address: '2 Đường Mới, Q.7, TP.HCM' };
+
+test('Khối 13B tự sửa: chủ tài khoản đổi đúng email và address kèm audit CUSTOMER_SELF_EDIT', async () => {
+  await seedUser('se1', OLD);
+  await seedUser('se2', OLD);
+  await assertSucceeds(selfEdit(as('se1'), 'se1', OLD, NEW));
+  // chỉ đổi một trong hai trường cũng được (trường kia giữ nguyên)
+  const emailOnly = { email: 'chi-email@mail.com', address: OLD.address };
+  await assertSucceeds(selfEdit(as('se2'), 'se2', OLD, emailOnly, { userChanges: { email: emailOnly.email } }));
+  const snap = await getDoc(doc(as('se1'), 'users/se1'));
+  assert.strictEqual(snap.data().email, NEW.email);
+  assert.strictEqual(snap.data().phone, '0901234567');
+});
+
+test('Khối 13B tự sửa: từ chối khi thiếu audit hoặc audit không khớp', async () => {
+  await seedUser('se3', OLD);
+  await assertFails(updateDoc(doc(as('se3'), 'users/se3'), NEW));                                    // không có audit
+  await assertFails(selfEdit(as('se3'), 'se3', OLD, NEW, { logId: 'selfedit-se3-bad' }));            // id không đúng quy tắc
+  await assertFails(selfEdit(as('se3'), 'se3', OLD, NEW, { log: selfEditLog('se3', OLD, { ...NEW, address: 'khác' }) })); // after lệch hồ sơ
+  await assertFails(selfEdit(as('se3'), 'se3', OLD, NEW, { log: selfEditLog('se3', { ...OLD, email: 'gia@mail.com' }, NEW) })); // before sai
+  await assertFails(selfEdit(as('se3'), 'se3', OLD, NEW, { log: selfEditLog('se3', OLD, NEW, { action: 'CHANGE_PASSWORD' }) }));
+  await assertFails(selfEdit(as('se3'), 'se3', OLD, NEW, { log: selfEditLog('se3', OLD, NEW, { after: { ...NEW, phone: '0900000000' } }) }));
+  await assertFails(selfEdit(as('se3'), 'se3', OLD, NEW, { log: selfEditLog('se3', OLD, NEW, { targetId: 'se1' }) }));
+});
+
+test('Khối 13B tự sửa: cấm sửa phone, name, nationalId, dob, role, status (kể cả kèm audit hợp lệ)', async () => {
+  await seedUser('se4', OLD);
+  const forbidden = {
+    phone: '0900000001', fullName: 'Tên Khác', nationalId: '079299999999', dateOfBirth: '1990-01-01',
+    role: 'OFFICER', status: 'LOCKED', cif: '9999999', kycStatus: 'NONE',
+  };
+  for (const [field, value] of Object.entries(forbidden)) {
+    // status: khách tự khóa ACTIVE sang LOCKED là luật sẵn có của Rules v3 (sai OTP), nên chỉ thử đường sửa thông tin
+    if (field !== 'status') await assertFails(updateDoc(doc(as('se4'), 'users/se4'), { [field]: value }));
+    await assertFails(selfEdit(as('se4'), 'se4', OLD, NEW, { userChanges: { ...NEW, [field]: value } })); // lén kèm theo email, address
+  }
+  const snap = await getDoc(doc(as('se4'), 'users/se4'));
+  assert.deepStrictEqual([snap.data().email, snap.data().phone, snap.data().role], [OLD.email, '0901234567', 'CUSTOMER']);
+});
+
+test('Khối 13B tự sửa: dữ liệu phải hợp lệ; người khác và cán bộ không dùng đường này; audit không giả mạo được', async () => {
+  await seedUser('se5', OLD);
+  await seedUser('se6', OLD);
+  const bad = async (after) => assertFails(selfEdit(as('se5'), 'se5', OLD, after));
+  await bad({ email: '', address: NEW.address });
+  await bad({ email: 'khong-phai-email', address: NEW.address });
+  await bad({ email: NEW.email, address: '' });
+  await bad({ email: NEW.email, address: 'x'.repeat(201) });
+  await bad({ email: 'a'.repeat(95) + '@b.com', address: NEW.address });
+  await assertFails(selfEdit(as('se6'), 'se5', OLD, NEW));                                           // người khác sửa hộ
+  // audit CUSTOMER_SELF_EDIT đứng một mình cũng không ghi được (before phải khớp hồ sơ hiện tại)
+  await assertFails(setDoc(doc(as('se5'), 'auditLogs/' + selfEditId('se5', OLD, NEW)), selfEditLog('se5', OLD, NEW)));
+  // cán bộ không ghi được audit kiểu này
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/selfedit-off'), auditDoc('off', 'OFFICER', 'CUSTOMER_SELF_EDIT', { before: OLD, after: NEW })));
+  // Hạn chế đã ghi: cùng một cặp (trước, sau) không ghi được lần hai vì audit là create-only
+  await assertSucceeds(selfEdit(as('se5'), 'se5', OLD, NEW));
+  await assertSucceeds(selfEdit(as('se5'), 'se5', NEW, OLD));
+  await assertFails(selfEdit(as('se5'), 'se5', OLD, NEW));
 });

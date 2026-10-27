@@ -28,6 +28,8 @@ public final class TransferFailureMessages {
                 return R.string.fail_msg_not_active;
             case SAME_ACCOUNT:
                 return R.string.fail_msg_same_account;
+            case ACCOUNT_NOT_WITHDRAWABLE:
+                return R.string.fail_msg_not_withdrawable;
             case RECIPIENT_NOT_FOUND:
                 return R.string.fail_msg_recipient;
             case AMOUNT_INVALID:
@@ -73,6 +75,8 @@ public final class TransferFailureMessages {
                 return R.string.fail_short_not_active;
             case SAME_ACCOUNT:
                 return R.string.fail_short_same_account;
+            case ACCOUNT_NOT_WITHDRAWABLE:
+                return R.string.fail_short_not_withdrawable;
             case RECIPIENT_NOT_FOUND:
                 return R.string.fail_short_recipient;
             case AMOUNT_INVALID:

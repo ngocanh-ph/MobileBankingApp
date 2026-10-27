@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
+import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
 
 import java.util.List;
@@ -56,7 +57,18 @@ public interface CustomerRepository {
      */
     boolean unlock(@NonNull String uid);
 
+    /** Khóa khách (status LOCKED): không đăng nhập, không xác thực giao dịch được. false nếu không có khách này. */
+    boolean lock(@NonNull String uid);
+
     /** Cập nhật số điện thoại, email và địa chỉ (cán bộ sửa); false nếu không có khách này. */
     boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                           @NonNull String address);
+
+    /**
+     * Khách tự cập nhật email và địa chỉ của chính mình. Hồ sơ và {@code audit} (CUSTOMER_SELF_EDIT) được ghi cùng một
+     * lần để Security Rules đối chiếu được hai bên; số điện thoại và các trường khác không bao giờ bị đụng tới.
+     * false nếu không có khách này.
+     */
+    boolean updateOwnContact(@NonNull String uid, @NonNull String email, @NonNull String address,
+                             @NonNull AuditLog audit);
 }

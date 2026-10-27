@@ -15,6 +15,8 @@ public enum TransferFailure {
     EXCEEDS_INTERBANK_LIMIT,
     SAME_ACCOUNT,
     RECIPIENT_NOT_FOUND,
+    /** Tài khoản tiết kiệm hoặc khoản vay: không rút tiền mặt được (chỉ tài khoản thanh toán). */
+    ACCOUNT_NOT_WITHDRAWABLE,
     /** Chưa xác nhận Smart OTP. */
     OTP_REQUIRED,
     /** BiometricRule yêu cầu xác thực khuôn mặt nhưng chưa có. */

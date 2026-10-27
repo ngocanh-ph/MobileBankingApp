@@ -46,7 +46,9 @@ import com.example.mobilebanking.domain.security.CredentialStore;
 import com.example.mobilebanking.domain.usecase.ChangePasswordUseCase;
 import com.example.mobilebanking.domain.usecase.RemoveDeviceUseCase;
 import com.example.mobilebanking.domain.usecase.SmartOtpManager;
+import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateLimitsUseCase;
+import com.example.mobilebanking.domain.usecase.WithdrawUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.data.MockBranchRepository;
@@ -71,7 +73,9 @@ import com.example.mobilebanking.feature.saving.SavingDetailViewModel;
 import com.example.mobilebanking.feature.settings.AddBeneficiaryViewModel;
 import com.example.mobilebanking.feature.settings.BeneficiaryViewModel;
 import com.example.mobilebanking.feature.settings.DevicesViewModel;
+import com.example.mobilebanking.feature.profile.SelfEditViewModel;
 import com.example.mobilebanking.feature.settings.SettingsActionViewModel;
+import com.example.mobilebanking.feature.withdraw.WithdrawViewModel;
 import com.example.mobilebanking.feature.settings.SmartOtpManageViewModel;
 import com.example.mobilebanking.feature.settings.TransactionLimitViewModel;
 import com.example.mobilebanking.feature.statement.StatementViewModel;
@@ -199,8 +203,11 @@ public final class ServiceLocator {
     private static SecurityPreferences securityPreferences;
     private static ChangePasswordUseCase changePasswordUseCase;
     private static UpdateLimitsUseCase updateLimitsUseCase;
+    private static SelfEditProfileUseCase selfEditProfileUseCase;
+    private static WithdrawUseCase withdrawUseCase;
     private static UpdateProfileUseCase updateProfileUseCase;
     private static com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase unlockCustomerUseCase;
+    private static com.example.mobilebanking.domain.usecase.LockCustomerUseCase lockCustomerUseCase;
     private static RemoveDeviceUseCase removeDeviceUseCase;
 
     private ServiceLocator() {
@@ -381,6 +388,23 @@ public final class ServiceLocator {
     }
 
     @NonNull
+    public static synchronized WithdrawUseCase withdrawUseCase() {
+        if (withdrawUseCase == null) {
+            withdrawUseCase = new WithdrawUseCase(ledger(), transactionService(), Clock.systemUTC());
+        }
+        return withdrawUseCase;
+    }
+
+    @NonNull
+    public static synchronized SelfEditProfileUseCase selfEditProfileUseCase() {
+        if (selfEditProfileUseCase == null) {
+            selfEditProfileUseCase = new SelfEditProfileUseCase(customerRepository(), Clock.systemUTC(),
+                    securityNotifier());
+        }
+        return selfEditProfileUseCase;
+    }
+
+    @NonNull
     public static synchronized UpdateLimitsUseCase updateLimitsUseCase() {
         if (updateLimitsUseCase == null) {
             updateLimitsUseCase = new UpdateLimitsUseCase(ledger(), auditLogRepository(), Clock.systemUTC());
@@ -395,6 +419,15 @@ public final class ServiceLocator {
                     customerRepository(), auditLogRepository(), Clock.systemUTC(), securityNotifier());
         }
         return unlockCustomerUseCase;
+    }
+
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.LockCustomerUseCase lockCustomerUseCase() {
+        if (lockCustomerUseCase == null) {
+            lockCustomerUseCase = new com.example.mobilebanking.domain.usecase.LockCustomerUseCase(
+                    customerRepository(), auditLogRepository(), Clock.systemUTC(), securityNotifier());
+        }
+        return lockCustomerUseCase;
     }
 
     private static com.example.mobilebanking.domain.repository.KycRepository kycRepository;
@@ -452,7 +485,7 @@ public final class ServiceLocator {
         if (customerRepository == null) {
             customerRepository = useFirebase()
                     ? new FirebaseCustomerRepository(application, FirebaseEnv.db())
-                    : new MockCustomerRepository(Clock.systemUTC());
+                    : new MockCustomerRepository(Clock.systemUTC(), auditLogRepository());
         }
         return customerRepository;
     }
@@ -595,7 +628,10 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransferDeviceRepository transferDeviceRepository() {
         if (transferDeviceRepository == null) {
-            transferDeviceRepository = new MockTransferDeviceRepository(debugSettings());
+            transferDeviceRepository = useFirebase()
+                    ? new com.example.mobilebanking.data.DeviceBackedTransferDeviceRepository(deviceRepository(),
+                            DeviceId.get(application), () -> debugSettings().isSimulateNewDevice())
+                    : new MockTransferDeviceRepository(debugSettings());
         }
         return transferDeviceRepository;
     }
@@ -858,16 +894,17 @@ public final class ServiceLocator {
         suppliers.put(OfficerViewModel.class, () -> new OfficerViewModel(authRepository(), customerRepository(),
                 accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
                 openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase(),
-                unlockCustomerUseCase()));
+                unlockCustomerUseCase(), lockCustomerUseCase()));
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
                 catalogRepository(), topupProvider(), otpVerifier(), paymentGateway()));
         suppliers.put(BranchMapViewModel.class,
-                () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC()));
+                () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC(),
+                        routingService()));
         suppliers.put(RouteViewModel.class, () -> new RouteViewModel(branchRepository(), routingService()));
         suppliers.put(ChatViewModel.class, () -> new ChatViewModel(new ChatbotEngine(new AppChatDataProvider(
                 authRepository(), accountRepository(), transactionRepository(), interestRateRepository(), branchRepository(),
-                userLocationHolder()), new NoopLlmClient())));
+                userLocationHolder(), routingService()), new NoopLlmClient())));
         registerProductViewModels(suppliers);
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
                 notificationRepository(), beneficiaryRepository(), bankRepository(), accountDirectoryRepository(),
@@ -889,6 +926,10 @@ public final class ServiceLocator {
                 transactionRepository(), Clock.systemUTC()));
         suppliers.put(PersonalInfoViewModel.class,
                 () -> new PersonalInfoViewModel(authRepository(), customerRepository()));
+        suppliers.put(WithdrawViewModel.class, () -> new WithdrawViewModel(authRepository(), accountRepository(),
+                policyRepository(), transferDeviceRepository(), withdrawUseCase(), otpVerifier()));
+        suppliers.put(SelfEditViewModel.class, () -> new SelfEditViewModel(authRepository(), customerRepository(),
+                otpVerifier(), selfEditProfileUseCase()));
         suppliers.put(TransactionLimitViewModel.class, () -> new TransactionLimitViewModel(authRepository(),
                 accountRepository(), policyRepository(), Clock.systemUTC()));
         suppliers.put(SettingsActionViewModel.class, () -> new SettingsActionViewModel(authRepository(),
