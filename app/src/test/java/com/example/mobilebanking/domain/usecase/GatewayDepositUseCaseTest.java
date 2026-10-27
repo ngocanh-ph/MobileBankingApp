@@ -60,6 +60,7 @@ public class GatewayDepositUseCaseTest {
     private GatewayDepositUseCase.Pending start(long amount) {
         GatewayDepositUseCase.StartResult result = useCase.start(OWNER, ACCOUNT, amount);
         assertNull(result.getError());
+        assertTrue(useCase.authorize(result.getPending().getTxnId(), AuthMethod.OTP));
         return result.getPending();
     }
 
@@ -83,12 +84,35 @@ public class GatewayDepositUseCaseTest {
         assertEquals(Transaction.Status.SUCCESS, deposit.getStatus());
         assertNull(deposit.getFromBalanceAfter()); // fromAccount null: tiền đến từ ngoài hệ thống
         assertEquals(Long.valueOf(6_055_000L), deposit.getToBalanceAfter());
-        assertEquals(AuthMethod.GATEWAY, deposit.getAuthMethod());
+        assertEquals(AuthMethod.OTP, deposit.getAuthMethod());
         assertEquals("Nạp tiền qua VNPay", deposit.getDescription());
         assertNotNull(deposit.getRefCode());
         assertEquals(1, ledger.getNotifications(OWNER).size());
         assertEquals(com.example.mobilebanking.domain.model.Notification.Type.DEPOSIT_RECEIVED,
                 ledger.getNotifications(OWNER).get(0).getType());
+    }
+
+    @Test
+    public void notAuthorizedByOtp_creditsNothingEvenWhenGatewayReportsSuccess() {
+        GatewayDepositUseCase.Pending pending = useCase.start(OWNER, ACCOUNT, 2_000_000L).getPending();
+        assertNull(pending.getAuthMethod());
+        GatewayDepositUseCase.Outcome outcome = useCase.complete(OWNER,
+                server.signReturn(raw(pending.getTxnId(), 2_000_000L, "00")));
+        assertEquals(GatewayDepositUseCase.Error.AUTH_REQUIRED, outcome.getError());
+        assertEquals(4_055_000L, balance());
+    }
+
+    @Test
+    public void authorizeRecordsFaceMethodAndRejectsOtherMethods() {
+        GatewayDepositUseCase.Pending pending = useCase.start(OWNER, ACCOUNT, 20_000_000L).getPending();
+        assertFalse(useCase.authorize(pending.getTxnId(), AuthMethod.GATEWAY));
+        assertFalse(useCase.authorize(pending.getTxnId(), AuthMethod.OFFICER));
+        assertFalse(useCase.authorize("khong-co", AuthMethod.OTP));
+        assertTrue(useCase.authorize(pending.getTxnId(), AuthMethod.OTP_FACE));
+        GatewayDepositUseCase.Outcome outcome = useCase.complete(OWNER,
+                server.signReturn(raw(pending.getTxnId(), 20_000_000L, "00")));
+        assertTrue(outcome.isSuccess());
+        assertEquals(AuthMethod.OTP_FACE, outcome.getTransaction().getAuthMethod());
     }
 
     @Test

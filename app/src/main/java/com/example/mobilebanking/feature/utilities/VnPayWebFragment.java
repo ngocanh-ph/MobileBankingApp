@@ -69,11 +69,16 @@ public class VnPayWebFragment extends UtilityFragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = utilitiesViewModel();
         NavController nav = NavHostFragment.findNavController(this);
-        Bundle args = getArguments();
-        String url = args == null ? null : args.getString(VnPayFragment.ARG_PAYMENT_URL);
-        amount = args == null ? 0 : args.getLong(VnPayFragment.ARG_AMOUNT);
+        GatewayDepositUseCase.Pending pending = viewModel.getPendingTopUp();
+        UtilitiesViewModel.TopUpState entry = viewModel.getTopUpState().getValue();
+        boolean authFailed = entry != null && entry.status == UtilitiesViewModel.TopUpState.Status.FAILED
+                && entry.error == GatewayDepositUseCase.Error.AUTH_FAILED;
+        String url = pending == null ? null : pending.getPaymentUrl();
+        amount = pending == null ? 0 : pending.getAmount();
         sandboxSession = url != null && isSandboxPage(Uri.parse(url));
-        if (url == null || !isAllowedPage(url)) {
+        // Chưa qua Smart OTP thì không bao giờ mở cổng (vào thẳng màn này sẽ bị đẩy lại)
+        boolean authorized = pending != null && pending.getAuthMethod() != null;
+        if (!authFailed && (url == null || !authorized || !isAllowedPage(url))) {
             view.post(() -> nav.popBackStack());
             return;
         }
@@ -103,7 +108,9 @@ public class VnPayWebFragment extends UtilityFragment {
         });
         viewModel.getTopUpState().observe(getViewLifecycleOwner(), this::renderStatus);
 
-        if (savedInstanceState != null) {
+        if (authFailed) {
+            returned = true; // không tải cổng: chỉ hiện bảng kết quả xác thực thất bại
+        } else if (savedInstanceState != null) {
             binding.webView.restoreState(savedInstanceState);
         } else if (!returned) {
             binding.webView.loadUrl(url);
@@ -258,6 +265,10 @@ public class VnPayWebFragment extends UtilityFragment {
                 return getString(R.string.vnpay_web_fail_unknown);
             case NOT_CONFIGURED:
                 return getString(R.string.vnpay_error_not_configured);
+            case AUTH_FAILED:
+                return getString(R.string.vnpay_web_fail_auth);
+            case AUTH_REQUIRED:
+                return getString(R.string.vnpay_web_fail_auth_required);
             default:
                 return getString(R.string.vnpay_web_fail_other);
         }

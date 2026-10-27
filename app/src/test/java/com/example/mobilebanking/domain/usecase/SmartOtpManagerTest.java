@@ -124,6 +124,7 @@ public class SmartOtpManagerTest {
     static final class FakeRemote implements AuthLockRepository {
         LockoutPolicy.State server;
         Instant unlockedAt;
+        boolean accountLocked;
         final List<LockoutPolicy.State> writes = new ArrayList<>();
 
         @Nullable
@@ -132,6 +133,11 @@ public class SmartOtpManagerTest {
             return unlockedAt;
         }
         final List<String> lockedAccounts = new ArrayList<>();
+
+        @Override
+        public boolean readAccountLocked(@NonNull String userId) {
+            return accountLocked;
+        }
 
         @Nullable
         @Override
@@ -341,6 +347,17 @@ public class SmartOtpManagerTest {
         remote.unlockedAt = T0.plusSeconds(30);
         assertTrue(manager.authorizeWithPin(UID, PIN).isOk());
         assertEquals(LockoutPolicy.State.none(), store.getLockout(UID));
+    }
+
+    @Test
+    public void whenAnOfficerLockedTheCustomer_correctPinIsRefusedUntilUnlocked() {
+        manager.activate(UID, PIN);
+        remote.accountLocked = true; // cán bộ khóa: users.status LOCKED trên server
+        assertEquals(OtpCheck.Status.ACCOUNT_LOCKED, manager.authorizeWithPin(UID, PIN).getStatus());
+        assertEquals(OtpCheck.Status.ACCOUNT_LOCKED, manager.lockStatus(UID).getStatus());
+        assertEquals(LockoutPolicy.State.none(), store.getLockout(UID)); // không đếm sai khi bị chặn
+        remote.accountLocked = false;
+        assertTrue(manager.authorizeWithPin(UID, PIN).isOk());
     }
 
     @Test

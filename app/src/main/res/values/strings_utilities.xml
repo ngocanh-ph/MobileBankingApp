@@ -144,6 +144,10 @@
     <string name="vnpay_sandbox_note">Môi trường thử nghiệm (sandbox). Không phát sinh tiền thật.</string>
     <string name="vnpay_continue">Tiếp tục tới cổng thanh toán</string>
     <string name="vnpay_error_amount">Nhập số tiền từ %1$s đến %2$s.</string>
+    <string name="vnpay_otp_body">Xác nhận nạp %1$s vào tài khoản thanh toán qua VNPay.</string>
+    <string name="vnpay_error_policy">Chưa tải được chính sách xác thực. Vui lòng thử lại sau.</string>
+    <string name="vnpay_web_fail_auth">Xác thực không thành công nên chưa mở cổng thanh toán. Không có khoản tiền nào được cộng.</string>
+    <string name="vnpay_web_fail_auth_required">Khoản nạp chưa được xác thực bằng Smart OTP. Không có khoản tiền nào được cộng.</string>
     <string name="vnpay_error_account">Chưa có tài khoản thanh toán để nạp tiền.</string>
     <string name="vnpay_error_not_configured">Cổng thanh toán chưa được cấu hình. Thêm VNPAY_TMN_CODE và VNPAY_HASH_SECRET vào local.properties rồi build lại.</string>
     <string name="vnpay_web_title">Cổng thanh toán VNPay</string>

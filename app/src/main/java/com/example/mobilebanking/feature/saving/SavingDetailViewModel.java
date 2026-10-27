@@ -18,6 +18,9 @@ import com.example.mobilebanking.domain.repository.InterestRateRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.usecase.DemandRate;
 import com.example.mobilebanking.domain.rules.InterestCalculator;
+import com.example.mobilebanking.domain.rules.MonthlyInterestSchedule;
+
+import java.util.List;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -43,10 +46,14 @@ public class SavingDetailViewModel extends ViewModel {
         public final Long earlyInterest;
         public final long daysHeld;
         public final double demandRatePercent;
+        /** Lãi từng tháng đến đáo hạn (tính từ công thức, không lưu). */
+        public final List<MonthlyInterestSchedule.Row> months;
+        public final LocalDate today;
 
         State(@NonNull Account account, long principal, double rate, @NonNull LocalDate start,
               @NonNull LocalDate maturity, long monthlyInterest, long totalInterest, long daysLeft, int progress,
-              boolean settled, boolean matured, @Nullable Long earlyInterest, long daysHeld, double demandRate) {
+              boolean settled, boolean matured, @Nullable Long earlyInterest, long daysHeld, double demandRate,
+              @NonNull List<MonthlyInterestSchedule.Row> months, @NonNull LocalDate today) {
             this.account = account;
             this.principal = principal;
             this.annualRatePercent = rate;
@@ -61,6 +68,8 @@ public class SavingDetailViewModel extends ViewModel {
             this.earlyInterest = earlyInterest;
             this.daysHeld = daysHeld;
             this.demandRatePercent = demandRate;
+            this.months = months;
+            this.today = today;
         }
 
         public long totalAtMaturity() {
@@ -132,6 +141,6 @@ public class SavingDetailViewModel extends ViewModel {
                 InterestCalculator.estimatedPerMonth(principal, rate, start, term),
                 InterestCalculator.interestAtMaturity(principal, rate, start, term),
                 ChronoUnit.DAYS.between(today, maturity), progress, saving.isSettled(), !today.isBefore(maturity),
-                early, held, demand)));
+                early, held, demand, MonthlyInterestSchedule.build(principal, rate, start, term), today)));
     }
 }

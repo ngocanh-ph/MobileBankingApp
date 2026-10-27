@@ -79,14 +79,16 @@ public class OrsRoutingService implements RoutingService {
         if (apiKey.isEmpty()) {
             throw new RoutingException(RoutingException.Reason.NOT_CONFIGURED, "Chưa cấu hình ORS_API_KEY");
         }
-        String body = String.format(Locale.ROOT,
-                "{\"coordinates\":[[%.6f,%.6f],[%.6f,%.6f]],\"language\":\"vi\",\"instructions\":true}",
-                from.getLongitude(), from.getLatitude(), to.getLongitude(), to.getLatitude());
+        String body = requestBody(from, to, true);
         Response response = null;
         IOException lastError = null;
         for (int i = 0; i < baseUrls.size(); i++) {
             try {
                 response = transport.post(baseUrls.get(i) + PATH, apiKey, body);
+                if (response.code == 400) {
+                    // Máy chủ không nhận preference: thử lại một lần với tuyến mặc định ("recommended")
+                    response = transport.post(baseUrls.get(i) + PATH, apiKey, requestBody(from, to, false));
+                }
                 lastError = null;
                 // 404 nghĩa là tên miền này không còn phục vụ đường dẫn: thử tên miền kế tiếp (tối đa một lần thử lại)
                 if (response.code != 404) {
@@ -107,6 +109,18 @@ public class OrsRoutingService implements RoutingService {
                     "Dịch vụ chỉ đường trả mã " + response.code);
         }
         return OrsRouteParser.parse(response.body);
+    }
+
+    /**
+     * Thân yêu cầu ORS. {@code preference: shortest} bảo ORS chọn tuyến NGẮN NHẤT (mặc định là "recommended", có thể vòng
+     * để đi đường dễ đi hơn), đúng yêu cầu "đường đi bộ ngắn nhất" tới chi nhánh.
+     */
+    @NonNull
+    public static String requestBody(@NonNull LatLng from, @NonNull LatLng to, boolean shortest) {
+        return String.format(Locale.ROOT,
+                "{\"coordinates\":[[%.6f,%.6f],[%.6f,%.6f]],\"language\":\"vi\",\"instructions\":true%s}",
+                from.getLongitude(), from.getLatitude(), to.getLongitude(), to.getLatitude(),
+                shortest ? ",\"preference\":\"shortest\"" : "");
     }
 
     /** Cài đặt thật bằng HttpURLConnection. */

@@ -8,6 +8,7 @@ import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerDraft;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.model.FaceCapture;
+import com.example.mobilebanking.domain.model.IdPhotos;
 import com.example.mobilebanking.domain.model.KycRecord;
 import com.example.mobilebanking.domain.model.KycStatus;
 import com.example.mobilebanking.domain.model.User;
@@ -84,6 +85,16 @@ public class CreateCustomerUseCase {
     @NonNull
     public OfficerResult<Created> execute(@NonNull User actor, @NonNull CustomerDraft draft,
                                           @Nullable FaceCapture face) {
+        return execute(actor, draft, face, null);
+    }
+
+    /**
+     * @param face    kết quả quét mặt tại quầy, hoặc null khi cán bộ chọn đăng ký sau
+     * @param idPhotos ảnh hai mặt CCCD đã chụp (JPEG Base64), lưu cùng kyc/{uid}; null nếu không có
+     */
+    @NonNull
+    public OfficerResult<Created> execute(@NonNull User actor, @NonNull CustomerDraft draft,
+                                          @Nullable FaceCapture face, @Nullable IdPhotos idPhotos) {
         if (!RoleGuard.canAccessOfficer(actor)) {
             return OfficerResult.fail(OfficerError.FORBIDDEN);
         }
@@ -115,13 +126,26 @@ public class CreateCustomerUseCase {
         // khách coi như chưa đăng ký mặt và cán bộ đăng ký sau.
         Instant enrolledAt = clock.instant();
         boolean faceEnrolled = false;
+        boolean idStored = false;
+        String idFront = idPhotos == null ? null : idPhotos.getFrontBase64();
+        String idBack = idPhotos == null ? null : idPhotos.getBackBase64();
         if (face != null) {
             try {
                 kyc.save(new KycRecord(uid, face.getEmbedding(), face.getFaceJpegBase64(), face.getModelVersion(),
-                        actor.getId(), enrolledAt));
+                        actor.getId(), enrolledAt, idFront, idBack));
                 faceEnrolled = true;
+                idStored = idPhotos != null;
             } catch (RuntimeException e) {
                 faceEnrolled = false;
+            }
+        }
+        if (!faceEnrolled && idPhotos != null) {
+            // Không có khuôn mặt (đăng ký sau, hoặc ghi mặt lỗi): vẫn giữ ảnh CCCD trên bản ghi giữ chỗ (không vector)
+            try {
+                kyc.save(new KycRecord(uid, null, null, "mock", actor.getId(), enrolledAt, idFront, idBack));
+                idStored = true;
+            } catch (RuntimeException e) {
+                idStored = false;
             }
         }
 
@@ -132,6 +156,7 @@ public class CreateCustomerUseCase {
         after.put("status", CustomerStatus.ACTIVE.name());
         after.put("kycStatus", KycStatus.ENROLLED.name());
         after.put("face", faceEnrolled ? "ENROLLED" : "NOT_ENROLLED");
+        after.put("idPhotos", idStored ? "STORED" : "NOT_STORED");
         if (faceEnrolled) {
             after.put("modelVersion", face.getModelVersion());
             after.put("enrolledAt", enrolledAt.toString());

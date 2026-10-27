@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -19,6 +20,8 @@ import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSavingDetailBinding;
+import com.example.mobilebanking.databinding.ItemSavingMonthBinding;
+import com.example.mobilebanking.domain.rules.MonthlyInterestSchedule;
 import com.example.mobilebanking.feature.account.ProductActionViewModel;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -26,7 +29,8 @@ import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Chi tiết sổ tiết kiệm (Figma: Chi tiết tiết kiệm): số tiền gốc, lãi suất, tiến độ tới ngày đáo hạn, ngày gửi và
- * đáo hạn, lãi ước tính mỗi tháng, lãi dự kiến và tổng nhận khi đáo hạn (tính từ công thức). "Tất toán trước hạn" đi
+ * đáo hạn, lãi ước tính mỗi tháng, bảng lãi theo tháng (lãi trong tháng và lãi tích lũy), lãi dự kiến và tổng nhận khi
+ * đáo hạn (tính từ công thức). "Tất toán trước hạn" đi
  * qua Smart OTP (và khuôn mặt theo BiometricRule) rồi qua pipeline giao dịch chuẩn.
  */
 public class SavingDetailFragment extends Fragment {
@@ -90,9 +94,28 @@ public class SavingDetailFragment extends Fragment {
         setRow(binding.rowMonthly, R.string.saving_monthly_interest, Money.format(s.monthlyInterest));
         setRow(binding.rowInterest, R.string.saving_total_interest, Money.format(s.totalInterest));
         setRow(binding.rowTotal, R.string.saving_total_receive, Money.format(s.totalAtMaturity()));
+        renderMonths(s);
         binding.tvNote.setText(s.settled ? R.string.saving_note_settled : R.string.saving_note);
         boolean canEarly = !s.settled && !s.matured && s.earlyInterest != null;
         binding.btnEarly.setVisibility(canEarly ? View.VISIBLE : View.GONE);
+    }
+
+    /** Bảng "Lãi theo tháng": tháng đã qua hiện đậm, tháng chưa tới hiện mờ (đều là số tính từ công thức). */
+    private void renderMonths(@NonNull SavingDetailViewModel.State s) {
+        binding.monthsRows.removeAllViews();
+        binding.blockMonths.setVisibility(s.months.isEmpty() ? View.GONE : View.VISIBLE);
+        for (MonthlyInterestSchedule.Row row : s.months) {
+            ItemSavingMonthBinding item = ItemSavingMonthBinding.inflate(getLayoutInflater(), binding.monthsRows, false);
+            item.tvMonth.setText(getString(R.string.saving_month_row, row.getMonth(), DateUtils.formatDate(row.getTo())));
+            item.tvInterest.setText(Money.format(row.getInterest()));
+            item.tvCumulative.setText(Money.format(row.getCumulative()));
+            int color = ContextCompat.getColor(requireContext(),
+                    s.settled || row.isElapsed(s.today) ? R.color.mav_text_primary : R.color.mav_text_secondary);
+            item.tvMonth.setTextColor(color);
+            item.tvInterest.setTextColor(color);
+            item.tvCumulative.setTextColor(color);
+            binding.monthsRows.addView(item.getRoot());
+        }
     }
 
     private void setRow(@NonNull com.example.mobilebanking.ui.components.InfoRowView row, int label,

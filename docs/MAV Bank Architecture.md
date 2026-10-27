@@ -60,7 +60,7 @@ Nguyên tắc:
     2. Sau khi liveness đạt, chờ khung thẳng mặt (một mặt, quay không quá ngưỡng, mắt mở) rồi chụp, TFLite tạo vector, tính cosine similarity với vector đã lưu; từ ngưỡng `policy/main.faceMatchThreshold` trở lên thì chấp nhận. Ảnh lúc verify bị hủy ngay sau khi sinh vector, không lưu ở đâu.
     3. Tối đa 3 lần không khớp cho MỖI giao dịch (bộ đếm riêng, không chung với Smart OTP); hết lượt thì giao dịch bị hủy (`FACE_VERIFY_FAILED`) và ghi audit. Khách chưa có vector trong `kyc` thì không làm được giao dịch lớn (màn "Chưa đăng ký"), giao dịch nhỏ bình thường. Vector khác phiên bản model với model đang chạy thì không so được: coi như chưa đăng ký.
 - Dự phòng: Officer xác minh trực tiếp (đăng ký lại khuôn mặt tại quầy). KHÔNG còn lối vân tay thay khuôn mặt cho giao dịch lớn (quyết định vòng 2 pha B); vân tay chỉ mở khóa Smart OTP và xác thực thiết bị mới.
-- Hạn chế đã chấp nhận (ghi trong report): (1) bộ đếm 3 lần thử mặt tính theo giao dịch, không khóa theo khách: hết lượt thì giao dịch hủy nhưng giao dịch mới có 3 lần mới (BACKLOG 91); (2) không có server nên vector đã lưu nằm ở máy khách khi verify và app tự quyết khớp hay không, người sửa APK bỏ qua được; khách đọc được vector của chính mình theo Rules (BACKLOG 93, T9, T12); (3) chưa so khớp mặt với ảnh CCCD vì màn CCCD vẫn mô phỏng (BACKLOG 90).
+- Hạn chế đã chấp nhận (ghi trong report): (1) bộ đếm 3 lần thử mặt tính theo giao dịch, không khóa theo khách: hết lượt thì giao dịch hủy nhưng giao dịch mới có 3 lần mới (BACKLOG 91); (2) không có server nên vector đã lưu nằm ở máy khách khi verify và app tự quyết khớp hay không, người sửa APK bỏ qua được; khách đọc được vector của chính mình theo Rules (BACKLOG 93, T9, T12); (3) chưa so khớp mặt với ảnh CCCD: màn CCCD đã chụp thật hai mặt (CameraX camera sau, thu nhỏ cạnh dài 1000 px, JPEG chất lượng 70, Base64) và lưu `idFrontBase64`, `idBackBase64` trong `kyc/{uid}` để cán bộ xem lại; không OCR (BACKLOG 90, 99).
 - Giới hạn (ghi trong report): liveness kiểu này chặn ảnh tĩnh và ảnh in, không chặn video phát lại hoặc deepfake; đề không yêu cầu mức đó.
 - Model so khớp: Qualcomm AI Hub MobileFaceNet (Apache-2.0 theo model card, 3.988.392 byte, vector 128 chiều), chạy trên máy bằng TFLite; nguồn, giấy phép và dữ liệu huấn luyện ghi ở `docs/THIRD_PARTY.md`. Giới hạn phải ghi trong report: trọng số huấn luyện trên MS-Celeb-1M (điều khoản chỉ cho nghiên cứu, bộ dữ liệu đã bị gỡ), nên model chỉ dùng cho đồ án học thuật, không phát hành; ngưỡng cosine chọn bằng số đo thực tế ở eKYC Lab (TEST_CHECKLIST mục J), không lấy theo tài liệu.
 ## 6. Chatbot
@@ -76,6 +76,12 @@ Nguyên tắc:
 - Dữ liệu nhạy cảm: ảnh mặt trong collection riêng, rule chặt; khóa OTP trong Keystore; không hardcode secret.
 - Audit log: mọi giao dịch và mọi thao tác sửa dữ liệu của Officer.
 - Anti-abuse: giới hạn số lần sai PIN/OTP, khóa tạm.
+### Phạm vi 2FA (Khối 13A)
+- Mọi giao dịch của KHÁCH đều qua Smart OTP (kèm khuôn mặt khi vượt ngưỡng `BiometricRule`): chuyển tiền, thanh toán tiện ích, trả nợ, tất toán tiết kiệm, đổi hạn mức, và NẠP TIỀN VNPay (OTP trước khi mở cổng, `authMethod` là `OTP` hoặc `OTP_FACE`; `GatewayDepositUseCase.complete` từ chối cộng tiền nếu khoản nạp chưa được `authorize`).
+- Ngoại lệ có chủ ý: nạp ban đầu khi mở tài khoản và giải ngân khoản vay do CÁN BỘ làm (`authMethod` `OFFICER`). Đó là thao tác nghiệp vụ của cán bộ đã đăng nhập, phân quyền bằng `RoleGuard`/Rules và có audit; không có OTP của khách vì khách không có mặt trong giao dịch tiền VÀO.
+- Khách bị cán bộ khóa (`users.status` LOCKED): không đăng nhập được, và Smart OTP từ chối (`ACCOUNT_LOCKED`) nên không xác thực được giao dịch nào dù phiên đang mở. Rules chưa chặn ghi tiền theo `status` (BACKLOG 100).
+- Thiết bị mới khi giao dịch: bản Firebase dùng `DeviceBackedTransferDeviceRepository` trên `FirebaseDeviceRepository` (máy hiện tại chưa tin cậy thì bắt buộc quét mặt); bản mock vẫn dùng công tắc debug.
+
 ## 8. Đánh đổi phải nêu trong report
 1. Logic tiền và kiểm OTP chạy ở client vì không có server (0 đồng). Production phải chuyển lên server.
 2. Ảnh eKYC trong Firestore thay vì object storage mã hóa.

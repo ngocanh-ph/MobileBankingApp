@@ -7,6 +7,8 @@ import com.example.mobilebanking.domain.chatbot.ChatDataProvider;
 import com.example.mobilebanking.domain.map.BranchDistance;
 import com.example.mobilebanking.domain.map.BranchFinder;
 import com.example.mobilebanking.domain.map.MapDefaults;
+import com.example.mobilebanking.domain.map.RoutingService;
+import com.example.mobilebanking.domain.map.WalkingNearest;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.InterestRate;
 import com.example.mobilebanking.domain.model.LatLng;
@@ -37,10 +39,20 @@ public class AppChatDataProvider implements ChatDataProvider {
     private final InterestRateRepository rates;
     private final BranchRepository branches;
     private final UserLocationHolder location;
+    private final RoutingService routing;
 
     public AppChatDataProvider(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions, @NonNull InterestRateRepository rates,
                                @NonNull BranchRepository branches, @NonNull UserLocationHolder location) {
+        this(auth, accounts, transactions, rates, branches, location, null);
+    }
+
+    /** {@code routing} (nếu có) để chọn chi nhánh gần nhất theo đường đi bộ; null thì dùng đường chim bay. */
+    public AppChatDataProvider(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
+                               @NonNull TransactionRepository transactions, @NonNull InterestRateRepository rates,
+                               @NonNull BranchRepository branches, @NonNull UserLocationHolder location,
+                               @Nullable RoutingService routing) {
+        this.routing = routing;
         this.auth = auth;
         this.accounts = accounts;
         this.transactions = transactions;
@@ -91,6 +103,13 @@ public class AppChatDataProvider implements ChatDataProvider {
     @Override
     public BranchDistance nearestBranch() {
         LatLng from = location.get();
-        return BranchFinder.nearest(branches.getBranchesNow(), from == null ? MapDefaults.DEFAULT_LOCATION : from);
+        LatLng origin = from == null ? MapDefaults.DEFAULT_LOCATION : from;
+        List<BranchDistance> sorted = BranchFinder.sortByDistance(branches.getBranchesNow(), origin);
+        if (sorted.isEmpty()) {
+            return null;
+        }
+        // Chatbot chạy ở luồng nền nên được phép chờ mạng; lỗi thì rơi về đường chim bay
+        BranchDistance walking = routing == null ? null : WalkingNearest.find(sorted, origin, routing);
+        return walking != null ? walking : sorted.get(0);
     }
 }

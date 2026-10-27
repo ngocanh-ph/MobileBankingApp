@@ -77,6 +77,18 @@ public class FaceUseCasesTest {
     // ---- ReEnrollFaceUseCase ----
 
     @Test
+    public void reEnroll_keepsTheIdPhotosAlreadyStored() {
+        kyc.records.put(UID, new KycRecord(UID, new float[]{0f, 1f}, "old", "old-model", "off-old",
+                java.time.Instant.parse("2026-10-12T00:00:00Z"), "front64", "back64"));
+        assertTrue(reEnroll.execute(Fakes.OFFICER, UID, "Khách đổi diện mạo", new float[]{1f, 0f}, "newFace", MODEL)
+                .isSuccess());
+        KycRecord saved = kyc.records.get(UID);
+        assertEquals("newFace", saved.getFaceJpegBase64());
+        assertEquals("front64", saved.getIdFrontBase64());
+        assertEquals("back64", saved.getIdBackBase64());
+    }
+
+    @Test
     public void officerReEnrolls_overwritesRecord_auditHasNoBiometrics() {
         kyc.records.put(UID, new KycRecord(UID, new float[]{0f, 1f}, "old", "old-model", "off-old",
                 java.time.Instant.parse("2026-10-12T00:00:00Z")));

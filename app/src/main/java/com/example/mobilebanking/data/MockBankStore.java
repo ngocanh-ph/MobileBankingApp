@@ -38,6 +38,16 @@ public class MockBankStore extends InMemoryTransferLedger {
     public static final String RECIPIENT_ACCOUNT_NUMBER = "1122334455";
     /** Tài khoản thanh toán của khách mẫu Đỗ Thị Mai (cán bộ đã mở ở quầy, xem MockAuditLogRepository). */
     public static final String MAI_ACCOUNT_NUMBER = "6677889900";
+    /** Khoản vay mẫu trả MỖI 2 TUẦN của khách mock (để demo kỳ BIWEEKLY mà không cần cán bộ lập khoản mới). */
+    public static final String BIWEEKLY_LOAN_NUMBER = "9900445566";
+    public static final String BIWEEKLY_LOAN_NAME = "Vay tiêu dùng (mỗi 2 tuần)";
+
+    /** Điều khoản khoản vay mẫu BIWEEKLY: kỳ đầu đến hạn sau 10 ngày. */
+    @NonNull
+    public static LoanTerms biweeklyLoanTerms(@NonNull LocalDate today) {
+        return new LoanTerms(120_000_000L, 9.0, 2, RepaymentMethod.ANNUITY, RepaymentFrequency.BIWEEKLY,
+                today.plusDays(10).minusWeeks(2));
+    }
 
     private final MutableLiveData<List<Account>> accountsLive;
     private final MutableLiveData<List<Transaction>> transactionsLive;
@@ -65,6 +75,11 @@ public class MockBankStore extends InMemoryTransferLedger {
         seedAccount(Account.mortgage("9900112233", customer, "Vay thế chấp", loanTerms, primaryNumber,
                 loanSchedule.get(0).getDueDate(), loanSchedule.get(0).getTotal()));
         saveInstallments("9900112233", loanSchedule);
+        LoanTerms biweeklyTerms = biweeklyLoanTerms(today);
+        List<Installment> biweeklySchedule = LoanSchedulers.generate(biweeklyTerms);
+        seedAccount(Account.mortgage(BIWEEKLY_LOAN_NUMBER, customer, BIWEEKLY_LOAN_NAME, biweeklyTerms, primaryNumber,
+                biweeklySchedule.get(0).getDueDate(), biweeklySchedule.get(0).getTotal()));
+        saveInstallments(BIWEEKLY_LOAN_NUMBER, biweeklySchedule);
         // Tài khoản của Trần Minh Khoa (người nhận nội bộ trong danh bạ), nhận được tiền khi chuyển nội bộ
         seedAccount(Account.checking(RECIPIENT_ACCOUNT_NUMBER, RECIPIENT_UID, "Thanh toán chính", 8_500_000L));
 

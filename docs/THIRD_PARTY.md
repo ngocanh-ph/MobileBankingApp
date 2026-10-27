@@ -6,7 +6,7 @@ Cập nhật: 26/10/2026. Đồ án học thuật, không phát hành thương m
 
 | Thành phần | Phiên bản | Giấy phép | Ghi chú |
 |---|---|---|---|
-| AndroidX CameraX (core, camera2, lifecycle, view) | 1.4.2 | Apache-2.0 | Xem trước và phân tích khung hình |
+| AndroidX CameraX (core, camera2, lifecycle, view) | 1.6.2 (trước đây 1.4.2) | Apache-2.0 | Xem trước và phân tích khung hình. Nâng từ 1.4.2 lên 1.6.2 (bản stable mới nhất, đồng bộ 4 artifact) để sửa lỗi emulator Pixel 10 Pro API 37 "Dynamic range profile cannot be converted to a DynamicRange object: 8192"; Preview ép SDR trong `CameraBinder` |
 | Google ML Kit Face Detection (bản bundled, `com.google.mlkit:face-detection`) | 16.1.7 | Điều khoản ML Kit của Google (dùng miễn phí, không cần thẻ, không cần mạng) | Model nằm trong APK, chạy offline; cho hộp mặt, toạ độ hai mắt, xác suất mắt mở, xác suất cười, góc quay đầu |
 | TensorFlow Lite (`org.tensorflow:tensorflow-lite`) | 2.16.1 | Apache-2.0 | Chạy model nhận diện mặt trên CPU |
 

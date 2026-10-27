@@ -124,7 +124,7 @@ public final class SmartOtpManager {
         LockoutPolicy policy = lockoutPolicy.get();
         Instant now = clock.instant();
         LockoutPolicy.State state = effectiveState(userId);
-        OtpCheck blocked = blockedBy(policy, state, now);
+        OtpCheck blocked = blockedBy(userId, policy, state, now);
         if (blocked != null) {
             MavLock.d(logHead("unlockWithPin") + "kq=BỊ CHẶN " + blocked.getStatus() + " (không kiểm PIN, không đếm) "
                     + stateText("trạng thái", state) + policyText(policy) + " ghiFirestore=KHÔNG");
@@ -157,7 +157,7 @@ public final class SmartOtpManager {
         }
         LockoutPolicy policy = lockoutPolicy.get();
         LockoutPolicy.State state = effectiveState(userId);
-        OtpCheck blocked = blockedBy(policy, state, clock.instant());
+        OtpCheck blocked = blockedBy(userId, policy, state, clock.instant());
         if (blocked != null) {
             MavLock.d(logHead("authorizeWithSecret") + "kq=BỊ CHẶN " + blocked.getStatus() + " "
                     + stateText("trạng thái", state) + policyText(policy) + " ghiFirestore=KHÔNG");
@@ -227,12 +227,15 @@ public final class SmartOtpManager {
     @NonNull
     public OtpCheck lockStatus(@NonNull String userId) {
         LockoutPolicy policy = lockoutPolicy.get();
-        OtpCheck blocked = blockedBy(policy, effectiveState(userId), clock.instant());
+        OtpCheck blocked = blockedBy(userId, policy, effectiveState(userId), clock.instant());
         return blocked == null ? OtpCheck.ok() : blocked;
     }
 
     @Nullable
-    private OtpCheck blockedBy(LockoutPolicy policy, LockoutPolicy.State state, Instant now) {
+    private OtpCheck blockedBy(String userId, LockoutPolicy policy, LockoutPolicy.State state, Instant now) {
+        if (remoteAccountLocked(userId)) {
+            return OtpCheck.accountLocked(); // cán bộ đã khóa (hoặc máy khác tự khóa): không xác thực được gì
+        }
         if (policy.reachesAccountLock(state)) {
             return OtpCheck.accountLocked();
         }
@@ -267,6 +270,14 @@ public final class SmartOtpManager {
             return OtpCheck.lockedNow(policy.remaining(failure.getState(), now));
         }
         return OtpCheck.wrong(policy.attemptsLeft(failure.getState()));
+    }
+
+    private boolean remoteAccountLocked(String userId) {
+        try {
+            return remote.readAccountLocked(userId);
+        } catch (RuntimeException e) {
+            return false; // không đọc được: dùng bộ đếm cục bộ
+        }
     }
 
     /** Gọi sau đăng nhập / khi có mạng: áp dụng mở khóa của cán bộ và thử ghi lại phần chưa đồng bộ. */

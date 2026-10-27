@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/mav_space_xs"
+    android:paddingBottom="@dimen/mav_space_xs">
+
+    <TextView
+        android:id="@+id/tvMonth"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.1"
+        android:textColor="@color/mav_text_primary" />
+
+    <TextView
+        android:id="@+id/tvInterest"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:textColor="@color/mav_text_primary" />
+
+    <TextView
+        android:id="@+id/tvCumulative"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1.2"
+        android:gravity="end"
+        android:textColor="@color/mav_text_primary" />
+</LinearLayout>

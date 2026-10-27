@@ -5,9 +5,9 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
-import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.R;
@@ -17,6 +17,7 @@ import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.face.FaceAttempts;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.CatalogItem;
 import com.example.mobilebanking.domain.model.Policy;
@@ -151,12 +152,16 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
 
     private final MutableLiveData<Boolean> processing = new MutableLiveData<>(false);
     private final MutableLiveData<Event<PayUtilityUseCase.Outcome>> outcomeEvents = new MutableLiveData<>();
-    private final LiveData<Event<Boolean>> authResultEvents =
-            Transformations.map(outcomeEvents, event -> new Event<>(event.peekContent().isSuccess()));
+    private final MutableLiveData<Event<Boolean>> topUpAuthEvents = new MutableLiveData<>();
+    private final MediatorLiveData<Event<Boolean>> authResultEvents = new MediatorLiveData<>();
     private final MutableLiveData<PayUtilityUseCase.Outcome> lastOutcome = new MutableLiveData<>();
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
+    /** Lượt xác thực đang chạy là của khoản nạp VNPay (true) hay của thứ đang mua (false). */
+    private boolean topUpAuth;
+    @Nullable
+    private GatewayDepositUseCase.Pending pendingTopUp;
     private final OtpAttempts attempts = new OtpAttempts();
     private final FaceAttempts faceAttempts = new FaceAttempts();
 
@@ -184,6 +189,9 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         this.returnSimulator = returnSimulator;
         this.user = auth.getCurrentUser();
         String uid = user == null ? "" : user.getId();
+        authResultEvents.addSource(outcomeEvents,
+                event -> authResultEvents.setValue(new Event<>(event.peekContent().isSuccess())));
+        authResultEvents.addSource(topUpAuthEvents, authResultEvents::setValue);
 
         policySource = policyRepository.getPolicy();
         policyObserver = resource -> {
@@ -343,12 +351,24 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         Policy p = policy.getValue();
         Account account = source.getValue();
         Purchase current = purchase.getValue();
-        if (p == null || account == null || current == null) {
+        long amount;
+        if (topUpAuth) {
+            if (pendingTopUp == null) {
+                return null;
+            }
+            amount = pendingTopUp.getAmount();
+        } else {
+            if (current == null) {
+                return null;
+            }
+            amount = current.quote.getAmount();
+        }
+        if (p == null || account == null) {
             return null;
         }
         BiometricRule rule = new BiometricRule(p);
         boolean newDevice = user != null && devices.isNewDeviceForTransfer(user.getId());
-        Set<BiometricRule.Reason> reasons = rule.reasons(current.quote.getAmount(),
+        Set<BiometricRule.Reason> reasons = rule.reasons(amount,
                 account.getEffectiveDailyUsed(today()), newDevice);
         return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
     }
@@ -358,6 +378,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
      * trước bị mất mạng/hết thời gian (UNAVAILABLE): khi đó giữ nguyên txnId để "Thử lại" không trừ tiền hai lần.
      */
     public void beginAuthentication() {
+        topUpAuth = false;
         txnIds.beginAttempt();
         otpVerified = false;
         faceVerified = false;
@@ -368,17 +389,24 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public boolean isReadyForAuthentication() {
+        if (topUpAuth) {
+            return pendingTopUp != null && source.getValue() != null && user != null;
+        }
         return purchase.getValue() != null && source.getValue() != null && user != null;
     }
 
     @Override
     public int fallbackDestination() {
-        return R.id.utilitiesFragment;
+        return topUpAuth ? R.id.vnPayFragment : R.id.utilitiesFragment;
     }
 
     @NonNull
     @Override
     public CharSequence otpPrompt(@NonNull Context context) {
+        if (topUpAuth) {
+            return pendingTopUp == null ? "" : context.getString(R.string.vnpay_otp_body,
+                    Money.format(pendingTopUp.getAmount()));
+        }
         Purchase current = purchase.getValue();
         return current == null ? "" : context.getString(R.string.utilities_otp_body,
                 Money.format(current.quote.getAmount()), current.quote.getTitle());
@@ -398,13 +426,17 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public void onFaceExhausted() {
+        if (topUpAuth) {
+            failTopUpAuthentication();
+            return;
+        }
         run(() -> payUseCase.fail(buildRequest(), TransferFailure.FACE_VERIFY_FAILED));
     }
 
     @Nullable
     @Override
     public String currentTransactionId() {
-        return txnIds.current();
+        return topUpAuth ? (pendingTopUp == null ? null : pendingTopUp.getTxnId()) : txnIds.current();
     }
 
     @Override
@@ -439,9 +471,17 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private OtpOutcome afterOtp(@NonNull OtpOutcome outcome) {
         if (outcome == OtpOutcome.ACCEPTED) {
             otpVerified = true;
-            run(() -> payUseCase.execute(buildRequest(), policy.getValue()));
+            if (topUpAuth) {
+                completeTopUpAuthentication();
+            } else {
+                run(() -> payUseCase.execute(buildRequest(), policy.getValue()));
+            }
         } else if (outcome == OtpOutcome.TOO_MANY) {
-            run(() -> payUseCase.fail(buildRequest(), TransferFailure.OTP_ATTEMPTS_EXCEEDED));
+            if (topUpAuth) {
+                failTopUpAuthentication();
+            } else {
+                run(() -> payUseCase.fail(buildRequest(), TransferFailure.OTP_ATTEMPTS_EXCEEDED));
+            }
         }
         return outcome;
     }
@@ -502,7 +542,45 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
             return depositUseCase.start("", "", amount);
         }
         topUpState.setValue(new TopUpState(TopUpState.Status.IDLE, null, amount, null, null));
-        return depositUseCase.start(user.getId(), account.getNumber(), amount);
+        GatewayDepositUseCase.StartResult result = depositUseCase.start(user.getId(), account.getNumber(), amount);
+        pendingTopUp = result.getPending();
+        return result;
+    }
+
+    /** Khoản nạp đã khởi tạo, chờ xác thực rồi mở cổng; null khi chưa có. */
+    @Nullable
+    public GatewayDepositUseCase.Pending getPendingTopUp() {
+        return pendingTopUp;
+    }
+
+    /**
+     * Bắt đầu lượt xác thực (Smart OTP, kèm khuôn mặt nếu {@link #authRequirement()} đòi) cho khoản nạp vừa khởi tạo.
+     * Chỉ khi qua bước này cổng mới được mở và use case mới cộng tiền.
+     */
+    public void beginTopUpAuthentication() {
+        topUpAuth = true;
+        otpVerified = false;
+        faceVerified = false;
+        attempts.reset();
+        faceAttempts.reset();
+        lastOutcome.setValue(null);
+    }
+
+    private void completeTopUpAuthentication() {
+        GatewayDepositUseCase.Pending pending = pendingTopUp;
+        if (pending == null || !depositUseCase.authorize(pending.getTxnId(),
+                faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP)) {
+            failTopUpAuthentication();
+            return;
+        }
+        topUpAuthEvents.setValue(new Event<>(true));
+    }
+
+    private void failTopUpAuthentication() {
+        long amount = pendingTopUp == null ? 0 : pendingTopUp.getAmount();
+        topUpState.setValue(new TopUpState(TopUpState.Status.FAILED, GatewayDepositUseCase.Error.AUTH_FAILED, amount,
+                null, null));
+        topUpAuthEvents.setValue(new Event<>(false));
     }
 
     /**

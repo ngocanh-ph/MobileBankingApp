@@ -13,7 +13,7 @@ biometric = "1.1.0"
 orgJson = "20250517"
 firebaseBom = "35.1.0"
 googleServices = "4.5.0"
-camerax = "1.4.2"
+camerax = "1.6.2"
 mlkitFaceDetection = "16.1.7"
 tensorflowLite = "2.16.1"
 

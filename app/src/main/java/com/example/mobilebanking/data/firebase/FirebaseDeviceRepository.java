@@ -34,6 +34,8 @@ public class FirebaseDeviceRepository implements DeviceRepository {
     private final String currentDeviceId;
     private final Clock clock;
     private final Map<String, List<Device>> cache = new ConcurrentHashMap<>();
+    /** Thiết bị hiện tại đã được tin cậy chưa, theo lần biết gần nhất: khóa là userId. Cho phép hỏi ở luồng chính. */
+    private final Map<String, Boolean> currentTrust = new ConcurrentHashMap<>();
 
     public FirebaseDeviceRepository(@NonNull FirebaseFirestore db, @NonNull String currentDeviceId,
                                     @NonNull Clock clock) {
@@ -109,7 +111,23 @@ public class FirebaseDeviceRepository implements DeviceRepository {
     @Override
     public boolean isTrusted(@NonNull String userId, @NonNull String deviceId) {
         DocumentSnapshot doc = FirebaseEnv.await(collection(userId).document(deviceId).get());
-        return doc.exists() && Boolean.TRUE.equals(doc.get("trusted"));
+        boolean trusted = doc.exists() && Boolean.TRUE.equals(doc.get("trusted"));
+        if (deviceId.equals(currentDeviceId)) {
+            currentTrust.put(userId, trusted);
+        }
+        return trusted;
+    }
+
+    @Override
+    public boolean isTrustedNow(@NonNull String userId, @NonNull String deviceId) {
+        if (!FirebaseEnv.isMainThread()) {
+            try {
+                return isTrusted(userId, deviceId);
+            } catch (FirebaseDataException e) {
+                Log.w(TAG, "Không đọc được trạng thái tin cậy, dùng giá trị đã biết", e);
+            }
+        }
+        return deviceId.equals(currentDeviceId) && Boolean.TRUE.equals(currentTrust.get(userId));
     }
 
     @Override
@@ -132,6 +150,9 @@ public class FirebaseDeviceRepository implements DeviceRepository {
             FirebaseEnv.await(collection(userId).document(deviceId).set(data));
         } else {
             FirebaseEnv.await(collection(userId).document(deviceId).set(data, SetOptions.merge()));
+        }
+        if (deviceId.equals(currentDeviceId)) {
+            currentTrust.put(userId, true);
         }
         cache.remove(userId);
     }
@@ -157,6 +178,7 @@ public class FirebaseDeviceRepository implements DeviceRepository {
                 FirebaseEnv.await(collection(userId).document(doc.getId()).update("trusted", false));
             }
         }
+        currentTrust.put(userId, false);
         cache.remove(userId);
     }
 }

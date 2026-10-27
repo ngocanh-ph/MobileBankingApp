@@ -42,6 +42,10 @@ public final class GatewayDepositUseCase {
         MISMATCH,
         /** Cổng chưa được cấu hình (thiếu khóa trong local.properties). */
         NOT_CONFIGURED,
+        /** Khoản nạp chưa qua Smart OTP (và quét mặt nếu vượt ngưỡng): không cộng tiền dù cổng báo thành công. */
+        AUTH_REQUIRED,
+        /** Quá số lần nhập OTP hoặc quét mặt không khớp: bỏ khoản nạp trước khi mở cổng. */
+        AUTH_FAILED,
         /** Sổ cái không phản hồi: tiền chưa được cộng; gửi lại kết quả cổng sẽ cộng đúng một lần (idempotent). */
         SERVICE_UNAVAILABLE
     }
@@ -53,6 +57,7 @@ public final class GatewayDepositUseCase {
         private final String accountNumber;
         private final long amount;
         private final String paymentUrl;
+        private volatile AuthMethod authMethod;
 
         Pending(@NonNull String txnId, @NonNull String ownerUid, @NonNull String accountNumber, long amount,
                 @NonNull String paymentUrl) {
@@ -80,6 +85,12 @@ public final class GatewayDepositUseCase {
         @NonNull
         public String getPaymentUrl() {
             return paymentUrl;
+        }
+
+        /** Phương thức 2FA khách đã qua trước khi mở cổng; null nghĩa là chưa xác thực. */
+        @Nullable
+        public AuthMethod getAuthMethod() {
+            return authMethod;
         }
     }
 
@@ -178,6 +189,24 @@ public final class GatewayDepositUseCase {
         return new StartResult(pending, null);
     }
 
+    /**
+     * Ghi nhận khoản nạp đã qua xác thực của khách (Smart OTP, kèm khuôn mặt nếu vượt ngưỡng) TRƯỚC khi mở cổng. Không
+     * có bước này {@link #complete} từ chối cộng tiền. Chỉ nhận OTP hoặc OTP_FACE.
+     */
+    public boolean authorize(@NonNull String txnId, @NonNull AuthMethod method) {
+        if (method != AuthMethod.OTP && method != AuthMethod.OTP_FACE) {
+            return false;
+        }
+        synchronized (pendings) {
+            Pending pending = pendings.get(txnId);
+            if (pending == null) {
+                return false;
+            }
+            pending.authMethod = method;
+            return true;
+        }
+    }
+
     @NonNull
     public Outcome complete(@NonNull String ownerUid, @NonNull Map<String, String> returnParams) {
         GatewayResult result;
@@ -202,9 +231,13 @@ public final class GatewayDepositUseCase {
         if (!result.isSuccess()) {
             return new Outcome(null, Error.PAYMENT_DECLINED, DeclineReason.fromCode(result.getResponseCode()));
         }
+        AuthMethod authMethod = pending.authMethod;
+        if (authMethod == null) {
+            return new Outcome(null, Error.AUTH_REQUIRED);
+        }
         try {
             Transaction deposit = service.deposit(pending.txnId, pending.accountNumber, pending.amount, DESCRIPTION,
-                    AuthMethod.GATEWAY);
+                    authMethod);
             return new Outcome(deposit, null);
         } catch (LedgerUnavailableException e) {
             return new Outcome(null, Error.SERVICE_UNAVAILABLE);

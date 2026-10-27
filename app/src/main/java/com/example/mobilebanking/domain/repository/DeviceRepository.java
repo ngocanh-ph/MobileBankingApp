@@ -25,6 +25,15 @@ public interface DeviceRepository {
     /** Thiết bị còn được tin cậy (không cần xác thực lại khi đăng nhập). */
     boolean isTrusted(@NonNull String userId, @NonNull String deviceId);
 
+    /**
+     * Như {@link #isTrusted} nhưng gọi được ở luồng chính (không chờ mạng): bản Firebase trả giá trị đã biết gần nhất
+     * (nạp lúc đăng nhập, cập nhật khi đăng ký hoặc thu hồi) và coi là chưa tin cậy nếu chưa từng biết. Mặc định gọi
+     * {@link #isTrusted} (bản bộ nhớ không chờ mạng).
+     */
+    default boolean isTrustedNow(@NonNull String userId, @NonNull String deviceId) {
+        return isTrusted(userId, deviceId);
+    }
+
     /** Ghi nhận một thiết bị đã xác thực (tin cậy trở lại). */
     void trust(@NonNull String userId, @NonNull Device device);
 

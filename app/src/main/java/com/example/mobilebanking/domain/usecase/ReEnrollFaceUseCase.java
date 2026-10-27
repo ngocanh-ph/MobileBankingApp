@@ -93,6 +93,15 @@ public final class ReEnrollFaceUseCase {
         }
     }
 
+    @Nullable
+    private KycRecord findQuietly(@NonNull String customerUid) {
+        try {
+            return kyc.find(customerUid);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     @NonNull
     public Result execute(@NonNull User officer, @NonNull String customerUid, @Nullable String reason,
                           @NonNull float[] embedding, @Nullable String faceJpegBase64, @NonNull String modelVersion) {
@@ -106,7 +115,10 @@ public final class ReEnrollFaceUseCase {
         String cleanReason = CustomerValidator.normalizeName(reason == null ? "" : reason);
         KycRecord previous = current(customerUid);
         Instant now = clock.instant();
-        KycRecord saved = new KycRecord(customerUid, embedding, faceJpegBase64, modelVersion, officer.getId(), now);
+        // Ghi lại cả hồ sơ nên phải mang theo ảnh CCCD đã lưu, nếu không đăng ký lại mặt sẽ làm mất ảnh giấy tờ
+        KycRecord stored = findQuietly(customerUid);
+        KycRecord saved = new KycRecord(customerUid, embedding, faceJpegBase64, modelVersion, officer.getId(), now,
+                stored == null ? null : stored.getIdFrontBase64(), stored == null ? null : stored.getIdBackBase64());
         try {
             kyc.save(saved);
         } catch (RuntimeException e) {

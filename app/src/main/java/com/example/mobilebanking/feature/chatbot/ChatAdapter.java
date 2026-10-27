@@ -20,7 +20,7 @@ import com.example.mobilebanking.domain.chatbot.ChatReply;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /** Danh sách bong bóng: người dùng (tím), trợ lý (trắng, có thể kèm bảng số liệu và nút dẫn tới màn hình) và đang soạn. */
 class ChatAdapter extends ListAdapter<ChatMessage, RecyclerView.ViewHolder> {
@@ -31,9 +31,9 @@ class ChatAdapter extends ListAdapter<ChatMessage, RecyclerView.ViewHolder> {
     private static final long DOT_PERIOD_MS = 600;
     private static final float DOT_MIN_ALPHA = 0.3f;
 
-    private final Consumer<ChatLink> onLink;
+    private final BiConsumer<ChatLink, String> onLink;
 
-    ChatAdapter(@NonNull Consumer<ChatLink> onLink) {
+    ChatAdapter(@NonNull BiConsumer<ChatLink, String> onLink) {
         super(new DiffUtil.ItemCallback<ChatMessage>() {
             @Override
             public boolean areItemsTheSame(@NonNull ChatMessage a, @NonNull ChatMessage b) {
@@ -99,7 +99,8 @@ class ChatAdapter extends ListAdapter<ChatMessage, RecyclerView.ViewHolder> {
             binding.btnLink.setVisibility(View.VISIBLE);
             binding.btnLink.setText(message.linkLabel);
             final ChatLink link = message.link;
-            binding.btnLink.setOnClickListener(v -> onLink.accept(link));
+            final String linkArg = message.linkArg;
+            binding.btnLink.setOnClickListener(v -> onLink.accept(link, linkArg));
         } else {
             binding.btnLink.setVisibility(View.GONE);
             binding.btnLink.setOnClickListener(null);

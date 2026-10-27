@@ -212,7 +212,50 @@ public class ChatbotEngineTest {
         assertEquals(3, reply.getRows().size());
         assertEquals("6 tháng", reply.getRows().get(1).getLabel());
         assertEquals("5,2%", reply.getRows().get(1).getValue());
-        assertNull(reply.getLink());
+        assertEquals(ChatLink.SAVING_DETAIL, reply.getLink());
+        assertEquals("5566001122", reply.getLinkArg());
+    }
+
+    private ChatbotEngine engineOn(String date) {
+        return new ChatbotEngine(data, new NoopLlmClient(), java.time.Clock.fixed(
+                Instant.parse(date + "T03:00:00Z"), java.time.ZoneOffset.UTC));
+    }
+
+    @Test
+    public void recentTransactionsLinksToHistory() {
+        assertEquals(ChatLink.HISTORY, engine.reply("giao dịch gần đây").getLink());
+    }
+
+    @Test
+    public void thisMonthTransactions_summarizeTheMonthAndLinkToFilteredHistory() {
+        ChatReply reply = engineOn("2026-10-26").reply("xem giao dịch trong tháng này");
+        assertEquals(ChatIntent.RECENT_TRANSACTIONS, reply.getIntent());
+        assertEquals(ChatLink.HISTORY_THIS_MONTH, reply.getLink());
+        assertEquals("1", reply.getRows().get(0).getValue());
+        assertEquals("−150.000 ₫", reply.getRows().get(2).getValue());
+    }
+
+    @Test
+    public void thisMonthTransactions_emptyMonthStillLinksToFilteredHistory() {
+        ChatReply reply = engineOn("2026-11-02").reply("giao dịch tháng này");
+        assertTrue(reply.getRows().isEmpty());
+        assertEquals(ChatLink.HISTORY_THIS_MONTH, reply.getLink());
+    }
+
+    @Test
+    public void billPaymentWithThisMonth_isStillBillPayment() {
+        assertEquals(ChatIntent.BILL_PAYMENT, intent("đóng tiền điện tháng này"));
+    }
+
+    @Test
+    public void dailyLimitIntent_showsRemainingTodayAndLinksToLimits() {
+        assertEquals(ChatIntent.DAILY_LIMIT, intent("hạn mức hôm nay của tôi còn bao nhiêu"));
+        assertEquals(ChatIntent.DAILY_LIMIT, intent("han muc chuyen khoan"));
+        assertEquals(ChatIntent.DAILY_LIMIT, intent("hôm nay chuyển tối đa được bao nhiêu"));
+        ChatReply reply = engineOn("2026-10-26").reply("hạn mức hôm nay");
+        assertEquals(ChatLink.LIMITS, reply.getLink());
+        assertEquals(2, reply.getRows().size()); // chỉ tài khoản thanh toán, không tính sổ tiết kiệm
+        assertTrue(reply.getRows().get(0).getLabel().contains("5334"));
     }
 
     @Test

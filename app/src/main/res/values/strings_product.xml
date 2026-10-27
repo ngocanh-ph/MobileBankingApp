@@ -12,6 +12,11 @@
     <string name="saving_monthly_interest">Lãi ước tính mỗi tháng</string>
     <string name="saving_total_interest">Lãi dự kiến</string>
     <string name="saving_total_receive">Tổng nhận khi đáo hạn</string>
+    <string name="saving_months_title">Lãi theo tháng</string>
+    <string name="saving_months_col_month">Tháng</string>
+    <string name="saving_months_col_interest">Lãi trong tháng</string>
+    <string name="saving_months_col_cumulative">Lãi tích lũy</string>
+    <string name="saving_month_row">Tháng %1$d · %2$s</string>
     <string name="saving_note">Đến hạn, tiền gốc và lãi tự động chuyển về tài khoản thanh toán chính.</string>
     <string name="saving_note_settled">Sổ đã tất toán: tiền gốc và lãi đã chuyển về tài khoản thanh toán.</string>
     <string name="saving_early">Tất toán trước hạn</string>
@@ -27,6 +32,8 @@
     <string name="loan_method_annuity">Niên kim</string>
     <string name="loan_rate_line">%1$s · %2$s/năm</string>
     <string name="loan_paid_progress">Đã trả %1$d/%2$d kỳ</string>
+    <string name="loan_frequency_monthly">Mỗi tháng</string>
+    <string name="loan_frequency_biweekly">Mỗi 2 tuần</string>
     <string name="loan_next_label">Kỳ trả tiếp theo · %1$s</string>
     <string name="loan_next_overdue_label">Kỳ quá hạn · %1$s</string>
     <string name="loan_paid_off_label">Khoản vay đã trả hết</string>

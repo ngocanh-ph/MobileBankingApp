@@ -194,6 +194,7 @@ public class VnPaySandboxGatewayTest {
         GatewayDepositUseCase useCase = new GatewayDepositUseCase(fallback, service, ledger);
 
         GatewayDepositUseCase.Pending pending = useCase.start("cus-1", "3344345334", 2_000_000L).getPending();
+        useCase.authorize(pending.getTxnId(), com.example.mobilebanking.domain.model.AuthMethod.OTP);
         Map<String, String> result = vnpayReturn(pending.getTxnId(), 2_000_000L, "00", "00");
         assertTrue(useCase.complete("cus-1", fallback.signReturn(result)).isSuccess());
         assertTrue(useCase.complete("cus-1", fallback.signReturn(result)).isSuccess());

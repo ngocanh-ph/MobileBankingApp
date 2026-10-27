@@ -18,18 +18,17 @@ import com.example.mobilebanking.databinding.FragmentVnpayBinding;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.ui.components.OptionCardView;
 import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import com.google.android.material.chip.Chip;
 
 /**
  * Nạp tiền qua VNPay (Figma: Nạp tiền qua VNPay): nhập số tiền (hoặc chọn nhanh), chọn phương thức rồi tiếp tục tới cổng
- * thanh toán giả lập (WebView). Tiền chỉ được cộng sau khi kết quả trả về có chữ ký hợp lệ (xem VnPayWebFragment).
+ * thanh toán (WebView) SAU khi khách qua Smart OTP (và quét mặt nếu vượt ngưỡng). Tiền chỉ được cộng khi đã xác thực và
+ * kết quả trả về có chữ ký hợp lệ (xem VnPayWebFragment).
  */
 public class VnPayFragment extends UtilityFragment {
-
-    public static final String ARG_PAYMENT_URL = "paymentUrl";
-    public static final String ARG_AMOUNT = "amount";
 
     private static final long[] QUICK_AMOUNTS = {500_000L, 1_000_000L, 2_000_000L};
     private static final int MAX_AMOUNT_DIGITS = 9;
@@ -119,11 +118,15 @@ public class VnPayFragment extends UtilityFragment {
             binding.tilAmount.setError(messageFor(result.getError()));
             return;
         }
-        GatewayDepositUseCase.Pending pending = result.getPending();
-        Bundle args = new Bundle();
-        args.putString(ARG_PAYMENT_URL, pending.getPaymentUrl());
-        args.putLong(ARG_AMOUNT, pending.getAmount());
-        NavHostFragment.findNavController(this).navigate(R.id.action_vnpay_to_web, args);
+        // Mọi giao dịch qua 2FA: Smart OTP (kèm khuôn mặt nếu vượt ngưỡng) TRƯỚC khi mở cổng
+        viewModel.beginTopUpAuthentication();
+        AuthRequirement auth = viewModel.authRequirement();
+        if (auth == null) {
+            binding.tilAmount.setError(getString(R.string.vnpay_error_policy));
+            return;
+        }
+        NavHostFragment.findNavController(this).navigate(
+                auth.biometric ? R.id.action_vnpay_to_face : R.id.action_vnpay_to_smart_otp);
     }
 
     @NonNull

@@ -9,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.FaceCapture;
+import com.example.mobilebanking.domain.model.IdPhotos;
 import com.example.mobilebanking.domain.model.KycRecord;
 
 import org.junit.Before;
@@ -59,6 +60,49 @@ public class CreateCustomerFaceTest {
         assertEquals(Fakes.CLOCK.instant(), record.getEnrolledAt());
         assertEquals("ENROLLED", enrollLog().getAfter().get("face"));
         assertEquals(MODEL, enrollLog().getAfter().get("modelVersion"));
+    }
+
+    @Test
+    public void withFaceAndIdPhotos_writesBothSidesIntoKyc() {
+        OfficerResult<CreateCustomerUseCase.Created> result = useCase.execute(Fakes.OFFICER,
+                Fakes.draft("0955555555", "079300000005"), new FaceCapture(new float[]{0.6f, 0.8f}, "jpeg64", MODEL),
+                new IdPhotos("front64", "back64"));
+        assertTrue(result.isSuccess());
+        KycRecord record = kyc.records.get(result.getValue().getCustomer().getUid());
+        assertEquals("front64", record.getIdFrontBase64());
+        assertEquals("back64", record.getIdBackBase64());
+        assertTrue(record.hasEmbedding());
+        assertEquals("STORED", enrollLog().getAfter().get("idPhotos"));
+    }
+
+    @Test
+    public void skippedFaceLater_stillKeepsIdPhotosOnAPlaceholderRecord() {
+        OfficerResult<CreateCustomerUseCase.Created> result = useCase.execute(Fakes.OFFICER,
+                Fakes.draft("0966666666", "079300000006"), null, new IdPhotos("front64", "back64"));
+        assertTrue(result.isSuccess());
+        assertFalse(result.getValue().isFaceEnrolled());
+        KycRecord record = kyc.records.get(result.getValue().getCustomer().getUid());
+        assertFalse(record.hasEmbedding());
+        assertTrue(record.hasIdPhotos());
+        assertEquals("NOT_ENROLLED", enrollLog().getAfter().get("face"));
+        assertEquals("STORED", enrollLog().getAfter().get("idPhotos"));
+    }
+
+    @Test
+    public void withoutIdPhotos_auditSaysNotStored() {
+        useCase.execute(Fakes.OFFICER, Fakes.draft("0977777777", "079300000007"),
+                new FaceCapture(new float[]{1f}, null, MODEL));
+        assertEquals("NOT_STORED", enrollLog().getAfter().get("idPhotos"));
+    }
+
+    @Test
+    public void auditNeverContainsIdPhotos() {
+        useCase.execute(Fakes.OFFICER, Fakes.draft("0988888888", "079300000008"), null,
+                new IdPhotos("FRONT-SECRET", "BACK-SECRET"));
+        for (AuditLog log : audit.logs) {
+            assertFalse(log.getAfter().toString().contains("SECRET"));
+            assertFalse(log.getBefore().toString().contains("SECRET"));
+        }
     }
 
     @Test

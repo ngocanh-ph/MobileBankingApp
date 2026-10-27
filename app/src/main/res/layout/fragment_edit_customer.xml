@@ -179,6 +179,17 @@
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLock"
+                style="@style/MAV.Button.Outline.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:text="@string/lock_customer_button"
+                android:textColor="@color/mav_state_warning"
+                android:visibility="gone"
+                app:strokeColor="@color/mav_state_warning" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnReEnrollFace"
                 style="@style/MAV.Button.Outline.Large"
                 android:layout_width="match_parent"

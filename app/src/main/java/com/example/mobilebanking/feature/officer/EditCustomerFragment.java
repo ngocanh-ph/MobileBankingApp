@@ -19,6 +19,7 @@ import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentEditCustomerBinding;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerStatus;
+import com.example.mobilebanking.domain.usecase.LockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
@@ -64,13 +65,20 @@ public class EditCustomerFragment extends OfficerFragment {
         clearErrorOnEdit(binding.etAddress, binding.tilAddress);
         clearErrorOnEdit(binding.etReason, binding.tilReason);
 
-        binding.blockUnlock.setVisibility(customer.getStatus() == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
+        showLockState(customer.getStatus());
         binding.btnUnlock.setOnClickListener(v -> askUnlockReason());
+        binding.btnLock.setOnClickListener(v -> askLockReason());
         binding.btnReEnrollFace.setOnClickListener(
                 v -> NavHostFragment.findNavController(this).navigate(R.id.action_edit_customer_to_re_enroll));
         viewModel.getSelectedCustomer().observe(getViewLifecycleOwner(), selected -> {
             if (selected != null) {
-                binding.blockUnlock.setVisibility(selected.getStatus() == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
+                showLockState(selected.getStatus());
+            }
+        });
+        viewModel.getLockEvents().observe(getViewLifecycleOwner(), event -> {
+            LockCustomerUseCase.Result result = event.getContentIfNotHandled();
+            if (result != null) {
+                onLockResult(result);
             }
         });
         viewModel.getUnlockEvents().observe(getViewLifecycleOwner(), event -> {
@@ -94,6 +102,51 @@ public class EditCustomerFragment extends OfficerFragment {
                 onResult(result);
             }
         });
+    }
+
+    /** Khách đang khóa thì hiện khối Mở khóa, đang hoạt động thì hiện nút Khóa tài khoản. */
+    private void showLockState(@NonNull CustomerStatus status) {
+        binding.blockUnlock.setVisibility(status == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
+        binding.btnLock.setVisibility(status == CustomerStatus.ACTIVE ? View.VISIBLE : View.GONE);
+    }
+
+    /** Hộp thoại nhập lý do (bắt buộc, ghi audit LOCK_CUSTOMER) rồi mới khóa. */
+    private void askLockReason() {
+        EditText input = new EditText(requireContext());
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        int pad = getResources().getDimensionPixelSize(R.dimen.mav_space_lg);
+        FrameLayout holder = new FrameLayout(requireContext());
+        holder.setPadding(pad, 0, pad, 0);
+        holder.addView(input);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.lock_customer_dialog_title)
+                .setMessage(R.string.lock_customer_dialog_message)
+                .setView(holder)
+                .setNegativeButton(R.string.pin_cancel, null)
+                .setPositiveButton(R.string.lock_customer_confirm,
+                        (d, w) -> viewModel.lockCustomer(input.getText().toString()))
+                .show();
+    }
+
+    private void onLockResult(@NonNull LockCustomerUseCase.Result result) {
+        if (result.isSuccess()) {
+            Toast.makeText(requireContext(), R.string.lock_customer_done, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        LockCustomerUseCase.Error error = result.getError();
+        int message;
+        if (error == LockCustomerUseCase.Error.REASON_REQUIRED) {
+            message = R.string.edit_customer_error_reason_empty;
+        } else if (error == LockCustomerUseCase.Error.REASON_TOO_LONG) {
+            message = R.string.edit_customer_error_reason_long;
+        } else if (error == LockCustomerUseCase.Error.FORBIDDEN) {
+            message = R.string.officer_error_forbidden;
+        } else if (error == LockCustomerUseCase.Error.ALREADY_LOCKED || error == LockCustomerUseCase.Error.NOT_ACTIVE) {
+            message = R.string.lock_customer_error_state;
+        } else {
+            message = R.string.officer_error_customer_not_found;
+        }
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
     }
 
     /** Hộp thoại nhập lý do (bắt buộc, ghi audit UNLOCK_CUSTOMER) rồi mới mở khóa. */

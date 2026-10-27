@@ -10,6 +10,7 @@ public enum ChatIntent {
     NEAREST_BRANCH,
     SAVING_RATES,
     LOAN,
+    DAILY_LIMIT,
     GREETING,
     UNKNOWN
 }

@@ -2,12 +2,13 @@
 <resources>
     <!-- Xin quyền camera -->
     <string name="camera_perm_title">Cho phép dùng camera</string>
-    <string name="camera_perm_message">MAV Bank cần camera để chụp khuôn mặt xác minh danh tính. Ảnh được xử lý ngay trên điện thoại của bạn và không gửi tới dịch vụ bên ngoài.</string>
+    <string name="camera_perm_message">MAV Bank cần camera để chụp khuôn mặt xác minh danh tính và chụp CCCD khi mở hồ sơ khách. Ảnh được xử lý trên điện thoại và chỉ lưu vào hồ sơ eKYC của chính khách, không gửi tới dịch vụ bên ngoài.</string>
     <string name="camera_perm_allow">Cho phép</string>
     <string name="camera_perm_cancel">Để sau</string>
     <string name="camera_perm_denied_title">Chưa có quyền camera</string>
     <string name="camera_perm_denied_message">Bạn đã từ chối quyền camera. Hãy mở Cài đặt, chọn Quyền rồi bật Camera để tiếp tục.</string>
     <string name="camera_perm_open_settings">Mở Cài đặt</string>
+    <string name="camera_retry">Thử lại</string>
     <string name="camera_open_failed">Không mở được camera: %1$s</string>
 
     <!-- eKYC Lab (chỉ bản debug) -->

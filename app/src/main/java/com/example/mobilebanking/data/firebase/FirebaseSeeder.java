@@ -130,6 +130,8 @@ public final class FirebaseSeeder {
         LoanTerms loanTerms = new LoanTerms(850_000_000L, 8.5, 20, RepaymentMethod.REDUCING_BALANCE,
                 RepaymentFrequency.MONTHLY, firstDue.minusMonths(1));
         List<Installment> schedule = LoanSchedulers.generate(loanTerms);
+        LoanTerms biweeklyTerms = MockBankStore.biweeklyLoanTerms(today);
+        List<Installment> biweeklySchedule = LoanSchedulers.generate(biweeklyTerms);
         List<Account> accounts = new ArrayList<>();
         accounts.add(Account.checking(primary, anhUid, "Thanh toán chính", 4_055_000L, AccountStatus.ACTIVE,
                 50_000_000L, 100_000_000L, 0L, null));
@@ -140,6 +142,8 @@ public final class FirebaseSeeder {
                 new SavingTerms(maturity.minusMonths(6), primary, 50_000_000L, false)));
         accounts.add(Account.mortgage("9900112233", anhUid, "Vay thế chấp", loanTerms, primary,
                 schedule.get(0).getDueDate(), schedule.get(0).getTotal()));
+        accounts.add(Account.mortgage(MockBankStore.BIWEEKLY_LOAN_NUMBER, anhUid, MockBankStore.BIWEEKLY_LOAN_NAME,
+                biweeklyTerms, primary, biweeklySchedule.get(0).getDueDate(), biweeklySchedule.get(0).getTotal()));
         accounts.add(Account.checking(MockBankStore.RECIPIENT_ACCOUNT_NUMBER, khoaUid, "Thanh toán chính",
                 8_500_000L));
         accounts.add(Account.checking(MockBankStore.MAI_ACCOUNT_NUMBER, maiUid, "Thanh toán", 0L));
@@ -155,6 +159,11 @@ public final class FirebaseSeeder {
                             .collection(FirestoreMappers.INSTALLMENTS).document(String.valueOf(installment.getNo())),
                     FirestoreMappers.installmentDoc(installment));
         }
+        for (Installment installment : biweeklySchedule) {
+            set(db.collection(FirestoreMappers.ACCOUNTS).document(MockBankStore.BIWEEKLY_LOAN_NUMBER)
+                            .collection(FirestoreMappers.INSTALLMENTS).document(String.valueOf(installment.getNo())),
+                    FirestoreMappers.installmentDoc(installment));
+        }
         // Danh bạ Napas mô phỏng: tài khoản của ngân hàng khác (MAV đã có ở trên)
         for (AccountLookup entry : MockAccountDirectoryRepository.ENTRIES) {
             if (!"MAV".equals(entry.getBankCode())) {
@@ -164,8 +173,9 @@ public final class FirebaseSeeder {
             }
         }
         flush();
-        line("accounts + accountDirectory: " + accounts.size() + " tài khoản (3 thanh toán + 1 tiết kiệm + 1 vay của "
-                + "Phạm Ngọc Anh, trong đó 150 triệu để thử sinh trắc học), " + schedule.size() + " kỳ trả nợ");
+        line("accounts + accountDirectory: " + accounts.size() + " tài khoản (3 thanh toán + 1 tiết kiệm + 2 vay (tháng "
+                + "và 2 tuần) của Phạm Ngọc Anh, trong đó 150 triệu để thử sinh trắc học), "
+                + (schedule.size() + biweeklySchedule.size()) + " kỳ trả nợ");
 
         // ---- lịch sử giao dịch mẫu của tài khoản thanh toán chính (khớp số dư, biểu đồ 6 tháng, sao kê) ----
         Map<String, String> owners = new java.util.HashMap<>();

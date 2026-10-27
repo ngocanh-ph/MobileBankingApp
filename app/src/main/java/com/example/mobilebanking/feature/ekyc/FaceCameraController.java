@@ -7,20 +7,15 @@ import android.util.Log;
 import android.util.Size;
 
 import androidx.annotation.NonNull;
-import androidx.camera.core.Camera;
-import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.Preview;
+import androidx.camera.core.UseCase;
 import androidx.camera.core.resolutionselector.ResolutionSelector;
 import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LifecycleOwner;
 
-import com.google.common.util.concurrent.ListenableFuture;
-
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -65,59 +60,54 @@ public final class FaceCameraController {
 
     /** Gắn camera vào vòng đời của {@code owner} và hiển thị lên {@code previewView}. */
     public void start(@NonNull LifecycleOwner owner, @NonNull PreviewView previewView, @NonNull ErrorListener errors) {
-        ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(context);
-        future.addListener(() -> {
-            try {
-                if (closed) {
-                    return;
-                }
-                provider = future.get();
-                Preview preview = new Preview.Builder().build();
-                preview.setSurfaceProvider(previewView.getSurfaceProvider());
-                ImageAnalysis analysis = new ImageAnalysis.Builder()
-                        .setResolutionSelector(new ResolutionSelector.Builder()
-                                .setResolutionStrategy(new ResolutionStrategy(ANALYSIS_SIZE,
-                                        ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
-                                .build())
-                        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                        .build();
-                analysis.setAnalyzer(analysisExecutor, image -> {
-                    try {
-                        FrameListener l = listener;
-                        if (l == null || closed) {
-                            return;
-                        }
-                        Bitmap raw = image.toBitmap();
-                        Bitmap upright = raw;
-                        int rotation = image.getImageInfo().getRotationDegrees();
-                        if (rotation != 0) {
-                            Matrix m = new Matrix();
-                            m.postRotate(rotation);
-                            upright = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), m, false);
-                            raw.recycle();
-                        }
-                        try {
-                            l.onFrame(upright, System.currentTimeMillis());
-                        } finally {
-                            upright.recycle();
-                        }
-                    } catch (RuntimeException e) {
-                        Log.w(TAG, "Lỗi xử lý khung hình", e);
-                    } finally {
-                        image.close();
+        CameraBinder.bind(context, owner, front, () -> closed, () -> {
+            Preview preview = CameraBinder.newPreview(previewView);
+            ImageAnalysis analysis = new ImageAnalysis.Builder()
+                    .setResolutionSelector(new ResolutionSelector.Builder()
+                            .setResolutionStrategy(new ResolutionStrategy(ANALYSIS_SIZE,
+                                    ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                            .build())
+                    .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .build();
+            analysis.setAnalyzer(analysisExecutor, image -> {
+                try {
+                    FrameListener l = listener;
+                    if (l == null || closed) {
+                        return;
                     }
-                });
-                CameraSelector selector = front ? CameraSelector.DEFAULT_FRONT_CAMERA
-                        : CameraSelector.DEFAULT_BACK_CAMERA;
-                provider.unbindAll();
-                Camera camera = provider.bindToLifecycle(owner, selector, preview, analysis);
-                Log.i(TAG, "Camera sẵn sàng: " + camera.getCameraInfo());
-            } catch (ExecutionException | InterruptedException | RuntimeException e) {
-                Log.w(TAG, "Không mở được camera", e);
-                errors.onError(e.getMessage() == null ? "Không mở được camera" : e.getMessage());
+                    Bitmap raw = image.toBitmap();
+                    Bitmap upright = raw;
+                    int rotation = image.getImageInfo().getRotationDegrees();
+                    if (rotation != 0) {
+                        Matrix m = new Matrix();
+                        m.postRotate(rotation);
+                        upright = Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), m, false);
+                        raw.recycle();
+                    }
+                    try {
+                        l.onFrame(upright, System.currentTimeMillis());
+                    } finally {
+                        upright.recycle();
+                    }
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "Lỗi xử lý khung hình", e);
+                } finally {
+                    image.close();
+                }
+            });
+            return new UseCase[]{preview, analysis};
+        }, new CameraBinder.Callback() {
+            @Override
+            public void onBound(@NonNull ProcessCameraProvider p) {
+                provider = p;
             }
-        }, ContextCompat.getMainExecutor(context));
+
+            @Override
+            public void onError(@NonNull String message) {
+                errors.onError(message);
+            }
+        });
     }
 
     /** Gỡ camera và dừng luồng phân tích. */

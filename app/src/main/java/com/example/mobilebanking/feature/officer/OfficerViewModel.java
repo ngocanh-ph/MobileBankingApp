@@ -21,6 +21,7 @@ import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.FaceCapture;
+import com.example.mobilebanking.domain.model.IdPhotos;
 import com.example.mobilebanking.domain.model.CustomerDraft;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.InterestRate;
@@ -39,6 +40,7 @@ import com.example.mobilebanking.domain.rules.RoleGuard;
 import com.example.mobilebanking.domain.rules.ValidationError;
 import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateInterestRateUseCase;
+import com.example.mobilebanking.domain.usecase.LockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.domain.usecase.CreateLoanUseCase;
@@ -216,6 +218,8 @@ public class OfficerViewModel extends ViewModel {
     private final UpdateProfileUseCase updateProfileUseCase;
     private final UpdateInterestRateUseCase updateInterestRateUseCase;
     private final UnlockCustomerUseCase unlockCustomerUseCase;
+    private final LockCustomerUseCase lockCustomerUseCase;
+    private final MutableLiveData<Event<LockCustomerUseCase.Result>> lockEvents = new MutableLiveData<>();
     private final MutableLiveData<Event<UnlockCustomerUseCase.Result>> unlockEvents = new MutableLiveData<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -235,6 +239,11 @@ public class OfficerViewModel extends ViewModel {
     private final MutableLiveData<LoanPreview> loanPreview = new MutableLiveData<>();
     private final MutableLiveData<Boolean> frontCaptured = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> backCaptured = new MutableLiveData<>(false);
+    /** Ảnh CCCD (JPEG Base64) chỉ nằm trong bộ nhớ cho tới khi tạo khách xong; null khi chưa chụp. */
+    @Nullable
+    private String idFront;
+    @Nullable
+    private String idBack;
     private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
     private final MutableLiveData<Summary> summary = new MutableLiveData<>();
     private final MutableLiveData<Event<SubmitResult>> submitEvents = new MutableLiveData<>();
@@ -251,7 +260,8 @@ public class OfficerViewModel extends ViewModel {
                             @NonNull CreateLoanUseCase createLoanUseCase,
                             @NonNull UpdateProfileUseCase updateProfileUseCase,
                             @NonNull UpdateInterestRateUseCase updateInterestRateUseCase,
-                            @NonNull UnlockCustomerUseCase unlockCustomerUseCase) {
+                            @NonNull UnlockCustomerUseCase unlockCustomerUseCase,
+                            @NonNull LockCustomerUseCase lockCustomerUseCase) {
         this.auth = auth;
         this.customers = customers;
         this.accounts = accounts;
@@ -261,6 +271,7 @@ public class OfficerViewModel extends ViewModel {
         this.updateProfileUseCase = updateProfileUseCase;
         this.updateInterestRateUseCase = updateInterestRateUseCase;
         this.unlockCustomerUseCase = unlockCustomerUseCase;
+        this.lockCustomerUseCase = lockCustomerUseCase;
         this.rates = interestRates.ratesLive();
 
         MediatorLiveData<Stats> statsMediator = new MediatorLiveData<>();
@@ -407,6 +418,8 @@ public class OfficerViewModel extends ViewModel {
                     CustomerValidator.normalizeDigits(nationalId), CustomerValidator.normalizeDigits(phone),
                     CustomerValidator.parseDate(dateOfBirth), CustomerValidator.normalizeName(address),
                     CustomerValidator.normalizeDigits(email));
+            idFront = null;
+            idBack = null;
             frontCaptured.setValue(false);
             backCaptured.setValue(false);
         }
@@ -422,7 +435,7 @@ public class OfficerViewModel extends ViewModel {
         return draft;
     }
 
-    // ---- Tạo khách hàng: CCCD (giả lập) ----
+    // ---- Tạo khách hàng: ảnh CCCD (chụp thật bằng camera, nén JPEG Base64, lưu cùng kyc) ----
 
     @NonNull
     public LiveData<Boolean> getFrontCaptured() {
@@ -434,18 +447,35 @@ public class OfficerViewModel extends ViewModel {
         return backCaptured;
     }
 
-    /** Chụp (giả lập) mặt kế tiếp: mặt trước trước, rồi mặt sau. Trả mặt vừa chụp, null nếu đã đủ cả hai. */
+    /** Mặt cần chụp tiếp theo: mặt trước trước, rồi mặt sau; null nếu đã đủ cả hai. */
     @Nullable
-    public CccdSide captureCccd() {
-        if (!Boolean.TRUE.equals(frontCaptured.getValue())) {
-            frontCaptured.setValue(true);
+    public CccdSide nextCccdSide() {
+        if (idFront == null) {
             return CccdSide.FRONT;
         }
-        if (!Boolean.TRUE.equals(backCaptured.getValue())) {
+        return idBack == null ? CccdSide.BACK : null;
+    }
+
+    /** Ghi ảnh vừa chụp (JPEG Base64) cho một mặt; chụp lại mặt đã có thì thay ảnh cũ. */
+    public void setCccdPhoto(@NonNull CccdSide side, @NonNull String jpegBase64) {
+        if (side == CccdSide.FRONT) {
+            idFront = jpegBase64;
+            frontCaptured.setValue(true);
+        } else {
+            idBack = jpegBase64;
             backCaptured.setValue(true);
-            return CccdSide.BACK;
         }
-        return null;
+    }
+
+    /** Bỏ ảnh một mặt để chụp lại. */
+    public void clearCccdPhoto(@NonNull CccdSide side) {
+        if (side == CccdSide.FRONT) {
+            idFront = null;
+            frontCaptured.setValue(false);
+        } else {
+            idBack = null;
+            backCaptured.setValue(false);
+        }
     }
 
     public boolean isCccdComplete() {
@@ -465,8 +495,10 @@ public class OfficerViewModel extends ViewModel {
             submitEvents.setValue(new Event<>(new SubmitResult(null, OfficerError.FORBIDDEN)));
             return;
         }
+        final IdPhotos photos = new IdPhotos(idFront, idBack);
         runSubmit(() -> {
-            OfficerResult<CreateCustomerUseCase.Created> result = createCustomerUseCase.execute(officer, current, face);
+            OfficerResult<CreateCustomerUseCase.Created> result = createCustomerUseCase.execute(officer, current, face,
+                    photos);
             if (!result.isSuccess()) {
                 return new SubmitResult(null, result.getError());
             }
@@ -476,9 +508,11 @@ public class OfficerViewModel extends ViewModel {
         });
     }
 
-    /** Bỏ nháp và ảnh đã chụp giả lập (hủy giữa chừng hoặc đã xong). */
+    /** Bỏ nháp và ảnh CCCD đã chụp (hủy giữa chừng hoặc đã xong). */
     public void resetCustomerFlow() {
         draft = null;
+        idFront = null;
+        idBack = null;
         frontCaptured.setValue(false);
         backCaptured.setValue(false);
     }
@@ -564,6 +598,30 @@ public class OfficerViewModel extends ViewModel {
             unlockEvents.postValue(new Event<>(result));
         }, () -> unlockEvents.postValue(new Event<>(new UnlockCustomerUseCase.Result(null,
                 UnlockCustomerUseCase.Error.NOT_FOUND))));
+    }
+
+    @NonNull
+    public LiveData<Event<LockCustomerUseCase.Result>> getLockEvents() {
+        return lockEvents;
+    }
+
+    /** Khóa khách đang chọn kèm lý do; use case ghi audit LOCK_CUSTOMER. */
+    public void lockCustomer(@Nullable String reason) {
+        Customer customer = selectedCustomer.getValue();
+        User officer = auth.getCurrentUser();
+        if (customer == null || officer == null) {
+            lockEvents.setValue(new Event<>(new LockCustomerUseCase.Result(null,
+                    LockCustomerUseCase.Error.NOT_FOUND)));
+            return;
+        }
+        runAsync(() -> {
+            LockCustomerUseCase.Result result = lockCustomerUseCase.execute(officer, customer.getUid(), reason);
+            if (result.isSuccess()) {
+                selectedCustomer.postValue(result.getCustomer());
+            }
+            lockEvents.postValue(new Event<>(result));
+        }, () -> lockEvents.postValue(new Event<>(new LockCustomerUseCase.Result(null,
+                LockCustomerUseCase.Error.NOT_FOUND))));
     }
 
     // ---- Lãi suất tiết kiệm ----

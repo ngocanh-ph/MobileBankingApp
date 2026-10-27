@@ -34,10 +34,16 @@ public final class FirestoreAuthLockRepository implements AuthLockRepository {
         public final LockoutPolicy.State state;
         @Nullable
         public final Instant unlockedAt;
+        public final boolean accountLocked;
 
         public ServerDoc(@NonNull LockoutPolicy.State state, @Nullable Instant unlockedAt) {
+            this(state, unlockedAt, false);
+        }
+
+        public ServerDoc(@NonNull LockoutPolicy.State state, @Nullable Instant unlockedAt, boolean accountLocked) {
             this.state = state;
             this.unlockedAt = unlockedAt;
+            this.accountLocked = accountLocked;
         }
     }
 
@@ -61,6 +67,7 @@ public final class FirestoreAuthLockRepository implements AuthLockRepository {
     private final Backend backend;
     private final AuthLockCache cache = new AuthLockCache();
     private final Map<String, Sync> syncs = new HashMap<>();
+    private final Map<String, Boolean> accountLocked = new java.util.concurrent.ConcurrentHashMap<>();
 
     public FirestoreAuthLockRepository(@NonNull FirebaseFirestore db) {
         this(new FirestoreBackend(db));
@@ -83,10 +90,17 @@ public final class FirestoreAuthLockRepository implements AuthLockRepository {
         return cache.getUnlockedAt(userId);
     }
 
+    @Override
+    public boolean readAccountLocked(@NonNull String userId) {
+        refresh(userId);
+        return Boolean.TRUE.equals(accountLocked.get(userId));
+    }
+
     /** Nạp ngầm trạng thái từ server (cán bộ mở khóa sẽ có hiệu lực ở lần kiểm tra kế tiếp). */
     public void refresh(@NonNull String userId) {
         long ticket = cache.beginRead(userId);
         backend.read(userId, doc -> {
+            accountLocked.put(userId, doc.accountLocked);
             boolean applied = cache.applyRead(userId, ticket, doc.state, doc.unlockedAt);
             MavLock.d("[firestore.read] failedAuthCount=" + doc.state.getFailedCount() + " lockedUntil="
                     + doc.state.getLockedUntil() + " unlockedAt=" + doc.unlockedAt
@@ -101,7 +115,8 @@ public final class FirestoreAuthLockRepository implements AuthLockRepository {
             return new ServerDoc(LockoutPolicy.State.none(), null);
         }
         return new ServerDoc(new LockoutPolicy.State((int) FirestoreMappers.num(data, "failedAuthCount", 0),
-                FirestoreMappers.instant(data.get("lockedUntil"))), FirestoreMappers.instant(data.get("unlockedAt")));
+                FirestoreMappers.instant(data.get("lockedUntil"))), FirestoreMappers.instant(data.get("unlockedAt")),
+                "LOCKED".equals(data.get("status")));
     }
 
     @Override
@@ -212,6 +227,7 @@ public final class FirestoreAuthLockRepository implements AuthLockRepository {
 
     @Override
     public void lockAccount(@NonNull String userId) {
+        accountLocked.put(userId, true);
         backend.lock(userId, () -> MavLock.d("[firestore.lock] THÀNH CÔNG status=LOCKED"),
                 e -> MavLock.d("[firestore.lock] LỖI không khóa được tài khoản: " + e));
     }

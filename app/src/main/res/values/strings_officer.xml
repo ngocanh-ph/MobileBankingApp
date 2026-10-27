@@ -58,14 +58,17 @@
     <string name="cccd_frame_front">Đặt mặt trước CCCD vào khung</string>
     <string name="cccd_frame_back">Đặt mặt sau CCCD vào khung</string>
     <string name="cccd_frame_done">Đã chụp đủ hai mặt</string>
-    <string name="cccd_hint">Chụp rõ nét, không lóa, đủ 4 góc thẻ.</string>
+    <string name="cccd_hint">Chụp rõ nét, không lóa, đủ 4 góc thẻ. Chạm vào mặt đã chụp để chụp lại.</string>
+    <string name="cccd_frame_retake_front">Chụp lại mặt trước CCCD</string>
+    <string name="cccd_frame_retake_back">Chụp lại mặt sau CCCD</string>
+    <string name="cccd_camera_error">Không mở được camera: %1$s</string>
+    <string name="cccd_camera_denied">Cần quyền camera để chụp CCCD.</string>
     <string name="cccd_side_front">Mặt trước</string>
     <string name="cccd_side_back">Mặt sau</string>
     <string name="cccd_captured">Đã chụp</string>
     <string name="cccd_not_captured">Chưa chụp</string>
-    <string name="cccd_simulated">Ảnh mô phỏng</string>
     <string name="cccd_cd_shutter">Chụp ảnh</string>
-    <string name="cccd_cd_frame">Khung chụp CCCD (mô phỏng)</string>
+    <string name="cccd_cd_frame">Khung xem trước camera để chụp CCCD</string>
 
     <string name="officer_processing">Đang xử lý…</string>
     <string name="officer_cancel">Hủy</string>
@@ -201,6 +204,12 @@
     <string name="unlock_customer_dialog_title">Mở khóa tài khoản</string>
     <string name="unlock_customer_dialog_message">Nhập lý do mở khóa (ghi vào nhật ký kiểm toán).</string>
     <string name="unlock_customer_confirm">Mở khóa</string>
+    <string name="lock_customer_button">Khóa tài khoản</string>
+    <string name="lock_customer_dialog_title">Khóa tài khoản</string>
+    <string name="lock_customer_dialog_message">Khách sẽ không đăng nhập và không giao dịch được cho đến khi mở khóa. Nhập lý do khóa (ghi vào nhật ký kiểm toán).</string>
+    <string name="lock_customer_confirm">Khóa</string>
+    <string name="lock_customer_done">Đã khóa tài khoản của khách.</string>
+    <string name="lock_customer_error_state">Chỉ khóa được khách đang hoạt động.</string>
     <string name="unlock_customer_done">Đã mở khóa tài khoản của khách.</string>
     <string name="lookup_status_pending">Chờ eKYC</string>
 

@@ -21,6 +21,7 @@ import com.example.mobilebanking.databinding.FragmentFaceVerifyBinding;
 import com.example.mobilebanking.domain.face.LivenessAction;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
+import com.example.mobilebanking.feature.ekyc.CameraBinder;
 import com.example.mobilebanking.feature.ekyc.FaceCameraController;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -126,12 +127,13 @@ public class FaceVerifyFragment extends AuthStepFragment {
         if (binding == null) {
             return;
         }
+        stopCamera();
         camera = new FaceCameraController(requireContext(), true);
         camera.setFrameListener((bitmap, timestampMs) -> viewModel.onCameraFrame(bitmap, timestampMs));
         camera.start(getViewLifecycleOwner(), binding.previewView, message -> {
             if (binding != null) {
-                Snackbar.make(binding.getRoot(), getString(R.string.face_camera_error, message),
-                        Snackbar.LENGTH_LONG).show();
+                CameraBinder.showError(binding.getRoot(), getString(R.string.face_camera_error, message),
+                        this::startCamera);
             }
         });
     }

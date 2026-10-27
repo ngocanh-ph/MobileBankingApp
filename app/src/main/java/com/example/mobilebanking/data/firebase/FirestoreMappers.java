@@ -236,6 +236,12 @@ public final class FirestoreMappers {
         if (record.getFaceJpegBase64() != null) {
             data.put("faceJpegBase64", record.getFaceJpegBase64());
         }
+        if (record.getIdFrontBase64() != null) {
+            data.put("idFrontBase64", record.getIdFrontBase64());
+        }
+        if (record.getIdBackBase64() != null) {
+            data.put("idBackBase64", record.getIdBackBase64());
+        }
         data.put("modelVersion", record.getModelVersion());
         data.put("enrolledBy", record.getEnrolledBy());
         data.put("enrolledAt", timestamp(record.getEnrolledAt()));
@@ -264,8 +270,11 @@ public final class FirestoreMappers {
             }
         }
         String jpeg = str(data, "faceJpegBase64");
+        String idFront = str(data, "idFrontBase64");
+        String idBack = str(data, "idBackBase64");
         return new KycRecord(uid, embedding, jpeg.isEmpty() ? null : jpeg, str(data, "modelVersion"),
-                str(data, "enrolledBy"), enrolledAt);
+                str(data, "enrolledBy"), enrolledAt, idFront.isEmpty() ? null : idFront,
+                idBack.isEmpty() ? null : idBack);
     }
 
     // ---- accounts (B3) ----

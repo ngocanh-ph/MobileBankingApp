@@ -20,6 +20,10 @@ import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentChatBinding;
 import com.example.mobilebanking.domain.chatbot.ChatLink;
+import com.example.mobilebanking.domain.history.TransactionHistory;
+import com.example.mobilebanking.feature.history.HistoryFragment;
+import com.example.mobilebanking.feature.loan.LoanDetailFragment;
+import com.example.mobilebanking.feature.saving.SavingDetailFragment;
 import com.google.android.material.chip.Chip;
 
 /**
@@ -30,7 +34,8 @@ public class ChatFragment extends Fragment {
 
     private static final int[] SUGGESTIONS = {
             R.string.chat_suggest_balance, R.string.chat_suggest_branch, R.string.chat_suggest_transfer,
-            R.string.chat_suggest_rates, R.string.chat_suggest_transactions, R.string.chat_suggest_topup};
+            R.string.chat_suggest_rates, R.string.chat_suggest_transactions, R.string.chat_suggest_limit,
+            R.string.chat_suggest_topup};
 
     private FragmentChatBinding binding;
     private ChatViewModel viewModel;
@@ -88,9 +93,32 @@ public class ChatFragment extends Fragment {
     }
 
     /** Nút trong bong bóng: đi tới màn hình tương ứng của app. */
-    private void open(@NonNull ChatLink link) {
+    private void open(@NonNull ChatLink link, @Nullable String arg) {
         NavController nav = NavHostFragment.findNavController(this);
+        Bundle args = new Bundle();
         switch (link) {
+            case HISTORY:
+                nav.navigate(R.id.historyFragment);
+                break;
+            case HISTORY_THIS_MONTH:
+                args.putString(HistoryFragment.ARG_RANGE, TransactionHistory.RangeFilter.THIS_MONTH.name());
+                nav.navigate(R.id.historyFragment, args);
+                break;
+            case SAVING_DETAIL:
+                if (arg != null) {
+                    args.putString(SavingDetailFragment.ARG_ACCOUNT_NUMBER, arg);
+                    nav.navigate(R.id.saving_graph, args);
+                }
+                break;
+            case LOAN_DETAIL:
+                if (arg != null) {
+                    args.putString(LoanDetailFragment.ARG_ACCOUNT_NUMBER, arg);
+                    nav.navigate(R.id.loan_graph, args);
+                }
+                break;
+            case LIMITS:
+                nav.navigate(R.id.settings_graph);
+                break;
             case ACCOUNTS:
                 nav.navigate(R.id.tab_accounts);
                 break;

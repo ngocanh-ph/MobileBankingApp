@@ -2,6 +2,7 @@ package com.example.mobilebanking.domain.chatbot;
 
 import androidx.annotation.NonNull;
 
+import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Percent;
 import com.example.mobilebanking.domain.map.BranchDistance;
@@ -12,6 +13,8 @@ import com.example.mobilebanking.domain.model.InterestRate;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -56,16 +59,25 @@ public class ChatbotEngine {
         KEYWORDS.put(ChatIntent.LOAN, new Object[]{
                 "khoan vay", 4, "vay von", 3, "vay tien", 3, "vay", 2, "tra no", 3, "du no", 2, "the chap", 3,
                 "lai suat vay", 5, "loan", 2});
+        KEYWORDS.put(ChatIntent.DAILY_LIMIT, new Object[]{
+                "han muc", 5, "han muc chuyen", 4, "gioi han", 3, "chuyen toi da", 5, "toi da", 2, "con duoc chuyen", 4, "con chuyen duoc", 4});
         KEYWORDS.put(ChatIntent.GREETING, new Object[]{
                 "xin chao", 3, "chao", 2, "hello", 3, "hi", 2, "hey", 2, "alo", 2, "good morning", 3});
     }
 
     private final ChatDataProvider data;
     private final LlmIntentClient llm;
+    private final Clock clock;
 
     public ChatbotEngine(@NonNull ChatDataProvider data, @NonNull LlmIntentClient llm) {
+        this(data, llm, Clock.system(DateUtils.VIETNAM));
+    }
+
+    /** {@code clock} cho các câu theo thời gian (giao dịch tháng này, hạn mức hôm nay); ngày tính theo giờ Việt Nam. */
+    public ChatbotEngine(@NonNull ChatDataProvider data, @NonNull LlmIntentClient llm, @NonNull Clock clock) {
         this.data = data;
         this.llm = llm;
+        this.clock = clock;
     }
 
     /** Chuẩn hóa: bỏ dấu, chữ thường, ký tự không phải chữ/số thành khoảng trắng. */
@@ -118,7 +130,7 @@ public class ChatbotEngine {
                 intent = fromLlm;
             }
         }
-        return build(intent);
+        return build(intent, message);
     }
 
     /** Lời chào mở đầu của trợ lý (Figma: "Chào Ngọc Anh! Mình là trợ lý MAV..."). */
@@ -131,12 +143,14 @@ public class ChatbotEngine {
     }
 
     @NonNull
-    private ChatReply build(@NonNull ChatIntent intent) {
+    private ChatReply build(@NonNull ChatIntent intent, @NonNull String message) {
         switch (intent) {
             case BALANCE:
                 return balance();
             case RECENT_TRANSACTIONS:
-                return recentTransactions();
+                return asksThisMonth(message) ? transactionsThisMonth() : recentTransactions();
+            case DAILY_LIMIT:
+                return dailyLimit();
             case TRANSFER:
                 return ChatReply.withLink(intent,
                         "Để chuyển tiền: chọn người nhận, nhập số tiền rồi xác nhận bằng Smart OTP. Giao dịch lớn "
@@ -191,7 +205,62 @@ public class ChatbotEngine {
                     Money.formatSigned(transaction.getAmount(), incoming)));
         }
         return ChatReply.withLink(ChatIntent.RECENT_TRANSACTIONS, "Các giao dịch gần đây của bạn:", rows,
-                ChatLink.ACCOUNTS, "Xem chi tiết");
+                ChatLink.HISTORY, "Xem lịch sử giao dịch");
+    }
+
+    /** "tháng này", "trong tháng", "tháng nay" (gõ nhanh): hỏi giao dịch của tháng hiện tại. */
+    private static boolean asksThisMonth(@NonNull String message) {
+        String padded = " " + normalize(message) + " ";
+        return padded.contains(" thang nay ") || padded.contains(" trong thang ");
+    }
+
+    private ChatReply transactionsThisMonth() {
+        LocalDate today = LocalDate.now(clock);
+        long in = 0;
+        long out = 0;
+        int count = 0;
+        for (Transaction transaction : data.recentTransactions(Integer.MAX_VALUE)) {
+            LocalDate day = DateUtils.toLocalDate(transaction.getCreatedAt());
+            if (day.getYear() != today.getYear() || day.getMonth() != today.getMonth()) {
+                continue;
+            }
+            count++;
+            if (transaction.getDirection() == Transaction.Direction.IN) {
+                in += transaction.getAmount();
+            } else {
+                out += transaction.getAmount();
+            }
+        }
+        if (count == 0) {
+            return ChatReply.withLink(ChatIntent.RECENT_TRANSACTIONS, "Tháng này bạn chưa có giao dịch nào.",
+                    new ArrayList<ChatReply.Row>(), ChatLink.HISTORY_THIS_MONTH, "Xem giao dịch trong tháng");
+        }
+        List<ChatReply.Row> rows = new ArrayList<>();
+        rows.add(new ChatReply.Row("Số giao dịch", String.valueOf(count)));
+        rows.add(new ChatReply.Row("Tiền vào", Money.formatSigned(in, true)));
+        rows.add(new ChatReply.Row("Tiền ra", Money.formatSigned(out, false)));
+        return ChatReply.withLink(ChatIntent.RECENT_TRANSACTIONS, "Tổng hợp giao dịch trong tháng này của bạn:", rows,
+                ChatLink.HISTORY_THIS_MONTH, "Xem giao dịch trong tháng");
+    }
+
+    private ChatReply dailyLimit() {
+        LocalDate today = LocalDate.now(clock);
+        List<ChatReply.Row> rows = new ArrayList<>();
+        for (Account account : data.accounts()) {
+            if (account.getType() != AccountType.CHECKING) {
+                continue;
+            }
+            long left = Math.max(0, account.getDailyLimit() - account.getEffectiveDailyUsed(today));
+            rows.add(new ChatReply.Row("Còn được chuyển hôm nay · " + mask(account.getNumber()), Money.format(left)));
+            rows.add(new ChatReply.Row("Tối đa mỗi giao dịch · " + mask(account.getNumber()),
+                    Money.format(account.getPerTxnLimit())));
+        }
+        if (rows.isEmpty()) {
+            return ChatReply.text(ChatIntent.DAILY_LIMIT, "Mình chưa thấy tài khoản thanh toán nào của bạn.");
+        }
+        return ChatReply.withLink(ChatIntent.DAILY_LIMIT,
+                "Hạn mức giao dịch hôm nay của bạn (bạn có thể đặt thấp hơn mức mặc định của ngân hàng):", rows,
+                ChatLink.LIMITS, "Đổi hạn mức");
     }
 
     private ChatReply nearestBranch() {
@@ -199,9 +268,9 @@ public class ChatbotEngine {
         if (nearest == null) {
             return ChatReply.text(ChatIntent.NEAREST_BRANCH, "Hiện chưa có thông tin chi nhánh.");
         }
-        String content = String.format(Locale.ROOT, "Điểm giao dịch gần bạn nhất là %s, cách khoảng %s (%s).",
-                nearest.getBranch().getName(), RouteFormat.distance(nearest.getMeters()),
-                nearest.getBranch().getAddress());
+        String content = String.format(Locale.ROOT, "Điểm giao dịch gần bạn nhất là %s, %s khoảng %s (%s).",
+                nearest.getBranch().getName(), nearest.isWalking() ? "đi bộ" : "cách",
+                RouteFormat.distance(nearest.getMeters()), nearest.getBranch().getAddress());
         return ChatReply.withLink(ChatIntent.NEAREST_BRANCH, content, new ArrayList<ChatReply.Row>(),
                 ChatLink.BRANCH_MAP, "Xem bản đồ");
     }
@@ -215,21 +284,33 @@ public class ChatbotEngine {
         for (InterestRate rate : rates) {
             rows.add(new ChatReply.Row(rate.getTermMonths() + " tháng", Percent.format(rate.getAnnualRatePercent())));
         }
-        return new ChatReply(ChatIntent.SAVING_RATES, "Lãi suất tiết kiệm hiện hành (theo năm), trả lãi cuối kỳ:",
-                rows, null, null);
+        String content = "Lãi suất tiết kiệm hiện hành (theo năm), trả lãi cuối kỳ:";
+        for (Account account : data.accounts()) {
+            if (account.getType() == AccountType.SAVING) {
+                return ChatReply.withLink(ChatIntent.SAVING_RATES, content, rows, ChatLink.SAVING_DETAIL,
+                        "Xem sổ tiết kiệm của tôi", account.getNumber());
+            }
+        }
+        return new ChatReply(ChatIntent.SAVING_RATES, content, rows, null, null);
     }
 
     private ChatReply loan() {
         StringBuilder content = new StringBuilder("Khoản vay do cán bộ lập tại quầy, bạn không tự đăng ký trên app.");
         List<ChatReply.Row> rows = new ArrayList<>();
+        String onlyLoan = null;
         for (Account account : data.accounts()) {
             if (account.getType() == AccountType.MORTGAGE) {
                 rows.add(new ChatReply.Row(account.getName() + " " + mask(account.getNumber()),
                         Money.format(account.getBalance())));
+                onlyLoan = rows.size() == 1 ? account.getNumber() : null;
             }
         }
         if (!rows.isEmpty()) {
             content.append(" Các khoản vay hiện có của bạn:");
+            if (onlyLoan != null) {
+                return ChatReply.withLink(ChatIntent.LOAN, content.toString(), rows, ChatLink.LOAN_DETAIL,
+                        "Xem khoản vay", onlyLoan);
+            }
             return ChatReply.withLink(ChatIntent.LOAN, content.toString(), rows, ChatLink.ACCOUNTS, "Xem khoản vay");
         }
         content.append(" Bạn hãy đến chi nhánh gần nhất để được tư vấn.");

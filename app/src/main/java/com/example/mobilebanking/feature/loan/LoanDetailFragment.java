@@ -21,6 +21,8 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoanDetailBinding;
 import com.example.mobilebanking.domain.model.Installment;
+import com.example.mobilebanking.domain.model.LoanTerms;
+import com.example.mobilebanking.domain.model.RepaymentFrequency;
 import com.example.mobilebanking.domain.model.RepaymentMethod;
 import com.example.mobilebanking.feature.account.ProductActionViewModel;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
@@ -105,12 +107,25 @@ public class LoanDetailFragment extends Fragment {
                     : R.string.loan_next_label, DateUtils.formatDate(next.getDueDate())));
             binding.tvNextAmount.setText(Money.format(next.getTotal()));
         }
+        renderFrequency(s, next != null);
         binding.tvNextAmount.setTextColor(ContextCompat.getColor(requireContext(),
                 s.overdue ? R.color.mav_text_negative : R.color.mav_text_primary));
         binding.btnPay.setVisibility(next == null ? View.GONE : View.VISIBLE);
         binding.tvNoSchedule.setVisibility(s.schedule.isEmpty() ? View.VISIBLE : View.GONE);
         binding.sectionSchedule.setVisibility(s.schedule.isEmpty() ? View.GONE : View.VISIBLE);
         renderSchedule();
+    }
+
+    /** Nhãn kỳ trả ("Mỗi tháng" hoặc "Mỗi 2 tuần") cạnh số tiền phải trả mỗi kỳ, theo kỳ trả khách và cán bộ đã chọn. */
+    private void renderFrequency(@NonNull LoanDetailViewModel.State s, boolean hasNext) {
+        LoanTerms terms = s.account.getLoanTerms();
+        if (!hasNext || terms == null) {
+            binding.tvNextFrequency.setVisibility(View.GONE);
+            return;
+        }
+        binding.tvNextFrequency.setText(terms.getFrequency() == RepaymentFrequency.BIWEEKLY
+                ? R.string.loan_frequency_biweekly : R.string.loan_frequency_monthly);
+        binding.tvNextFrequency.setVisibility(View.VISIBLE);
     }
 
     private void renderSchedule() {

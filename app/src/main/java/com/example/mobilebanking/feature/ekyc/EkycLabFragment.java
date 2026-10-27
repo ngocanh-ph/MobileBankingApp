@@ -100,8 +100,8 @@ public class EkycLabFragment extends Fragment {
         camera.setFrameListener((bitmap, ts) -> viewModel.onCameraFrame(bitmap, ts));
         camera.start(getViewLifecycleOwner(), binding.previewView, message -> {
             if (binding != null) {
-                binding.tvProblem.setText(getString(R.string.camera_open_failed, message));
-                binding.tvProblem.setVisibility(View.VISIBLE);
+                CameraBinder.showError(binding.getRoot(), getString(R.string.camera_open_failed, message),
+                        this::startCamera);
             }
         });
     }

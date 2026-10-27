@@ -36,9 +36,16 @@ public final class ChatReply {
     private final List<Row> rows;
     private final ChatLink link;
     private final String linkLabel;
+    private final String linkArg;
 
     public ChatReply(@NonNull ChatIntent intent, @NonNull String content, @NonNull List<Row> rows,
                      @Nullable ChatLink link, @Nullable String linkLabel) {
+        this(intent, content, rows, link, linkLabel, null);
+    }
+
+    public ChatReply(@NonNull ChatIntent intent, @NonNull String content, @NonNull List<Row> rows,
+                     @Nullable ChatLink link, @Nullable String linkLabel, @Nullable String linkArg) {
+        this.linkArg = linkArg;
         this.intent = intent;
         this.content = content;
         this.rows = Collections.unmodifiableList(new ArrayList<>(rows));
@@ -53,6 +60,17 @@ public final class ChatReply {
     public static ChatReply withLink(@NonNull ChatIntent intent, @NonNull String content, @NonNull List<Row> rows,
                                      @NonNull ChatLink link, @NonNull String linkLabel) {
         return new ChatReply(intent, content, rows, link, linkLabel);
+    }
+
+    /** Đường dẫn kèm tham số: link có tham số (số tài khoản) thì chatbot đặt vào đây, ngược lại null. */
+    public static ChatReply withLink(@NonNull ChatIntent intent, @NonNull String content, @NonNull List<Row> rows,
+                                     @NonNull ChatLink link, @NonNull String linkLabel, @Nullable String linkArg) {
+        return new ChatReply(intent, content, rows, link, linkLabel, linkArg);
+    }
+
+    @Nullable
+    public String getLinkArg() {
+        return linkArg;
     }
 
     @NonNull

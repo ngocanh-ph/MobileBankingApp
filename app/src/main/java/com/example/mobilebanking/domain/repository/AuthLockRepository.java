@@ -37,6 +37,14 @@ public interface AuthLockRepository {
         return null;
     }
 
+    /**
+     * users.status đang là LOCKED trên server (cán bộ khóa, hoặc tự khóa vì sai quá ngưỡng), theo lần đọc gần nhất.
+     * Chặn Smart OTP nên khách bị khóa không xác thực được giao dịch nào dù vẫn đang đăng nhập.
+     */
+    default boolean readAccountLocked(@NonNull String userId) {
+        return false;
+    }
+
     /** Đặt users/{uid}.status = LOCKED (vượt ngưỡng sai); chỉ cán bộ mở lại được. */
     void lockAccount(@NonNull String userId);
 

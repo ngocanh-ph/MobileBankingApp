@@ -23,6 +23,9 @@ import com.example.mobilebanking.domain.history.TransactionHistory;
  */
 public class HistoryFragment extends Fragment {
 
+    /** Tên đối số tùy chọn: {@link TransactionHistory.RangeFilter#name()} để mở sẵn với khoảng thời gian đã lọc. */
+    public static final String ARG_RANGE = "range";
+
     private FragmentHistoryBinding binding;
     private HistoryViewModel viewModel;
 
@@ -43,6 +46,7 @@ public class HistoryFragment extends Fragment {
         adapter.setToday(viewModel.today());
         binding.rvHistory.setAdapter(adapter);
 
+        applyRangeArgument(savedInstanceState);
         binding.chipTypes.check(typeChip(viewModel.getType()));
         binding.chipTypes.setOnCheckedStateChangeListener((group, ids) -> {
             if (!ids.isEmpty()) {
@@ -65,6 +69,20 @@ public class HistoryFragment extends Fragment {
             binding.tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
             binding.rvHistory.setVisibility(empty ? View.INVISIBLE : View.VISIBLE);
         });
+    }
+
+    /** Mở từ chatbot ("xem giao dịch trong tháng"): chọn sẵn khoảng thời gian, chỉ ở lần tạo đầu tiên của màn. */
+    private void applyRangeArgument(@Nullable Bundle savedInstanceState) {
+        Bundle args = getArguments();
+        String name = args == null ? null : args.getString(ARG_RANGE);
+        if (savedInstanceState != null || name == null) {
+            return;
+        }
+        try {
+            viewModel.setRange(TransactionHistory.RangeFilter.valueOf(name));
+        } catch (IllegalArgumentException ignored) {
+            // tên lạ: giữ mặc định Tất cả
+        }
     }
 
     private static int typeChip(@NonNull TransactionHistory.TypeFilter type) {
