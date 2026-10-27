@@ -102,7 +102,7 @@
             android:layout_height="0dp" />
 
         <FrameLayout
-            android:id="@+id/tabStats"
+            android:id="@+id/tabUtilities"
             android:layout_width="0dp"
             android:layout_height="@dimen/mav_size_nav_tab"
             android:layout_weight="1"
@@ -111,7 +111,7 @@
             android:focusable="true">
 
             <View
-                android:id="@+id/tabStatsIndicator"
+                android:id="@+id/tabUtilitiesIndicator"
                 android:layout_width="@dimen/mav_size_nav_indicator_width"
                 android:layout_height="@dimen/mav_size_nav_indicator_height"
                 android:layout_gravity="top|center_horizontal"
@@ -125,20 +125,20 @@
                 android:orientation="vertical">
 
                 <ImageView
-                    android:id="@+id/tabStatsIcon"
+                    android:id="@+id/tabUtilitiesIcon"
                     android:layout_width="@dimen/mav_size_icon"
                     android:layout_height="@dimen/mav_size_icon"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chart" />
+                    android:src="@drawable/ic_grid" />
 
                 <TextView
-                    android:id="@+id/tabStatsLabel"
+                    android:id="@+id/tabUtilitiesLabel"
                     style="@style/MAV.TextAppearance.CaptionDefault"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/mav_nav_tab_gap"
                     android:maxLines="1"
-                    android:text="@string/mav_nav_stats" />
+                    android:text="@string/mav_nav_utilities" />
             </LinearLayout>
         </FrameLayout>
         <FrameLayout

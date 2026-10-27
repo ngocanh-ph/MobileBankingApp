@@ -79,7 +79,6 @@ import com.example.mobilebanking.feature.withdraw.WithdrawViewModel;
 import com.example.mobilebanking.feature.settings.SmartOtpManageViewModel;
 import com.example.mobilebanking.feature.settings.TransactionLimitViewModel;
 import com.example.mobilebanking.feature.statement.StatementViewModel;
-import com.example.mobilebanking.feature.stats.StatsViewModel;
 import com.example.mobilebanking.feature.map.BranchMapViewModel;
 import com.example.mobilebanking.feature.map.RouteViewModel;
 import com.example.mobilebanking.data.LoginPreferences;
@@ -913,8 +912,6 @@ public final class ServiceLocator {
     }
 
     private static void registerProductViewModels(Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>> suppliers) {
-        suppliers.put(StatsViewModel.class, () -> new StatsViewModel(authRepository(), accountRepository(),
-                transactionRepository(), statsUseCase()));
         suppliers.put(SavingDetailViewModel.class,
                 () -> new SavingDetailViewModel(accountRepository(), policyRepository(),
                         interestRateRepository()));

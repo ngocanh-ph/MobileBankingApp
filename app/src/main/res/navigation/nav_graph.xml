@@ -265,16 +265,6 @@
     </navigation>
 
     <navigation
-        android:id="@+id/tab_stats"
-        app:startDestination="@id/statsFragment">
-        <fragment
-            android:id="@+id/statsFragment"
-            android:name="com.example.mobilebanking.feature.stats.StatsFragment"
-            android:label="StatsFragment"
-            tools:layout="@layout/fragment_stats" />
-    </navigation>
-
-    <navigation
         android:id="@+id/tab_profile"
         app:startDestination="@id/profileFragment">
         <fragment

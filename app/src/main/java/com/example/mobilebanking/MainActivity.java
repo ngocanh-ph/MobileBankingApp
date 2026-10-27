@@ -102,7 +102,7 @@ public class MainActivity extends AppCompatActivity {
     /** Chỉ 4 màn gốc của tab mới hiện thanh nav (khớp Figma: màn chi tiết, thông báo không có nav). */
     private static boolean isTabRoot(int destinationId) {
         return destinationId == R.id.homeFragment || destinationId == R.id.accountListFragment
-                || destinationId == R.id.statsFragment || destinationId == R.id.profileFragment;
+                || destinationId == R.id.utilitiesFragment || destinationId == R.id.profileFragment;
     }
 
     @Nullable
@@ -113,8 +113,8 @@ public class MainActivity extends AppCompatActivity {
                 return BottomNavView.Tab.HOME;
             } else if (id == R.id.tab_accounts) {
                 return BottomNavView.Tab.ACCOUNTS;
-            } else if (id == R.id.tab_stats) {
-                return BottomNavView.Tab.STATS;
+            } else if (id == R.id.utilities_graph) {
+                return BottomNavView.Tab.UTILITIES;
             } else if (id == R.id.tab_profile) {
                 return BottomNavView.Tab.PROFILE;
             }
@@ -128,8 +128,8 @@ public class MainActivity extends AppCompatActivity {
             case ACCOUNTS:
                 graphId = R.id.tab_accounts;
                 break;
-            case STATS:
-                graphId = R.id.tab_stats;
+            case UTILITIES:
+                graphId = R.id.utilities_graph;
                 break;
             case PROFILE:
                 graphId = R.id.tab_profile;

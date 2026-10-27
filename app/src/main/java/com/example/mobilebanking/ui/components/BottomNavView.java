@@ -25,7 +25,7 @@ import com.example.mobilebanking.databinding.ViewBottomNavBinding;
  */
 public class BottomNavView extends FrameLayout {
 
-    public enum Tab { HOME, ACCOUNTS, STATS, PROFILE }
+    public enum Tab { HOME, ACCOUNTS, UTILITIES, PROFILE }
 
     public interface OnTabSelectedListener {
         void onTabSelected(@NonNull Tab tab);
@@ -56,7 +56,7 @@ public class BottomNavView extends FrameLayout {
         }
         binding.tabHome.setOnClickListener(v -> select(Tab.HOME));
         binding.tabAccounts.setOnClickListener(v -> select(Tab.ACCOUNTS));
-        binding.tabStats.setOnClickListener(v -> select(Tab.STATS));
+        binding.tabUtilities.setOnClickListener(v -> select(Tab.UTILITIES));
         binding.tabProfile.setOnClickListener(v -> select(Tab.PROFILE));
 
         Tab tab = Tab.HOME;
@@ -75,7 +75,7 @@ public class BottomNavView extends FrameLayout {
         activeTab = tab;
         render(binding.tabHomeIcon, binding.tabHomeLabel, binding.tabHomeIndicator, tab == Tab.HOME);
         render(binding.tabAccountsIcon, binding.tabAccountsLabel, binding.tabAccountsIndicator, tab == Tab.ACCOUNTS);
-        render(binding.tabStatsIcon, binding.tabStatsLabel, binding.tabStatsIndicator, tab == Tab.STATS);
+        render(binding.tabUtilitiesIcon, binding.tabUtilitiesLabel, binding.tabUtilitiesIndicator, tab == Tab.UTILITIES);
         render(binding.tabProfileIcon, binding.tabProfileLabel, binding.tabProfileIndicator, tab == Tab.PROFILE);
     }
 
