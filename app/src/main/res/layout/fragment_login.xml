@@ -1,207 +1,222 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/loginRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
-    android:clipToPadding="false"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <ImageView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/mav_space_xl"
-        android:paddingTop="@dimen/mav_space_2xl"
-        android:paddingEnd="@dimen/mav_space_xl"
-        android:paddingBottom="@dimen/mav_space_xl">
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_splash_city" />
 
-        <ImageView
-            android:layout_width="@dimen/mav_size_logo_md"
-            android:layout_height="@dimen/mav_size_logo_md"
-            android:importantForAccessibility="no"
-            android:src="@drawable/logo_mav" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
-        <TextView
-            style="@style/MAV.TextAppearance.H1"
-            android:layout_width="match_parent"
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideSheetTop"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_lg"
-            android:text="@string/login_title"
-            android:textColor="@color/mav_text_primary" />
+            android:orientation="horizontal"
+            app:layout_constraintGuide_percent="0.14" />
 
-        <TextView
-            style="@style/MAV.TextAppearance.BodyRegular"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_2xs"
-            android:text="@string/login_subtitle"
-            android:textColor="@color/mav_text_secondary" />
-
-        <TextView
-            style="@style/MAV.Input.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_lg"
-            android:labelFor="@+id/etLoginId"
-            android:text="@string/login_id_label" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilLoginId"
-            style="@style/MAV.TextInputLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etLoginId"
-                style="@style/MAV.TextInputEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:autofillHints="username"
-                android:imeOptions="actionNext"
-                android:inputType="text" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            style="@style/MAV.Input.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_lg"
-            android:labelFor="@+id/etPassword"
-            android:text="@string/login_password_label" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilPassword"
-            style="@style/MAV.TextInputLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:endIconDrawable="@drawable/ic_eye"
-            app:endIconMode="custom"
-            app:helperText="@string/login_password_helper"
-            app:helperTextEnabled="true">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etPassword"
-                style="@style/MAV.TextInputEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:autofillHints="password"
-                android:imeOptions="actionDone"
-                android:inputType="textPassword" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_md"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.checkbox.MaterialCheckBox
-                android:id="@+id/cbRemember"
-                style="@style/MAV.CheckBox"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:checked="true"
-                android:text="@string/login_remember" />
-
-            <TextView
-                android:id="@+id/tvForgot"
-                style="@style/MAV.TextAppearance.ButtonSmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/mav_space_sm"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="@dimen/mav_space_xs"
-                android:text="@string/login_forgot"
-                android:textColor="@color/mav_text_brand" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnLogin"
-            style="@style/MAV.Button.Primary.Large"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_lg"
-            android:text="@string/login_submit" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_lg"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="@dimen/mav_stroke_default"
-                android:layout_weight="1"
-                android:background="@drawable/bg_divider" />
-
-            <TextView
-                style="@style/MAV.TextAppearance.CaptionDefault"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/mav_space_sm"
-                android:layout_marginEnd="@dimen/mav_space_sm"
-                android:text="@string/login_or"
-                android:textColor="@color/mav_text_secondary" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="@dimen/mav_stroke_default"
-                android:layout_weight="1"
-                android:background="@drawable/bg_divider" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnFaceLogin"
-            style="@style/MAV.Button.Outline.Large"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_lg"
-            android:text="@string/login_face" />
-
-        <Space
-            android:layout_width="match_parent"
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/loginSheet"
+            android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:background="@drawable/bg_login_sheet"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/guideSheetTop">
 
-        <TextView
-            style="@style/MAV.TextAppearance.CaptionDefault"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_xl"
-            android:gravity="center"
-            android:text="@string/login_no_account"
-            android:textColor="@color/mav_text_secondary" />
+            <LinearLayout
+                android:id="@+id/loginSheetContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/mav_space_xl"
+                android:paddingTop="@dimen/mav_space_xl"
+                android:paddingEnd="@dimen/mav_space_xl"
+                android:paddingBottom="@dimen/mav_space_xl">
 
-        <TextView
-            style="@style/MAV.TextAppearance.CaptionDefault"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/login_no_account_hint"
-            android:textColor="@color/mav_text_secondary" />
+                <ImageView
+                    android:layout_width="@dimen/mav_size_logo_md"
+                    android:layout_height="@dimen/mav_size_logo_md"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/logo_mav" />
 
-        <!-- Chỉ hiện ở bản debug khi chạy bằng Firebase, xem LoginFragment -->
-        <TextView
-            android:id="@+id/tvSeedFirebase"
-            style="@style/MAV.TextAppearance.ButtonSmall"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_md"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:padding="@dimen/mav_space_xs"
-            android:text="@string/login_debug_seed"
-            android:textColor="@color/mav_text_brand"
-            android:visibility="gone" />
-    </LinearLayout>
-</ScrollView>
+                <!-- Đã nhớ người dùng: ảnh đại diện, tên, số điện thoại che bớt -->
+                <LinearLayout
+                    android:id="@+id/groupRemembered"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_lg"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="@dimen/mav_size_avatar_hero"
+                        android:layout_height="@dimen/mav_size_avatar_hero"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_avatar_default" />
+
+                    <TextView
+                        android:id="@+id/tvRememberedName"
+                        style="@style/MAV.TextAppearance.H2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_md"
+                        android:gravity="center"
+                        android:textColor="@color/mav_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvRememberedPhone"
+                        style="@style/MAV.TextAppearance.BodyLarge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_2xs"
+                        android:gravity="center"
+                        android:textColor="@color/mav_text_secondary" />
+                </LinearLayout>
+
+                <!-- Lần đầu: tiêu đề và ô số điện thoại -->
+                <LinearLayout
+                    android:id="@+id/groupFirstTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_lg"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.H1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/login_title"
+                        android:textColor="@color/mav_text_primary" />
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyRegular"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_2xs"
+                        android:gravity="center"
+                        android:text="@string/login_subtitle"
+                        android:textColor="@color/mav_text_secondary" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilLoginId"
+                        style="@style/MAV.TextInputLayout.Pill"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_lg"
+                        app:startIconDrawable="@drawable/ic_user">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etLoginId"
+                            style="@style/MAV.TextInputEditText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:autofillHints="username"
+                            android:hint="@string/login_phone_hint"
+                            android:imeOptions="actionNext"
+                            android:inputType="text" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilPassword"
+                    style="@style/MAV.TextInputLayout.Pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_md"
+                    app:endIconDrawable="@drawable/ic_eye"
+                    app:endIconMode="custom"
+                    app:startIconDrawable="@drawable/ic_lock">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPassword"
+                        style="@style/MAV.TextInputEditText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autofillHints="password"
+                        android:hint="@string/login_password_hint"
+                        android:imeOptions="actionDone"
+                        android:inputType="textPassword" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_lg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLogin"
+                        style="@style/MAV.Button.Primary.Large"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/login_submit" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFaceLogin"
+                        style="@style/MAV.Button.Outline.Large"
+                        android:layout_width="@dimen/mav_size_button_large"
+                        android:layout_height="@dimen/mav_size_button_large"
+                        android:layout_marginStart="@dimen/mav_space_sm"
+                        android:contentDescription="@string/login_face"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_scan_face"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSwitchAccount"
+                    style="@style/MAV.TextAppearance.ButtonSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_lg"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="@dimen/mav_space_xs"
+                    android:text="@string/login_switch_account"
+                    android:textColor="@color/mav_text_brand"
+                    android:visibility="gone" />
+
+                <!-- Chỉ hiện ở bản debug khi chạy bằng Firebase, xem LoginFragment -->
+                <TextView
+                    android:id="@+id/tvSeedFirebase"
+                    style="@style/MAV.TextAppearance.ButtonSmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_md"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:padding="@dimen/mav_space_xs"
+                    android:text="@string/login_debug_seed"
+                    android:textColor="@color/mav_text_brand"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

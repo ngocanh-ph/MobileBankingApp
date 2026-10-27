@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tấm đăng nhập: gradient tím nhạt xuống trắng, bo hai góc trên -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/mav_bg_surface"
+        android:startColor="@color/mav_bg_brand_tint" />
+    <corners
+        android:topLeftRadius="@dimen/mav_radius_sheet"
+        android:topRightRadius="@dimen/mav_radius_sheet" />
+</shape>

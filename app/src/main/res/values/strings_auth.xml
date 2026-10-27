@@ -2,21 +2,15 @@
 <resources>
     <!-- Màn Auth: Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP -->
     <string name="splash_tagline">Ngân hàng số an toàn, tiện lợi</string>
-    <string name="splash_start">Bắt đầu</string>
     <string name="splash_version">Phiên bản %1$s</string>
-    <string name="login_title">Chào mừng trở lại</string>
-    <string name="login_subtitle">Đăng nhập để quản lý tài khoản và giao dịch của bạn.</string>
-    <string name="login_id_label">Số điện thoại / CCCD</string>
-    <string name="login_password_label">Mật khẩu</string>
-    <string name="login_password_helper">Tối thiểu 8 ký tự</string>
-    <string name="login_remember">Ghi nhớ đăng nhập</string>
-    <string name="login_forgot">Quên mật khẩu?</string>
+    <string name="login_title">Đăng nhập</string>
+    <string name="login_subtitle">Tài khoản do ngân hàng cấp</string>
+    <string name="login_phone_hint">Số điện thoại</string>
+    <string name="login_password_hint">Mật khẩu</string>
+    <string name="login_switch_account">Đổi tài khoản</string>
     <string name="login_submit">Đăng nhập</string>
     <string name="login_loading">Đang đăng nhập…</string>
-    <string name="login_or">hoặc</string>
     <string name="login_face">Đăng nhập bằng khuôn mặt</string>
-    <string name="login_no_account">Chưa có tài khoản?</string>
-    <string name="login_no_account_hint">Vui lòng đến quầy giao dịch để được nhân viên đăng ký.</string>
     <string name="login_debug_seed">[Debug] Nạp dữ liệu mẫu lên Firebase</string>
     <string name="login_debug_seed_title">Nạp dữ liệu mẫu</string>
     <string name="login_debug_seed_running">Đang nạp dữ liệu mẫu, vui lòng chờ…</string>
@@ -25,13 +19,6 @@
 Kiểm tra Firestore đang ở test mode (hoặc đăng nhập cán bộ) và đã bật Email/Password trong Authentication.</string>
     <string name="login_show_password">Hiện mật khẩu</string>
     <string name="login_hide_password">Ẩn mật khẩu</string>
-    <string name="forgot_header">Quên mật khẩu</string>
-    <string name="forgot_title">Đặt lại mật khẩu</string>
-    <string name="forgot_body">Nhập số điện thoại đã đăng ký. MAV Bank sẽ gửi mã OTP để xác minh trước khi bạn đặt mật khẩu mới.</string>
-    <string name="forgot_phone_label">Số điện thoại đăng ký</string>
-    <string name="forgot_phone_helper">Mã OTP có hiệu lực trong 5 phút</string>
-    <string name="forgot_submit">Gửi mã OTP</string>
-    <string name="forgot_sent">Nếu số điện thoại đã được đăng ký, mã OTP sẽ được gửi đến bạn.</string>
     <string name="new_device_header">Xác thực thiết bị</string>
     <string name="new_device_title">Thiết bị mới</string>
     <string name="new_device_body">Bạn đang đăng nhập trên một thiết bị lạ. Hãy xác thực bằng vân tay, sau đó tạo mã PIN Smart OTP mới cho thiết bị này.</string>

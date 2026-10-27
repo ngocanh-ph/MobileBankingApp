@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 import com.example.mobilebanking.domain.rules.AuthValidator;
 
 /**
- * "Ghi nhớ đăng nhập": chỉ lưu số điện thoại để điền sẵn vào ô tài khoản lần sau.
+ * "Ghi nhớ đăng nhập": chỉ lưu số điện thoại và tên hiển thị để màn Đăng nhập chào đúng người lần sau.
  * Không lưu mật khẩu, không giữ phiên. CCCD và tên đăng nhập cán bộ không được lưu.
  */
 public class LoginPreferences {
@@ -17,6 +17,7 @@ public class LoginPreferences {
     private static final String PREFS = "mav_login_prefs";
     private static final String KEY_REMEMBER = "remember_enabled";
     private static final String KEY_PHONE = "remembered_phone";
+    private static final String KEY_NAME = "remembered_name";
 
     private final SharedPreferences prefs;
 
@@ -40,13 +41,34 @@ public class LoginPreferences {
      * không phải số điện thoại); tắt thì xóa số đã lưu.
      */
     public void onLoginSucceeded(boolean remember, @NonNull String loginId) {
+        onLoginSucceeded(remember, loginId, null);
+    }
+
+    /** Như trên, kèm tên hiển thị để màn Đăng nhập chào lần sau. */
+    public void onLoginSucceeded(boolean remember, @NonNull String loginId, @Nullable String displayName) {
         String id = AuthValidator.normalizeLoginId(loginId);
         SharedPreferences.Editor editor = prefs.edit().putBoolean(KEY_REMEMBER, remember);
         if (remember && AuthValidator.validatePhone(id) == null) {
             editor.putString(KEY_PHONE, id);
+            if (displayName == null || displayName.trim().isEmpty()) {
+                editor.remove(KEY_NAME);
+            } else {
+                editor.putString(KEY_NAME, displayName.trim());
+            }
         } else {
-            editor.remove(KEY_PHONE);
+            editor.remove(KEY_PHONE).remove(KEY_NAME);
         }
         editor.apply();
+    }
+
+    /** Tên hiển thị đã nhớ cùng số điện thoại, null nếu chưa có. */
+    @Nullable
+    public String getRememberedName() {
+        return getRememberedPhone() == null ? null : prefs.getString(KEY_NAME, null);
+    }
+
+    /** "Đổi tài khoản": quên người dùng đang nhớ, lần sau màn Đăng nhập hiện dạng nhập số điện thoại. */
+    public void forgetAccount() {
+        prefs.edit().remove(KEY_PHONE).remove(KEY_NAME).apply();
     }
 }

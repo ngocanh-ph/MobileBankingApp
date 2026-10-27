@@ -27,9 +27,6 @@
         android:label="LoginFragment"
         tools:layout="@layout/fragment_login">
         <action
-            android:id="@+id/action_login_to_forgot_password"
-            app:destination="@id/forgotPasswordFragment" />
-        <action
             android:id="@+id/action_login_to_forced_password"
             app:destination="@id/forcedChangePasswordFragment" />
         <action
@@ -180,12 +177,6 @@
                 app:popUpTo="@id/officerHomeFragment" />
         </fragment>
     </navigation>
-
-    <fragment
-        android:id="@+id/forgotPasswordFragment"
-        android:name="com.example.mobilebanking.feature.auth.ForgotPasswordFragment"
-        android:label="ForgotPasswordFragment"
-        tools:layout="@layout/fragment_forgot_password" />
 
     <!-- Thiết bị mới (OTP): xong thì thiết lập Smart OTP (hoặc vào Home nếu đã có PIN) -->
     <fragment

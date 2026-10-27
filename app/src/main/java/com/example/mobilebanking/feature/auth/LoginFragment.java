@@ -33,7 +33,10 @@ import com.example.mobilebanking.core.security.LoginGate;
 import com.example.mobilebanking.domain.model.LoginResult;
 import com.example.mobilebanking.domain.model.Role;
 
-/** Đăng nhập bằng số điện thoại/CCCD/tên đăng nhập và mật khẩu. */
+/**
+ * Đăng nhập (Figma V3): đã nhớ người dùng thì chỉ nhập mật khẩu, lần đầu thì nhập số điện thoại và mật khẩu.
+ * Có nút đăng nhập sinh trắc học. Khách không tự đăng ký nên không có đăng ký online và quên mật khẩu.
+ */
 public class LoginFragment extends AuthFragment {
 
     private FragmentLoginBinding binding;
@@ -46,7 +49,8 @@ public class LoginFragment extends AuthFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentLoginBinding.inflate(inflater, container, false);
-        SystemBars.applyInsetsPadding(binding.getRoot());
+        // Ảnh nền tràn viền, chỉ nội dung tấm đăng nhập chừa chỗ cho thanh hệ thống và bàn phím
+        SystemBars.applyInsetsPadding(binding.loginSheetContent, false, true);
         return binding.getRoot();
     }
 
@@ -55,14 +59,19 @@ public class LoginFragment extends AuthFragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = authViewModel();
 
-        // Ghi nhớ đăng nhập: điền sẵn số điện thoại đã nhớ (không bao giờ có mật khẩu)
+        // Ghi nhớ người dùng: chỉ số điện thoại và tên (không bao giờ có mật khẩu)
         LoginPreferences loginPrefs = ServiceLocator.loginPreferences();
-        binding.cbRemember.setChecked(loginPrefs.isRememberEnabled());
         String rememberedPhone = loginPrefs.getRememberedPhone();
         if (savedInstanceState == null && rememberedPhone != null) {
             binding.etLoginId.setText(rememberedPhone);
-            binding.etPassword.requestFocus();
         }
+        showAccountState(loginPrefs);
+        binding.tvSwitchAccount.setOnClickListener(v -> {
+            loginPrefs.forgetAccount();
+            binding.etLoginId.setText("");
+            binding.etPassword.setText("");
+            showAccountState(loginPrefs);
+        });
 
         setupPasswordToggle();
         clearErrorOnEdit(binding.etLoginId, () -> binding.tilLoginId.setError(null));
@@ -76,8 +85,6 @@ public class LoginFragment extends AuthFragment {
             }
             return false;
         });
-        binding.tvForgot.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_login_to_forgot_password));
         binding.btnFaceLogin.setOnClickListener(v -> loginWithBiometric());
         setupDebugSeed();
         if (savedInstanceState == null) {
@@ -98,6 +105,31 @@ public class LoginFragment extends AuthFragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    /** Đã nhớ người dùng: hiện ảnh, tên, số điện thoại che bớt; chưa nhớ: hiện tiêu đề và ô số điện thoại. */
+    private void showAccountState(@NonNull LoginPreferences prefs) {
+        String phone = prefs.getRememberedPhone();
+        boolean remembered = phone != null;
+        binding.groupRemembered.setVisibility(remembered ? View.VISIBLE : View.GONE);
+        binding.tvSwitchAccount.setVisibility(remembered ? View.VISIBLE : View.GONE);
+        binding.groupFirstTime.setVisibility(remembered ? View.GONE : View.VISIBLE);
+        binding.tilLoginId.setVisibility(remembered ? View.GONE : View.VISIBLE);
+        if (remembered) {
+            String name = prefs.getRememberedName();
+            binding.tvRememberedName.setText(name == null ? "" : name.toUpperCase(java.util.Locale.ROOT));
+            binding.tvRememberedName.setVisibility(name == null ? View.GONE : View.VISIBLE);
+            binding.tvRememberedPhone.setText(maskPhone(phone));
+            binding.etPassword.requestFocus();
+        }
+    }
+
+    /** 0901234567 thành "090 **** 567". */
+    private static String maskPhone(@NonNull String phone) {
+        if (phone.length() < 7) {
+            return phone;
+        }
+        return phone.substring(0, 3) + " **** " + phone.substring(phone.length() - 3);
     }
 
     /** Nạp dữ liệu mẫu lên Firebase: chỉ bản debug đang chạy bằng Firebase mới thấy. */
@@ -150,7 +182,8 @@ public class LoginFragment extends AuthFragment {
             case SUCCESS:
                 if (!biometricAttempt) {
                     ServiceLocator.loginPreferences().onLoginSucceeded(
-                            binding.cbRemember.isChecked(), textOf(binding.etLoginId));
+                            true, textOf(binding.etLoginId),
+                            resource.data == null ? null : resource.data.getUser().getDisplayName());
                 }
                 biometricAttempt = false;
                 navigateAfterLogin(resource.data);

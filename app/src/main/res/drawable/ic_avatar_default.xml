@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ảnh đại diện mặc định: nền tím nhạt, đầu và vai tím (Figma: Avatar mặc định) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="@color/mav_bg_brand_tint"
+        android:pathData="M48,48m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0" />
+    <group>
+        <clip-path android:pathData="M48,48m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0" />
+        <path
+            android:fillColor="@color/mav_icon_brand"
+            android:pathData="M48,43m-19,0a19,19 0,1 1,38 0a19,19 0,1 1,-38 0" />
+        <path
+            android:fillColor="@color/mav_icon_brand"
+            android:pathData="M12,100a36,34 0,0 1,72 0z" />
+    </group>
+</vector>

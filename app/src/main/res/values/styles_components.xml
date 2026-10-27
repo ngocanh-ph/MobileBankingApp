@@ -111,6 +111,16 @@
         <item name="errorIconDrawable">@null</item>
         <item name="placeholderTextColor">@color/mav_text_secondary</item>
     </style>
+    <!-- Ô nhập bo tròn hết cỡ, icon đầu dòng (Figma V3: Đăng nhập) -->
+    <style name="MAV.TextInputLayout.Pill" parent="MAV.TextInputLayout">
+        <item name="boxCornerRadiusTopStart">@dimen/mav_radius_full</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/mav_radius_full</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/mav_radius_full</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/mav_radius_full</item>
+        <item name="startIconTint">@color/mav_icon_muted</item>
+        <item name="endIconTint">@color/mav_icon_muted</item>
+        <item name="boxBackgroundColor">@color/mav_bg_surface</item>
+    </style>
     <style name="MAV.TextInputEditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
         <item name="android:textAppearance">@style/MAV.TextAppearance.BodyLarge</item>
         <item name="android:textColor">@color/mav_input_text</item>

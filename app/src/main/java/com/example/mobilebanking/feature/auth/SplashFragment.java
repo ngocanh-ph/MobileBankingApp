@@ -19,7 +19,7 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSplashBinding;
 
-/** Màn khởi động: tự chuyển sang Login sau khoảng 2 giây, hoặc ngay khi bấm "Bắt đầu". */
+/** Màn khởi động: tự chuyển sang Login sau khoảng 2 giây, hoặc ngay khi chạm vào màn hình. */
 public class SplashFragment extends Fragment {
 
     private static final long AUTO_NAVIGATE_DELAY_MS = 2000;
@@ -33,7 +33,8 @@ public class SplashFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentSplashBinding.inflate(inflater, container, false);
-        SystemBars.applyInsetsPadding(binding.getRoot());
+        // Ảnh nền tràn viền, chỉ nội dung bên trên chừa chỗ cho thanh hệ thống
+        SystemBars.applyInsetsPadding(binding.splashContent);
         return binding.getRoot();
     }
 
@@ -41,14 +42,12 @@ public class SplashFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         binding.tvVersion.setText(getString(R.string.splash_version, versionName()));
-        binding.btnStart.setOnClickListener(v -> goToLogin());
+        binding.getRoot().setOnClickListener(v -> goToLogin());
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        // Nền tím đậm: icon status bar màu sáng
-        SystemBars.setLightStatusBar(requireActivity(), false);
         handler.postDelayed(autoNavigate, AUTO_NAVIGATE_DELAY_MS);
     }
 
@@ -56,8 +55,6 @@ public class SplashFragment extends Fragment {
     public void onStop() {
         super.onStop();
         handler.removeCallbacks(autoNavigate);
-        // Các màn sau nền sáng: trả icon status bar về màu tối
-        SystemBars.setLightStatusBar(requireActivity(), true);
     }
 
     @Override
