@@ -4,6 +4,26 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
+    <string name="checkout_stay_nights_only">%1$d đêm</string>
+    <string name="hotel_search_title">Đặt khách sạn</string>
+    <string name="hotel_search_button">Tìm kiếm</string>
+    <string name="hotel_suggest_title">Gợi ý cho bạn</string>
+    <string name="hotel_stay_line">%1$s → %2$s · %3$d đêm</string>
+    <string name="hotel_guests_line">%1$d phòng · %2$d người lớn</string>
+    <string name="hotel_pick_city">Chọn thành phố</string>
+    <string name="hotel_pick_guests">Số phòng và khách</string>
+    <string name="hotel_pick_dates">Chọn ngày nhận và trả phòng</string>
+    <string name="hotel_results_sub">%1$s - %2$s · %3$d khách · %4$d đêm</string>
+    <string name="hotel_filter_suggest">Đề xuất</string>
+    <string name="hotel_filter_cheap">Rẻ nhất</string>
+    <string name="hotel_filter_expensive">Đắt nhất</string>
+    <string name="hotel_per_night">/phòng/đêm</string>
+    <string name="hotel_rating_excellent">Tuyệt vời</string>
+    <string name="hotel_no_result">Chưa có khách sạn phù hợp ở thành phố này.</string>
+    <string name="hotel_one_night_error">Ngày trả phòng phải sau ngày nhận phòng.</string>
+    <string name="checkout_row_hotel">Khách sạn</string>
+    <string name="checkout_row_stay">Lưu trú</string>
+    <string name="checkout_stay_value">%1$s → %2$s · %3$d đêm · %4$d phòng</string>
     <string name="checkout_seats_auto">chọn tự động</string>
     <string name="movie_info_line">%1$s · %2$d phút · %3$s</string>
     <string name="movie_tab_now">Đang chiếu</string>
@@ -169,7 +189,6 @@
     <string name="hotel_chip_popular">Phổ biến</string>
     <string name="hotel_chip_deal">Giá tốt</string>
     <string name="hotel_chip_sea">Gần biển</string>
-    <string name="hotel_per_night">/ đêm</string>
     <string name="hotel_rating">%1$s · %2$s</string>
     <string name="hotel_sold_out">Hết phòng</string>
     <string name="hotel_empty">Không có khách sạn phù hợp.</string>

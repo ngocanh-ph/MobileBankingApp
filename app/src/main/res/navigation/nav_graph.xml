@@ -481,7 +481,16 @@
             android:label="HotelFragment"
             tools:layout="@layout/fragment_hotel">
             <action
-                android:id="@+id/action_hotel_to_checkout"
+                android:id="@+id/action_hotel_to_results"
+                app:destination="@id/hotelResultsFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/hotelResultsFragment"
+            android:name="com.example.mobilebanking.feature.utilities.HotelResultsFragment"
+            android:label="HotelResultsFragment"
+            tools:layout="@layout/fragment_hotel_results">
+            <action
+                android:id="@+id/action_results_to_checkout"
                 app:destination="@id/checkoutFragment" />
         </fragment>
         <fragment

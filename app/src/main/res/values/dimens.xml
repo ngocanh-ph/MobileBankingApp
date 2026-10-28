@@ -199,6 +199,10 @@
     <dimen name="mav_size_poster_width">84dp</dimen>
     <dimen name="mav_size_poster_height">118dp</dimen>
     <dimen name="mav_size_seat">34dp</dimen>
+    <dimen name="mav_size_hotel_banner">200dp</dimen>
+    <dimen name="mav_size_hotel_card_top">150dp</dimen>
+    <dimen name="mav_size_hotel_thumb">64dp</dimen>
+    <dimen name="mav_size_hotel_photo">140dp</dimen>
     <dimen name="mav_size_qr_frame">264dp</dimen>
     <dimen name="mav_size_qr_icon">48dp</dimen>
     <dimen name="mav_size_option_icon">40dp</dimen>

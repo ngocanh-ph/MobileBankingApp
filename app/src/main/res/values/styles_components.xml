@@ -180,6 +180,32 @@
         <item name="trackColor">@color/mav_glow_light_clear</item>
     </style>
 
+    <!-- ===== Dòng trong thẻ tìm kiếm khách sạn: icon + chữ ===== -->
+    <style name="MAV.SearchRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">@dimen/mav_space_sm</item>
+        <item name="android:paddingBottom">@dimen/mav_space_sm</item>
+    </style>
+    <style name="MAV.SearchRow.Icon">
+        <item name="android:layout_width">@dimen/mav_size_icon</item>
+        <item name="android:layout_height">@dimen/mav_size_icon</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/mav_icon_brand</item>
+    </style>
+    <style name="MAV.SearchRow.Text" parent="MAV.TextAppearance.BodyLarge">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/mav_space_sm</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/mav_text_primary</item>
+    </style>
+
     <!-- ===== Thẻ có ảnh phía trên (Figma V3: Đặt vé) ===== -->
     <style name="MAV.PhotoCard" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/mav_bg_surface</item>

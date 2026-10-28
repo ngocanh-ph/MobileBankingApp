@@ -100,6 +100,10 @@ public class CheckoutFragment extends UtilityFragment {
                 rows(R.string.checkout_row_order_code, payload.get(UtilityRequest.ORDER_CODE),
                         R.string.checkout_row_seller, payload.get("seller"));
                 break;
+            case HOTEL:
+                binding.rowService.setValue(getString(R.string.checkout_service_hotel));
+                rows(R.string.checkout_row_hotel, quote.getTitle(), R.string.checkout_row_stay, stayLine(payload));
+                break;
             case MOVIE:
                 binding.rowService.setValue(getString(R.string.checkout_service_movie));
                 rows(R.string.checkout_row_movie, quote.getTitle(), R.string.checkout_row_showtime,
@@ -120,6 +124,25 @@ public class CheckoutFragment extends UtilityFragment {
         binding.rowRef.setValue(valueA == null ? "" : valueA);
         binding.rowDetail.setLabel(getString(labelB));
         binding.rowDetail.setValue(valueB == null ? "" : valueB);
+    }
+
+    /** "28/10 → 29/10 · 1 đêm · 1 phòng". */
+    @NonNull
+    private String stayLine(@NonNull java.util.Map<String, String> payload) {
+        String in = payload.get(UtilityRequest.CHECK_IN);
+        int nights = (int) longOf(payload.get(UtilityRequest.NIGHTS));
+        if (in == null || in.length() < 10) {
+            return getString(R.string.checkout_stay_nights_only, Math.max(1, nights));
+        }
+        java.time.LocalDate start = java.time.LocalDate.parse(in);
+        java.time.LocalDate end = start.plusDays(Math.max(1, nights));
+        return getString(R.string.checkout_stay_value, shortDate(start), shortDate(end), Math.max(1, nights),
+                (int) Math.max(1, longOf(payload.get(UtilityRequest.QTY))));
+    }
+
+    @NonNull
+    private static String shortDate(@NonNull java.time.LocalDate date) {
+        return String.format(java.util.Locale.ROOT, "%02d/%02d", date.getDayOfMonth(), date.getMonthValue());
     }
 
     /** "20:15 · 28/10 · Ghế E5, E6". */
