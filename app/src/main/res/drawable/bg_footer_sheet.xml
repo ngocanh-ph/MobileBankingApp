@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thanh nút cố định ở đáy màn hình (Figma V3: Footer, bo 24 hai góc trên) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_bg_surface" />
+    <corners
+        android:topLeftRadius="@dimen/mav_radius_xl"
+        android:topRightRadius="@dimen/mav_radius_xl" />
+</shape>

@@ -19,7 +19,6 @@ import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
-import com.example.mobilebanking.ui.components.OptionCardView;
 import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import com.google.android.material.chip.Chip;
 
@@ -30,13 +29,12 @@ import com.google.android.material.chip.Chip;
  */
 public class VnPayFragment extends UtilityFragment {
 
-    private static final long[] QUICK_AMOUNTS = {500_000L, 1_000_000L, 2_000_000L};
+    private static final long[] QUICK_AMOUNTS = {100_000L, 500_000L, 1_000_000L};
     private static final int MAX_AMOUNT_DIGITS = 9;
 
     private FragmentVnpayBinding binding;
     private UtilitiesViewModel viewModel;
     private long amount;
-    private int methodIndex;
 
     @Nullable
     @Override
@@ -52,21 +50,7 @@ public class VnPayFragment extends UtilityFragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = utilitiesViewModel();
         binding.tilAmount.setHelperText(getString(R.string.vnpay_amount_helper,
-                Money.format(GatewayDepositUseCase.MIN_AMOUNT), Money.format(GatewayDepositUseCase.MAX_AMOUNT)));
-
-        binding.optionQr.setContent(R.drawable.ic_grid, R.string.vnpay_method_qr, R.string.vnpay_method_qr_sub);
-        binding.optionAtm.setContent(R.drawable.ic_credit_card, R.string.vnpay_method_atm, R.string.vnpay_method_atm_sub);
-        binding.optionCard.setContent(R.drawable.ic_credit_card, R.string.vnpay_method_card,
-                R.string.vnpay_method_card_sub);
-        OptionCardView[] options = {binding.optionQr, binding.optionAtm, binding.optionCard};
-        for (int i = 0; i < options.length; i++) {
-            final int index = i;
-            options[i].setOnClickListener(v -> {
-                methodIndex = index;
-                renderMethods(options);
-            });
-        }
-        renderMethods(options);
+                Money.format(GatewayDepositUseCase.MIN_AMOUNT)));
 
         for (long quick : QUICK_AMOUNTS) {
             Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_chip_term, binding.chipAmounts, false);
@@ -92,15 +76,15 @@ public class VnPayFragment extends UtilityFragment {
         viewModel.getSourceAccount().observe(getViewLifecycleOwner(), this::renderTarget);
     }
 
-    private void renderMethods(@NonNull OptionCardView[] options) {
-        for (int i = 0; i < options.length; i++) {
-            options[i].setOptionSelected(i == methodIndex);
-        }
-    }
-
     private void renderTarget(@Nullable Account account) {
-        binding.tvTarget.setText(account == null ? getString(R.string.vnpay_error_account)
-                : getString(R.string.vnpay_target, account.getName(), AccountNumberRule.format(account.getNumber())));
+        if (account == null) {
+            binding.etSource.setText(R.string.vnpay_error_account);
+            binding.tilSource.setHelperText(null);
+            return;
+        }
+        binding.etSource.setText(getString(R.string.vnpay_target, account.getName(),
+                AccountNumberRule.format(account.getNumber())));
+        binding.tilSource.setHelperText(getString(R.string.vnpay_balance, Money.format(account.getBalance())));
     }
 
     /** Chip nhanh được chọn đúng khi số tiền đang nhập trùng giá trị của chip. */

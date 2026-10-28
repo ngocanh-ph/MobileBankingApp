@@ -130,10 +130,12 @@
     <string name="fail_short_already_paid">Đã thanh toán</string>
 
     <!-- Nạp tiền qua VNPay -->
-    <string name="vnpay_title">Nạp tiền qua VNPay</string>
+    <string name="vnpay_title">Nạp tiền</string>
+    <string name="vnpay_target_label">Vào tài khoản</string>
+    <string name="vnpay_balance">Số dư %1$s</string>
     <string name="vnpay_amount_label">Số tiền nạp</string>
-    <string name="vnpay_amount_helper">Tối thiểu %1$s, tối đa %2$s</string>
-    <string name="vnpay_target">Nạp vào %1$s · %2$s</string>
+    <string name="vnpay_amount_helper">Tối thiểu %1$s</string>
+    <string name="vnpay_target">%1$s · %2$s</string>
     <string name="vnpay_methods_title">Phương thức thanh toán</string>
     <string name="vnpay_method_qr">VNPay QR</string>
     <string name="vnpay_method_qr_sub">Quét mã bằng ứng dụng ngân hàng</string>
@@ -141,8 +143,8 @@
     <string name="vnpay_method_atm_sub">Qua cổng VNPay</string>
     <string name="vnpay_method_card">Thẻ quốc tế (Stripe)</string>
     <string name="vnpay_method_card_sub">Visa, Mastercard</string>
-    <string name="vnpay_sandbox_note">Môi trường thử nghiệm (sandbox). Không phát sinh tiền thật.</string>
-    <string name="vnpay_continue">Tiếp tục tới cổng thanh toán</string>
+    <string name="vnpay_sandbox_note">Thanh toán qua VNPay (sandbox)</string>
+    <string name="vnpay_continue">Tiếp tục tới VNPay</string>
     <string name="vnpay_error_amount">Nhập số tiền từ %1$s đến %2$s.</string>
     <string name="vnpay_otp_body">Xác nhận nạp %1$s vào tài khoản thanh toán qua VNPay.</string>
     <string name="vnpay_error_policy">Chưa tải được chính sách xác thực. Vui lòng thử lại sau.</string>
