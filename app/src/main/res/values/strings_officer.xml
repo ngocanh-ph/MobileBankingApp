@@ -3,7 +3,7 @@
     <!-- Khối 5: Cán bộ (Tổng quan, tạo khách hàng, eKYC, mở tài khoản, khoản vay) -->
 
     <!-- Tổng quan -->
-    <string name="officer_home_branch">Chi nhánh Q.7</string>
+    <string name="officer_home_branch">CN Quận 7 · Mã CB 00128</string>
     <string name="officer_cd_logout">Đăng xuất</string>
 
     <!-- Tạo khách hàng: thông tin -->

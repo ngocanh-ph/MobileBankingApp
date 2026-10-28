@@ -33,9 +33,6 @@
 
     <!-- Semantic: bg -->
     <color name="mav_bg_app">@color/prim_gray_50</color>
-    <color name="mav_hero_overlay_top">#593D0CA6</color>
-    <color name="mav_hero_overlay_mid">#0D3D0CA6</color>
-    <color name="mav_hero_overlay_bottom">#D93D0CA6</color>
     <color name="mav_bg_screen_top">@color/prim_violet_100</color>
     <color name="mav_bg_screen_mid">@color/prim_violet_50</color>
     <color name="mav_bg_screen_bottom">@color/prim_white</color>

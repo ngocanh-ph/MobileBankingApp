@@ -29,18 +29,16 @@
                 android:scaleType="centerCrop"
                 android:src="@drawable/bg_home_hero" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_home_hero_overlay" />
-
             <LinearLayout
                 android:id="@+id/heroContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="@dimen/mav_home_hero_min_height"
                 android:orientation="vertical"
-                android:padding="@dimen/mav_space_lg">
+                android:paddingStart="@dimen/mav_space_md"
+                android:paddingTop="@dimen/mav_space_md"
+                android:paddingEnd="@dimen/mav_space_md"
+                android:paddingBottom="@dimen/mav_space_xs">
 
                 <LinearLayout
                     android:layout_width="match_parent"

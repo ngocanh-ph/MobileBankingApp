@@ -35,11 +35,6 @@
                     android:scaleType="centerCrop"
                     android:src="@drawable/bg_home_hero" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_home_hero_overlay" />
-
                 <FrameLayout
                     android:id="@+id/btnLogout"
                     android:layout_width="@dimen/mav_size_icon_button"
@@ -69,8 +64,8 @@
                     android:padding="@dimen/mav_space_md">
 
                     <ImageView
-                        android:layout_width="@dimen/mav_size_avatar_xl"
-                        android:layout_height="@dimen/mav_size_avatar_xl"
+                        android:layout_width="@dimen/mav_size_avatar_officer"
+                        android:layout_height="@dimen/mav_size_avatar_officer"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_avatar_default" />
 
@@ -82,7 +77,7 @@
                         android:orientation="vertical">
 
                         <TextView
-                            style="@style/MAV.TextAppearance.BodyDefault"
+                            style="@style/MAV.TextAppearance.BodyRegular"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/officer_hero_greeting"
@@ -106,7 +101,7 @@
                     </LinearLayout>
 
                     <TextView
-                        style="@style/MAV.TextAppearance.CaptionDefault"
+                        style="@style/MAV.TextAppearance.CaptionSmall"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/mav_space_xs"
@@ -116,7 +111,7 @@
                         android:paddingEnd="@dimen/mav_space_xs"
                         android:paddingBottom="@dimen/mav_space_2xs"
                         android:text="@string/officer_badge"
-                        android:textColor="@color/mav_text_on_brand" />
+                        android:textColor="@color/mav_text_brand" />
                 </LinearLayout>
             </FrameLayout>
         </FrameLayout>

@@ -76,7 +76,7 @@
     <dimen name="mav_glow_splash_br_size">320dp</dimen>
 
     <!-- Home / Tài khoản / Thông báo / Cá nhân -->
-    <dimen name="mav_home_hero_min_height">340dp</dimen>
+    <dimen name="mav_home_hero_min_height">384dp</dimen>
     <dimen name="mav_size_monthly_chart_height">132dp</dimen>
     <dimen name="mav_size_dot_legend">8dp</dimen>
     <dimen name="mav_size_mascot">96dp</dimen>
@@ -165,6 +165,7 @@
     <dimen name="mav_size_ekyc_face_icon">64dp</dimen>
     <dimen name="mav_size_ekyc_slot">76dp</dimen>
     <dimen name="mav_size_officer_hero">250dp</dimen>
+    <dimen name="mav_size_avatar_officer">56dp</dimen>
     <dimen name="mav_size_poster_width">84dp</dimen>
     <dimen name="mav_size_poster_height">118dp</dimen>
     <dimen name="mav_size_seat">34dp</dimen>

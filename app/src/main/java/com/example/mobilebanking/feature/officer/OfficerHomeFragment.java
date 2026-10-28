@@ -20,6 +20,8 @@ import androidx.navigation.NavController;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 
+import java.util.Locale;
+
 /**
  * Tổng quan của cán bộ (Figma: Officer · Tổng quan): số liệu hôm nay, bốn lối tắt nghiệp vụ và khách hàng gần đây.
  * Cán bộ đăng nhập vào đây, không vào Home của khách hàng.
@@ -43,7 +45,7 @@ public class OfficerHomeFragment extends OfficerFragment {
         super.onViewCreated(view, savedInstanceState);
         OfficerViewModel viewModel = officerViewModel();
         User officer = ServiceLocator.authRepository().getCurrentUser();
-        binding.tvOfficerName.setText(officer == null ? "" : officer.getDisplayName());
+        binding.tvOfficerName.setText(officer == null ? "" : officer.getDisplayName().toUpperCase(Locale.ROOT));
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             ServiceLocator.authRepository().logout();
             NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
