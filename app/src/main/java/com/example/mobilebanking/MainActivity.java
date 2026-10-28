@@ -40,11 +40,10 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Thanh nav nổi phía trên thanh điều hướng hệ thống
+        // Thanh nav dính đáy, nền tím kéo xuống dưới thanh điều hướng hệ thống
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            ((ViewGroup.MarginLayoutParams) v.getLayoutParams()).bottomMargin = bars.bottom;
-            v.requestLayout();
+            v.setPadding(0, 0, 0, bars.bottom);
             return insets;
         });
 

@@ -220,16 +220,7 @@
             android:id="@+id/homeFragment"
             android:name="com.example.mobilebanking.feature.home.HomeFragment"
             android:label="HomeFragment"
-            tools:layout="@layout/fragment_home">
-            <action
-                android:id="@+id/action_home_to_notifications"
-                app:destination="@id/notificationFragment" />
-        </fragment>
-        <fragment
-            android:id="@+id/notificationFragment"
-            android:name="com.example.mobilebanking.feature.notification.NotificationFragment"
-            android:label="NotificationFragment"
-            tools:layout="@layout/fragment_notification" />
+            tools:layout="@layout/fragment_home" />
     </navigation>
 
     <navigation
@@ -696,26 +687,6 @@
             android:defaultValue="ALL"
             app:argType="string" />
     </fragment>
-
-    <!-- Xuất sao kê: chọn tài khoản, kỳ, định dạng rồi màn Sao kê sẵn sàng; StatementViewModel gắn với graph này -->
-    <navigation
-        android:id="@+id/statement_graph"
-        app:startDestination="@id/exportStatementFragment">
-        <fragment
-            android:id="@+id/exportStatementFragment"
-            android:name="com.example.mobilebanking.feature.statement.ExportStatementFragment"
-            android:label="ExportStatementFragment"
-            tools:layout="@layout/fragment_export_statement">
-            <action
-                android:id="@+id/action_export_to_ready"
-                app:destination="@id/statementReadyFragment" />
-        </fragment>
-        <fragment
-            android:id="@+id/statementReadyFragment"
-            android:name="com.example.mobilebanking.feature.statement.StatementReadyFragment"
-            android:label="StatementReadyFragment"
-            tools:layout="@layout/fragment_statement_ready" />
-    </navigation>
 
     <!-- Bản đồ chi nhánh gần nhất và chỉ đường đi bộ (Khối 7). Mở từ Trang chủ. -->
     <fragment

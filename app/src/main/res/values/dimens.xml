@@ -43,7 +43,7 @@
     <dimen name="mav_size_section_header_min_height">28dp</dimen>
     <dimen name="mav_size_nav_bar">72dp</dimen>
     <dimen name="mav_size_nav_tab">64dp</dimen>
-    <dimen name="mav_size_nav_fab">60dp</dimen>
+    <dimen name="mav_size_nav_fab">40dp</dimen>
     <dimen name="mav_size_nav_fab_space">72dp</dimen>
     <dimen name="mav_size_nav_indicator_width">28dp</dimen>
     <dimen name="mav_size_nav_indicator_height">3dp</dimen>
@@ -86,6 +86,10 @@
     <dimen name="mav_glow_splash_br_bottom">60dp</dimen>
 
     <!-- Home / Tài khoản / Thông báo / Cá nhân -->
+    <dimen name="mav_home_hero_min_height">340dp</dimen>
+    <dimen name="mav_size_monthly_chart_height">132dp</dimen>
+    <dimen name="mav_size_dot_legend">8dp</dimen>
+    <dimen name="mav_size_mascot">96dp</dimen>
     <dimen name="mav_home_header_overlap">80dp</dimen>
     <dimen name="mav_home_header_overlap_neg">-80dp</dimen>
     <dimen name="mav_size_avatar_md">44dp</dimen>
@@ -98,7 +102,7 @@
     <dimen name="mav_size_icon_sm">18dp</dimen>
     <dimen name="mav_size_row_tile">34dp</dimen>
     <dimen name="mav_size_dot">8dp</dimen>
-    <dimen name="mav_size_nav_clearance">108dp</dimen>
+    <dimen name="mav_size_nav_clearance">88dp</dimen>
     <dimen name="mav_elevation_card">6dp</dimen>
 
     <!-- Chuyển tiền -->

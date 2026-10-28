@@ -80,6 +80,13 @@ public class PageHeaderView extends LinearLayout {
                 : null);
         binding.tvHeaderTitle.setTextColor(ContextCompat.getColor(getContext(),
                 dark ? R.color.mav_text_on_brand : R.color.mav_text_primary));
+        // Kiểu sáng (Figma V3): tiêu đề cỡ H2, căn trái cạnh nút quay lại
+        binding.tvHeaderTitle.setTextAppearance(style == Style.LIGHT ? R.style.MAV_TextAppearance_H2
+                : R.style.MAV_TextAppearance_H3);
+        binding.tvHeaderTitle.setGravity(style == Style.LIGHT ? Gravity.CENTER_VERTICAL | Gravity.START
+                : Gravity.CENTER);
+        binding.tvHeaderTitle.setTextColor(ContextCompat.getColor(getContext(),
+                dark ? R.color.mav_text_on_brand : R.color.mav_text_primary));
     }
 
     public void setTitle(@Nullable CharSequence title) {

@@ -4,7 +4,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -12,33 +15,43 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentHomeBinding;
+import com.example.mobilebanking.databinding.ItemHomeRowBinding;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.ServiceType;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.feature.account.AccountCardBinder;
-import com.example.mobilebanking.ui.adapter.TransactionAdapter;
+import com.example.mobilebanking.feature.account.AccountNavigator;
+import com.example.mobilebanking.feature.utilities.BillPaymentFragment;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.time.LocalTime;
 import java.util.List;
+import java.util.Locale;
 
-/** Trang chủ: lời chào, Account Card (ẩn/hiện số dư), lối tắt, giao dịch gần đây, chuông thông báo. */
+/**
+ * Trang chủ (Figma V3): ảnh hero có lời chào theo giờ, tài khoản chính cùng nút Nạp tiền và Chuyển tiền,
+ * danh sách tài khoản của tôi, lưới 7 tiện ích, khối Hỗ trợ 24/7 và lối vào Chi nhánh gần nhất.
+ */
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
     private HomeViewModel viewModel;
-    private final TransactionAdapter adapter = new TransactionAdapter();
+    private boolean balanceHidden;
+    private long primaryBalance;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentHomeBinding.inflate(inflater, container, false);
-        // Header tím tràn qua status bar nên chỉ header nhận inset trên; nội dung nhận inset dưới
-        SystemBars.applyInsetsPadding(binding.header, true, false);
-        SystemBars.applyInsetsPadding(binding.homeContent, false, true);
+        // Ảnh hero tràn lên status bar nên chỉ nội dung hero nhận inset trên; thân trang nhận inset dưới
+        SystemBars.applyInsetsPadding(binding.heroContent, true, false);
+        SystemBars.applyInsetsPadding(binding.homeBody, false, true);
         return binding.getRoot();
     }
 
@@ -52,60 +65,57 @@ public class HomeFragment extends Fragment {
             NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
             return;
         }
-        binding.tvName.setText(user.getGivenName());
-        binding.tvAvatar.setText(user.getInitial());
-        binding.rvTransactions.setAdapter(adapter);
+        balanceHidden = savedInstanceState != null && savedInstanceState.getBoolean("balanceHidden");
+        binding.tvGreeting.setText(greeting());
+        binding.tvName.setText(user.getDisplayName().toUpperCase(Locale.ROOT));
 
-        binding.btnNotifications.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_notifications));
-        binding.accountCard.setOnClickListener(v -> openAccountDetail(viewModel.getPrimaryAccount().getValue()));
-        binding.actionTransfer.setOnClickListener(v ->
+        binding.btnToggleBalance.setOnClickListener(v -> {
+            balanceHidden = !balanceHidden;
+            renderBalance();
+        });
+        binding.btnDeposit.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.vnPayFragment));
+        binding.btnTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
-        binding.actionUtilities.setOnClickListener(v ->
+        binding.sectionAccounts.setOnActionClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.accountListFragment));
+        binding.sectionUtilities.setOnActionClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.utilities_graph));
-        binding.actionBranches.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.branchMapFragment));
-        binding.actionAssistant.setOnClickListener(v ->
+        binding.btnChat.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.chatFragment));
-        binding.sectionRecent.setOnActionClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.historyFragment));
+        bindBranchRow();
+        bindUtilityTiles();
 
         viewModel.getAccounts().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR && resource.message != null) {
                 Snackbar.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
             } else if (resource.status == Resource.Status.SUCCESS) {
-                boolean empty = resource.data == null || resource.data.isEmpty();
+                List<Account> data = resource.data;
+                boolean empty = data == null || data.isEmpty();
                 binding.tvNoAccount.setVisibility(empty ? View.VISIBLE : View.GONE);
-                binding.accountCard.setVisibility(empty ? View.GONE : binding.accountCard.getVisibility());
+                binding.groupPrimary.setVisibility(empty ? View.GONE : View.VISIBLE);
+                renderAccountRows(data);
             }
         });
         viewModel.getPrimaryAccount().observe(getViewLifecycleOwner(), account -> {
             if (account != null) {
-                AccountCardBinder.bind(binding.accountCard, account);
-                binding.accountCard.setVisibility(View.VISIBLE);
+                binding.tvPrimaryNumber.setText(account.getFormattedNumber());
+                primaryBalance = account.getBalance();
+                renderBalance();
             }
         });
-        viewModel.getRecentTransactions().observe(getViewLifecycleOwner(), resource -> {
-            if (resource.status == Resource.Status.SUCCESS) {
-                List<com.example.mobilebanking.domain.model.Transaction> data = resource.data;
-                adapter.submitList(data);
-                boolean empty = data == null || data.isEmpty();
-                binding.rvTransactions.setVisibility(empty ? View.GONE : View.VISIBLE);
-                binding.tvNoTransactions.setVisibility(empty ? View.VISIBLE : View.GONE);
-            }
-        });
-        viewModel.getUnreadCount().observe(getViewLifecycleOwner(), count -> {
-            boolean unread = count != null && count > 0;
-            binding.viewUnreadDot.setVisibility(unread ? View.VISIBLE : View.GONE);
-            binding.btnNotifications.setContentDescription(getString(
-                    unread ? R.string.home_cd_unread_notifications : R.string.home_cd_notifications));
-        });
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean("balanceHidden", balanceHidden);
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        // Header tím đậm: icon status bar màu sáng
+        // Ảnh hero tối ở phía trên: icon status bar màu sáng
         SystemBars.setLightStatusBar(requireActivity(), false);
     }
 
@@ -121,12 +131,104 @@ public class HomeFragment extends Fragment {
         binding = null;
     }
 
-    private void openAccountDetail(@Nullable Account account) {
-        if (account == null) {
+    private String greeting() {
+        int hour = LocalTime.now().getHour();
+        if (hour < 11) {
+            return getString(R.string.home_greeting_morning);
+        }
+        return getString(hour < 18 ? R.string.home_greeting_afternoon : R.string.home_greeting_evening);
+    }
+
+    private void renderBalance() {
+        binding.tvBalance.setText(balanceHidden ? "••••••••" : Money.format(primaryBalance));
+        binding.btnToggleBalance.setImageResource(balanceHidden ? R.drawable.ic_eye_off : R.drawable.ic_eye);
+    }
+
+    /** Mỗi tài khoản một hàng: thanh toán, tiết kiệm, khoản vay; bấm mở màn chi tiết đúng loại. */
+    private void renderAccountRows(@Nullable List<Account> accounts) {
+        binding.accountsContainer.removeAllViews();
+        if (accounts == null) {
             return;
         }
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (AccountType type : new AccountType[] {AccountType.CHECKING, AccountType.SAVING, AccountType.MORTGAGE}) {
+            for (Account account : accounts) {
+                if (account.getType() != type) {
+                    continue;
+                }
+                ItemHomeRowBinding row = ItemHomeRowBinding.inflate(inflater, binding.accountsContainer, false);
+                bindAccountRow(row, account);
+                ((ViewGroup.MarginLayoutParams) row.getRoot().getLayoutParams()).bottomMargin =
+                        getResources().getDimensionPixelSize(R.dimen.mav_space_sm);
+                row.getRoot().setOnClickListener(v -> AccountNavigator.open(this, account));
+                binding.accountsContainer.addView(row.getRoot());
+            }
+        }
+    }
+
+    private void bindAccountRow(@NonNull ItemHomeRowBinding row, @NonNull Account account) {
+        @DrawableRes int icon;
+        String title;
+        String subtitle;
+        switch (account.getType()) {
+            case SAVING:
+                icon = R.drawable.ic_trending_up;
+                title = getString(R.string.home_row_saving);
+                Double rate = account.getAnnualRatePercent();
+                subtitle = rate == null ? account.getFormattedNumber()
+                        : getString(R.string.account_row_saving_rate, trimRate(rate));
+                break;
+            case MORTGAGE:
+                icon = R.drawable.ic_building;
+                title = getString(R.string.home_row_loan);
+                Long due = account.getNextDueAmount();
+                subtitle = due == null ? account.getFormattedNumber()
+                        : getString(R.string.account_row_mortgage_next_due, Money.format(due));
+                break;
+            default:
+                icon = R.drawable.ic_wallet;
+                title = getString(R.string.home_row_checking);
+                subtitle = account.getFormattedNumber();
+                break;
+        }
+        ((ImageView) row.ivIcon).setImageResource(icon);
+        ((TextView) row.tvTitle).setText(title);
+        ((TextView) row.tvSubtitle).setText(subtitle);
+        row.tvRight.setText(Money.format(account.getBalance()));
+        row.tvRight.setVisibility(View.VISIBLE);
+        row.ivChevron.setVisibility(View.GONE);
+    }
+
+    private static String trimRate(double rate) {
+        return rate == Math.floor(rate) ? String.valueOf((long) rate) : String.format(Locale.US, "%.1f", rate);
+    }
+
+    private void bindBranchRow() {
+        ItemHomeRowBinding row = ItemHomeRowBinding.bind(binding.rowBranch.getRoot());
+        row.ivIcon.setImageResource(R.drawable.ic_map_pin);
+        row.tvTitle.setText(R.string.home_branch_title);
+        row.tvSubtitle.setText(R.string.home_branch_sub);
+        row.getRoot().setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.branchMapFragment));
+    }
+
+    private void bindUtilityTiles() {
+        binding.tileElectric.setOnClickListener(v -> openBill(ServiceType.ELECTRICITY));
+        binding.tileWater.setOnClickListener(v -> openBill(ServiceType.WATER));
+        binding.tilePhone.setOnClickListener(v -> go(R.id.topUpFragment));
+        binding.tileFlight.setOnClickListener(v -> go(R.id.flightFragment));
+        binding.tileMovie.setOnClickListener(v -> go(R.id.movieFragment));
+        binding.tileHotel.setOnClickListener(v -> go(R.id.hotelFragment));
+        binding.tileShop.setOnClickListener(v -> go(R.id.shopFragment));
+    }
+
+    private void go(int destinationId) {
+        NavHostFragment.findNavController(this).navigate(destinationId);
+    }
+
+    private void openBill(@NonNull ServiceType type) {
         Bundle args = new Bundle();
-        args.putString("accountNumber", account.getNumber());
-        NavHostFragment.findNavController(this).navigate(R.id.accountDetailFragment, args);
+        args.putString(BillPaymentFragment.ARG_SERVICE_TYPE, type.name());
+        NavHostFragment.findNavController(this).navigate(R.id.billPaymentFragment, args);
     }
 }

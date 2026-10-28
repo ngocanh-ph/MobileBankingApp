@@ -11,6 +11,7 @@
     <string name="mav_nav_home">Trang chủ</string>
     <string name="mav_nav_accounts">Tài khoản</string>
     <string name="mav_nav_utilities">Tiện ích</string>
+    <string name="mav_nav_transfer">Chuyển tiền</string>
     <string name="mav_nav_profile">Cá nhân</string>
     <string name="mav_tile_electric">Điện</string>
     <string name="mav_tile_water">Nước</string>
@@ -18,7 +19,7 @@
     <string name="mav_tile_flight">Vé máy bay</string>
     <string name="mav_tile_movie">Vé phim</string>
     <string name="mav_tile_hotel">Khách sạn</string>
-    <string name="mav_tile_shop">Mua sắm</string>
+    <string name="mav_tile_shop">Đơn hàng</string>
 
     <string name="role_customer">Khách hàng</string>
     <string name="role_officer">Cán bộ</string>

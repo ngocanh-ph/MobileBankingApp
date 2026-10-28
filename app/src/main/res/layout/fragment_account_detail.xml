@@ -4,7 +4,7 @@
     android:id="@+id/detailRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.ui.components.PageHeaderView
@@ -37,75 +37,31 @@
                 android:visibility="invisible"
                 app:mavAccountStyle="dark" />
 
+            <!-- Nạp và Rút: chỉ tài khoản thanh toán -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:orientation="horizontal">
-
-                <com.example.mobilebanking.ui.components.QuickActionView
-                    android:id="@+id/actionTransfer"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_send"
-                    app:mavQuickLabel="@string/home_quick_transfer"
-                    app:mavQuickStyle="tint" />
-
-                <com.example.mobilebanking.ui.components.QuickActionView
-                    android:id="@+id/actionReceive"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_receive"
-                    app:mavQuickLabel="@string/account_detail_receive"
-                    app:mavQuickStyle="tint" />
-
-                <com.example.mobilebanking.ui.components.QuickActionView
-                    android:id="@+id/actionStatement"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_file_text"
-                    app:mavQuickLabel="@string/account_detail_statement"
-                    app:mavQuickStyle="tint" />
-
-                <com.example.mobilebanking.ui.components.QuickActionView
-                    android:id="@+id/actionWithdraw"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_wallet"
-                    app:mavQuickLabel="@string/account_detail_withdraw"
-                    app:mavQuickStyle="tint" />
-            </LinearLayout>
-
-            <!-- Thu/chi trong tháng: chỉ có ở tài khoản thanh toán -->
-            <LinearLayout
-                android:id="@+id/statRow"
+                android:id="@+id/rowActions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_md"
                 android:orientation="horizontal"
                 android:visibility="gone">
 
-                <com.example.mobilebanking.ui.components.StatCardView
-                    android:id="@+id/statIncome"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDeposit"
+                    style="@style/MAV.Button.Primary.Large"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/mav_space_xs"
+                    android:layout_marginEnd="@dimen/mav_space_sm"
                     android:layout_weight="1"
-                    app:mavStatKind="income"
-                    app:mavStatLabel="@string/account_detail_income_month" />
+                    android:text="@string/home_deposit" />
 
-                <com.example.mobilebanking.ui.components.StatCardView
-                    android:id="@+id/statExpense"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnWithdraw"
+                    style="@style/MAV.Button.Outline.Large"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
                     android:layout_weight="1"
-                    app:mavStatKind="expense"
-                    app:mavStatLabel="@string/account_detail_expense_month" />
+                    android:text="@string/account_detail_withdraw" />
             </LinearLayout>
 
             <com.example.mobilebanking.ui.components.SectionHeaderView
@@ -120,7 +76,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_md"
-                android:background="@drawable/bg_card_surface"
+                android:background="@drawable/bg_card_surface_xl"
                 android:elevation="@dimen/mav_elevation_card"
                 android:orientation="vertical"
                 android:paddingStart="@dimen/mav_space_md"

@@ -2,15 +2,14 @@
 <resources>
     <string name="history_title">Lịch sử giao dịch</string>
     <string name="history_filter_all">Tất cả</string>
-    <string name="history_filter_outgoing">Chuyển đi</string>
-    <string name="history_filter_incoming">Nhận</string>
-    <string name="history_filter_bills">Hóa đơn</string>
-    <string name="history_range_all">Mọi lúc</string>
-    <string name="history_range_7">7 ngày</string>
-    <string name="history_range_30">30 ngày</string>
-    <string name="history_range_month">Tháng này</string>
-    <string name="history_search_hint">Tìm theo nội dung, mã giao dịch, số tiền</string>
-    <string name="history_export">Xuất sao kê</string>
+    <string name="history_filter_outgoing">Tiền ra</string>
+    <string name="history_filter_incoming">Tiền vào</string>
+    <string name="history_income_month">Tiền vào tháng này</string>
+    <string name="history_expense_month">Tiền ra tháng này</string>
+    <string name="history_chart_title">Thu chi 6 tháng</string>
+    <string name="history_legend_in">Vào</string>
+    <string name="history_legend_out">Ra</string>
+    <string name="history_chart_cd">Biểu đồ cột tiền vào và tiền ra 6 tháng gần nhất</string>
     <string name="history_empty">Không có giao dịch phù hợp</string>
     <string name="history_day_today">Hôm nay</string>
     <string name="history_day_yesterday">Hôm qua</string>

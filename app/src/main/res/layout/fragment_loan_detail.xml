@@ -4,7 +4,7 @@
     android:id="@+id/loanRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.ui.components.PageHeaderView
@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_sm"
-                android:background="@drawable/bg_card_surface"
+                android:background="@drawable/bg_card_surface_xl"
                 android:elevation="@dimen/mav_elevation_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"

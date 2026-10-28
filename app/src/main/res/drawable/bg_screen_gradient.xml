@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền màn trong (Figma V3): tím nhạt ở đầu, rất nhạt, rồi trắng xuống cuối trang -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="@color/mav_bg_screen_mid"
+        android:centerY="0.3"
+        android:endColor="@color/mav_bg_screen_bottom"
+        android:startColor="@color/mav_bg_screen_top" />
+</shape>

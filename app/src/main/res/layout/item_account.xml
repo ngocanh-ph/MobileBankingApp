@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/mav_space_sm"
-    android:background="@drawable/bg_card_surface"
+    android:background="@drawable/bg_card_surface_xl"
     android:clickable="true"
     android:elevation="@dimen/mav_elevation_card"
     android:focusable="true"

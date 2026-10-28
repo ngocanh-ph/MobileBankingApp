@@ -2,204 +2,190 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- 5 mục ngang hàng, nút Chuyển tiền ở giữa là vòng tròn tím đặc (Figma V3: Bottom Nav) -->
     <LinearLayout
         android:id="@+id/navBar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/mav_size_nav_bar"
-        android:layout_marginStart="@dimen/mav_space_md"
-        android:layout_marginTop="@dimen/mav_space_2xl"
-        android:layout_marginEnd="@dimen/mav_space_md"
-        android:background="@drawable/bg_bottom_nav_bar"
-        android:elevation="@dimen/mav_elevation_float"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/mav_space_xs"
-        android:paddingEnd="@dimen/mav_space_xs">
+        android:paddingTop="@dimen/mav_space_xs"
+        android:paddingEnd="@dimen/mav_space_xs"
+        android:paddingBottom="@dimen/mav_space_xs">
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/tabHome"
             android:layout_width="0dp"
             android:layout_height="@dimen/mav_size_nav_tab"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:focusable="true">
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-            <View
-                android:id="@+id/tabHomeIndicator"
-                android:layout_width="@dimen/mav_size_nav_indicator_width"
-                android:layout_height="@dimen/mav_size_nav_indicator_height"
-                android:layout_gravity="top|center_horizontal"
-                android:background="@drawable/bg_nav_indicator" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+            <FrameLayout
+                android:layout_width="@dimen/mav_size_nav_fab"
+                android:layout_height="@dimen/mav_size_nav_fab">
 
                 <ImageView
                     android:id="@+id/tabHomeIcon"
                     android:layout_width="@dimen/mav_size_icon"
                     android:layout_height="@dimen/mav_size_icon"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_home" />
+            </FrameLayout>
 
-                <TextView
-                    android:id="@+id/tabHomeLabel"
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_nav_tab_gap"
-                    android:maxLines="1"
-                    android:text="@string/mav_nav_home" />
-            </LinearLayout>
-        </FrameLayout>
-        <FrameLayout
+            <TextView
+                android:id="@+id/tabHomeLabel"
+                style="@style/MAV.TextAppearance.CaptionSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_nav_tab_gap"
+                android:maxLines="1"
+                android:text="@string/mav_nav_home"
+                android:textColor="@color/mav_text_on_brand_muted" />
+        </LinearLayout>
+        <LinearLayout
             android:id="@+id/tabAccounts"
             android:layout_width="0dp"
             android:layout_height="@dimen/mav_size_nav_tab"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:focusable="true">
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-            <View
-                android:id="@+id/tabAccountsIndicator"
-                android:layout_width="@dimen/mav_size_nav_indicator_width"
-                android:layout_height="@dimen/mav_size_nav_indicator_height"
-                android:layout_gravity="top|center_horizontal"
-                android:background="@drawable/bg_nav_indicator" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+            <FrameLayout
+                android:layout_width="@dimen/mav_size_nav_fab"
+                android:layout_height="@dimen/mav_size_nav_fab">
 
                 <ImageView
                     android:id="@+id/tabAccountsIcon"
                     android:layout_width="@dimen/mav_size_icon"
                     android:layout_height="@dimen/mav_size_icon"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_wallet" />
+            </FrameLayout>
 
-                <TextView
-                    android:id="@+id/tabAccountsLabel"
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_nav_tab_gap"
-                    android:maxLines="1"
-                    android:text="@string/mav_nav_accounts" />
-            </LinearLayout>
-        </FrameLayout>
+            <TextView
+                android:id="@+id/tabAccountsLabel"
+                style="@style/MAV.TextAppearance.CaptionSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_nav_tab_gap"
+                android:maxLines="1"
+                android:text="@string/mav_nav_accounts"
+                android:textColor="@color/mav_text_on_brand_muted" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/tabTransfer"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/mav_size_nav_tab"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-        <Space
-            android:layout_width="@dimen/mav_size_nav_fab_space"
-            android:layout_height="0dp" />
+            <FrameLayout
+                android:id="@+id/fabTransfer"
+                android:layout_width="@dimen/mav_size_nav_fab"
+                android:layout_height="@dimen/mav_size_nav_fab"
+                android:background="@drawable/bg_nav_fab"
+                android:importantForAccessibility="no">
 
-        <FrameLayout
+                <ImageView
+                    android:layout_width="@dimen/mav_size_icon"
+                    android:layout_height="@dimen/mav_size_icon"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_send"
+                    app:tint="@color/mav_text_on_brand" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tabTransferLabel"
+                style="@style/MAV.TextAppearance.CaptionSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_nav_tab_gap"
+                android:maxLines="1"
+                android:text="@string/mav_nav_transfer"
+                android:textColor="@color/mav_text_on_brand" />
+        </LinearLayout>
+        <LinearLayout
             android:id="@+id/tabUtilities"
             android:layout_width="0dp"
             android:layout_height="@dimen/mav_size_nav_tab"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:focusable="true">
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-            <View
-                android:id="@+id/tabUtilitiesIndicator"
-                android:layout_width="@dimen/mav_size_nav_indicator_width"
-                android:layout_height="@dimen/mav_size_nav_indicator_height"
-                android:layout_gravity="top|center_horizontal"
-                android:background="@drawable/bg_nav_indicator" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+            <FrameLayout
+                android:layout_width="@dimen/mav_size_nav_fab"
+                android:layout_height="@dimen/mav_size_nav_fab">
 
                 <ImageView
                     android:id="@+id/tabUtilitiesIcon"
                     android:layout_width="@dimen/mav_size_icon"
                     android:layout_height="@dimen/mav_size_icon"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_grid" />
+            </FrameLayout>
 
-                <TextView
-                    android:id="@+id/tabUtilitiesLabel"
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_nav_tab_gap"
-                    android:maxLines="1"
-                    android:text="@string/mav_nav_utilities" />
-            </LinearLayout>
-        </FrameLayout>
-        <FrameLayout
+            <TextView
+                android:id="@+id/tabUtilitiesLabel"
+                style="@style/MAV.TextAppearance.CaptionSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_nav_tab_gap"
+                android:maxLines="1"
+                android:text="@string/mav_nav_utilities"
+                android:textColor="@color/mav_text_on_brand_muted" />
+        </LinearLayout>
+        <LinearLayout
             android:id="@+id/tabProfile"
             android:layout_width="0dp"
             android:layout_height="@dimen/mav_size_nav_tab"
             android:layout_weight="1"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
-            android:focusable="true">
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-            <View
-                android:id="@+id/tabProfileIndicator"
-                android:layout_width="@dimen/mav_size_nav_indicator_width"
-                android:layout_height="@dimen/mav_size_nav_indicator_height"
-                android:layout_gravity="top|center_horizontal"
-                android:background="@drawable/bg_nav_indicator" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+            <FrameLayout
+                android:layout_width="@dimen/mav_size_nav_fab"
+                android:layout_height="@dimen/mav_size_nav_fab">
 
                 <ImageView
                     android:id="@+id/tabProfileIcon"
                     android:layout_width="@dimen/mav_size_icon"
                     android:layout_height="@dimen/mav_size_icon"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_user" />
+            </FrameLayout>
 
-                <TextView
-                    android:id="@+id/tabProfileLabel"
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_nav_tab_gap"
-                    android:maxLines="1"
-                    android:text="@string/mav_nav_profile" />
-            </LinearLayout>
-        </FrameLayout>
+            <TextView
+                android:id="@+id/tabProfileLabel"
+                style="@style/MAV.TextAppearance.CaptionSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_nav_tab_gap"
+                android:maxLines="1"
+                android:text="@string/mav_nav_profile"
+                android:textColor="@color/mav_text_on_brand_muted" />
+        </LinearLayout>
     </LinearLayout>
-
-    <FrameLayout
-        android:id="@+id/fabTransfer"
-        android:layout_width="@dimen/mav_size_nav_fab"
-        android:layout_height="@dimen/mav_size_nav_fab"
-        android:layout_gravity="top|center_horizontal"
-        android:background="@drawable/bg_nav_fab"
-        android:clickable="true"
-        android:contentDescription="@string/mav_cd_transfer"
-        android:elevation="@dimen/mav_elevation_fab"
-        android:focusable="true">
-
-        <ImageView
-            android:layout_width="@dimen/mav_size_icon"
-            android:layout_height="@dimen/mav_size_icon"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_send"
-            app:tint="@color/mav_text_on_brand" />
-    </FrameLayout>
 </merge>

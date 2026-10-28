@@ -1,9 +1,7 @@
 package com.example.mobilebanking.ui.components;
 
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.os.Build;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,8 +18,8 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ViewBottomNavBinding;
 
 /**
- * Thanh điều hướng nổi (Figma: Bottom Nav): 4 tab, nhãn dưới icon, nút tròn Chuyển tiền ở giữa.
- * Tab đang chọn tô màu brand và hiện vạch chỉ báo phía trên.
+ * Thanh điều hướng tím đậm (Figma V3: Bottom Nav): 5 mục ngang hàng, nhãn dưới icon, nút Chuyển tiền
+ * ở giữa là vòng tròn tím đặc. Tab đang chọn tô trắng, các tab còn lại tô tím nhạt.
  */
 public class BottomNavView extends FrameLayout {
 
@@ -43,17 +41,10 @@ public class BottomNavView extends FrameLayout {
         this(context, attrs, 0);
     }
 
-    @SuppressLint("NewApi")
     public BottomNavView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        // Cho phép bóng đổ của thanh và nút giữa vẽ ra ngoài biên
-        setClipChildren(false);
-        setClipToPadding(false);
+        setBackgroundResource(R.drawable.bg_bottom_nav_bar);
         binding = ViewBottomNavBinding.inflate(LayoutInflater.from(context), this);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            binding.navBar.setOutlineSpotShadowColor(ContextCompat.getColor(context, R.color.mav_shadow_float));
-            binding.fabTransfer.setOutlineSpotShadowColor(ContextCompat.getColor(context, R.color.mav_shadow_brand_glow));
-        }
         binding.tabHome.setOnClickListener(v -> select(Tab.HOME));
         binding.tabAccounts.setOnClickListener(v -> select(Tab.ACCOUNTS));
         binding.tabUtilities.setOnClickListener(v -> select(Tab.UTILITIES));
@@ -73,10 +64,10 @@ public class BottomNavView extends FrameLayout {
 
     public void setActiveTab(@NonNull Tab tab) {
         activeTab = tab;
-        render(binding.tabHomeIcon, binding.tabHomeLabel, binding.tabHomeIndicator, tab == Tab.HOME);
-        render(binding.tabAccountsIcon, binding.tabAccountsLabel, binding.tabAccountsIndicator, tab == Tab.ACCOUNTS);
-        render(binding.tabUtilitiesIcon, binding.tabUtilitiesLabel, binding.tabUtilitiesIndicator, tab == Tab.UTILITIES);
-        render(binding.tabProfileIcon, binding.tabProfileLabel, binding.tabProfileIndicator, tab == Tab.PROFILE);
+        render(binding.tabHomeIcon, binding.tabHomeLabel, tab == Tab.HOME);
+        render(binding.tabAccountsIcon, binding.tabAccountsLabel, tab == Tab.ACCOUNTS);
+        render(binding.tabUtilitiesIcon, binding.tabUtilitiesLabel, tab == Tab.UTILITIES);
+        render(binding.tabProfileIcon, binding.tabProfileLabel, tab == Tab.PROFILE);
     }
 
     @NonNull
@@ -89,7 +80,7 @@ public class BottomNavView extends FrameLayout {
     }
 
     public void setOnTransferClickListener(@Nullable OnClickListener listener) {
-        binding.fabTransfer.setOnClickListener(listener);
+        binding.tabTransfer.setOnClickListener(listener);
     }
 
     private void select(Tab tab) {
@@ -99,11 +90,9 @@ public class BottomNavView extends FrameLayout {
         }
     }
 
-    private void render(ImageView icon, TextView label, View indicator, boolean active) {
-        int iconColor = active ? R.color.mav_icon_brand : R.color.mav_icon_muted;
-        ImageViewCompat.setImageTintList(icon, ContextCompat.getColorStateList(getContext(), iconColor));
-        label.setTextColor(ContextCompat.getColor(getContext(),
-                active ? R.color.mav_text_brand : R.color.mav_text_secondary));
-        indicator.setVisibility(active ? VISIBLE : INVISIBLE);
+    private void render(ImageView icon, TextView label, boolean active) {
+        int color = active ? R.color.mav_text_on_brand : R.color.mav_text_on_brand_muted;
+        ImageViewCompat.setImageTintList(icon, ContextCompat.getColorStateList(getContext(), color));
+        label.setTextColor(ContextCompat.getColor(getContext(), color));
     }
 }

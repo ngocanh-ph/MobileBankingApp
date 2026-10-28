@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung bo góc để cắt ảnh hero (clipToOutline) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_bg_brand_deep" />
+    <corners android:radius="@dimen/mav_radius_xl" />
+</shape>

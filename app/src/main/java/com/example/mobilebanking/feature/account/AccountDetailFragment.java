@@ -13,7 +13,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
@@ -23,7 +22,7 @@ import com.example.mobilebanking.feature.withdraw.WithdrawFragment;
 import com.example.mobilebanking.ui.adapter.TransactionAdapter;
 
 /**
- * Chi tiết tài khoản: thẻ, lối tắt, thu/chi trong tháng (tài khoản thanh toán) và giao dịch gần đây.
+ * Chi tiết tài khoản: thẻ, nút Nạp tiền và Rút tiền (tài khoản thanh toán) và giao dịch gần đây.
  * Nhận số tài khoản qua argument "accountNumber".
  */
 public class AccountDetailFragment extends Fragment {
@@ -55,28 +54,9 @@ public class AccountDetailFragment extends Fragment {
         viewModel.load(accountNumber);
         binding.rvTransactions.setAdapter(adapter);
 
-        binding.actionTransfer.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
-        binding.actionReceive.setOnClickListener(v -> {
-            Resource<com.example.mobilebanking.domain.model.Account> current = viewModel.getAccount().getValue();
-            com.example.mobilebanking.domain.model.User user = ServiceLocator.authRepository().getCurrentUser();
-            if (current != null && current.data != null && user != null) {
-                ReceiveDialog.show(requireContext(), current.data, user.getDisplayName().toUpperCase(
-                        java.util.Locale.ROOT));
-            }
-        });
-        binding.actionStatement.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.statement_graph));
-        binding.actionWithdraw.setOnClickListener(v -> {
-            Resource<com.example.mobilebanking.domain.model.Account> current = viewModel.getAccount().getValue();
-            if (current == null || current.data == null) {
-                return;
-            }
-            if (current.data.getType() != AccountType.CHECKING) {
-                Toast.makeText(requireContext(), R.string.account_detail_withdraw_checking_only,
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
+        binding.btnDeposit.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.vnPayFragment));
+        binding.btnWithdraw.setOnClickListener(v -> {
             Bundle withdrawArgs = new Bundle();
             withdrawArgs.putString(WithdrawFragment.ARG_ACCOUNT_NUMBER, accountNumber);
             NavHostFragment.findNavController(this).navigate(R.id.withdraw_graph, withdrawArgs);
@@ -92,13 +72,7 @@ public class AccountDetailFragment extends Fragment {
                 AccountCardBinder.bind(binding.accountCard, resource.data);
                 binding.accountCard.setVisibility(View.VISIBLE);
                 boolean checking = resource.data.getType() == AccountType.CHECKING;
-                binding.statRow.setVisibility(checking ? View.VISIBLE : View.GONE);
-            }
-        });
-        viewModel.getSummary().observe(getViewLifecycleOwner(), resource -> {
-            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
-                binding.statIncome.setAmount(Money.format(resource.data.getIncome()));
-                binding.statExpense.setAmount(Money.format(resource.data.getExpense()));
+                binding.rowActions.setVisibility(checking ? View.VISIBLE : View.GONE);
             }
         });
         viewModel.getTransactions().observe(getViewLifecycleOwner(), resource -> {

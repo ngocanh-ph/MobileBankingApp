@@ -23,7 +23,6 @@ import com.example.mobilebanking.feature.chatbot.ChatViewModel;
 import com.example.mobilebanking.feature.home.HomeViewModel;
 import com.example.mobilebanking.feature.map.BranchMapViewModel;
 import com.example.mobilebanking.feature.map.RouteViewModel;
-import com.example.mobilebanking.feature.notification.NotificationViewModel;
 import com.example.mobilebanking.feature.officer.OfficerViewModel;
 import com.example.mobilebanking.feature.profile.ProfileViewModel;
 import com.example.mobilebanking.feature.transfer.TransferViewModel;
@@ -87,9 +86,6 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(AccountDetailViewModel.class)) {
             return (T) new AccountDetailViewModel(accounts, transactions);
-        }
-        if (modelClass.isAssignableFrom(NotificationViewModel.class)) {
-            return (T) new NotificationViewModel(auth, notifications);
         }
         if (modelClass.isAssignableFrom(ProfileViewModel.class)) {
             return (T) new ProfileViewModel(auth);

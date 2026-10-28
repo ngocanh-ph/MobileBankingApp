@@ -4,7 +4,7 @@
     android:id="@+id/accountListRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:clipToPadding="false"
     android:fillViewport="true">
 
@@ -18,104 +18,20 @@
         android:paddingEnd="@dimen/mav_space_lg"
         android:paddingBottom="@dimen/mav_size_nav_clearance">
 
-        <LinearLayout
+        <TextView
+            style="@style/MAV.TextAppearance.H1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                style="@style/MAV.TextAppearance.H1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/accounts_title"
-                android:textColor="@color/mav_text_primary" />
-
-            <FrameLayout
-                android:id="@+id/btnAddAccount"
-                android:layout_width="@dimen/mav_size_icon_button"
-                android:layout_height="@dimen/mav_size_icon_button"
-                android:background="@drawable/bg_circle_brand_tint"
-                android:clickable="true"
-                android:contentDescription="@string/accounts_cd_open"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="@dimen/mav_size_icon_md"
-                    android:layout_height="@dimen/mav_size_icon_md"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_plus"
-                    app:tint="@color/mav_icon_brand" />
-            </FrameLayout>
-        </LinearLayout>
+            android:text="@string/accounts_title"
+            android:textColor="@color/mav_text_primary" />
 
         <TextView
-            style="@style/MAV.TextAppearance.CaptionDefault"
+            style="@style/MAV.TextAppearance.BodyRegular"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_md"
-            android:text="@string/accounts_total_assets"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:text="@string/accounts_subtitle"
             android:textColor="@color/mav_text_secondary" />
-
-        <TextView
-            android:id="@+id/tvTotalAssets"
-            style="@style/MAV.TextAppearance.DisplayBalance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_3xs"
-            android:maxLines="1"
-            android:textColor="@color/mav_text_primary"
-            app:autoSizeMaxTextSize="@dimen/text_size_36"
-            app:autoSizeMinTextSize="@dimen/text_size_24"
-            app:autoSizeTextType="uniform" />
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_md"
-            android:scrollbars="none">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:chipSpacingHorizontal="@dimen/mav_space_xs"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipAll"
-                    style="@style/MAV.Chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="@string/accounts_filter_all" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipChecking"
-                    style="@style/MAV.Chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/accounts_filter_checking" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipSaving"
-                    style="@style/MAV.Chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/accounts_filter_saving" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipLoan"
-                    style="@style/MAV.Chip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/accounts_filter_loan" />
-            </com.google.android.material.chip.ChipGroup>
-        </HorizontalScrollView>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvAccounts"

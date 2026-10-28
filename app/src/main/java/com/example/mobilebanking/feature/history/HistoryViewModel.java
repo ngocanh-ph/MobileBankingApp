@@ -16,6 +16,9 @@ import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
+import com.example.mobilebanking.domain.stats.StatsReport;
+import com.example.mobilebanking.domain.stats.StatsUseCase;
+import com.example.mobilebanking.domain.model.AccountType;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -35,10 +38,15 @@ public class HistoryViewModel extends ViewModel {
     private final MutableLiveData<String> query = new MutableLiveData<>("");
     private final LiveData<Resource<List<Transaction>>> transactions;
     private final MediatorLiveData<List<HistoryItem>> items = new MediatorLiveData<>();
+    private final LiveData<Set<String>> checking;
+    private final StatsUseCase stats;
+    private final MediatorLiveData<StatsReport> report = new MediatorLiveData<>();
 
     public HistoryViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
-                            @NonNull TransactionRepository transactionRepository, @NonNull Clock clock) {
+                            @NonNull TransactionRepository transactionRepository, @NonNull Clock clock,
+                            @NonNull StatsUseCase stats) {
         this.clock = clock;
+        this.stats = stats;
         User user = auth.getCurrentUser();
         MutableLiveData<String> uid = new MutableLiveData<>(user == null ? "" : user.getId());
         LiveData<Set<String>> own = Transformations.map(Transformations.switchMap(uid, accounts::getAccounts),
@@ -51,11 +59,41 @@ public class HistoryViewModel extends ViewModel {
                     }
                     return numbers;
                 });
+        // Thu chi chỉ tính từ tài khoản thanh toán
+        LiveData<Resource<List<Account>>> accountList = Transformations.switchMap(uid, accounts::getAccounts);
+        checking = Transformations.map(accountList, resource -> {
+            Set<String> numbers = new HashSet<>();
+            if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
+                for (Account account : resource.data) {
+                    if (account.getType() == AccountType.CHECKING) {
+                        numbers.add(account.getNumber());
+                    }
+                }
+            }
+            return numbers;
+        });
         transactions = Transformations.switchMap(own, transactionRepository::getTransactionsOf);
+        report.addSource(transactions, r -> recomputeReport());
+        report.addSource(checking, c -> recomputeReport());
         items.addSource(transactions, r -> recompute());
         items.addSource(type, t -> recompute());
         items.addSource(range, t -> recompute());
         items.addSource(query, t -> recompute());
+    }
+
+    private void recomputeReport() {
+        Resource<List<Transaction>> resource = transactions.getValue();
+        Set<String> own = checking.getValue();
+        if (resource == null || resource.status != Resource.Status.SUCCESS || resource.data == null || own == null) {
+            return;
+        }
+        report.setValue(stats.report(own, resource.data, stats.period(StatsUseCase.PeriodOption.THIS_MONTH)));
+    }
+
+    /** Thu chi tháng này và xu hướng 6 tháng gần nhất. */
+    @NonNull
+    public LiveData<StatsReport> getReport() {
+        return report;
     }
 
     private void recompute() {

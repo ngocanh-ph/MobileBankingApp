@@ -4,212 +4,340 @@
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:clipToPadding="false"
     android:fillViewport="true">
 
     <LinearLayout
-        android:id="@+id/homeContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clipChildren="false"
-        android:orientation="vertical"
-        android:paddingBottom="@dimen/mav_size_nav_clearance">
+        android:orientation="vertical">
 
-        <!-- Header tím tràn qua status bar; phần đáy chừa chỗ cho Account Card đè lên -->
-        <LinearLayout
-            android:id="@+id/header"
+        <!-- Hero: ảnh thành phố, lời chào, tài khoản chính, hai nút Nạp tiền và Chuyển tiền -->
+        <FrameLayout
+            android:id="@+id/hero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_header"
+            android:layout_margin="@dimen/mav_space_xs"
+            android:background="@drawable/bg_home_hero_clip"
+            android:clipToOutline="true">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/bg_home_hero" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_home_hero_overlay" />
+
+            <LinearLayout
+                android:id="@+id/heroContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/mav_home_hero_min_height"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_lg">
+
+                <TextView
+                    android:id="@+id/tvGreeting"
+                    style="@style/MAV.TextAppearance.BodyLarge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_sm"
+                    android:textColor="@color/mav_text_on_brand_muted" />
+
+                <TextView
+                    android:id="@+id/tvName"
+                    style="@style/MAV.TextAppearance.H1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/mav_text_on_brand" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <LinearLayout
+                    android:id="@+id/groupPrimary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_2xl"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/mav_size_avatar_lg"
+                            android:layout_height="@dimen/mav_size_avatar_lg"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_avatar_default" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/mav_space_sm"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/MAV.TextAppearance.CaptionDefault"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/account_type_checking"
+                                android:textColor="@color/mav_text_on_brand_muted" />
+
+                            <TextView
+                                android:id="@+id/tvPrimaryNumber"
+                                style="@style/MAV.TextAppearance.H3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/mav_text_on_brand" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_md"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvBalance"
+                            style="@style/MAV.TextAppearance.DisplayBalance"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/mav_text_on_brand" />
+
+                        <ImageView
+                            android:id="@+id/btnToggleBalance"
+                            android:layout_width="@dimen/mav_size_icon_button"
+                            android:layout_height="@dimen/mav_size_icon_button"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/home_cd_toggle_balance"
+                            android:padding="@dimen/mav_space_sm"
+                            android:src="@drawable/ic_eye"
+                            app:tint="@color/mav_text_on_brand_muted" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_md"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDeposit"
+                            style="@style/MAV.Button.Soft.Large"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="@dimen/mav_space_sm"
+                            android:layout_weight="1"
+                            android:text="@string/home_deposit" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTransfer"
+                            style="@style/MAV.Button.Primary.Large"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/home_quick_transfer" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvNoAccount"
+                    style="@style/MAV.TextAppearance.BodyRegular"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_2xl"
+                    android:text="@string/home_no_account"
+                    android:textColor="@color/mav_text_on_brand"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/homeBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/mav_home_header_overlap">
+            android:paddingStart="@dimen/mav_space_lg"
+            android:paddingEnd="@dimen/mav_space_lg"
+            android:paddingBottom="@dimen/mav_size_nav_clearance">
+
+            <com.example.mobilebanking.ui.components.SectionHeaderView
+                android:id="@+id/sectionAccounts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                app:mavSectionAction="@string/home_see_all"
+                app:mavSectionTitle="@string/home_accounts_title" />
+
+            <LinearLayout
+                android:id="@+id/accountsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:orientation="vertical" />
+
+            <com.example.mobilebanking.ui.components.SectionHeaderView
+                android:id="@+id/sectionUtilities"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_lg"
+                app:mavSectionAction="@string/home_see_all"
+                app:mavSectionTitle="@string/home_utilities_title" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tileElectric"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="electric" />
+
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tileWater"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="water" />
+
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tilePhone"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="phone" />
+
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tileFlight"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="flight" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_sm"
+                    android:orientation="horizontal">
+
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tileMovie"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="movie" />
+
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tileHotel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="hotel" />
+
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tileShop"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="shop" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.example.mobilebanking.ui.components.SectionHeaderView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_lg"
+                app:mavSectionTitle="@string/home_support_title" />
+
+            <LinearLayout
+                android:id="@+id/cardSupport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:background="@drawable/bg_card_brand_tint_xl"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="@dimen/mav_space_lg"
-                android:paddingTop="@dimen/mav_space_xs"
-                android:paddingEnd="@dimen/mav_space_lg"
-                android:paddingBottom="@dimen/mav_space_xs">
-
-                <FrameLayout
-                    android:layout_width="@dimen/mav_size_avatar_md"
-                    android:layout_height="@dimen/mav_size_avatar_md"
-                    android:background="@drawable/bg_avatar">
-
-                    <TextView
-                        android:id="@+id/tvAvatar"
-                        style="@style/MAV.TextAppearance.H3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:textColor="@color/mav_text_on_brand" />
-                </FrameLayout>
+                android:padding="@dimen/mav_space_md">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_sm"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
                     <TextView
-                        style="@style/MAV.TextAppearance.CaptionDefault"
+                        style="@style/MAV.TextAppearance.H3"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/home_greeting"
-                        android:textColor="@color/mav_text_on_brand_muted" />
+                        android:text="@string/home_support_heading"
+                        android:textColor="@color/mav_text_primary" />
 
                     <TextView
-                        android:id="@+id/tvName"
-                        style="@style/MAV.TextAppearance.H3"
-                        android:layout_width="match_parent"
+                        style="@style/MAV.TextAppearance.BodyRegular"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@color/mav_text_on_brand" />
+                        android:layout_marginTop="@dimen/mav_space_xs"
+                        android:text="@string/home_support_body"
+                        android:textColor="@color/mav_text_secondary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnChat"
+                        style="@style/MAV.Button.Primary.Small"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_sm"
+                        android:text="@string/home_support_chat" />
                 </LinearLayout>
 
-                <FrameLayout
-                    android:id="@+id/btnNotifications"
-                    android:layout_width="@dimen/mav_size_icon_button"
-                    android:layout_height="@dimen/mav_size_icon_button"
-                    android:background="@drawable/bg_circle_glass"
-                    android:clickable="true"
-                    android:contentDescription="@string/home_cd_notifications"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:layout_width="@dimen/mav_size_icon"
-                        android:layout_height="@dimen/mav_size_icon"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_bell"
-                        app:tint="@color/mav_text_on_brand" />
-
-                    <View
-                        android:id="@+id/viewUnreadDot"
-                        android:layout_width="@dimen/mav_size_dot"
-                        android:layout_height="@dimen/mav_size_dot"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="@dimen/mav_space_xs"
-                        android:layout_marginEnd="@dimen/mav_space_xs"
-                        android:background="@drawable/bg_badge_dot"
-                        android:visibility="gone" />
-                </FrameLayout>
+                <ImageView
+                    android:layout_width="@dimen/mav_size_mascot"
+                    android:layout_height="@dimen/mav_size_mascot"
+                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:background="@drawable/bg_circle_surface"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/img_mascot" />
             </LinearLayout>
-        </LinearLayout>
 
-        <com.example.mobilebanking.ui.components.AccountCardView
-            android:id="@+id/accountCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_lg"
-            android:layout_marginTop="@dimen/mav_home_header_overlap_neg"
-            android:layout_marginEnd="@dimen/mav_space_lg"
-            android:visibility="invisible"
-            app:mavAccountStyle="glass" />
-
-        <TextView
-            android:id="@+id/tvNoAccount"
-            style="@style/MAV.TextAppearance.BodyRegular"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_lg"
-            android:layout_marginTop="@dimen/mav_home_header_overlap_neg"
-            android:layout_marginEnd="@dimen/mav_space_lg"
-            android:background="@drawable/bg_card_surface"
-            android:padding="@dimen/mav_space_lg"
-            android:text="@string/home_no_account"
-            android:textColor="@color/mav_text_secondary"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_lg"
-            android:layout_marginTop="@dimen/mav_space_xl"
-            android:layout_marginEnd="@dimen/mav_space_lg"
-            android:clipChildren="false"
-            android:orientation="horizontal">
-
-            <com.example.mobilebanking.ui.components.QuickActionView
-                android:id="@+id/actionTransfer"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:mavQuickIcon="@drawable/ic_send"
-                app:mavQuickLabel="@string/home_quick_transfer" />
-
-            <com.example.mobilebanking.ui.components.QuickActionView
-                android:id="@+id/actionUtilities"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:mavQuickIcon="@drawable/ic_grid"
-                app:mavQuickLabel="@string/home_quick_utilities" />
-
-            <com.example.mobilebanking.ui.components.QuickActionView
-                android:id="@+id/actionBranches"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:mavQuickIcon="@drawable/ic_map_pin"
-                app:mavQuickLabel="@string/home_quick_branches" />
-
-            <com.example.mobilebanking.ui.components.QuickActionView
-                android:id="@+id/actionAssistant"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:mavQuickIcon="@drawable/ic_sparkles"
-                app:mavQuickLabel="@string/home_quick_assistant" />
-        </LinearLayout>
-
-        <com.example.mobilebanking.ui.components.SectionHeaderView
-            android:id="@+id/sectionRecent"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_lg"
-            android:layout_marginTop="@dimen/mav_space_xl"
-            android:layout_marginEnd="@dimen/mav_space_lg"
-            app:mavSectionAction="@string/home_see_more"
-            app:mavSectionTitle="@string/home_recent_transactions" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_lg"
-            android:layout_marginTop="@dimen/mav_space_md"
-            android:layout_marginEnd="@dimen/mav_space_lg"
-            android:background="@drawable/bg_card_surface"
-            android:elevation="@dimen/mav_elevation_card"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/mav_space_md"
-            android:paddingTop="@dimen/mav_space_sm"
-            android:paddingEnd="@dimen/mav_space_md"
-            android:paddingBottom="@dimen/mav_space_sm">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvTransactions"
+            <include
+                android:id="@+id/rowBranch"
+                layout="@layout/item_home_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-
-            <TextView
-                android:id="@+id/tvNoTransactions"
-                style="@style/MAV.TextAppearance.BodyRegular"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="@dimen/mav_space_md"
-                android:text="@string/home_no_transactions"
-                android:textColor="@color/mav_text_secondary"
-                android:visibility="gone" />
+                android:layout_marginTop="@dimen/mav_space_md" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

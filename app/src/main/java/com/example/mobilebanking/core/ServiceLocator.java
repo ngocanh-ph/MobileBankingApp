@@ -78,7 +78,6 @@ import com.example.mobilebanking.feature.settings.SettingsActionViewModel;
 import com.example.mobilebanking.feature.withdraw.WithdrawViewModel;
 import com.example.mobilebanking.feature.settings.SmartOtpManageViewModel;
 import com.example.mobilebanking.feature.settings.TransactionLimitViewModel;
-import com.example.mobilebanking.feature.statement.StatementViewModel;
 import com.example.mobilebanking.feature.map.BranchMapViewModel;
 import com.example.mobilebanking.feature.map.RouteViewModel;
 import com.example.mobilebanking.data.LoginPreferences;
@@ -920,7 +919,7 @@ public final class ServiceLocator {
                 accountRepository(), policyRepository(), transferDeviceRepository(), loanRepaymentUseCase(),
                 settleSavingUseCase(), otpVerifier()));
         suppliers.put(HistoryViewModel.class, () -> new HistoryViewModel(authRepository(), accountRepository(),
-                transactionRepository(), Clock.systemUTC()));
+                transactionRepository(), Clock.systemUTC(), statsUseCase()));
         suppliers.put(PersonalInfoViewModel.class,
                 () -> new PersonalInfoViewModel(authRepository(), customerRepository()));
         suppliers.put(WithdrawViewModel.class, () -> new WithdrawViewModel(authRepository(), accountRepository(),
@@ -952,7 +951,5 @@ public final class ServiceLocator {
                 () -> new BeneficiaryViewModel(authRepository(), beneficiaryRepository()));
         suppliers.put(AddBeneficiaryViewModel.class, () -> new AddBeneficiaryViewModel(authRepository(),
                 bankRepository(), accountDirectoryRepository(), beneficiaryRepository()));
-        suppliers.put(StatementViewModel.class, () -> new StatementViewModel(authRepository(), accountRepository(),
-                transactionRepository(), Clock.systemUTC()));
     }
 }
