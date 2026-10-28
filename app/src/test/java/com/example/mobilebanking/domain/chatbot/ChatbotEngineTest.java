@@ -248,12 +248,12 @@ public class ChatbotEngineTest {
     }
 
     @Test
-    public void dailyLimitIntent_showsRemainingTodayAndLinksToLimits() {
+    public void dailyLimitIntent_showsRemainingTodayWithoutLink() {
         assertEquals(ChatIntent.DAILY_LIMIT, intent("hạn mức hôm nay của tôi còn bao nhiêu"));
         assertEquals(ChatIntent.DAILY_LIMIT, intent("han muc chuyen khoan"));
         assertEquals(ChatIntent.DAILY_LIMIT, intent("hôm nay chuyển tối đa được bao nhiêu"));
         ChatReply reply = engineOn("2026-10-26").reply("hạn mức hôm nay");
-        assertEquals(ChatLink.LIMITS, reply.getLink());
+        assertNull(reply.getLink());
         assertEquals(2, reply.getRows().size()); // chỉ tài khoản thanh toán, không tính sổ tiết kiệm
         assertTrue(reply.getRows().get(0).getLabel().contains("5334"));
     }

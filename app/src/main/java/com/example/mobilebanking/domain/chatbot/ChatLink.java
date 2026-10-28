@@ -14,7 +14,5 @@ public enum ChatLink {
     /** Chi tiết một sổ tiết kiệm; số tài khoản nằm ở {@link ChatReply#getLinkArg()}. */
     SAVING_DETAIL,
     /** Chi tiết một khoản vay; số tài khoản nằm ở {@link ChatReply#getLinkArg()}. */
-    LOAN_DETAIL,
-    /** Màn đổi hạn mức giao dịch. */
-    LIMITS
+    LOAN_DETAIL
 }

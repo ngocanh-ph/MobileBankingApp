@@ -57,6 +57,11 @@ public final class ChatReply {
         return new ChatReply(intent, content, Collections.<Row>emptyList(), null, null);
     }
 
+    /** Trả lời có bảng số liệu nhưng không có nút dẫn tới màn hình khác. */
+    public static ChatReply withRows(@NonNull ChatIntent intent, @NonNull String content, @NonNull List<Row> rows) {
+        return new ChatReply(intent, content, rows, null, null);
+    }
+
     public static ChatReply withLink(@NonNull ChatIntent intent, @NonNull String content, @NonNull List<Row> rows,
                                      @NonNull ChatLink link, @NonNull String linkLabel) {
         return new ChatReply(intent, content, rows, link, linkLabel);

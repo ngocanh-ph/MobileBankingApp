@@ -258,9 +258,7 @@ public class ChatbotEngine {
         if (rows.isEmpty()) {
             return ChatReply.text(ChatIntent.DAILY_LIMIT, "Mình chưa thấy tài khoản thanh toán nào của bạn.");
         }
-        return ChatReply.withLink(ChatIntent.DAILY_LIMIT,
-                "Hạn mức giao dịch hôm nay của bạn (bạn có thể đặt thấp hơn mức mặc định của ngân hàng):", rows,
-                ChatLink.LIMITS, "Đổi hạn mức");
+        return ChatReply.withRows(ChatIntent.DAILY_LIMIT, "Hạn mức giao dịch hôm nay của bạn:", rows);
     }
 
     private ChatReply nearestBranch() {

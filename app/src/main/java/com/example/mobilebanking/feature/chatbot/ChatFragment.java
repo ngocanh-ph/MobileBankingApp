@@ -33,9 +33,7 @@ import com.google.android.material.chip.Chip;
 public class ChatFragment extends Fragment {
 
     private static final int[] SUGGESTIONS = {
-            R.string.chat_suggest_balance, R.string.chat_suggest_branch, R.string.chat_suggest_transfer,
-            R.string.chat_suggest_rates, R.string.chat_suggest_transactions, R.string.chat_suggest_limit,
-            R.string.chat_suggest_topup};
+            R.string.chat_suggest_balance, R.string.chat_suggest_branch};
 
     private FragmentChatBinding binding;
     private ChatViewModel viewModel;
@@ -57,7 +55,6 @@ public class ChatFragment extends Fragment {
         adapter = new ChatAdapter(this::open);
         binding.rvMessages.setAdapter(adapter);
 
-        binding.btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         binding.btnSend.setOnClickListener(v -> sendTyped());
         binding.etMessage.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -115,9 +112,6 @@ public class ChatFragment extends Fragment {
                     args.putString(LoanDetailFragment.ARG_ACCOUNT_NUMBER, arg);
                     nav.navigate(R.id.loan_graph, args);
                 }
-                break;
-            case LIMITS:
-                nav.navigate(R.id.tab_profile); // màn Hạn mức đã bỏ ở Figma V3, tạm mở Cá nhân (xử lý ở Bước 7)
                 break;
             case ACCOUNTS:
                 nav.navigate(R.id.tab_accounts);
