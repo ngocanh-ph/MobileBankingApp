@@ -20,7 +20,7 @@
 ## Firebase (Spark, 0 đồng)
 
 1. Lấy `google-services.json` của project Firebase từ console (Project settings, app Android `com.example.mobilebanking`) và đặt vào `app/google-services.json`. File này **không được commit**; `app/google-services.json.example` là mẫu giá trị giả. Thiếu file thì app vẫn build và chạy bản mock.
-2. Trong console: Authentication, bật **Email/Password**; Firestore Database, tạo database ở **test mode** (chỉ để nạp dữ liệu mẫu lần đầu).
-3. Đặt `USE_FIREBASE=true` trong `local.properties`, build bản debug, ở màn Đăng nhập bấm **[Debug] Nạp dữ liệu mẫu lên Firebase**. Tài khoản demo ở đầu `docs/TEST_CHECKLIST.md`.
+2. Trong console: Authentication, bật **Email/Password**; Firestore Database, tạo database (script nạp dùng Admin SDK nên không cần test mode).
+3. Đặt `USE_FIREBASE=true` trong `local.properties`, rồi nạp dữ liệu mẫu bằng script `firebase/seed` (xem `firebase/seed/README.md`, một lệnh `npm run seed`). Tài khoản demo ở đầu `docs/TEST_CHECKLIST.md`.
 4. Dán nội dung `firestore.rules` vào Firestore, tab Rules, Publish. Từ Khối 10 dùng **Rules v2** (số dư chỉ đổi kèm document `transactions`). Kiểm Rules bằng Emulator: xem `firebase/rules-test/README.md`.
 

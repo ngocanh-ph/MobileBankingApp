@@ -1,0 +1,16 @@
+{
+  "name": "mav-bank-seed",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export": "node export.mjs",
+    "seed": "npm run export && node seed.mjs",
+    "seed:emulator": "firebase emulators:exec --config ../../firebase.json --only firestore,auth --project mav-bank \"node seed.mjs\""
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.0.0"
+  }
+}

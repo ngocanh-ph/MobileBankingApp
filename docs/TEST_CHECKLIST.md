@@ -4,7 +4,7 @@ Cập nhật: 27/10/2026. Làm theo thứ tự. Mỗi màn hình phải đạt t
 
 ## Tài khoản demo trên Firebase (USE_FIREBASE=true)
 
-Nạp bằng nút **"[Debug] Nạp dữ liệu mẫu lên Firebase"** ở cuối màn Đăng nhập (chỉ bản debug khi `USE_FIREBASE=true`). Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Đăng nhập Firebase chỉ bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ), KHÔNG dùng CCCD. Thiết bị mới xác thực bằng vân tay (không có mã OTP).
+Nạp bằng script `firebase/seed` (`npm run seed`, xem `firebase/seed/README.md`), không có nút nạp trong app. Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Đăng nhập Firebase chỉ bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ), KHÔNG dùng CCCD. Thiết bị mới xác thực bằng vân tay (không có mã OTP).
 
 | Vai trò | Đăng nhập | Họ tên | Ghi chú |
 |---|---|---|---|

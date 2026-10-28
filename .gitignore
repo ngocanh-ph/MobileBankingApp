@@ -22,3 +22,7 @@ app/google-services.json
 
 node_modules/
 *-debug.log
+
+# Seed Firebase: khóa dịch vụ và dữ liệu xuất ra, KHÔNG commit
+firebase/seed/service-account.json
+firebase/seed/seed-data.json
