@@ -73,8 +73,8 @@
     <string name="confirm_account_number">Số tài khoản</string>
     <string name="confirm_bank">Ngân hàng</string>
     <string name="confirm_source">Từ tài khoản</string>
-    <string name="confirm_fee">Phí giao dịch</string>
-    <string name="confirm_total">Tổng tiền trừ</string>
+    <string name="confirm_fee">Phí</string>
+    <string name="confirm_total">Tổng trừ</string>
     <string name="confirm_note">Nội dung</string>
     <string name="confirm_auth_otp_only">Giao dịch được xác nhận bằng mã Smart OTP.</string>
     <string name="confirm_auth_amount">Giao dịch trên %1$s cần xác thực khuôn mặt, sau đó nhập mã Smart OTP.</string>
@@ -83,6 +83,6 @@
     <string name="confirm_auth_also_new_device">Lý do khác: Thiết bị mới.</string>
     <string name="confirm_button_biometric">Xác thực khuôn mặt</string>
     <string name="confirm_button_otp">Xác nhận</string>
-    <string name="confirm_back_to_edit">Quay lại chỉnh sửa</string>
+    <string name="confirm_back_to_edit">Quay lại</string>
     <string name="confirm_invalid">Giao dịch không còn hợp lệ, vui lòng kiểm tra lại số tiền.</string>
 </resources>

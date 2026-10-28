@@ -63,7 +63,7 @@ public class ConfirmFragment extends TransferFragment {
         binding.rowRecipient.setValue(recipient.getName());
         binding.rowAccountNumber.setValue(recipient.getFormattedNumber());
         binding.rowBank.setValue(recipient.getBankName());
-        binding.rowSource.setValue(source.getName());
+        binding.rowSource.setValue(com.example.mobilebanking.domain.rules.AccountNumberRule.format(source.getNumber()));
         binding.rowFee.setValue(fee == 0 ? getString(R.string.new_account_fee_free) : Money.format(fee));
         binding.rowTotal.setValue(Money.format(Money.sum(amount, fee)));
         binding.rowNote.setValue(viewModel.getNote());
