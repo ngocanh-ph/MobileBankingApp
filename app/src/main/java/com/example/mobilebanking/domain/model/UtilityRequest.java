@@ -24,6 +24,8 @@ public final class UtilityRequest {
     public static final String QTY = "qty";
     /** Danh sách ghế chọn, ngăn cách bằng dấu phẩy: "E5,E6". */
     public static final String SEATS = "seats";
+    /** Vé khứ hồi: mã chuyến bay chiều về (mục danh mục FLIGHT ngược tuyến chuyến đi). */
+    public static final String RETURN_ITEM_ID = "returnItemId";
     /** Khách sạn: số phòng, số đêm và ngày nhận phòng (yyyy-MM-dd). */
     public static final String ROOMS = "rooms";
     public static final String NIGHTS = "nights";

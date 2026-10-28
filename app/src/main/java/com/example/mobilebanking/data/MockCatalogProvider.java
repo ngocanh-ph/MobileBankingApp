@@ -44,6 +44,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
     private static final DateTimeFormatter COMPACT = DateTimeFormatter.BASIC_ISO_DATE;
     private static final int MAX_QTY = 9;
     private static final int MAX_NIGHTS = 30;
+    private static final int FLIGHT_DAYS = 30;
 
     private final Random random;
     private final Map<String, CatalogItem> items = new LinkedHashMap<>();
@@ -73,19 +74,28 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
     }
 
     private void seedFlights(LocalDate today) {
+        // {số hiệu, hãng, đi, đến, giá, hạng chỗ, chiều} chiều: 0 = SGN-HAN, 1 = HAN-SGN
         String[][] flights = {
-                {"MAVAIR", "MAV Air", "08:30", "10:35", "1250000", "Bay thẳng", "20"},
-                {"SKYVN", "Sky Vietnam", "12:10", "14:15", "1480000", "Bay thẳng", "12"},
-                {"LOTUS", "Lotus Air", "19:45", "21:50", "1090000", "Giá tốt", "6"}};
-        for (int day = 1; day <= 2; day++) {
+                {"VN123", "Vietnam Airlines", "06:00", "08:10", "1450000", "20", "0"},
+                {"VJ456", "Vietjet Air", "09:30", "11:40", "1120000", "12", "0"},
+                {"VN125", "Vietnam Airlines", "14:20", "16:30", "1380000", "8", "0"},
+                {"VN124", "Vietnam Airlines", "07:30", "09:40", "1420000", "20", "1"},
+                {"VJ458", "Vietjet Air", "19:30", "21:40", "1090000", "12", "1"},
+                {"VN126", "Vietnam Airlines", "16:50", "19:00", "1360000", "8", "1"}};
+        for (int day = 1; day <= FLIGHT_DAYS; day++) {
             LocalDate date = today.plusDays(day);
             for (int i = 0; i < flights.length; i++) {
                 String[] f = flights[i];
-                add(new CatalogItem("FL-" + f[0] + "-" + f[2].replace(":", "") + "-" + COMPACT.format(date),
-                        ServiceType.FLIGHT, f[0], f[1], "SGN - HAN", Long.parseLong(f[4]), Integer.parseInt(f[6]), i,
+                boolean back = "1".equals(f[6]);
+                String from = back ? "HAN" : "SGN";
+                String to = back ? "SGN" : "HAN";
+                add(new CatalogItem("FL-" + f[0] + "-" + COMPACT.format(date), ServiceType.FLIGHT,
+                        f[1].startsWith("Vietjet") ? "VIETJET" : "VNA", f[1], from + " - " + to,
+                        Long.parseLong(f[4]), Integer.parseInt(f[5]), i,
                         map(CatalogItem.DATE, date.toString(), CatalogItem.DEPART, f[2], CatalogItem.ARRIVE, f[3],
-                                CatalogItem.DURATION, "2g 05p", CatalogItem.ROUTE, "SGN - HAN",
-                                CatalogItem.BADGE, f[5])));
+                                CatalogItem.DURATION, "2g 10p", CatalogItem.ROUTE, from + " - " + to,
+                                CatalogItem.FLIGHT_NO, f[0], CatalogItem.FROM, from, CatalogItem.TO, to,
+                                CatalogItem.BADGE, "Bay thẳng")));
             }
         }
     }
@@ -185,6 +195,20 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
                 }
             }
         }
+        CatalogItem back = null;
+        String returnId = request.param(UtilityRequest.RETURN_ITEM_ID);
+        if (item.getServiceType() == ServiceType.FLIGHT && returnId != null) {
+            back = items.get(returnId);
+            if (back == null || back.getServiceType() != ServiceType.FLIGHT
+                    || !back.detail(CatalogItem.FROM).equals(item.detail(CatalogItem.TO))
+                    || !back.detail(CatalogItem.TO).equals(item.detail(CatalogItem.FROM))
+                    || back.detail(CatalogItem.DATE).compareTo(item.detail(CatalogItem.DATE)) < 0) {
+                throw new ProviderException(ProviderException.Reason.INVALID_REQUEST);
+            }
+            if (back.getStock() < 1) {
+                throw new ProviderException(ProviderException.Reason.OUT_OF_STOCK);
+            }
+        }
         boolean hotel = item.getServiceType() == ServiceType.HOTEL;
         long qty = chosenSeats.isEmpty() ? request.longParam(UtilityRequest.QTY, 1) : chosenSeats.size();
         if (hotel && request.param(UtilityRequest.ROOMS) != null) {
@@ -211,12 +235,20 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
                 payload.put(UtilityRequest.CHECK_IN, checkIn);
             }
         }
+        long extra = 0;
+        if (back != null) {
+            extra = back.getUnitPrice() * qty;
+            payload.put(UtilityRequest.RETURN_ITEM_ID, back.getId());
+            payload.put("returnFlightNo", back.detail(CatalogItem.FLIGHT_NO));
+            payload.put("returnDate", back.detail(CatalogItem.DATE));
+            payload.put("returnDepart", back.detail(CatalogItem.DEPART));
+        }
         payload.put("unitPrice", Long.toString(item.getUnitPrice()));
         payload.putAll(item.getDetails());
         payload.put("art", Integer.toString(item.getArt()));
         payload.put(Quote.DESCRIPTION, descriptionOf(item));
         return new Quote(item.getServiceType(), item.getProviderId(), item.getTitle(), item.getSubtitle(),
-                Math.multiplyExact(Math.multiplyExact(item.getUnitPrice(), qty), nights), payload);
+                Math.multiplyExact(Math.multiplyExact(item.getUnitPrice(), qty), nights) + extra, payload);
     }
 
     @NonNull
@@ -264,6 +296,15 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
             details.put("seats", String.join(", ", chosen));
         }
         items.put(item.getId(), item.withStock(item.getStock() - qty));
+        String returnId = order.getPayload().get(UtilityRequest.RETURN_ITEM_ID);
+        if (item.getServiceType() == ServiceType.FLIGHT && returnId != null) {
+            CatalogItem back = items.get(returnId);
+            if (back == null || back.getStock() < qty) {
+                items.put(item.getId(), item);
+                throw new ProviderException(ProviderException.Reason.OUT_OF_STOCK);
+            }
+            items.put(back.getId(), back.withStock(back.getStock() - qty));
+        }
         String code = TicketCodeGenerator.generate(prefixOf(item.getServiceType()), random, usedCodes::contains);
         usedCodes.add(code);
         Receipt receipt = new Receipt(code, details);

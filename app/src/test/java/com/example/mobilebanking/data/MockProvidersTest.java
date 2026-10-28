@@ -163,9 +163,10 @@ public class MockProvidersTest {
     public void catalog_hasFigmaDataForEveryCategory() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
         List<CatalogItem> flights = provider.getItems(ServiceType.FLIGHT);
-        assertEquals(6, flights.size()); // 3 chuyến x 2 ngày
-        assertEquals(1_250_000L, flights.get(0).getUnitPrice());
-        assertEquals("08:30", flights.get(0).detail(CatalogItem.DEPART));
+        assertEquals(180, flights.size()); // 6 chuyến (3 đi, 3 về) x 30 ngày
+        assertEquals(1_450_000L, flights.get(0).getUnitPrice());
+        assertEquals("06:00", flights.get(0).detail(CatalogItem.DEPART));
+        assertEquals("VN123", flights.get(0).detail(CatalogItem.FLIGHT_NO));
         assertEquals("2026-10-18", flights.get(0).detail(CatalogItem.DATE));
         assertEquals(81, provider.getItems(ServiceType.MOVIE).size()); // 3 phim x 3 ngày x 3 rạp x 3 suất
         List<CatalogItem> hotels = provider.getItems(ServiceType.HOTEL);
@@ -266,7 +267,7 @@ public class MockProvidersTest {
     public void catalog_prefixesByCategory() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
         assertTrue(provider.fulfill(orderOf(provider.lookup(
-                item(ServiceType.FLIGHT, "FL-MAVAIR-0830-20261018", 1)), "f")).getCode().startsWith("FL-"));
+                item(ServiceType.FLIGHT, provider.getItems(ServiceType.FLIGHT).get(0).getId(), 1)), "f")).getCode().startsWith("FL-"));
         assertTrue(provider.fulfill(orderOf(provider.lookup(
                 item(ServiceType.HOTEL, "HT-MUONGTHANH", 1)), "h")).getCode().startsWith("HT-"));
     }
@@ -357,5 +358,31 @@ public class MockProvidersTest {
         params.put(UtilityRequest.NIGHTS, "0");
         assertEquals(ProviderException.Reason.INVALID_REQUEST,
                 reasonOf(() -> provider.lookup(new UtilityRequest(ServiceType.HOTEL, params))));
+    }
+
+    @Test
+    public void flight_roundTripSumsBothLegsAndDeductsBothSeats() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        List<CatalogItem> flights = provider.getItems(ServiceType.FLIGHT);
+        CatalogItem out = flights.get(0);
+        CatalogItem back = null;
+        for (CatalogItem f : flights) {
+            if (f.detail(CatalogItem.FLIGHT_NO).equals("VJ458")
+                    && f.detail(CatalogItem.DATE).compareTo(out.detail(CatalogItem.DATE)) > 0) {
+                back = f;
+                break;
+            }
+        }
+        java.util.Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.ITEM_ID, out.getId());
+        params.put(UtilityRequest.RETURN_ITEM_ID, back.getId());
+        Quote quote = provider.lookup(new UtilityRequest(ServiceType.FLIGHT, params));
+        assertEquals(1_450_000L + 1_090_000L, quote.getAmount());
+        provider.fulfill(orderOf(quote, "o1"));
+        assertEquals(19, provider.getItems(ServiceType.FLIGHT).get(0).getStock());
+        // Chiều về phải ngược tuyến: dùng cùng một chiều thì bị từ chối
+        params.put(UtilityRequest.RETURN_ITEM_ID, out.getId());
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(new UtilityRequest(ServiceType.FLIGHT, params))));
     }
 }

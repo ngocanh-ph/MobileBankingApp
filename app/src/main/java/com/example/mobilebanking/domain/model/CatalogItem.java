@@ -19,6 +19,9 @@ public final class CatalogItem {
     public static final String ARRIVE = "arrive";
     public static final String DURATION = "duration";
     public static final String ROUTE = "route";
+    public static final String FLIGHT_NO = "flightNo";
+    public static final String FROM = "from";
+    public static final String TO = "to";
     public static final String BADGE = "badge";
     public static final String MOVIE_ID = "movieId";
     public static final String TIME = "time";

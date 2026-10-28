@@ -4,6 +4,29 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
+    <string name="flight_one_way">Một chiều</string>
+    <string name="flight_round_trip">Khứ hồi</string>
+    <string name="flight_from_field">Điểm đi</string>
+    <string name="flight_to_field">Điểm đến</string>
+    <string name="flight_from_city">TP. Hồ Chí Minh (SGN)</string>
+    <string name="flight_to_city">Hà Nội (HAN)</string>
+    <string name="flight_date_fly">Ngày bay</string>
+    <string name="flight_date_go">Ngày đi</string>
+    <string name="flight_date_back">Ngày về</string>
+    <string name="flight_matching">Chuyến bay phù hợp</string>
+    <string name="flight_out_title">Chuyến đi · %1$s → %2$s</string>
+    <string name="flight_back_title">Chuyến về · %1$s → %2$s</string>
+    <string name="flight_option_title">%1$s · %2$s</string>
+    <string name="flight_option_sub">%1$s · %2$s → %3$s</string>
+    <string name="flight_total_legs">Tổng %1$d chặng</string>
+    <string name="flight_pick_both">Hãy chọn chuyến đi và chuyến về.</string>
+    <string name="flight_pick_date">Chọn ngày bay</string>
+    <string name="checkout_service_flight_round">Vé máy bay khứ hồi</string>
+    <string name="checkout_row_flight">Chuyến bay</string>
+    <string name="checkout_row_route">Tuyến bay</string>
+    <string name="checkout_row_flight_out">Chuyến đi</string>
+    <string name="checkout_row_flight_back">Chuyến về</string>
+    <string name="checkout_flight_value">%1$s · %2$s %3$s</string>
     <string name="checkout_stay_nights_only">%1$d đêm</string>
     <string name="hotel_search_title">Đặt khách sạn</string>
     <string name="hotel_search_button">Tìm kiếm</string>

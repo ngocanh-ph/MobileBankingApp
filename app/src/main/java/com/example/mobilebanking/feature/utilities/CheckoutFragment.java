@@ -14,6 +14,7 @@ import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentCheckoutBinding;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.CatalogItem;
 import com.example.mobilebanking.domain.model.Quote;
 import com.example.mobilebanking.domain.model.ServiceType;
 import com.example.mobilebanking.domain.model.UtilityRequest;
@@ -100,6 +101,20 @@ public class CheckoutFragment extends UtilityFragment {
                 rows(R.string.checkout_row_order_code, payload.get(UtilityRequest.ORDER_CODE),
                         R.string.checkout_row_seller, payload.get("seller"));
                 break;
+            case FLIGHT:
+                if (payload.get(UtilityRequest.RETURN_ITEM_ID) != null) {
+                    binding.rowService.setValue(getString(R.string.checkout_service_flight_round));
+                    rows(R.string.checkout_row_flight_out, flightLine(payload.get(CatalogItem.FLIGHT_NO),
+                            payload.get("date"), payload.get("depart")),
+                            R.string.checkout_row_flight_back, flightLine(payload.get("returnFlightNo"),
+                            payload.get("returnDate"), payload.get("returnDepart")));
+                } else {
+                    binding.rowService.setValue(getString(R.string.checkout_service_flight));
+                    rows(R.string.checkout_row_flight, flightLine(payload.get(CatalogItem.FLIGHT_NO),
+                            payload.get("date"), payload.get("depart")),
+                            R.string.checkout_row_route, String.valueOf(payload.get("route")).replace(" - ", " → "));
+                }
+                break;
             case HOTEL:
                 binding.rowService.setValue(getString(R.string.checkout_service_hotel));
                 rows(R.string.checkout_row_hotel, quote.getTitle(), R.string.checkout_row_stay, stayLine(payload));
@@ -124,6 +139,13 @@ public class CheckoutFragment extends UtilityFragment {
         binding.rowRef.setValue(valueA == null ? "" : valueA);
         binding.rowDetail.setLabel(getString(labelB));
         binding.rowDetail.setValue(valueB == null ? "" : valueB);
+    }
+
+    /** "VN123 · 15/11 06:00". */
+    @NonNull
+    private String flightLine(@Nullable String number, @Nullable String isoDate, @Nullable String depart) {
+        String date = isoDate != null && isoDate.length() >= 10 ? isoDate.substring(8, 10) + "/" + isoDate.substring(5, 7) : "";
+        return getString(R.string.checkout_flight_value, String.valueOf(number), date, String.valueOf(depart));
     }
 
     /** "28/10 → 29/10 · 1 đêm · 1 phòng". */

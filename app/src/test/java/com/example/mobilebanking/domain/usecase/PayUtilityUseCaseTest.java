@@ -294,12 +294,12 @@ public class PayUtilityUseCaseTest {
 
     @Test
     public void flight_issuesTicketCodeAndConsumesStock() {
-        String id = "FL-MAVAIR-0830-20261018";
+        String id = catalog.getItems(ServiceType.FLIGHT).get(0).getId();
         PayUtilityUseCase.Outcome outcome = useCase.execute(request("t1", item(ServiceType.FLIGHT, id, 1)), POLICY);
         assertTrue(outcome.isSuccess());
         assertEquals(Transaction.Type.CHECKOUT, outcome.getTransaction().getType());
         assertTrue(outcome.getOrder().getTicketCode().startsWith("FL-"));
-        assertEquals(5_000_000L - 1_250_000L, balance());
+        assertEquals(5_000_000L - 1_450_000L, balance());
         assertEquals(19, catalog.getItems(ServiceType.FLIGHT).get(0).getStock());
     }
 
