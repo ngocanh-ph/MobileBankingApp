@@ -4,8 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,7 +34,6 @@ public class TopUpFragment extends UtilityFragment {
 
     private static final String STATE_CARRIER = "carrier";
     private static final String STATE_DENOMINATION = "denomination";
-    private static final int COLUMNS = 3;
     private static final long DEFAULT_DENOMINATION = 100_000L;
 
     private FragmentTopupBinding binding;
@@ -44,7 +41,7 @@ public class TopUpFragment extends UtilityFragment {
     private TopupOptions options;
     private int carrierIndex;
     private long denomination = DEFAULT_DENOMINATION;
-    private final List<View> denominationTiles = new ArrayList<>();
+    private final List<Chip> denominationChips = new ArrayList<>();
     private final List<Long> tileValues = new ArrayList<>();
 
     @Nullable
@@ -117,46 +114,35 @@ public class TopUpFragment extends UtilityFragment {
         return getString(carrierName(carrier));
     }
 
-    /** Dựng lưới mệnh giá 3 cột: mỗi ô là một lựa chọn, ô đang chọn viền tím. */
+    /** Dựng chip mệnh giá (tự xuống dòng); chip đang chọn tô tím. */
     private void buildDenominations() {
         List<Long> values = options.denominations();
-        binding.gridDenominations.removeAllViews();
-        denominationTiles.clear();
+        binding.chipDenominations.removeAllViews();
+        denominationChips.clear();
         tileValues.clear();
-        LinearLayout row = null;
-        for (int i = 0; i < values.size(); i++) {
-            if (i % COLUMNS == 0) {
-                row = new LinearLayout(requireContext());
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i > 0) {
-                    params.topMargin = getResources().getDimensionPixelSize(R.dimen.mav_space_xs);
-                }
-                binding.gridDenominations.addView(row, params);
-            }
-            long value = values.get(i);
-            View tile = getLayoutInflater().inflate(R.layout.item_denomination, row, false);
-            ((TextView) tile.findViewById(R.id.tvDenomination)).setText(Money.formatPlain(value));
-            tile.setOnClickListener(v -> {
+        for (long value : values) {
+            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.item_chip_term, binding.chipDenominations, false);
+            chip.setId(View.generateViewId());
+            chip.setText(Money.formatPlain(value));
+            chip.setChecked(value == denomination);
+            chip.setOnClickListener(v -> {
                 denomination = value;
                 render();
             });
-            row.addView(tile);
-            denominationTiles.add(tile);
+            binding.chipDenominations.addView(chip);
+            denominationChips.add(chip);
             tileValues.add(value);
         }
     }
 
     private void render() {
-        for (int i = 0; i < denominationTiles.size(); i++) {
-            denominationTiles.get(i).setSelected(tileValues.get(i) == denomination);
+        for (int i = 0; i < denominationChips.size(); i++) {
+            denominationChips.get(i).setChecked(tileValues.get(i) == denomination);
         }
         long discount = options.discountFor(denomination);
         long pay = denomination - discount;
         binding.rowDiscount.setValue(Money.format(discount));
         binding.rowPay.setValue(Money.format(pay));
-        binding.btnPay.setText(getString(R.string.topup_pay, Money.format(pay)));
     }
 
     private void next() {

@@ -68,6 +68,7 @@
     <string name="topup_row_discount">Chiết khấu</string>
     <string name="topup_row_pay">Thanh toán</string>
     <string name="topup_pay">Nạp %1$s</string>
+    <string name="topup_continue">Tiếp tục</string>
     <string name="topup_error_phone">Số điện thoại gồm 10 số, bắt đầu bằng 0.</string>
     <string name="topup_error_denomination">Vui lòng chọn mệnh giá.</string>
 
