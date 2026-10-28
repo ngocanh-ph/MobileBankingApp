@@ -21,9 +21,7 @@ public final class QrBankDirectory {
         CODE_BY_BIN.put("970418", "BIDV");
         CODE_BY_BIN.put("970407", "TCB");
         CODE_BY_BIN.put("970422", "MB");
-        CODE_BY_BIN.put("970416", "ACB");
-        CODE_BY_BIN.put("970423", "TPB");
-        CODE_BY_BIN.put("970432", "VPB");
+        CODE_BY_BIN.put("970405", "AGB");
     }
 
     private QrBankDirectory() {

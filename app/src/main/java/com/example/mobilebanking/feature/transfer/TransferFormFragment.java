@@ -20,6 +20,7 @@ import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentTransferFormBinding;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.Bank;
+import com.example.mobilebanking.ui.util.BankLogos;
 import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.Recipient;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
@@ -243,9 +244,9 @@ public class TransferFormFragment extends TransferFragment {
         styleTab(binding.tabInternal, internal);
         styleTab(binding.tabExternal, !internal);
         binding.tvBankTitle.setText(internal ? R.string.transfer_bank_title_internal : R.string.transfer_bank_title_external);
-        binding.tvBankInitial.setText(bank.getInitial());
+        binding.ivBankLogo.setImageResource(BankLogos.of(bank.getCode()));
         binding.tvBankName.setText(bank.getName());
-        binding.tvBankSub.setText(internal ? getString(R.string.transfer_bank_yours) : bank.getCode());
+        binding.tvBankSub.setText(internal ? getString(R.string.transfer_bank_yours) : bank.getFullName());
         binding.ivBankAction.setImageResource(internal ? R.drawable.ic_lock : R.drawable.ic_chevron_down);
         binding.cardBank.setClickable(!internal && !qrMode);
         binding.tilAccountNumber.setHelperText(getString(internal

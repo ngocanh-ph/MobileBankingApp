@@ -590,6 +590,7 @@ public final class FirestoreMappers {
     public static Map<String, Object> bankDoc(@NonNull Bank bank) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("name", bank.getName());
+        data.put("fullName", bank.getFullName());
         data.put("shortName", bank.getCode());
         data.put("active", bank.isActive());
         return data;
@@ -598,7 +599,7 @@ public final class FirestoreMappers {
     @Nullable
     public static Bank bank(@NonNull String code, @NonNull Map<String, Object> data) {
         String name = str(data, "name");
-        return name.isEmpty() ? null : new Bank(code, name, flag(data, "active"));
+        return name.isEmpty() ? null : new Bank(code, name, str(data, "fullName"), flag(data, "active"));
     }
 
     @NonNull

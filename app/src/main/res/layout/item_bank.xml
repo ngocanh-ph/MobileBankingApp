@@ -3,27 +3,26 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/mav_space_md"
+    android:background="@drawable/bg_card_surface_xl"
     android:clickable="true"
+    android:elevation="@dimen/mav_elevation_card"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="@dimen/mav_space_xs"
-    android:paddingBottom="@dimen/mav_space_xs">
+    android:padding="@dimen/mav_space_md">
 
-    <FrameLayout
-        android:layout_width="@dimen/mav_size_bank_tile"
-        android:layout_height="@dimen/mav_size_bank_tile"
-        android:background="@drawable/bg_icon_tile_brand">
-
-        <TextView
-            android:id="@+id/tvInitial"
-            style="@style/MAV.TextAppearance.BodyDefault"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:textColor="@color/mav_text_brand" />
-    </FrameLayout>
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/ivLogo"
+        android:layout_width="@dimen/mav_size_bank_logo"
+        android:layout_height="@dimen/mav_size_bank_logo"
+        android:background="@color/mav_bg_surface"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/MAV.ShapeAppearance.Circle"
+        app:strokeColor="@color/mav_border_default"
+        app:strokeWidth="@dimen/mav_stroke_hairline" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -34,7 +33,7 @@
 
         <TextView
             android:id="@+id/tvName"
-            style="@style/MAV.TextAppearance.BodyDefault"
+            style="@style/MAV.TextAppearance.H3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
@@ -42,20 +41,13 @@
             android:textColor="@color/mav_text_primary" />
 
         <TextView
-            android:id="@+id/tvCode"
-            style="@style/MAV.TextAppearance.CaptionSmall"
+            android:id="@+id/tvFullName"
+            style="@style/MAV.TextAppearance.CaptionDefault"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/mav_text_secondary" />
     </LinearLayout>
-
-    <ImageView
-        android:id="@+id/ivSelected"
-        android:layout_width="@dimen/mav_size_icon_search"
-        android:layout_height="@dimen/mav_size_icon_search"
-        android:layout_marginStart="@dimen/mav_space_sm"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_check"
-        android:visibility="gone"
-        app:tint="@color/mav_icon_brand" />
 </LinearLayout>

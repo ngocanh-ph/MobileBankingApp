@@ -9,11 +9,17 @@ public final class Bank {
 
     private final String code;
     private final String name;
+    private final String fullName;
     private final boolean active;
 
     public Bank(@NonNull String code, @NonNull String name, boolean active) {
+        this(code, name, "", active);
+    }
+
+    public Bank(@NonNull String code, @NonNull String name, @NonNull String fullName, boolean active) {
         this.code = code;
         this.name = name;
+        this.fullName = fullName;
         this.active = active;
     }
 
@@ -27,6 +33,12 @@ public final class Bank {
     @NonNull
     public String getName() {
         return name;
+    }
+
+    /** Tên pháp lý rút gọn hiển thị dưới tên: "NHTMCP Ngoại thương VN". Rỗng nếu chưa có. */
+    @NonNull
+    public String getFullName() {
+        return fullName;
     }
 
     public boolean isActive() {

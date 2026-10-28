@@ -26,7 +26,7 @@ public class MockAccountDirectoryRepository implements AccountDirectoryRepositor
             new AccountLookup("MAV", MockAccountRepository.THIRD_CHECKING_NUMBER, "PHAM NGOC ANH"),
             // Ngân hàng khác (8 đến 16 chữ số)
             new AccountLookup("VCB", "998877665544", "LE THU HA"),
-            new AccountLookup("VCB", "007100123456", "NGUYEN VAN NAM"),
+            new AccountLookup("VCB", "007100123456", "TRAN THI BINH"),
             new AccountLookup("TCB", "01234567890", "NGUYEN VAN NAM"),
             new AccountLookup("MB", "556677889900", "PHAM KHANH LINH")));
 

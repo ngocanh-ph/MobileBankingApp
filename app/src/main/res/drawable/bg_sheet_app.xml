@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tờ giấy bo góc trên nền xám nhạt của màn Chọn ngân hàng (Figma: Sheet, color/bg/app) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_bg_app" />
+    <corners
+        android:topLeftRadius="@dimen/mav_radius_sheet"
+        android:topRightRadius="@dimen/mav_radius_sheet" />
+</shape>

@@ -68,6 +68,9 @@ public class BankPickerFragment extends TransferFragment {
         String q = TextNormalizer.forSearch(query);
         if (all != null) {
             for (Bank bank : all) {
+                if (bank.isInternal()) {
+                    continue;
+                }
                 if (q.isEmpty() || TextNormalizer.forSearch(bank.getName()).contains(q)
                         || TextNormalizer.forSearch(bank.getCode()).contains(q)) {
                     shown.add(bank);

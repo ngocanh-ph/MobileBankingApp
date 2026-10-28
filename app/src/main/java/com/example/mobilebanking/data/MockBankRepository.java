@@ -16,15 +16,14 @@ public class MockBankRepository implements BankRepository {
 
     /** Danh sách dùng chung với seed Firebase (banks/{mã}) để hai chế độ có cùng ngân hàng. */
     public static final List<Bank> BANKS = Collections.unmodifiableList(Arrays.asList(
-            new Bank("MAV", "MAV Bank", true),
-            new Bank("VCB", "Vietcombank", true),
-            new Bank("CTG", "VietinBank", true),
-            new Bank("BIDV", "BIDV", true),
-            new Bank("TCB", "Techcombank", true),
-            new Bank("MB", "MB Bank", true),
-            new Bank("ACB", "ACB", true),
-            new Bank("TPB", "TPBank", true),
-            new Bank("VPB", "VPBank", true)));
+            new Bank("MAV", "MAV Bank", "Ngân hàng số MAV", true),
+            new Bank("VCB", "Vietcombank", "NHTMCP Ngoại thương VN", true),
+            new Bank("VNPAY", "VNPay", "Cổng thanh toán VNPAY", true),
+            new Bank("BIDV", "BIDV", "NH Đầu tư và Phát triển VN", true),
+            new Bank("AGB", "Agribank", "NH Nông nghiệp và PTNT", true),
+            new Bank("CTG", "Vietinbank", "NHTMCP Công Thương VN", true),
+            new Bank("MB", "MB", "NHTMCP Quân Đội", true),
+            new Bank("TCB", "Techcombank", "NHTMCP Kỹ Thương VN", true)));
 
     private final List<Bank> banks = BANKS;
 

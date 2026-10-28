@@ -119,19 +119,14 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <FrameLayout
-                        android:layout_width="@dimen/mav_size_bank_tile"
-                        android:layout_height="@dimen/mav_size_bank_tile"
-                        android:background="@drawable/bg_icon_tile_brand">
-
-                        <TextView
-                            android:id="@+id/tvBankInitial"
-                            style="@style/MAV.TextAppearance.BodyDefault"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:textColor="@color/mav_text_brand" />
-                    </FrameLayout>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivBankLogo"
+                        android:layout_width="@dimen/mav_size_bank_logo_field"
+                        android:layout_height="@dimen/mav_size_bank_logo_field"
+                        android:background="@color/mav_bg_surface"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        app:shapeAppearanceOverlay="@style/MAV.ShapeAppearance.Circle" />
 
                     <TextView
                         android:id="@+id/tvBankName"

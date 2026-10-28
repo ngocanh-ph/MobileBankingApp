@@ -206,6 +206,11 @@
         <item name="android:textColor">@color/mav_text_primary</item>
     </style>
 
+    <style name="MAV.ShapeAppearance.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <!-- ===== Ô CCCD ở màn eKYC khách hàng ===== -->
     <style name="MAV.EkycTile" parent="">
         <item name="android:background">@drawable/bg_card_surface_xl</item>

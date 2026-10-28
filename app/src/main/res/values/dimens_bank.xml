@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="mav_size_bank_logo">44dp</dimen>
+    <dimen name="mav_size_bank_logo_field">40dp</dimen>
+    <dimen name="mav_stroke_hairline">1dp</dimen>
+</resources>
