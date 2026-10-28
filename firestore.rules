@@ -554,7 +554,8 @@ service cloud.firestore {
             && t.toBalanceAfter == null;
       }
 
-      allow get: if signedIn() && (request.auth.uid in resource.data.participantUids || isOfficer());
+      // resource == null: app đọc txnId mới để kiểm tra trùng (idempotency) trước khi ghi; document chưa có thì cho đọc
+      allow get: if signedIn() && (resource == null || request.auth.uid in resource.data.participantUids || isOfficer());
       // Truy vấn phải có điều kiện participantUids array-contains uid (Rules không phải bộ lọc)
       allow list: if signedIn() && (request.auth.uid in resource.data.participantUids || isOfficer());
 
@@ -603,7 +604,7 @@ service cloud.firestore {
     // ---- orders (B5): đơn tiện ích, tạo cùng giao dịch thanh toán ----
 
     match /orders/{orderId} {
-      allow get: if signedIn() && (resource.data.ownerUid == request.auth.uid || isOfficer());
+      allow get: if signedIn() && (resource == null || resource.data.ownerUid == request.auth.uid || isOfficer());
       allow list: if signedIn() && (resource.data.ownerUid == request.auth.uid || isOfficer());
       allow create: if isOwner(request.resource.data.ownerUid)
           && request.resource.data.keys().hasOnly(['serviceType', 'providerId', 'ownerUid', 'payload', 'amount',

@@ -35,6 +35,7 @@ import com.example.mobilebanking.domain.rules.TextNormalizer;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
 import com.example.mobilebanking.domain.model.TransferFailure;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.model.TransferRequest;
 import com.example.mobilebanking.domain.model.TransferResult;
 import com.example.mobilebanking.domain.security.OtpVerifier;
@@ -45,6 +46,7 @@ import com.example.mobilebanking.feature.authstep.AuthStepHost;
 
 import java.time.LocalDate;
 import com.example.mobilebanking.domain.usecase.RetryableTxnId;
+import java.time.Instant;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
@@ -695,7 +697,13 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-            TransferResult result = task.get();
+            TransferResult result;
+            try {
+                result = task.get();
+            } catch (LedgerUnavailableException e) {
+                // Mất mạng hoặc Firestore từ chối: báo giao dịch không thực hiện được thay vì làm app thoát
+                result = TransferResult.failed(buildRequest(), TransferFailure.UNAVAILABLE, "", 0L, Instant.now());
+            }
             txnIds.record(result.getFailure());
             lastResult.postValue(result);
             processing.postValue(false);
