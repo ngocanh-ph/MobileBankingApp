@@ -4,7 +4,7 @@
     android:id="@+id/movieRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.ui.components.PageHeaderView
@@ -26,194 +26,55 @@
             android:clipChildren="false"
             android:orientation="vertical"
             android:paddingStart="@dimen/mav_space_lg"
-            android:paddingTop="@dimen/mav_space_xs"
+            android:paddingTop="@dimen/mav_space_sm"
             android:paddingEnd="@dimen/mav_space_lg"
-            android:paddingBottom="@dimen/mav_space_xl">
-
-            <TextView
-                style="@style/MAV.TextAppearance.H3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/movie_now_showing"
-                android:textColor="@color/mav_text_primary" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/rowPosters"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <TextView
-                android:id="@+id/tvMovieTitle"
-                style="@style/MAV.TextAppearance.H2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:textColor="@color/mav_text_primary" />
-
-            <TextView
-                android:id="@+id/tvMovieSub"
-                style="@style/MAV.TextAppearance.BodyRegular"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/mav_text_secondary" />
-
-            <TextView
-                style="@style/MAV.Input.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:text="@string/movie_pick_date" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipDates"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="@dimen/mav_space_xs"
-                    app:selectionRequired="true"
-                    app:singleLine="true"
-                    app:singleSelection="true" />
-            </HorizontalScrollView>
-
-            <TextView
-                style="@style/MAV.TextAppearance.H3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:text="@string/movie_cinema"
-                android:textColor="@color/mav_text_primary" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipTimes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="@dimen/mav_space_xs"
-                    app:selectionRequired="true"
-                    app:singleLine="true"
-                    app:singleSelection="true" />
-            </HorizontalScrollView>
+            android:paddingBottom="@dimen/mav_space_md">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:background="@drawable/bg_card_surface"
+                android:background="@drawable/bg_segment_track"
                 android:elevation="@dimen/mav_elevation_card"
-                android:orientation="vertical"
-                android:paddingStart="@dimen/mav_space_md"
-                android:paddingTop="@dimen/mav_space_2xs"
-                android:paddingEnd="@dimen/mav_space_md"
-                android:paddingBottom="@dimen/mav_space_2xs">
+                android:orientation="horizontal"
+                android:padding="@dimen/mav_space_2xs">
 
-                <com.example.mobilebanking.ui.components.InfoRowView
-                    android:id="@+id/rowPrice"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tabNow"
+                    style="@style/MAV.TextAppearance.BodyDefault"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    app:mavInfoLabel="@string/movie_row_price" />
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:paddingTop="@dimen/mav_space_sm"
+                    android:paddingBottom="@dimen/mav_space_sm"
+                    android:text="@string/movie_tab_now" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tabSoon"
+                    style="@style/MAV.TextAppearance.BodyDefault"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingTop="@dimen/mav_space_xs"
-                    android:paddingBottom="@dimen/mav_space_xs">
-
-                    <TextView
-                        style="@style/MAV.TextAppearance.BodyRegular"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/movie_row_seats"
-                        android:textColor="@color/mav_text_secondary" />
-
-                    <FrameLayout
-                        android:id="@+id/btnSeatsLess"
-                        android:layout_width="@dimen/mav_size_stepper"
-                        android:layout_height="@dimen/mav_size_stepper"
-                        android:background="@drawable/bg_page_back_light"
-                        android:clickable="true"
-                        android:contentDescription="@string/movie_cd_less"
-                        android:focusable="true">
-
-                        <TextView
-                            style="@style/MAV.TextAppearance.H3"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="@string/movie_stepper_minus"
-                            android:textColor="@color/mav_text_primary" />
-                    </FrameLayout>
-
-                    <TextView
-                        android:id="@+id/tvSeats"
-                        style="@style/MAV.TextAppearance.BodyLarge"
-                        android:layout_width="@dimen/mav_size_stepper"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:textColor="@color/mav_text_primary" />
-
-                    <FrameLayout
-                        android:id="@+id/btnSeatsMore"
-                        android:layout_width="@dimen/mav_size_stepper"
-                        android:layout_height="@dimen/mav_size_stepper"
-                        android:background="@drawable/bg_page_back_light"
-                        android:clickable="true"
-                        android:contentDescription="@string/movie_cd_more"
-                        android:focusable="true">
-
-                        <TextView
-                            style="@style/MAV.TextAppearance.H3"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="@string/movie_stepper_plus"
-                            android:textColor="@color/mav_text_primary" />
-                    </FrameLayout>
-                </LinearLayout>
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:paddingTop="@dimen/mav_space_sm"
+                    android:paddingBottom="@dimen/mav_space_sm"
+                    android:text="@string/movie_tab_soon" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvEmpty"
-                style="@style/MAV.TextAppearance.BodyRegular"
+                android:id="@+id/tvCount"
+                style="@style/MAV.TextAppearance.CaptionDefault"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:gravity="center"
-                android:textColor="@color/mav_text_secondary"
-                android:visibility="gone" />
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:textColor="@color/mav_text_secondary" />
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnContinue"
-                style="@style/MAV.Button.Primary.Large"
+            <LinearLayout
+                android:id="@+id/listMovies"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xl"
-                android:text="@string/movie_continue" />
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

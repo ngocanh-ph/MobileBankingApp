@@ -152,8 +152,6 @@
     <dimen name="mav_stroke_dash_width">6dp</dimen>
     <dimen name="mav_stroke_dash_gap">4dp</dimen>
     <!-- Tiện ích: ảnh minh họa, thẻ chọn -->
-    <dimen name="mav_size_poster_width">98dp</dimen>
-    <dimen name="mav_size_poster_height">136dp</dimen>
     <dimen name="mav_size_thumb_hotel">88dp</dimen>
     <dimen name="mav_size_thumb_checkout">64dp</dimen>
     <dimen name="mav_size_product_art">120dp</dimen>
@@ -198,6 +196,9 @@
     <dimen name="mav_size_avatar_badge">32dp</dimen>
     <dimen name="mav_size_otp_circle">72dp</dimen>
     <dimen name="mav_size_photo_card">112dp</dimen>
+    <dimen name="mav_size_poster_width">84dp</dimen>
+    <dimen name="mav_size_poster_height">118dp</dimen>
+    <dimen name="mav_size_seat">34dp</dimen>
     <dimen name="mav_size_qr_frame">264dp</dimen>
     <dimen name="mav_size_qr_icon">48dp</dimen>
     <dimen name="mav_size_option_icon">40dp</dimen>

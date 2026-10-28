@@ -4,6 +4,36 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
+    <string name="checkout_seats_auto">chọn tự động</string>
+    <string name="movie_info_line">%1$s · %2$d phút · %3$s</string>
+    <string name="movie_tab_now">Đang chiếu</string>
+    <string name="movie_tab_soon">Sắp chiếu</string>
+    <string name="movie_count_now">%1$d phim từ %2$d rạp chiếu</string>
+    <string name="movie_count_soon">%1$d phim sắp ra mắt</string>
+    <string name="movie_release">Khởi chiếu: %1$s</string>
+    <string name="movie_minutes">%1$d phút</string>
+    <string name="movie_book">Đặt vé</string>
+    <string name="movie_soon_tag">Sắp chiếu</string>
+    <string name="movie_cinema_label">Rạp</string>
+    <string name="movie_date_label">Ngày chiếu</string>
+    <string name="movie_time_label">Suất chiếu</string>
+    <string name="movie_pick_cinema">Chọn rạp</string>
+    <string name="movie_today_chip">Hôm nay %1$s</string>
+    <string name="movie_no_showtime">Chưa có suất chiếu cho lựa chọn này.</string>
+    <string name="seat_title">Chọn ghế</string>
+    <string name="seat_screen">Màn hình</string>
+    <string name="seat_legend_free">Trống</string>
+    <string name="seat_legend_taken">Đã bán</string>
+    <string name="seat_legend_selected">Đang chọn</string>
+    <string name="seat_summary">Ghế %1$s · %2$d vé</string>
+    <string name="seat_summary_empty">Chưa chọn ghế</string>
+    <string name="seat_price_line">%1$s × %2$d</string>
+    <string name="seat_max">Tối đa %1$d ghế mỗi lần đặt.</string>
+    <string name="seat_taken_meanwhile">Ghế vừa có người đặt, vui lòng chọn ghế khác.</string>
+    <string name="seat_header_sub">%1$s · %2$s · %3$s</string>
+    <string name="checkout_row_movie">Phim</string>
+    <string name="checkout_row_showtime">Suất chiếu</string>
+    <string name="checkout_showtime_value">%1$s · %2$s · Ghế %3$s</string>
     <string name="checkout_amount_label">Số tiền thanh toán</string>
     <string name="checkout_row_service">Dịch vụ</string>
     <string name="checkout_row_source">Trừ từ</string>

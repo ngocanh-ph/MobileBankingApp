@@ -61,7 +61,7 @@ public abstract class UtilityFragment extends Fragment {
     }
 
     @NonNull
-    private static String dayMonth(@NonNull LocalDate date) {
+    protected static String dayMonth(@NonNull LocalDate date) {
         return String.format(java.util.Locale.ROOT, "%02d/%02d", date.getDayOfMonth(), date.getMonthValue());
     }
 }

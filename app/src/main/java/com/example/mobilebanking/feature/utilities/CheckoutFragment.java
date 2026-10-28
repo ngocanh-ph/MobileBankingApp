@@ -100,6 +100,11 @@ public class CheckoutFragment extends UtilityFragment {
                 rows(R.string.checkout_row_order_code, payload.get(UtilityRequest.ORDER_CODE),
                         R.string.checkout_row_seller, payload.get("seller"));
                 break;
+            case MOVIE:
+                binding.rowService.setValue(getString(R.string.checkout_service_movie));
+                rows(R.string.checkout_row_movie, quote.getTitle(), R.string.checkout_row_showtime,
+                        showtimeLine(payload));
+                break;
             default:
                 binding.rowService.setValue(getString(type == ServiceType.FLIGHT ? R.string.checkout_service_flight
                         : type == ServiceType.MOVIE ? R.string.checkout_service_movie
@@ -115,6 +120,16 @@ public class CheckoutFragment extends UtilityFragment {
         binding.rowRef.setValue(valueA == null ? "" : valueA);
         binding.rowDetail.setLabel(getString(labelB));
         binding.rowDetail.setValue(valueB == null ? "" : valueB);
+    }
+
+    /** "20:15 · 28/10 · Ghế E5, E6". */
+    @NonNull
+    private String showtimeLine(@NonNull java.util.Map<String, String> payload) {
+        String date = payload.get("date");
+        String dayMonth = date != null && date.length() >= 10 ? date.substring(8, 10) + "/" + date.substring(5, 7) : "";
+        String seats = payload.get(UtilityRequest.SEATS);
+        return getString(R.string.checkout_showtime_value, String.valueOf(payload.get("time")), dayMonth,
+                seats == null ? getString(R.string.checkout_seats_auto) : seats);
     }
 
     private static long longOf(@Nullable String value) {

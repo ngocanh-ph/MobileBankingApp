@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thanh "màn hình" ở đầu sơ đồ ghế -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="@color/mav_bg_brand"
+        android:startColor="@color/mav_bg_brand_tint" />
+    <corners android:radius="@dimen/mav_radius_full" />
+</shape>

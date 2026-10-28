@@ -120,7 +120,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
 
     /** Nhãn mọi ghế theo thứ tự hàng rồi cột: A1..A8, B1..B8... */
     @NonNull
-    static List<String> allSeats() {
+    public static List<String> allSeats() {
         List<String> seats = new ArrayList<>();
         for (int r = 0; r < SEAT_ROWS.length(); r++) {
             for (int c = 1; c <= SEAT_COLUMNS; c++) {

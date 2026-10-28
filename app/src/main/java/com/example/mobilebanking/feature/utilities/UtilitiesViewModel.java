@@ -276,6 +276,12 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         return catalog.getItems(type);
     }
 
+    /** Ghế đã bán hoặc đã giữ của một suất chiếu. */
+    @NonNull
+    public java.util.Set<String> takenSeats(@NonNull String itemId) {
+        return catalog.getTakenSeats(itemId);
+    }
+
     /** Hôm nay theo giờ Việt Nam. */
     @NonNull
     public LocalDate today() {

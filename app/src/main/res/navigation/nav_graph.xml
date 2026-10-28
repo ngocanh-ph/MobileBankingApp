@@ -446,7 +446,33 @@
             android:label="MovieFragment"
             tools:layout="@layout/fragment_movie">
             <action
-                android:id="@+id/action_movie_to_checkout"
+                android:id="@+id/action_movie_to_showtime"
+                app:destination="@id/movieShowtimeFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/movieShowtimeFragment"
+            android:name="com.example.mobilebanking.feature.utilities.MovieShowtimeFragment"
+            android:label="MovieShowtimeFragment"
+            tools:layout="@layout/fragment_movie_showtime">
+            <argument
+                android:name="movieId"
+                android:defaultValue=""
+                app:argType="string" />
+            <action
+                android:id="@+id/action_showtime_to_seats"
+                app:destination="@id/movieSeatsFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/movieSeatsFragment"
+            android:name="com.example.mobilebanking.feature.utilities.MovieSeatsFragment"
+            android:label="MovieSeatsFragment"
+            tools:layout="@layout/fragment_movie_seats">
+            <argument
+                android:name="itemId"
+                android:defaultValue=""
+                app:argType="string" />
+            <action
+                android:id="@+id/action_seats_to_checkout"
                 app:destination="@id/checkoutFragment" />
         </fragment>
         <fragment
