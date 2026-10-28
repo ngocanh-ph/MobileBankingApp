@@ -63,6 +63,22 @@ public final class Money {
         return format(abs);
     }
 
+    /** Số tiền triệu cho bảng lịch trả nợ (Figma): "2,58tr", "497,4tr"; dưới 1 triệu hiện đủ số. */
+    @NonNull
+    public static String formatMillions(long vnd) {
+        long abs = Math.abs(vnd);
+        if (abs < 1_000_000L) {
+            return formatPlain(abs);
+        }
+        if (abs >= 100_000_000L) {
+            long tenths = (abs * 10 + 500_000L) / 1_000_000L;
+            String fraction = tenths % 10 == 0 ? "" : "," + tenths % 10;
+            return tenths / 10 + fraction + "tr";
+        }
+        long hundredths = (abs * 100 + 500_000L) / 1_000_000L;
+        return hundredths / 100 + "," + String.format(java.util.Locale.ROOT, "%02d", hundredths % 100) + "tr";
+    }
+
     private static String decimal(long value, long unit) {
         // Làm tròn HALF_UP tới 2 chữ số thập phân bằng số nguyên, rồi bỏ số 0 thừa
         long hundredths = (value * 100 + unit / 2) / unit;

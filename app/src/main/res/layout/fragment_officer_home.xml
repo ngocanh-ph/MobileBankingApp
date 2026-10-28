@@ -105,7 +105,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/mav_space_xs"
-                        android:background="@drawable/bg_officer_badge"
+                        android:background="@drawable/bg_pill_brand"
                         android:paddingStart="@dimen/mav_space_xs"
                         android:paddingTop="@dimen/mav_space_2xs"
                         android:paddingEnd="@dimen/mav_space_xs"

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hộp thoại Đăng xuất? (Figma V3: Hộp thoại, rộng 296 giữa màn hình, thẻ trắng bo 24) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card_surface_xl"
+    android:orientation="vertical"
+    android:padding="@dimen/mav_space_lg">
+
+    <TextView
+        style="@style/MAV.TextAppearance.H2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/logout_dialog_title"
+        android:textColor="@color/mav_text_primary" />
+
+    <TextView
+        style="@style/MAV.TextAppearance.BodyRegular"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_md"
+        android:text="@string/logout_dialog_message"
+        android:textColor="@color/mav_text_secondary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_md"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancel"
+            style="@style/MAV.Button.Outline.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:layout_weight="1"
+            android:text="@string/logout_dialog_cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConfirm"
+            style="@style/MAV.Button.Primary.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/logout_dialog_confirm" />
+    </LinearLayout>
+</LinearLayout>

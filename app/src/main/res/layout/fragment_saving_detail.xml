@@ -30,14 +30,16 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <include
-                android:id="@+id/summary"
-                layout="@layout/layout_product_summary" />
+            <com.example.mobilebanking.ui.components.AccountCardView
+                android:id="@+id/accountCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:mavAccountStyle="dark" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
+                android:layout_marginTop="@dimen/mav_space_md"
                 android:background="@drawable/bg_card_surface_xl"
                 android:elevation="@dimen/mav_elevation_card"
                 android:orientation="vertical"
@@ -45,6 +47,16 @@
                 android:paddingTop="@dimen/mav_space_2xs"
                 android:paddingEnd="@dimen/mav_space_md"
                 android:paddingBottom="@dimen/mav_space_2xs">
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowRate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowTerm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
 
                 <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowStart"
@@ -56,18 +68,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/mav_stroke_hairline"
+                    android:layout_marginTop="@dimen/mav_space_2xs"
+                    android:layout_marginBottom="@dimen/mav_space_2xs"
+                    android:background="@color/mav_border_default" />
+
                 <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowMonthly"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-                <com.example.mobilebanking.ui.components.InfoRowView
-                    android:id="@+id/rowInterest"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-                <com.example.mobilebanking.ui.components.InfoRowView
-                    android:id="@+id/rowTotal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
             </LinearLayout>
@@ -76,7 +85,7 @@
                 android:id="@+id/blockMonths"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
+                android:layout_marginTop="@dimen/mav_space_md"
                 android:background="@drawable/bg_card_surface_xl"
                 android:elevation="@dimen/mav_elevation_card"
                 android:orientation="vertical"
@@ -87,7 +96,7 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/MAV.TextAppearance.BodyDefault"
+                    style="@style/MAV.TextAppearance.H3"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/saving_months_title"
@@ -131,31 +140,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:background="@drawable/bg_tile_tint"
-                android:orientation="horizontal"
-                android:padding="@dimen/mav_space_sm">
-
-                <ImageView
-                    android:layout_width="@dimen/mav_size_icon_search"
-                    android:layout_height="@dimen/mav_size_icon_search"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_calendar"
-                    app:tint="@color/mav_icon_brand" />
-
-                <TextView
-                    android:id="@+id/tvNote"
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    android:textColor="@color/mav_text_primary" />
             </LinearLayout>
 
             <Space

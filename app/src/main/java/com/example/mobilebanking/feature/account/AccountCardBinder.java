@@ -33,7 +33,10 @@ public final class AccountCardBinder {
                 balanceLabel = R.string.account_balance_available;
                 break;
         }
-        card.setAccountType(context.getString(typeLabel));
+        Integer months = account.getTermMonths();
+        card.setAccountType(account.getType() == com.example.mobilebanking.domain.model.AccountType.SAVING
+                && months != null ? context.getString(R.string.account_type_saving_term, months)
+                : context.getString(typeLabel));
         card.setBalanceLabel(context.getString(balanceLabel));
         card.setBalance(Money.format(account.getBalance()));
         card.setAccountNumber(account.getFormattedNumber());

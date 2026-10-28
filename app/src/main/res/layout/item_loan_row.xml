@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một dòng lịch trả nợ (Figma: Kỳ, Gốc, Lãi, Còn lại) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/mav_space_xs"
+    android:paddingBottom="@dimen/mav_space_xs">
+
+    <TextView
+        android:id="@+id/tvNo"
+        style="@style/MAV.TextAppearance.BodyRegular"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/mav_text_primary" />
+
+    <TextView
+        android:id="@+id/tvPrincipal"
+        style="@style/MAV.TextAppearance.BodyRegular"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:textColor="@color/mav_text_primary" />
+
+    <TextView
+        android:id="@+id/tvInterest"
+        style="@style/MAV.TextAppearance.BodyRegular"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:textColor="@color/mav_text_primary" />
+
+    <TextView
+        android:id="@+id/tvRemaining"
+        style="@style/MAV.TextAppearance.BodyRegular"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:textColor="@color/mav_text_primary" />
+</LinearLayout>

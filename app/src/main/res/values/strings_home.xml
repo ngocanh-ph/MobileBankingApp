@@ -23,9 +23,10 @@
     <string name="home_quick_transfer">Chuyển tiền</string>
     <string name="account_balance_available">Số dư khả dụng</string>
     <string name="account_balance_principal">Số tiền gửi</string>
-    <string name="account_balance_outstanding">Dư nợ gốc</string>
+    <string name="account_balance_outstanding">Dư nợ gốc còn lại</string>
     <string name="account_type_checking">Tài khoản thanh toán</string>
-    <string name="account_type_saving">Tài khoản tiết kiệm</string>
+    <string name="account_type_saving">Sổ tiết kiệm</string>
+    <string name="account_type_saving_term">Sổ tiết kiệm %1$d tháng</string>
     <string name="account_type_mortgage">Khoản vay thế chấp</string>
     <string name="accounts_title">Tài khoản</string>
     <string name="accounts_subtitle">3 loại tài khoản của bạn</string>

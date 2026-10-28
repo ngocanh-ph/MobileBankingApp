@@ -20,6 +20,7 @@ import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSavingDetailBinding;
+import com.example.mobilebanking.feature.account.AccountCardBinder;
 import com.example.mobilebanking.databinding.ItemSavingMonthBinding;
 import com.example.mobilebanking.domain.rules.MonthlyInterestSchedule;
 import com.example.mobilebanking.feature.account.ProductActionViewModel;
@@ -74,28 +75,19 @@ public class SavingDetailFragment extends Fragment {
             return;
         }
         SavingDetailViewModel.State s = resource.data;
-        binding.header.setTitle(s.account.getName());
-        binding.summary.tvLabel.setText(R.string.saving_principal_label);
-        binding.summary.tvAmount.setText(Money.format(s.principal));
-        binding.summary.tvSubtitle.setText(getString(R.string.saving_rate_line, Percent.format(s.annualRatePercent)));
-        binding.summary.progress.setProgress(s.progressPercent);
+        binding.header.setTitle(getString(R.string.saving_title));
+        AccountCardBinder.bind(binding.accountCard, s.account);
         String maturityText = DateUtils.formatDate(s.maturity);
-        if (s.settled) {
-            binding.summary.tvFooter.setText(R.string.saving_settled_line);
-        } else if (s.daysLeft > 0) {
-            binding.summary.tvFooter.setText(getString(R.string.saving_days_left, s.daysLeft, maturityText));
-        } else if (s.daysLeft == 0) {
-            binding.summary.tvFooter.setText(getString(R.string.saving_due_today, maturityText));
-        } else {
-            binding.summary.tvFooter.setText(getString(R.string.saving_matured_line, maturityText));
-        }
+        setRow(binding.rowRate, R.string.saving_rate_label, getString(R.string.saving_rate_value,
+                Percent.format(s.annualRatePercent)));
+        binding.rowRate.setValueColor(ContextCompat.getColor(requireContext(), R.color.mav_text_brand));
+        Integer months = s.account.getTermMonths();
+        setRow(binding.rowTerm, R.string.saving_term_label, months == null ? "" : getString(R.string.saving_term_value, months));
         setRow(binding.rowStart, R.string.saving_start_date, DateUtils.formatDate(s.start));
         setRow(binding.rowMaturity, R.string.saving_maturity_date, maturityText);
-        setRow(binding.rowMonthly, R.string.saving_monthly_interest, Money.format(s.monthlyInterest));
-        setRow(binding.rowInterest, R.string.saving_total_interest, Money.format(s.totalInterest));
-        setRow(binding.rowTotal, R.string.saving_total_receive, Money.format(s.totalAtMaturity()));
+        setRow(binding.rowMonthly, R.string.saving_monthly_interest, "≈ " + Money.format(s.monthlyInterest));
+        binding.rowMonthly.setValueColor(ContextCompat.getColor(requireContext(), R.color.mav_text_positive));
         renderMonths(s);
-        binding.tvNote.setText(s.settled ? R.string.saving_note_settled : R.string.saving_note);
         boolean canEarly = !s.settled && !s.matured && s.earlyInterest != null;
         binding.btnEarly.setVisibility(canEarly ? View.VISIBLE : View.GONE);
     }
@@ -106,7 +98,7 @@ public class SavingDetailFragment extends Fragment {
         binding.blockMonths.setVisibility(s.months.isEmpty() ? View.GONE : View.VISIBLE);
         for (MonthlyInterestSchedule.Row row : s.months) {
             ItemSavingMonthBinding item = ItemSavingMonthBinding.inflate(getLayoutInflater(), binding.monthsRows, false);
-            item.tvMonth.setText(getString(R.string.saving_month_row, row.getMonth(), DateUtils.formatDate(row.getTo())));
+            item.tvMonth.setText(String.format(java.util.Locale.ROOT, "%02d/%d", row.getTo().getMonthValue(), row.getTo().getYear()));
             item.tvInterest.setText(Money.format(row.getInterest()));
             item.tvCumulative.setText(Money.format(row.getCumulative()));
             int color = ContextCompat.getColor(requireContext(),

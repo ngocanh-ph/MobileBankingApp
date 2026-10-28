@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Trang cán bộ (tạm) và hộp thoại đăng xuất -->
-    <string name="logout_dialog_title">Đăng xuất</string>
-    <string name="logout_dialog_message">Bạn có chắc muốn đăng xuất khỏi MAV Bank?</string>
+    <string name="logout_dialog_title">Đăng xuất?</string>
+    <string name="logout_dialog_message">Bạn cần đăng nhập lại để tiếp tục.</string>
     <string name="logout_dialog_cancel">Hủy</string>
     <string name="logout_dialog_confirm">Đăng xuất</string>
 </resources>

@@ -20,10 +20,12 @@ import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoanDetailBinding;
+import com.example.mobilebanking.databinding.ItemLoanRowBinding;
+import com.example.mobilebanking.domain.loan.LoanSchedulers;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.model.LoanTerms;
 import com.example.mobilebanking.domain.model.RepaymentFrequency;
-import com.example.mobilebanking.domain.model.RepaymentMethod;
+import com.example.mobilebanking.feature.account.AccountCardBinder;
 import com.example.mobilebanking.feature.account.ProductActionViewModel;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.google.android.material.snackbar.Snackbar;
@@ -32,9 +34,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Chi tiết khoản vay thế chấp (Figma: Chi tiết khoản vay): dư nợ, tiến độ trả, kỳ tới, lịch trả nợ (RecyclerView). "Trả
- * nợ kỳ này" đi qua màn xác thực dùng chung (Smart OTP, khuôn mặt theo BiometricRule) rồi qua pipeline giao dịch chuẩn;
- * không có khoản nào bị trừ ngầm.
+ * Chi tiết khoản vay thế chấp (Figma V3: Chi tiết khoản vay): thẻ tài khoản, số tiền phải trả kỳ tới (đổi theo chip kỳ
+ * trả), lãi suất, thời hạn, số tiền mỗi tháng và mỗi 2 tuần (ước tính từ cùng điều khoản vay), bảng lịch trả nợ. "Trả nợ
+ * kỳ này" đi qua màn xác thực dùng chung (Smart OTP, khuôn mặt theo BiometricRule) rồi qua pipeline giao dịch chuẩn.
  */
 public class LoanDetailFragment extends Fragment {
 
@@ -44,10 +46,11 @@ public class LoanDetailFragment extends Fragment {
     private FragmentLoanDetailBinding binding;
     private LoanDetailViewModel viewModel;
     private ProductActionViewModel actions;
-    private final LoanInstallmentAdapter adapter = new LoanInstallmentAdapter();
     private String accountNumber;
     private boolean expanded;
     private LoanDetailViewModel.State current;
+    private long monthlyPay;
+    private long biweeklyPay;
 
     @Nullable
     @Override
@@ -66,11 +69,11 @@ public class LoanDetailFragment extends Fragment {
         viewModel = new ViewModelProvider(this, factory).get(LoanDetailViewModel.class);
         actions = new ViewModelProvider(NavHostFragment.findNavController(this)
                 .getViewModelStoreOwner(R.id.loan_graph), factory).get(ProductActionViewModel.class);
-        binding.rvSchedule.setAdapter(adapter);
-        binding.sectionSchedule.setOnActionClickListener(v -> {
+        binding.tvSeeAll.setOnClickListener(v -> {
             expanded = !expanded;
             renderSchedule();
         });
+        binding.chipFrequency.setOnCheckedStateChangeListener((group, ids) -> renderNextAmount());
         binding.btnPay.setOnClickListener(v -> startRepayment());
         viewModel.load(accountNumber);
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
@@ -86,46 +89,62 @@ public class LoanDetailFragment extends Fragment {
             return;
         }
         LoanDetailViewModel.State s = resource.data;
+        boolean first = current == null;
         current = s;
-        binding.header.setTitle(s.account.getName());
-        binding.summary.tvLabel.setText(R.string.loan_principal_label);
-        binding.summary.tvAmount.setText(Money.format(s.account.getBalance()));
-        String method = getString(s.method == RepaymentMethod.ANNUITY ? R.string.loan_method_annuity
-                : R.string.loan_method_reducing);
-        Double rate = s.account.getAnnualRatePercent();
-        binding.summary.tvSubtitle.setText(getString(R.string.loan_rate_line, method,
-                Percent.format(rate == null ? 0 : rate)));
-        binding.summary.progress.setProgress(s.progressPercent());
-        binding.summary.tvFooter.setText(getString(R.string.loan_paid_progress, s.paid, s.total));
+        binding.header.setTitle(getString(R.string.loan_title));
+        AccountCardBinder.bind(binding.accountCard, s.account);
 
-        Installment next = s.next;
-        if (next == null) {
-            binding.tvNextLabel.setText(R.string.loan_paid_off_label);
-            binding.tvNextAmount.setText(Money.format(0));
-        } else {
-            binding.tvNextLabel.setText(getString(s.overdue ? R.string.loan_next_overdue_label
-                    : R.string.loan_next_label, DateUtils.formatDate(next.getDueDate())));
-            binding.tvNextAmount.setText(Money.format(next.getTotal()));
+        LoanTerms terms = s.account.getLoanTerms();
+        if (terms != null) {
+            monthlyPay = estimate(terms, RepaymentFrequency.MONTHLY);
+            biweeklyPay = estimate(terms, RepaymentFrequency.BIWEEKLY);
+            setRow(binding.rowRate, R.string.loan_rate_label, getString(R.string.saving_rate_value,
+                    Percent.format(terms.getAnnualRatePercent())));
+            setRow(binding.rowTerm, R.string.loan_term_label, getString(R.string.loan_term_value, terms.getTermYears()));
+            setRow(binding.rowMonthlyPay, R.string.loan_pay_monthly, "≈ " + Money.format(monthlyPay));
+            setRow(binding.rowBiweeklyPay, R.string.loan_pay_biweekly, "≈ " + Money.format(biweeklyPay));
+            if (first) {
+                // Chip khởi đầu theo kỳ trả thật của khoản vay
+                binding.chipFrequency.check(terms.getFrequency() == RepaymentFrequency.BIWEEKLY
+                        ? R.id.chipBiweekly : R.id.chipMonthly);
+            }
         }
-        renderFrequency(s, next != null);
-        binding.tvNextAmount.setTextColor(ContextCompat.getColor(requireContext(),
-                s.overdue ? R.color.mav_text_negative : R.color.mav_text_primary));
+        Installment next = s.next;
+        binding.tvNextDue.setText(next == null ? getString(R.string.loan_no_schedule)
+                : getString(R.string.loan_due_date, DateUtils.formatDate(next.getDueDate())));
+        renderNextAmount();
         binding.btnPay.setVisibility(next == null ? View.GONE : View.VISIBLE);
         binding.tvNoSchedule.setVisibility(s.schedule.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.sectionSchedule.setVisibility(s.schedule.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.blockSchedule.setVisibility(s.schedule.isEmpty() ? View.GONE : View.VISIBLE);
         renderSchedule();
     }
 
-    /** Nhãn kỳ trả ("Mỗi tháng" hoặc "Mỗi 2 tuần") cạnh số tiền phải trả mỗi kỳ, theo kỳ trả khách và cán bộ đã chọn. */
-    private void renderFrequency(@NonNull LoanDetailViewModel.State s, boolean hasNext) {
-        LoanTerms terms = s.account.getLoanTerms();
-        if (!hasNext || terms == null) {
-            binding.tvNextFrequency.setVisibility(View.GONE);
+    /** Số tiền kỳ đầu tiên của cùng khoản vay khi trả theo kỳ khác (ước tính). */
+    private static long estimate(@NonNull LoanTerms terms, @NonNull RepaymentFrequency frequency) {
+        LoanTerms variant = new LoanTerms(terms.getPrincipal(), terms.getAnnualRatePercent(), terms.getTermYears(),
+                terms.getMethod(), frequency, terms.getStartDate());
+        List<Installment> schedule = LoanSchedulers.generate(variant);
+        return schedule.isEmpty() ? 0 : schedule.get(0).getTotal();
+    }
+
+    /** Số tiền phải trả kỳ tới theo chip đang chọn: đúng kỳ thật của khoản vay thì lấy kỳ tới thật, khác thì ước tính. */
+    private void renderNextAmount() {
+        if (current == null || binding == null) {
             return;
         }
-        binding.tvNextFrequency.setText(terms.getFrequency() == RepaymentFrequency.BIWEEKLY
-                ? R.string.loan_frequency_biweekly : R.string.loan_frequency_monthly);
-        binding.tvNextFrequency.setVisibility(View.VISIBLE);
+        boolean biweekly = binding.chipFrequency.getCheckedChipId() == R.id.chipBiweekly;
+        LoanTerms terms = current.account.getLoanTerms();
+        boolean actual = terms != null && (terms.getFrequency() == RepaymentFrequency.BIWEEKLY) == biweekly;
+        long amount = actual && current.next != null ? current.next.getTotal() : biweekly ? biweeklyPay : monthlyPay;
+        binding.tvNextAmount.setText(Money.format(current.next == null && actual ? 0 : amount));
+        binding.tvNextFrequency.setText(biweekly ? R.string.loan_frequency_biweekly : R.string.loan_frequency_monthly);
+        binding.tvNextAmount.setTextColor(ContextCompat.getColor(requireContext(),
+                current.overdue && actual ? R.color.mav_text_negative : R.color.mav_text_brand));
+    }
+
+    private void setRow(@NonNull com.example.mobilebanking.ui.components.InfoRowView row, int label, @NonNull String value) {
+        row.setLabel(getString(label));
+        row.setValue(value);
     }
 
     private void renderSchedule() {
@@ -133,7 +152,7 @@ public class LoanDetailFragment extends Fragment {
             return;
         }
         List<Installment> all = current.schedule;
-        // Thu gọn: hiện từ kỳ chưa trả sớm nhất, tối đa vài dòng; mở rộng thì hiện toàn bộ lịch
+        // Thu gọn: từ kỳ chưa trả sớm nhất, vài dòng; mở rộng thì hiện toàn bộ lịch
         List<Installment> shown = new ArrayList<>();
         if (expanded || all.size() <= COLLAPSED_ROWS) {
             shown.addAll(all);
@@ -142,9 +161,18 @@ public class LoanDetailFragment extends Fragment {
             start = Math.min(start, all.size() - COLLAPSED_ROWS);
             shown.addAll(all.subList(Math.max(0, start), Math.max(0, start) + COLLAPSED_ROWS));
         }
-        adapter.submit(shown, current.next == null ? -1 : current.next.getNo());
-        binding.sectionSchedule.setActionText(all.size() <= COLLAPSED_ROWS ? null
-                : getString(expanded ? R.string.loan_see_less : R.string.loan_see_all));
+        binding.scheduleRows.removeAllViews();
+        for (Installment item : shown) {
+            ItemLoanRowBinding row = ItemLoanRowBinding.inflate(getLayoutInflater(), binding.scheduleRows, false);
+            row.tvNo.setText(String.valueOf(item.getNo()));
+            row.tvPrincipal.setText(Money.formatMillions(item.getPrincipalPart()));
+            row.tvInterest.setText(Money.formatMillions(item.getInterestPart()));
+            row.tvRemaining.setText(Money.formatMillions(item.getBalanceAfter()));
+            binding.scheduleRows.addView(row.getRoot());
+        }
+        boolean collapsible = all.size() > COLLAPSED_ROWS;
+        binding.tvSeeAll.setVisibility(collapsible ? View.VISIBLE : View.GONE);
+        binding.tvSeeAll.setText(expanded ? R.string.loan_see_less : R.string.loan_see_all);
     }
 
     private void startRepayment() {
