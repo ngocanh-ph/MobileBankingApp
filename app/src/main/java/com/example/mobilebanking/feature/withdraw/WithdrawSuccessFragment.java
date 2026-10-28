@@ -52,13 +52,13 @@ public class WithdrawSuccessFragment extends WithdrawBaseFragment {
 
         Transaction transaction = result.transaction;
         binding.tvAmount.setText(Money.format(result.amount));
-        binding.tvTime.setText(getString(R.string.withdraw_success_time,
-                DateUtils.formatTime(transaction.getCreatedAt()), DateUtils.formatDate(transaction.getCreatedAt())));
         binding.rowRef.setValue(transaction.getRefCode());
-        binding.rowMethod.setValue(getString(R.string.withdraw_method_value));
+        binding.rowTime.setValue(getString(R.string.success_time_value,
+                DateUtils.formatDate(transaction.getCreatedAt()), DateUtils.formatTime(transaction.getCreatedAt())));
         binding.rowAccount.setValue(result.accountName);
-        Long balanceAfter = transaction.getFromBalanceAfter();
-        binding.rowBalance.setValue(balanceAfter == null ? "" : Money.format(balanceAfter));
+        binding.rowStatus.setValue(getString(R.string.success_status_ok));
+        binding.rowStatus.setValueColor(androidx.core.content.ContextCompat.getColor(requireContext(),
+                R.color.mav_state_success));
 
         binding.btnHistory.setOnClickListener(v -> {
             // Thoát luồng rồi mở Lịch sử: Back từ Lịch sử về màn đã mở Rút tiền, không quay lại màn thành công

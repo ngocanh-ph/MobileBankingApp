@@ -9,6 +9,7 @@
     <string name="withdraw_amount_label">Số tiền rút</string>
     <string name="withdraw_note_label">Ghi chú (không bắt buộc)</string>
     <string name="withdraw_note_helper">Tối đa 120 ký tự</string>
+    <string name="withdraw_auth_over_amount">Trên %1$s cần quét mặt</string>
     <string name="withdraw_auth_otp">Xác thực OTP trước khi rút</string>
     <string name="withdraw_available">Số dư khả dụng %1$s</string>
     <string name="withdraw_limit_per_txn">Hạn mức %1$s/lần</string>

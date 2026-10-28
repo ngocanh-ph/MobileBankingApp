@@ -86,6 +86,7 @@ public class SmartOtpFragment extends AuthStepFragment {
                 submit();
             }
         });
+        binding.otpInput.setMasked(true);
         binding.otpInput.requestInputFocus();
         setupFingerprint(savedInstanceState == null);
         refreshLockState(true);

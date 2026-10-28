@@ -39,6 +39,7 @@ public class OtpInputView extends FrameLayout {
     private final TextView[] boxes;
     private final int length;
     private boolean error;
+    private boolean masked;
     private OnCodeChangedListener listener;
 
     public OtpInputView(@NonNull Context context) {
@@ -113,6 +114,12 @@ public class OtpInputView extends FrameLayout {
         render();
     }
 
+    /** true = hiện dấu chấm thay cho chữ số (nhập PIN). */
+    public void setMasked(boolean masked) {
+        this.masked = masked;
+        render();
+    }
+
     public void setOnCodeChangedListener(@Nullable OnCodeChangedListener listener) {
         this.listener = listener;
     }
@@ -151,7 +158,7 @@ public class OtpInputView extends FrameLayout {
         String code = getCode();
         boolean focused = binding.etOtpInput.hasFocus();
         for (int i = 0; i < length; i++) {
-            boxes[i].setText(i < code.length() ? String.valueOf(code.charAt(i)) : "");
+            boxes[i].setText(i < code.length() ? (masked ? "•" : String.valueOf(code.charAt(i))) : "");
             int bg;
             if (error) {
                 bg = R.drawable.bg_otp_box_error;

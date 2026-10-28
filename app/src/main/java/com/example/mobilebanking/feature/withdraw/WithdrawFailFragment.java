@@ -50,12 +50,13 @@ public class WithdrawFailFragment extends WithdrawBaseFragment {
                 });
 
         TransferFailure failure = result.failure == null ? TransferFailure.SYSTEM_ERROR : result.failure;
-        binding.tvAmount.setText(Money.format(result.amount));
-        binding.tvMessage.setText(TransferFailureMessages.message(failure));
+        binding.tvMessage.setText(getString(TransferFailureMessages.shortReason(failure)));
+        binding.rowAmount.setValue(Money.format(result.amount));
+        binding.rowStatus.setValue(getString(R.string.fail_status_failed));
+        binding.rowStatus.setValueColor(androidx.core.content.ContextCompat.getColor(requireContext(),
+                R.color.mav_state_danger));
         String refCode = result.transaction == null ? null : result.transaction.getRefCode();
         binding.rowRef.setValue(refCode == null ? "—" : refCode);
-        binding.rowAccount.setValue(result.accountName);
-        binding.rowReason.setValue(getString(TransferFailureMessages.shortReason(failure)));
 
         // Về màn Rút tiền; txnId mới được sinh khi bấm Tiếp tục lần nữa (giữ nguyên nếu lỗi mạng)
         binding.btnRetry.setOnClickListener(v -> nav.popBackStack(R.id.withdrawFragment, false));

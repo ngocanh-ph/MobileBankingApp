@@ -122,6 +122,7 @@
                 android:padding="@dimen/mav_space_md">
 
                 <ImageView
+                    android:id="@+id/ivAuthIcon"
                     android:layout_width="@dimen/mav_size_icon"
                     android:layout_height="@dimen/mav_size_icon"
                     android:importantForAccessibility="no"
