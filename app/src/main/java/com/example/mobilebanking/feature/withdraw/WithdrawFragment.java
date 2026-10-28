@@ -1,8 +1,6 @@
 package com.example.mobilebanking.feature.withdraw;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +14,7 @@ import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentWithdrawBinding;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.rules.ValidationResult;
 import com.example.mobilebanking.domain.usecase.WithdrawUseCase;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
@@ -34,7 +33,7 @@ public class WithdrawFragment extends WithdrawBaseFragment {
 
     public static final String ARG_ACCOUNT_NUMBER = "accountNumber";
 
-    private static final long[] QUICK_AMOUNTS = {500_000L, 1_000_000L, 5_000_000L};
+    private static final long[] QUICK_AMOUNTS = {1_000_000L, 2_000_000L};
     private static final int MAX_AMOUNT_DIGITS = 10;
 
     private FragmentWithdrawBinding binding;
@@ -64,32 +63,17 @@ public class WithdrawFragment extends WithdrawBaseFragment {
         if (amount > 0) {
             binding.etAmount.setText(Money.formatPlain(amount));
         }
-        binding.etNote.setText(viewModel.getNote());
 
         binding.etAmount.addTextChangedListener(new MoneyTextWatcher(MAX_AMOUNT_DIGITS, value -> {
             amount = value;
             render();
         }));
         binding.etAmount.requestFocus();
-        binding.etNote.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                render();
-            }
-        });
-
         bindQuickChips();
-        binding.cardSource.setOnClickListener(v -> chooseSource());
+        binding.etSource.setOnClickListener(v -> chooseSource());
+        binding.tilSource.setEndIconOnClickListener(v -> chooseSource());
         binding.btnContinue.setOnClickListener(v -> {
-            viewModel.setAmountAndNote(amount, noteText());
+            viewModel.setAmountAndNote(amount, viewModel.getNote());
             // Mỗi lần bấm Tiếp tục là một lượt xác thực mới (txnId mới), kể cả khi Thử lại sau thất bại
             viewModel.beginAuthentication();
             NavHostFragment.findNavController(this).navigate(
@@ -102,9 +86,9 @@ public class WithdrawFragment extends WithdrawBaseFragment {
         });
         viewModel.getPolicy().observe(getViewLifecycleOwner(), policy -> render());
         viewModel.getCheckingAccounts().observe(getViewLifecycleOwner(), accounts -> {
-            binding.ivSourceChevron.setVisibility(accounts.size() > 1 ? View.VISIBLE : View.INVISIBLE);
+            binding.tilSource.setEndIconVisible(accounts.size() > 1);
             if (accounts.isEmpty()) {
-                binding.tvSourceName.setText(R.string.withdraw_no_account);
+                binding.etSource.setText(R.string.withdraw_no_account);
             }
         });
         viewModel.getLoadErrors().observe(getViewLifecycleOwner(), event -> {
@@ -121,18 +105,13 @@ public class WithdrawFragment extends WithdrawBaseFragment {
         binding = null;
     }
 
-    @NonNull
-    private String noteText() {
-        Editable text = binding.etNote.getText();
-        return text == null ? "" : text.toString();
-    }
-
     private void renderSource(@Nullable Account account) {
         if (account == null) {
             return;
         }
-        binding.tvSourceName.setText(account.getName());
-        binding.tvSourceAvailable.setText(getString(R.string.amount_available, Money.format(account.getBalance())));
+        binding.etSource.setText(getString(R.string.vnpay_target, account.getName(),
+                com.example.mobilebanking.domain.rules.AccountNumberRule.format(account.getNumber())));
+        binding.tilSource.setHelperText(getString(R.string.withdraw_available, Money.format(account.getBalance())));
     }
 
     /** Cập nhật hạn mức còn lại, lỗi, gợi ý quét mặt và trạng thái nút Tiếp tục theo số tiền hiện tại. */
@@ -140,8 +119,9 @@ public class WithdrawFragment extends WithdrawBaseFragment {
         if (binding == null) {
             return;
         }
-        binding.tvDailyRemaining.setText(getString(R.string.amount_daily_remaining,
-                Money.format(viewModel.dailyRemaining())));
+        Policy policy = viewModel.getPolicy().getValue();
+        binding.tilAmount.setHelperText(policy == null ? null
+                : getString(R.string.withdraw_limit_per_txn, Money.format(policy.getDefaultPerTxnLimit())));
         boolean ok = false;
         String error = null;
         biometric = false;
@@ -156,9 +136,8 @@ public class WithdrawFragment extends WithdrawBaseFragment {
             AuthRequirement auth = viewModel.authRequirement(amount);
             biometric = ok && auth != null && auth.biometric;
         }
-        binding.tvAmountError.setText(error);
-        binding.tvAmountError.setVisibility(error == null ? View.GONE : View.VISIBLE);
-        binding.tvAuthInfo.setVisibility(biometric ? View.VISIBLE : View.GONE);
+        binding.tilAmount.setError(error);
+        binding.tvAuthInfo.setText(biometric ? R.string.withdraw_auth_biometric : R.string.withdraw_auth_otp);
         binding.btnContinue.setEnabled(ok);
     }
 
@@ -203,9 +182,9 @@ public class WithdrawFragment extends WithdrawBaseFragment {
                 .show();
     }
 
-    /** Gắn ba chip số tiền nhanh (500.000 / 1.000.000 / 5.000.000). */
+    /** Gắn hai chip số tiền nhanh (1.000.000 / 2.000.000). */
     private void bindQuickChips() {
-        Chip[] chips = {binding.chipQuick1, binding.chipQuick2, binding.chipQuick3};
+        Chip[] chips = {binding.chipQuick1, binding.chipQuick2};
         for (int i = 0; i < chips.length; i++) {
             final long value = QUICK_AMOUNTS[i];
             chips[i].setText(Money.formatPlain(value));
