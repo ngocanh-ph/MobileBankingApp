@@ -1,6 +1,5 @@
 package com.example.mobilebanking.feature.auth;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -17,18 +16,14 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.ButtonLoading;
 import com.example.mobilebanking.data.LoginPreferences;
-import com.example.mobilebanking.data.firebase.FirebaseSeeder;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.example.mobilebanking.core.security.LoginGate;
 import com.example.mobilebanking.domain.model.LoginResult;
 import com.example.mobilebanking.domain.model.Role;
@@ -86,7 +81,6 @@ public class LoginFragment extends AuthFragment {
             return false;
         });
         binding.btnFaceLogin.setOnClickListener(v -> loginWithBiometric());
-        setupDebugSeed();
         if (savedInstanceState == null) {
             resumeSessionAfterColdStart();
         }
@@ -130,34 +124,6 @@ public class LoginFragment extends AuthFragment {
             return phone;
         }
         return phone.substring(0, 3) + " **** " + phone.substring(phone.length() - 3);
-    }
-
-    /** Nạp dữ liệu mẫu lên Firebase: chỉ bản debug đang chạy bằng Firebase mới thấy. */
-    private void setupDebugSeed() {
-        if (!BuildConfig.DEBUG || !ServiceLocator.useFirebase()) {
-            return;
-        }
-        binding.tvSeedFirebase.setVisibility(View.VISIBLE);
-        binding.tvSeedFirebase.setOnClickListener(v -> {
-            binding.tvSeedFirebase.setEnabled(false);
-            Toast.makeText(requireContext(), R.string.login_debug_seed_running, Toast.LENGTH_SHORT).show();
-            Context appContext = requireContext().getApplicationContext();
-            Background.run(() -> FirebaseSeeder.run(appContext),
-                    report -> showSeedResult(report), error -> showSeedResult(
-                            getString(R.string.login_debug_seed_failed, String.valueOf(error.getMessage()))));
-        });
-    }
-
-    private void showSeedResult(@NonNull String message) {
-        if (binding == null) {
-            return;
-        }
-        binding.tvSeedFirebase.setEnabled(true);
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.login_debug_seed_title)
-                .setMessage(message)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
     }
 
     private void submit() {

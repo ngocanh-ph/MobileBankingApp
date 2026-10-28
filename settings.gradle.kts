@@ -24,4 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "MobileBankingApp"
 include(":app")
- 

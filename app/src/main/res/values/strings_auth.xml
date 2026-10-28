@@ -11,12 +11,6 @@
     <string name="login_submit">Đăng nhập</string>
     <string name="login_loading">Đang đăng nhập…</string>
     <string name="login_face">Đăng nhập bằng khuôn mặt</string>
-    <string name="login_debug_seed">[Debug] Nạp dữ liệu mẫu lên Firebase</string>
-    <string name="login_debug_seed_title">Nạp dữ liệu mẫu</string>
-    <string name="login_debug_seed_running">Đang nạp dữ liệu mẫu, vui lòng chờ…</string>
-    <string name="login_debug_seed_failed">Nạp dữ liệu mẫu thất bại: %1$s
-
-Kiểm tra Firestore đang ở test mode (hoặc đăng nhập cán bộ) và đã bật Email/Password trong Authentication.</string>
     <string name="login_show_password">Hiện mật khẩu</string>
     <string name="login_hide_password">Ẩn mật khẩu</string>
     <string name="new_device_header">Xác thực thiết bị</string>
