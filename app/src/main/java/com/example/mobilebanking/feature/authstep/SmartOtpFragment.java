@@ -23,7 +23,6 @@ import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSmartOtpBinding;
 import com.example.mobilebanking.data.MockOtpVerifier;
-import com.example.mobilebanking.ui.components.PinKeypadView;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
@@ -36,7 +35,6 @@ public class SmartOtpFragment extends AuthStepFragment {
 
     private FragmentSmartOtpBinding binding;
     private AuthStepHost viewModel;
-    private final StringBuilder pin = new StringBuilder();
     private boolean processing;
     /** Đang bị khóa tạm hoặc khóa tài khoản (hoặc chưa kích hoạt): bàn phím không nhận số cho tới khi hết khóa. */
     private boolean inputBlocked;
@@ -61,8 +59,6 @@ public class SmartOtpFragment extends AuthStepFragment {
             view.post(() -> NavHostFragment.findNavController(this).popBackStack(fallback, false));
             return;
         }
-        binding.tvOtpBody.setText(viewModel.otpPrompt(requireContext()));
-
         // Đang xử lý thì chặn Back để tránh bỏ dở giữa chừng
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
@@ -75,40 +71,22 @@ public class SmartOtpFragment extends AuthStepFragment {
                     }
                 });
 
-        binding.pinKeypad.setOnPinKeyListener(new PinKeypadView.OnKeyListener() {
-            @Override
-            public void onDigit(int digit) {
-                if (!processing && inputBlocked) {
-                    refreshLockState(true);
-                    if (inputBlocked) {
-                        return; // vẫn khóa: không nhận số, chỉ hiện lại lý do
-                    }
-                }
-                if (!processing && pin.length() < PIN_LENGTH) {
-                    pin.append(digit);
-                    binding.tvOtpError.setVisibility(View.INVISIBLE);
-                    binding.pinDots.setFilledCount(pin.length());
-                    if (pin.length() == PIN_LENGTH) {
-                        submit();
-                    }
-                }
+        binding.otpInput.setOnCodeChangedListener((code, complete) -> {
+            if (inputBlocked && !processing) {
+                refreshLockState(true);
             }
-
-            @Override
-            public void onDelete() {
-                if (!processing && pin.length() > 0) {
-                    pin.deleteCharAt(pin.length() - 1);
-                    binding.pinDots.setFilledCount(pin.length());
-                }
+            if (!processing && !inputBlocked && code.length() > 0) {
+                binding.tvOtpError.setVisibility(View.INVISIBLE);
+                binding.otpInput.setError(false);
             }
-
-            @Override
-            public void onFingerprint() {
-                if (!processing) {
-                    unlockWithFingerprint();
-                }
+            binding.btnConfirm.setEnabled(complete && !inputBlocked);
+        });
+        binding.btnConfirm.setOnClickListener(v -> {
+            if (!processing && !inputBlocked && binding.otpInput.getCode().length() == PIN_LENGTH) {
+                submit();
             }
         });
+        binding.otpInput.requestInputFocus();
         setupFingerprint(savedInstanceState == null);
         refreshLockState(true);
 
@@ -132,12 +110,11 @@ public class SmartOtpFragment extends AuthStepFragment {
     }
 
     private void submit() {
-        String code = pin.toString();
-        pin.setLength(0);
+        String code = binding.otpInput.getCode();
+        binding.otpInput.clear();
         MavLock.screen("SmartOtpFragment[" + viewModel.getClass().getSimpleName() + "]");
         AuthStepHost.OtpOutcome outcome = viewModel.onOtpEntered(code);
         MavLock.d("[ui] SmartOtpFragment[" + viewModel.getClass().getSimpleName() + "] nhận outcome=" + outcome);
-        binding.pinDots.setFilledCount(0);
         showOutcome(outcome);
         refreshLockState(outcome == AuthStepHost.OtpOutcome.TOO_MANY);
     }
@@ -194,6 +171,7 @@ public class SmartOtpFragment extends AuthStepFragment {
         if (outcome == AuthStepHost.OtpOutcome.WRONG) {
             binding.tvOtpError.setText(getString(R.string.transfer_otp_wrong, viewModel.remainingOtpAttempts()));
             binding.tvOtpError.setVisibility(View.VISIBLE);
+            binding.otpInput.setError(true);
         } else if (outcome == AuthStepHost.OtpOutcome.LOCKED) {
             OtpAttempts attempts = viewModel.otpAttempts();
             if (attempts.isAccountLocked()) {
@@ -225,7 +203,6 @@ public class SmartOtpFragment extends AuthStepFragment {
 
     private void setupFingerprint(boolean autoPrompt) {
         boolean ready = fingerprintReady();
-        binding.pinKeypad.setFingerprintVisible(ready);
         if (ready && autoPrompt) {
             binding.getRoot().post(this::unlockWithFingerprint);
         }
@@ -254,7 +231,6 @@ public class SmartOtpFragment extends AuthStepFragment {
                         ServiceLocator.smartOtpManager().clearBiometric(uid);
                         ServiceLocator.securityPreferences().setOtpBiometricEnabled(uid, false);
                         if (binding != null) {
-                            binding.pinKeypad.setFingerprintVisible(false);
                             Snackbar.make(binding.getRoot(), R.string.transfer_otp_bio_invalidated,
                                     Snackbar.LENGTH_LONG).show();
                         }

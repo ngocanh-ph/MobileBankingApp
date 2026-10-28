@@ -13,10 +13,12 @@
     <string name="face_cancel">Hủy</string>
     <string name="face_failed">Xác thực khuôn mặt không thành công. Vui lòng thử lại.</string>
     <string name="face_cd_camera">Khung camera xác thực khuôn mặt</string>
-    <string name="transfer_otp_header">Xác nhận Smart OTP</string>
-    <string name="transfer_otp_title">Nhập mã PIN Smart OTP</string>
+    <string name="transfer_otp_header">Xác thực OTP</string>
+    <string name="transfer_otp_sub">Nhập mã PIN 6 số của bạn</string>
+    <string name="transfer_otp_confirm">Xác nhận</string>
+    <string name="transfer_otp_title">Nhập mã Smart OTP</string>
     <string name="transfer_otp_body">Xác nhận chuyển %1$s cho %2$s.</string>
-    <string name="transfer_otp_wrong">Mã không đúng. Còn %1$d lần.</string>
+    <string name="transfer_otp_wrong">Sai mã, còn %1$d lần thử</string>
     <!-- Chỉ hiện ở build debug: chẩn đoán bộ đếm khóa -->
     <string name="debug_lock_diag">Sai %1$d / ngưỡng %2$d (%3$s), %4$s</string>
     <string name="debug_lock_until">khóa đến %1$s</string>

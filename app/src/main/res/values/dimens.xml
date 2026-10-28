@@ -196,5 +196,6 @@
     <!-- Ảnh đại diện ở Thông tin cá nhân (Figma V3: 96, huy hiệu camera 32) -->
     <dimen name="mav_size_avatar_profile">96dp</dimen>
     <dimen name="mav_size_avatar_badge">32dp</dimen>
+    <dimen name="mav_size_otp_circle">72dp</dimen>
     <dimen name="mav_size_option_icon">40dp</dimen>
 </resources>
