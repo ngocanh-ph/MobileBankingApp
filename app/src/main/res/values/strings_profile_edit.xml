@@ -11,6 +11,13 @@
     <string name="pe_editable_title">Bạn có thể chỉnh sửa</string>
     <string name="pe_phone_label">Số điện thoại</string>
     <string name="pe_phone_helper">Là tên đăng nhập, đổi tại quầy</string>
+    <string name="avatar_sheet_title">Ảnh đại diện</string>
+    <string name="avatar_opt_camera">Chụp ảnh mới</string>
+    <string name="avatar_opt_gallery">Chọn từ thư viện</string>
+    <string name="avatar_opt_remove">Xóa ảnh hiện tại</string>
+    <string name="avatar_opt_cancel">Hủy</string>
+    <string name="avatar_camera_denied">Cần cho phép camera để chụp ảnh đại diện.</string>
+    <string name="pe_security_title">Bảo mật</string>
     <string name="pe_logout">Đăng xuất</string>
     <string name="pe_done">Đã cập nhật email và địa chỉ.</string>
     <string name="pe_cif">CIF %1$s</string>

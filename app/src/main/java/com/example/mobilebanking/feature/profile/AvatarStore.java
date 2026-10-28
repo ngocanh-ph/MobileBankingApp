@@ -54,6 +54,18 @@ public final class AvatarStore {
         });
     }
 
+    /** Xóa ảnh đã lưu để quay về ảnh mặc định. */
+    public static void delete(@NonNull Context context, @NonNull String uid, @NonNull Runnable done) {
+        Context app = context.getApplicationContext();
+        IO.execute(() -> {
+            File file = fileOf(app, uid);
+            if (file.exists() && !file.delete()) {
+                file.deleteOnExit();
+            }
+            MAIN.post(done);
+        });
+    }
+
     @Nullable
     private static Bitmap store(@NonNull Context context, @NonNull String uid, @NonNull Uri source) {
         try {

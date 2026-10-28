@@ -179,4 +179,31 @@
         <item name="indicatorColor">@color/mav_text_on_brand_muted</item>
         <item name="trackColor">@color/mav_glow_light_clear</item>
     </style>
+
+    <!-- ===== Hàng lựa chọn trong bottom sheet (Đổi ảnh đại diện) ===== -->
+    <style name="MAV.AvatarOption" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/mav_space_xs</item>
+        <item name="android:background">@drawable/bg_option_row</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:padding">@dimen/mav_space_sm</item>
+    </style>
+    <style name="MAV.AvatarOption.Icon">
+        <item name="android:layout_width">@dimen/mav_size_option_icon</item>
+        <item name="android:layout_height">@dimen/mav_size_option_icon</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:padding">@dimen/mav_space_xs</item>
+    </style>
+    <style name="MAV.AvatarOption.Label" parent="MAV.TextAppearance.BodyDefault">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">@dimen/mav_space_sm</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/mav_text_primary</item>
+    </style>
 </resources>

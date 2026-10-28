@@ -4,4 +4,8 @@
     <cache-path
         name="statements"
         path="statements/" />
+    <!-- Ảnh đại diện chụp từ camera, đọc xong thì xóa -->
+    <cache-path
+        name="avatar"
+        path="avatar/" />
 </paths>

@@ -1,6 +1,9 @@
 package com.example.mobilebanking.feature.profile;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,6 +14,8 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -19,7 +24,9 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.FormUtils;
+import com.example.mobilebanking.core.security.LoginGate;
 import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.DialogAvatarOptionsBinding;
 import com.example.mobilebanking.databinding.FragmentProfileBinding;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.User;
@@ -27,7 +34,11 @@ import com.example.mobilebanking.domain.rules.CustomerValidator;
 import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
 import com.example.mobilebanking.ui.components.InfoRowView;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.io.File;
 
 /**
  * Thông tin cá nhân (Figma V3, tab Cá nhân): ảnh đại diện và Đổi ảnh, thẻ "Do ngân hàng quản lý" (họ tên, CCCD che giữa,
@@ -41,6 +52,10 @@ public class ProfileFragment extends Fragment {
     private SelfEditViewModel editViewModel;
     private String uid;
     private ActivityResultLauncher<PickVisualMediaRequest> avatarPicker;
+    private ActivityResultLauncher<Uri> cameraLauncher;
+    private ActivityResultLauncher<String> cameraPermission;
+    private Uri cameraUri;
+    private boolean updatingBiometric;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -50,6 +65,18 @@ public class ProfileFragment extends Fragment {
                 return;
             }
             AvatarStore.save(requireContext(), uid, uri, this::onAvatarSaved);
+        });
+        cameraLauncher = registerForActivityResult(new ActivityResultContracts.TakePicture(), taken -> {
+            if (taken && cameraUri != null && uid != null && getContext() != null) {
+                AvatarStore.save(requireContext(), uid, cameraUri, this::onAvatarSaved);
+            }
+        });
+        cameraPermission = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            if (granted) {
+                launchCamera();
+            } else if (binding != null) {
+                Snackbar.make(binding.getRoot(), R.string.avatar_camera_denied, Snackbar.LENGTH_LONG).show();
+            }
         });
     }
 
@@ -76,8 +103,10 @@ public class ProfileFragment extends Fragment {
         }
         uid = user.getId();
         AvatarStore.load(requireContext(), uid, this::onAvatarSaved);
-        binding.btnChangeAvatar.setOnClickListener(v -> avatarPicker.launch(new PickVisualMediaRequest.Builder()
-                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()));
+        binding.btnChangeAvatar.setOnClickListener(v -> showAvatarSheet());
+        binding.rowChangePassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.changePasswordFragment));
+        setupBiometricLogin(user);
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             profileViewModel.logout();
             logoutToLogin();
@@ -90,6 +119,7 @@ public class ProfileFragment extends Fragment {
             binding.rowCccd.setVisibility(View.GONE);
             binding.rowDob.setVisibility(View.GONE);
             binding.groupEditable.setVisibility(View.GONE);
+            binding.btnSubmit.setVisibility(View.GONE);
             return;
         }
         row(binding.rowCccd, R.string.pe_cccd_label, maskNationalId(customer.getNationalId()));
@@ -114,6 +144,93 @@ public class ProfileFragment extends Fragment {
             getArguments().putBoolean("edited", false);
             Snackbar.make(binding.getRoot(), R.string.pe_done, Snackbar.LENGTH_LONG).show();
         }
+    }
+
+    /** Bottom sheet "Ảnh đại diện": chụp ảnh mới, chọn từ thư viện, xóa ảnh hiện tại. */
+    private void showAvatarSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        DialogAvatarOptionsBinding sheet = DialogAvatarOptionsBinding.inflate(getLayoutInflater());
+        dialog.setContentView(sheet.getRoot());
+        sheet.optCamera.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED) {
+                launchCamera();
+            } else {
+                cameraPermission.launch(Manifest.permission.CAMERA);
+            }
+        });
+        sheet.optGallery.setOnClickListener(v -> {
+            dialog.dismiss();
+            avatarPicker.launch(new PickVisualMediaRequest.Builder()
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+        });
+        sheet.optRemove.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (uid != null) {
+                AvatarStore.delete(requireContext(), uid, () -> {
+                    if (binding != null) {
+                        binding.ivAvatar.setImageResource(R.drawable.ic_avatar_default);
+                    }
+                });
+            }
+        });
+        sheet.btnCancel.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    private void launchCamera() {
+        File dir = new File(requireContext().getCacheDir(), "avatar");
+        if (!dir.exists() && !dir.mkdirs()) {
+            return;
+        }
+        cameraUri = FileProvider.getUriForFile(requireContext(),
+                requireContext().getPackageName() + ".fileprovider", new File(dir, "capture.jpg"));
+        cameraLauncher.launch(cameraUri);
+    }
+
+    /**
+     * "Đăng nhập sinh trắc học": bật thì phải qua BiometricPrompt thật; trạng thái lưu trong SharedPreferences theo số
+     * điện thoại. Màn Login chỉ cho đăng nhập sinh trắc khi đã bật ở đây và thiết bị còn tin cậy.
+     */
+    private void setupBiometricLogin(@NonNull User user) {
+        String phone = user.getPhone();
+        if (phone == null) {
+            binding.rowBiometric.setVisibility(View.GONE);
+            return;
+        }
+        MaterialSwitch toggle = binding.rowBiometric.getSwitch();
+        toggle.setChecked(ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
+                && LoginGate.isEnrolled(requireContext(), phone));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingBiometric) {
+                return;
+            }
+            if (!checked) {
+                // Tắt: xóa khóa Keystore; token Firebase bị hủy ở lần đăng xuất kế tiếp
+                LoginGate.disable(requireContext(), phone);
+                ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, false);
+                return;
+            }
+            LoginGate.enable(requireActivity(), phone, new LoginGate.EnableCallback() {
+                @Override
+                public void onEnabled() {
+                    ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, true);
+                }
+
+                @Override
+                public void onFailure() {
+                    if (binding == null) {
+                        return;
+                    }
+                    Snackbar.make(binding.getRoot(), R.string.login_bio_enable_failed, Snackbar.LENGTH_LONG).show();
+                    updatingBiometric = true;
+                    toggle.setChecked(false);
+                    updatingBiometric = false;
+                }
+            });
+        });
+        binding.rowBiometric.setOnClickListener(v -> toggle.toggle());
     }
 
     private void onAvatarSaved(@Nullable Bitmap bitmap) {
