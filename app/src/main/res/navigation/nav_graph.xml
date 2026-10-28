@@ -287,50 +287,29 @@
     </navigation>
 
     <!--
-        Luồng Chuyển tiền (Khối 4a): chọn người nhận -> (tài khoản mới -> chọn ngân hàng) -> số tiền -> xác nhận.
+        Luồng Chuyển tiền: form một màn (tab Cùng ngân hàng / Ngân hàng khác, chọn ngân hàng, số tài khoản, số tiền) -> xác nhận.
         Mở từ FAB của BottomNav, nút "Chuyển tiền" ở Home và Chi tiết tài khoản. TransferViewModel gắn với graph này.
     -->
     <navigation
         android:id="@+id/transfer_graph"
-        app:startDestination="@id/recipientFragment">
+        app:startDestination="@id/transferFormFragment">
         <fragment
-            android:id="@+id/recipientFragment"
-            android:name="com.example.mobilebanking.feature.transfer.RecipientFragment"
-            android:label="RecipientFragment"
-            tools:layout="@layout/fragment_recipient">
+            android:id="@+id/transferFormFragment"
+            android:name="com.example.mobilebanking.feature.transfer.TransferFormFragment"
+            android:label="TransferFormFragment"
+            tools:layout="@layout/fragment_transfer_form">
             <action
-                android:id="@+id/action_recipient_to_new_account"
-                app:destination="@id/newAccountFragment" />
-            <action
-                android:id="@+id/action_recipient_to_amount"
-                app:destination="@id/amountFragment" />
-        </fragment>
-        <fragment
-            android:id="@+id/newAccountFragment"
-            android:name="com.example.mobilebanking.feature.transfer.NewAccountFragment"
-            android:label="NewAccountFragment"
-            tools:layout="@layout/fragment_new_account">
-            <action
-                android:id="@+id/action_new_account_to_bank_picker"
+                android:id="@+id/action_form_to_bank_picker"
                 app:destination="@id/bankPickerFragment" />
             <action
-                android:id="@+id/action_new_account_to_amount"
-                app:destination="@id/amountFragment" />
+                android:id="@+id/action_form_to_confirm"
+                app:destination="@id/confirmFragment" />
         </fragment>
         <fragment
             android:id="@+id/bankPickerFragment"
             android:name="com.example.mobilebanking.feature.transfer.BankPickerFragment"
             android:label="BankPickerFragment"
             tools:layout="@layout/fragment_bank_picker" />
-        <fragment
-            android:id="@+id/amountFragment"
-            android:name="com.example.mobilebanking.feature.transfer.AmountFragment"
-            android:label="AmountFragment"
-            tools:layout="@layout/fragment_amount">
-            <action
-                android:id="@+id/action_amount_to_confirm"
-                app:destination="@id/confirmFragment" />
-        </fragment>
         <fragment
             android:id="@+id/confirmFragment"
             android:name="com.example.mobilebanking.feature.transfer.ConfirmFragment"

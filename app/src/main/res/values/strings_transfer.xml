@@ -3,6 +3,16 @@
     <!-- Khối 4a: Chuyển tiền (chọn người nhận, tài khoản mới, ngân hàng, số tiền, xác nhận) -->
     <string name="currency_symbol">₫</string>
     <string name="transfer_title">Chuyển tiền</string>
+    <string name="transfer_tab_internal">Cùng ngân hàng</string>
+    <string name="transfer_tab_external">Ngân hàng khác</string>
+    <string name="transfer_bank_title_internal">Ngân hàng thụ hưởng</string>
+    <string name="transfer_bank_title_external">Chọn ngân hàng thụ hưởng</string>
+    <string name="transfer_bank_yours">Ngân hàng của bạn</string>
+    <string name="transfer_beneficiary_title">Thông tin thụ hưởng</string>
+    <string name="transfer_amount_label">Số tiền</string>
+    <string name="transfer_note_label">Nội dung</string>
+    <string name="transfer_fee_internal">Miễn phí chuyển nội bộ</string>
+    <string name="transfer_fee_external">Phí %1$s · Tối đa %2$s</string>
     <string name="transfer_chip_contacts">Danh bạ</string>
     <string name="transfer_chip_new_account">Tài khoản mới</string>
     <string name="transfer_chip_recent">Gần đây</string>

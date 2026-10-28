@@ -46,7 +46,7 @@ public class ConfirmFragment extends TransferFragment {
         Account source = viewModel.getSourceAccount().getValue();
         long amount = viewModel.getAmount();
         if (recipient == null || source == null || amount <= 0) {
-            view.post(() -> NavHostFragment.findNavController(this).popBackStack(R.id.recipientFragment, false));
+            view.post(() -> NavHostFragment.findNavController(this).popBackStack(R.id.transferFormFragment, false));
             return;
         }
         // Kiểm tra lại lần cuối: trạng thái có thể đã đổi từ lúc nhập số tiền

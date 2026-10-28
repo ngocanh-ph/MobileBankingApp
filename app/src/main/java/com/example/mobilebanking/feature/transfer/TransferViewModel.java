@@ -648,7 +648,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int fallbackDestination() {
-        return com.example.mobilebanking.R.id.recipientFragment;
+        return com.example.mobilebanking.R.id.transferFormFragment;
     }
 
     @NonNull
