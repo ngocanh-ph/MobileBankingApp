@@ -43,6 +43,7 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
 
     private static final DateTimeFormatter COMPACT = DateTimeFormatter.BASIC_ISO_DATE;
     private static final int MAX_QTY = 9;
+    private static final int MAX_NIGHTS = 30;
 
     private final Random random;
     private final Map<String, CatalogItem> items = new LinkedHashMap<>();
@@ -139,15 +140,14 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
     }
 
     private void seedHotels() {
-        add(new CatalogItem("HT-SUNRISE", ServiceType.HOTEL, "SUNRISE", "Sunrise Bay Hotel", "Mỹ Khê, Đà Nẵng",
-                1_350_000L, 6, 3, map(CatalogItem.AREA, "Đà Nẵng", CatalogItem.RATING, "4,7",
-                CatalogItem.REVIEWS, "1.2k đánh giá", CatalogItem.TAGS, "popular,sea")));
-        add(new CatalogItem("HT-RIVERSIDE", ServiceType.HOTEL, "RIVERSIDE", "Riverside Boutique",
-                "Hải Châu, Đà Nẵng", 980_000L, 4, 4, map(CatalogItem.AREA, "Đà Nẵng", CatalogItem.RATING, "4,7",
-                CatalogItem.REVIEWS, "1.2k đánh giá", CatalogItem.TAGS, "popular,deal")));
-        add(new CatalogItem("HT-OCEANPEARL", ServiceType.HOTEL, "OCEANPEARL", "Ocean Pearl Resort",
-                "Sơn Trà, Đà Nẵng", 2_150_000L, 3, 5, map(CatalogItem.AREA, "Đà Nẵng", CatalogItem.RATING, "4,7",
-                CatalogItem.REVIEWS, "1.2k đánh giá", CatalogItem.TAGS, "popular,sea")));
+        add(new CatalogItem("HT-MUONGTHANH", ServiceType.HOTEL, "MUONGTHANH", "Mường Thanh Luxury", "Mỹ Khê, Đà Nẵng",
+                1_350_000L, 6, 0, map(CatalogItem.AREA, "Đà Nẵng", CatalogItem.RATING, "8,8")));
+        add(new CatalogItem("HT-SILKPATH", ServiceType.HOTEL, "SILKPATH", "Silk Path Boutique",
+                "Hoàn Kiếm, Hà Nội", 2_126_900L, 4, 1, map(CatalogItem.AREA, "Hà Nội", CatalogItem.RATING, "9")));
+        add(new CatalogItem("HT-NOVOTEL", ServiceType.HOTEL, "NOVOTEL", "Novotel Danang", "Sông Hàn, Đà Nẵng",
+                2_200_000L, 3, 2, map(CatalogItem.AREA, "Đà Nẵng", CatalogItem.RATING, "8,7")));
+        add(new CatalogItem("HT-MINERVA", ServiceType.HOTEL, "MINERVA", "Minerva Church Hotel",
+                "Nhà Thờ, Hoàn Kiếm", 1_719_800L, 5, 3, map(CatalogItem.AREA, "Hà Nội", CatalogItem.RATING, "8,6")));
     }
 
     @NonNull
@@ -185,8 +185,13 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
                 }
             }
         }
+        boolean hotel = item.getServiceType() == ServiceType.HOTEL;
         long qty = chosenSeats.isEmpty() ? request.longParam(UtilityRequest.QTY, 1) : chosenSeats.size();
-        if (qty < 1 || qty > MAX_QTY) {
+        if (hotel && request.param(UtilityRequest.ROOMS) != null) {
+            qty = request.longParam(UtilityRequest.ROOMS, 1);
+        }
+        long nights = hotel ? request.longParam(UtilityRequest.NIGHTS, 1) : 1;
+        if (qty < 1 || qty > MAX_QTY || nights < 1 || nights > MAX_NIGHTS) {
             throw new ProviderException(ProviderException.Reason.INVALID_REQUEST);
         }
         if (qty > item.getStock()) {
@@ -199,12 +204,19 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         if (!chosenSeats.isEmpty()) {
             payload.put(UtilityRequest.SEATS, String.join(", ", chosenSeats));
         }
+        if (hotel) {
+            payload.put(UtilityRequest.NIGHTS, Long.toString(nights));
+            String checkIn = request.param(UtilityRequest.CHECK_IN);
+            if (checkIn != null) {
+                payload.put(UtilityRequest.CHECK_IN, checkIn);
+            }
+        }
         payload.put("unitPrice", Long.toString(item.getUnitPrice()));
         payload.putAll(item.getDetails());
         payload.put("art", Integer.toString(item.getArt()));
         payload.put(Quote.DESCRIPTION, descriptionOf(item));
         return new Quote(item.getServiceType(), item.getProviderId(), item.getTitle(), item.getSubtitle(),
-                Math.multiplyExact(item.getUnitPrice(), qty), payload);
+                Math.multiplyExact(Math.multiplyExact(item.getUnitPrice(), qty), nights), payload);
     }
 
     @NonNull

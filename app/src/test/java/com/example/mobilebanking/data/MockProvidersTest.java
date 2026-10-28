@@ -169,7 +169,7 @@ public class MockProvidersTest {
         assertEquals("2026-10-18", flights.get(0).detail(CatalogItem.DATE));
         assertEquals(81, provider.getItems(ServiceType.MOVIE).size()); // 3 phim x 3 ngày x 3 rạp x 3 suất
         List<CatalogItem> hotels = provider.getItems(ServiceType.HOTEL);
-        assertEquals(3, hotels.size());
+        assertEquals(4, hotels.size());
         assertEquals(1_350_000L, hotels.get(0).getUnitPrice());
         assertTrue(provider.getItems(ServiceType.ECOMMERCE).isEmpty()); // đơn hàng tra theo mã, không có danh mục
         assertTrue(provider.getItems(ServiceType.WATER).isEmpty());
@@ -178,23 +178,23 @@ public class MockProvidersTest {
     @Test
     public void catalog_lookupPricesByQuantityAndChecksStock() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
-        Quote quote = provider.lookup(item(ServiceType.HOTEL, "HT-SUNRISE", 2));
+        Quote quote = provider.lookup(item(ServiceType.HOTEL, "HT-MUONGTHANH", 2));
         assertEquals(2_700_000L, quote.getAmount());
         assertEquals(ProviderException.Reason.OUT_OF_STOCK,
-                reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-OCEANPEARL", 4))));
+                reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-NOVOTEL", 4))));
         assertEquals(ProviderException.Reason.INVALID_REQUEST,
-                reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-SUNRISE", 0))));
+                reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-MUONGTHANH", 0))));
         assertEquals(ProviderException.Reason.NOT_FOUND,
                 reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-NONE", 1))));
         // Sai loại: mã khách sạn không phải vé máy bay
         assertEquals(ProviderException.Reason.NOT_FOUND,
-                reasonOf(() -> provider.lookup(item(ServiceType.FLIGHT, "HT-SUNRISE", 1))));
+                reasonOf(() -> provider.lookup(item(ServiceType.FLIGHT, "HT-MUONGTHANH", 1))));
     }
 
     @Test
     public void catalog_fulfillDecrementsStockAndIssuesTicketCode() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
-        Quote quote = provider.lookup(item(ServiceType.HOTEL, "HT-RIVERSIDE", 1));
+        Quote quote = provider.lookup(item(ServiceType.HOTEL, "HT-SILKPATH", 1));
         Receipt receipt = provider.fulfill(orderOf(quote, "o1"));
         assertNotNull(receipt.getCode());
         assertTrue(receipt.getCode().startsWith("HT-"));
@@ -204,8 +204,8 @@ public class MockProvidersTest {
     @Test
     public void catalog_fulfillRejectsWhenStockRunOutBetweenQuoteAndFulfill() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
-        Quote first = provider.lookup(item(ServiceType.HOTEL, "HT-OCEANPEARL", 2));
-        Quote second = provider.lookup(item(ServiceType.HOTEL, "HT-OCEANPEARL", 2));
+        Quote first = provider.lookup(item(ServiceType.HOTEL, "HT-NOVOTEL", 2));
+        Quote second = provider.lookup(item(ServiceType.HOTEL, "HT-NOVOTEL", 2));
         provider.fulfill(orderOf(first, "o1"));
         assertEquals(ProviderException.Reason.OUT_OF_STOCK, reasonOf(() -> provider.fulfill(orderOf(second, "o2"))));
         assertEquals(1, provider.getItems(ServiceType.HOTEL).get(2).getStock());
@@ -268,7 +268,7 @@ public class MockProvidersTest {
         assertTrue(provider.fulfill(orderOf(provider.lookup(
                 item(ServiceType.FLIGHT, "FL-MAVAIR-0830-20261018", 1)), "f")).getCode().startsWith("FL-"));
         assertTrue(provider.fulfill(orderOf(provider.lookup(
-                item(ServiceType.HOTEL, "HT-SUNRISE", 1)), "h")).getCode().startsWith("HT-"));
+                item(ServiceType.HOTEL, "HT-MUONGTHANH", 1)), "h")).getCode().startsWith("HT-"));
     }
 
     @Test
@@ -339,5 +339,23 @@ public class MockProvidersTest {
         provider.fulfill(orderOf(quote, "o1"));
         assertEquals(ProviderException.Reason.ALREADY_PAID,
                 reasonOf(() -> provider.lookup(order(MockEcommerceProvider.TIKI, "TKI7700112233"))));
+    }
+
+    @Test
+    public void hotel_priceMultipliesByRoomsAndNightsButStockCountsRooms() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        java.util.Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.ITEM_ID, "HT-MUONGTHANH");
+        params.put(UtilityRequest.ROOMS, "2");
+        params.put(UtilityRequest.NIGHTS, "3");
+        params.put(UtilityRequest.CHECK_IN, "2026-10-28");
+        Quote quote = provider.lookup(new UtilityRequest(ServiceType.HOTEL, params));
+        assertEquals(1_350_000L * 2 * 3, quote.getAmount());
+        assertEquals("3", quote.getPayload().get(UtilityRequest.NIGHTS));
+        provider.fulfill(orderOf(quote, "o1"));
+        assertEquals(4, provider.getItems(ServiceType.HOTEL).get(0).getStock()); // 6 phòng - 2 phòng
+        params.put(UtilityRequest.NIGHTS, "0");
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(new UtilityRequest(ServiceType.HOTEL, params))));
     }
 }

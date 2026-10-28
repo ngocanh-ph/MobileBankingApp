@@ -24,6 +24,10 @@ public final class UtilityRequest {
     public static final String QTY = "qty";
     /** Danh sách ghế chọn, ngăn cách bằng dấu phẩy: "E5,E6". */
     public static final String SEATS = "seats";
+    /** Khách sạn: số phòng, số đêm và ngày nhận phòng (yyyy-MM-dd). */
+    public static final String ROOMS = "rooms";
+    public static final String NIGHTS = "nights";
+    public static final String CHECK_IN = "checkIn";
 
     private final ServiceType serviceType;
     private final Map<String, String> params;

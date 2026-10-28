@@ -218,7 +218,7 @@ public class PayUtilityUseCaseTest {
     public void dailyTotalOverThreshold_requiresFaceThenSucceedsWithOtpFace() {
         ledger.saveAccount(Account.checking(ACCOUNT, OWNER, "Thanh toán chính", 50_000_000L, AccountStatus.ACTIVE,
                 500_000_000L, 1_000_000_000L, 19_500_000L, TODAY));
-        UtilityRequest hotel = item(ServiceType.HOTEL, "HT-SUNRISE", 1);
+        UtilityRequest hotel = item(ServiceType.HOTEL, "HT-MUONGTHANH", 1);
         PayUtilityUseCase.Outcome noFace = useCase.execute(request("t1", hotel), POLICY);
         assertEquals(TransferFailure.FACE_REQUIRED, noFace.getFailure());
         assertEquals(50_000_000L, balance());
@@ -266,7 +266,7 @@ public class PayUtilityUseCaseTest {
         ledger.saveAccount(Account.checking(ACCOUNT, OWNER, "Thanh toán chính", 9_000_000L, AccountStatus.ACTIVE,
                 1_000_000L, 1_000_000_000L, 0, null));
         PayUtilityUseCase.Outcome outcome = useCase.execute(
-                request("t1", item(ServiceType.HOTEL, "HT-SUNRISE", 1)), POLICY);
+                request("t1", item(ServiceType.HOTEL, "HT-MUONGTHANH", 1)), POLICY);
         assertEquals(TransferFailure.EXCEEDS_PER_TXN_LIMIT, outcome.getFailure());
         assertEquals(9_000_000L, balance());
         assertEquals(6, catalog.getItems(ServiceType.HOTEL).get(0).getStock());
@@ -306,7 +306,7 @@ public class PayUtilityUseCaseTest {
     @Test
     public void outOfStock_failsWithoutDebitOrOrder() {
         PayUtilityUseCase.Outcome outcome = useCase.execute(
-                request("t1", item(ServiceType.HOTEL, "HT-OCEANPEARL", 4)), POLICY);
+                request("t1", item(ServiceType.HOTEL, "HT-NOVOTEL", 4)), POLICY);
         assertFalse(outcome.isSuccess());
         assertEquals(TransferFailure.OUT_OF_STOCK, outcome.getFailure());
         assertEquals(5_000_000L, balance());
@@ -338,7 +338,7 @@ public class PayUtilityUseCaseTest {
 
     @Test
     public void quoteComesFromProviderNotFromClient() {
-        Quote quote = useCase.quote(item(ServiceType.HOTEL, "HT-SUNRISE", 1));
+        Quote quote = useCase.quote(item(ServiceType.HOTEL, "HT-MUONGTHANH", 1));
         assertEquals(1_350_000L, quote.getAmount());
         try {
             useCase.quote(item(ServiceType.HOTEL, "HT-NONE", 1));
