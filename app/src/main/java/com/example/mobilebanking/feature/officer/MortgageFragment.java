@@ -95,13 +95,6 @@ public class MortgageFragment extends OfficerFragment {
         binding.cardCustomer.setOnClickListener(v -> pickCustomer());
         binding.etRepay.setOnClickListener(v -> pickRepayAccount());
         binding.tilRepay.setEndIconOnClickListener(v -> pickRepayAccount());
-        binding.btnSchedule.setOnClickListener(v -> {
-            if (viewModel.getLoanPreview().getValue() == null) {
-                Snackbar.make(binding.getRoot(), R.string.schedule_empty, Snackbar.LENGTH_SHORT).show();
-            } else {
-                NavHostFragment.findNavController(this).navigate(R.id.action_mortgage_to_schedule);
-            }
-        });
         binding.btnSubmit.setOnClickListener(v -> submit());
 
         viewModel.getSelectedCustomer().observe(getViewLifecycleOwner(), customer -> {

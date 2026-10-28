@@ -40,7 +40,7 @@
     <string name="customer_email_helper">Không bắt buộc</string>
     <string name="customer_address_label">Địa chỉ</string>
     <string name="customer_address_helper">Không bắt buộc</string>
-    <string name="customer_continue">Tiếp tục: chụp CCCD</string>
+    <string name="customer_continue">Tiếp tục: eKYC</string>
     <string name="customer_error_name_empty">Vui lòng nhập họ và tên.</string>
     <string name="customer_error_name_invalid">Nhập đủ họ và tên, không chứa chữ số.</string>
     <string name="customer_error_cccd_empty">Vui lòng nhập số CCCD.</string>

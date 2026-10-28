@@ -69,8 +69,7 @@ public class ReEnrollScanFragment extends OfficerFragment {
         scan = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(ReEnrollScanViewModel.class);
         binding.btnCancel.setOnClickListener(v -> cancel());
         if (createMode) {
-            binding.btnSkip.setVisibility(View.VISIBLE);
-            binding.btnSkip.setOnClickListener(v -> skip());
+            binding.btnSkip.setVisibility(View.GONE);
             officer.getBusy().observe(getViewLifecycleOwner(), busy -> {
                 boolean working = Boolean.TRUE.equals(busy);
                 binding.btnCancel.setEnabled(!working);
@@ -270,7 +269,9 @@ public class ReEnrollScanFragment extends OfficerFragment {
         }
         saving = true;
         if (createMode) {
-            officer.finishFaceEnrollment(captured);
+            officer.setPendingFace(captured);
+            stopCamera();
+            NavHostFragment.findNavController(this).popBackStack();
         } else {
             enroll.submit(captured.getEmbedding(), captured.getFaceJpegBase64(), captured.getModelVersion());
         }

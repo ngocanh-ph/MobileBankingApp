@@ -4,7 +4,7 @@
     android:id="@+id/lookupRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.ui.components.PageHeaderView

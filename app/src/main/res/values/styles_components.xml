@@ -206,6 +206,41 @@
         <item name="android:textColor">@color/mav_text_primary</item>
     </style>
 
+    <!-- ===== Ô CCCD ở màn eKYC khách hàng ===== -->
+    <style name="MAV.EkycTile" parent="">
+        <item name="android:background">@drawable/bg_card_surface_xl</item>
+        <item name="android:clickable">true</item>
+        <item name="android:elevation">@dimen/mav_elevation_card</item>
+        <item name="android:focusable">true</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">@dimen/mav_space_md</item>
+    </style>
+    <style name="MAV.EkycTile.Icon">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/mav_size_ekyc_slot</item>
+        <item name="android:background">@drawable/bg_tile_tint</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:padding">@dimen/mav_space_lg</item>
+        <item name="tint">@color/mav_icon_brand</item>
+    </style>
+    <style name="MAV.EkycTile.Label" parent="MAV.TextAppearance.CaptionDefault">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/mav_space_sm</item>
+        <item name="android:textColor">@color/mav_text_primary</item>
+    </style>
+    <style name="MAV.EkycTile.Badge" parent="MAV.TextAppearance.CaptionSmall">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/mav_space_xs</item>
+        <item name="android:paddingStart">@dimen/mav_space_xs</item>
+        <item name="android:paddingTop">@dimen/mav_space_2xs</item>
+        <item name="android:paddingEnd">@dimen/mav_space_xs</item>
+        <item name="android:paddingBottom">@dimen/mav_space_2xs</item>
+    </style>
+
     <!-- ===== Thẻ có ảnh phía trên (Figma V3: Đặt vé) ===== -->
     <style name="MAV.PhotoCard" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/mav_bg_surface</item>

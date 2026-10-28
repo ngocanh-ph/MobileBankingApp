@@ -4,7 +4,7 @@
     android:id="@+id/mortgageRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.ui.components.PageHeaderView
@@ -295,26 +295,21 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSchedule"
-                style="@style/MAV.Button.Soft.Small"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:text="@string/mortgage_view_schedule" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSubmit"
-                style="@style/MAV.Button.Primary.Large"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xl"
-                android:text="@string/mortgage_submit" />
-        </LinearLayout>
+            </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_footer_sheet"
+        android:elevation="@dimen/mav_elevation_float"
+        android:padding="@dimen/mav_space_lg">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubmit"
+            style="@style/MAV.Button.Primary.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/mortgage_submit" />
+    </FrameLayout>
 </LinearLayout>

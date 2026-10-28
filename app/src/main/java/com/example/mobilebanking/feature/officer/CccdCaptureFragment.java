@@ -199,7 +199,7 @@ public class CccdCaptureFragment extends OfficerFragment {
         if (binding != null) {
             binding.btnShutter.setEnabled(true);
             reEnrollViewModel().startCreateFlow();
-            NavHostFragment.findNavController(this).navigate(R.id.action_cccd_to_face_scan);
+            NavHostFragment.findNavController(this).popBackStack();
         }
     }
 

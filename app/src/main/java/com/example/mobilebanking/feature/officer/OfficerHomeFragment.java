@@ -13,8 +13,11 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentOfficerHomeBinding;
+import com.example.mobilebanking.databinding.ItemOfficerRowBinding;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.StringRes;
+import androidx.navigation.NavController;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.ui.adapter.OfficerCustomerAdapter;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 
 /**
@@ -24,15 +27,13 @@ import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 public class OfficerHomeFragment extends OfficerFragment {
 
     private FragmentOfficerHomeBinding binding;
-    private final OfficerCustomerAdapter adapter = new OfficerCustomerAdapter();
-
+    
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentOfficerHomeBinding.inflate(inflater, container, false);
-        // Header tím tràn qua status bar nên chỉ header nhận inset trên; phần thân nhận inset dưới
-        SystemBars.applyInsetsPadding(binding.header, true, false);
+        // Hero tràn qua status bar nên chỉ phần thân nhận inset dưới
         SystemBars.applyInsetsPadding(binding.officerBody, false, true);
         return binding.getRoot();
     }
@@ -43,42 +44,36 @@ public class OfficerHomeFragment extends OfficerFragment {
         OfficerViewModel viewModel = officerViewModel();
         User officer = ServiceLocator.authRepository().getCurrentUser();
         binding.tvOfficerName.setText(officer == null ? "" : officer.getDisplayName());
-        binding.tvAvatar.setText(officer == null ? "" : officer.getInitial());
-        binding.rvCustomers.setAdapter(adapter);
-
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             ServiceLocator.authRepository().logout();
             NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
         }));
-        binding.actionCreateCustomer.setOnClickListener(v -> {
+        NavController nav = NavHostFragment.findNavController(this);
+        addRow(R.drawable.ic_users, R.string.officer_row_create_title, R.string.officer_row_create_sub, () -> {
             viewModel.resetCustomerFlow();
-            NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_create_customer);
+            nav.navigate(R.id.action_officer_home_to_create_customer);
         });
-        binding.actionOpenAccount.setOnClickListener(v -> {
+        addRow(R.drawable.ic_search, R.string.officer_row_lookup_title, R.string.officer_row_lookup_sub,
+                () -> nav.navigate(R.id.action_officer_home_to_lookup));
+        addRow(R.drawable.ic_wallet, R.string.officer_row_account_title, R.string.officer_row_account_sub, () -> {
             viewModel.selectCustomer(null);
-            NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_open_account);
+            nav.navigate(R.id.action_officer_home_to_open_account);
         });
-        binding.actionCreateLoan.setOnClickListener(v -> {
+        addRow(R.drawable.ic_building, R.string.officer_row_loan_title, R.string.officer_row_loan_sub, () -> {
             viewModel.selectCustomer(null);
-            NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_mortgage);
+            nav.navigate(R.id.action_officer_home_to_mortgage);
         });
-        binding.actionLookup.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_lookup));
-        binding.actionRates.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_rates));
-        binding.sectionRecent.setOnActionClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_officer_home_to_lookup));
+        addRow(R.drawable.ic_percent, R.string.officer_row_rates_title, R.string.officer_row_rates_sub,
+                () -> nav.navigate(R.id.action_officer_home_to_rates));
+    }
 
-        viewModel.getStats().observe(getViewLifecycleOwner(), stats -> {
-            binding.statNewCustomers.setAmount(Integer.toString(stats.newCustomers));
-            binding.statAccountsOpened.setAmount(Integer.toString(stats.accountsOpened));
-        });
-        viewModel.getRecentCustomers().observe(getViewLifecycleOwner(), list -> {
-            adapter.submitList(list);
-            boolean empty = list == null || list.isEmpty();
-            binding.rvCustomers.setVisibility(empty ? View.GONE : View.VISIBLE);
-            binding.tvNoCustomers.setVisibility(empty ? View.VISIBLE : View.GONE);
-        });
+    private void addRow(@DrawableRes int icon, @StringRes int title, @StringRes int sub, @NonNull Runnable onClick) {
+        ItemOfficerRowBinding row = ItemOfficerRowBinding.inflate(getLayoutInflater(), binding.listActions, false);
+        row.ivIcon.setImageResource(icon);
+        row.tvTitle.setText(title);
+        row.tvSub.setText(sub);
+        row.getRoot().setOnClickListener(v -> onClick.run());
+        binding.listActions.addView(row.getRoot());
     }
 
     @Override

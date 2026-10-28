@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cán bộ (Figma V3) -->
+    <string name="officer_row_create_title">Tạo khách hàng mới</string>
+    <string name="officer_row_create_sub">Thông tin và eKYC khuôn mặt</string>
+    <string name="officer_row_lookup_title">Tra cứu &amp; sửa thông tin</string>
+    <string name="officer_row_lookup_sub">Theo yêu cầu của khách</string>
+    <string name="officer_row_account_title">Mở tài khoản</string>
+    <string name="officer_row_account_sub">Thanh toán hoặc tiết kiệm</string>
+    <string name="officer_row_loan_title">Tạo khoản vay thế chấp</string>
+    <string name="officer_row_loan_sub">Kỳ trả tháng hoặc 2 tuần</string>
+    <string name="officer_row_rates_title">Lãi suất tiết kiệm</string>
+    <string name="officer_row_rates_sub">Chỉnh theo chính sách</string>
+    <string name="officer_badge">Officer</string>
+    <string name="officer_hero_greeting">Chào buổi tối!</string>
+    <string name="ekyc_title">eKYC khách hàng</string>
+    <string name="ekyc_step">Bước 2/2 · CCCD và khuôn mặt</string>
+    <string name="ekyc_front">CCCD mặt trước</string>
+    <string name="ekyc_back">CCCD mặt sau</string>
+    <string name="ekyc_captured">Đã chụp</string>
+    <string name="ekyc_not_captured">Chưa chụp</string>
+    <string name="ekyc_face_title">Quét khuôn mặt khách hàng</string>
+    <string name="ekyc_face_sub">Lưu cùng hồ sơ khách</string>
+    <string name="ekyc_face_done">Đã quét khuôn mặt</string>
+    <string name="ekyc_capture_face">Chụp khuôn mặt</string>
+    <string name="ekyc_finish">Hoàn tất eKYC</string>
+    <string name="ekyc_need_cccd">Hãy chụp đủ hai mặt CCCD trước.</string>
+    <string name="ekyc_need_face">Hãy quét khuôn mặt khách hàng trước khi hoàn tất.</string>
+</resources>

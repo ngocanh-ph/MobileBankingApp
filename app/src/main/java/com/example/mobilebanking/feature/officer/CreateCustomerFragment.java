@@ -71,7 +71,7 @@ public class CreateCustomerFragment extends OfficerFragment {
         binding.tilAddress.setError(customerFieldMessage(errors.address, R.string.customer_error_address_invalid,
                 R.string.customer_error_address_invalid, R.string.customer_error_address_invalid));
         if (!errors.hasErrors()) {
-            NavHostFragment.findNavController(this).navigate(R.id.action_create_customer_to_cccd);
+            NavHostFragment.findNavController(this).navigate(R.id.action_create_customer_to_ekyc);
         }
     }
 

@@ -89,18 +89,6 @@
             android:name="com.example.mobilebanking.feature.officer.EditCustomerFragment"
             android:label="EditCustomerFragment"
             tools:layout="@layout/fragment_edit_customer">
-            <action
-                android:id="@+id/action_edit_customer_to_re_enroll"
-                app:destination="@id/reEnrollFaceFragment" />
-        </fragment>
-        <fragment
-            android:id="@+id/reEnrollFaceFragment"
-            android:name="com.example.mobilebanking.feature.officer.ReEnrollFaceFragment"
-            android:label="ReEnrollFaceFragment"
-            tools:layout="@layout/fragment_re_enroll_face">
-            <action
-                android:id="@+id/action_re_enroll_to_scan"
-                app:destination="@id/reEnrollScanFragment" />
         </fragment>
         <fragment
             android:id="@+id/reEnrollScanFragment"
@@ -123,17 +111,30 @@
             android:label="CreateCustomerFragment"
             tools:layout="@layout/fragment_create_customer">
             <action
-                android:id="@+id/action_create_customer_to_cccd"
-                app:destination="@id/cccdCaptureFragment" />
+                android:id="@+id/action_create_customer_to_ekyc"
+                app:destination="@id/ekycFragment" />
         </fragment>
         <fragment
             android:id="@+id/cccdCaptureFragment"
             android:name="com.example.mobilebanking.feature.officer.CccdCaptureFragment"
             android:label="CccdCaptureFragment"
             tools:layout="@layout/fragment_cccd_capture">
+        </fragment>
+        <fragment
+            android:id="@+id/ekycFragment"
+            android:name="com.example.mobilebanking.feature.officer.EkycFragment"
+            android:label="EkycFragment"
+            tools:layout="@layout/fragment_ekyc">
             <action
-                android:id="@+id/action_cccd_to_face_scan"
+                android:id="@+id/action_ekyc_to_cccd"
+                app:destination="@id/cccdCaptureFragment" />
+            <action
+                android:id="@+id/action_ekyc_to_face_scan"
                 app:destination="@id/reEnrollScanFragment" />
+            <action
+                android:id="@+id/action_ekyc_to_success"
+                app:destination="@id/officerSuccessFragment"
+                app:popUpTo="@id/officerHomeFragment" />
         </fragment>
         <fragment
             android:id="@+id/openAccountFragment"
@@ -154,18 +155,10 @@
             android:label="MortgageFragment"
             tools:layout="@layout/fragment_mortgage">
             <action
-                android:id="@+id/action_mortgage_to_schedule"
-                app:destination="@id/loanScheduleFragment" />
-            <action
                 android:id="@+id/action_mortgage_to_success"
                 app:destination="@id/officerSuccessFragment"
                 app:popUpTo="@id/officerHomeFragment" />
         </fragment>
-        <fragment
-            android:id="@+id/loanScheduleFragment"
-            android:name="com.example.mobilebanking.feature.officer.LoanScheduleFragment"
-            android:label="LoanScheduleFragment"
-            tools:layout="@layout/fragment_loan_schedule" />
         <fragment
             android:id="@+id/officerSuccessFragment"
             android:name="com.example.mobilebanking.feature.officer.OfficerSuccessFragment"

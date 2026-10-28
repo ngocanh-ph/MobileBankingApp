@@ -68,8 +68,6 @@ public class EditCustomerFragment extends OfficerFragment {
         showLockState(customer.getStatus());
         binding.btnUnlock.setOnClickListener(v -> askUnlockReason());
         binding.btnLock.setOnClickListener(v -> askLockReason());
-        binding.btnReEnrollFace.setOnClickListener(
-                v -> NavHostFragment.findNavController(this).navigate(R.id.action_edit_customer_to_re_enroll));
         viewModel.getSelectedCustomer().observe(getViewLifecycleOwner(), selected -> {
             if (selected != null) {
                 showLockState(selected.getStatus());

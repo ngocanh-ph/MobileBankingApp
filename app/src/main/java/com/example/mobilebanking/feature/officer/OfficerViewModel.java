@@ -420,6 +420,8 @@ public class OfficerViewModel extends ViewModel {
                     CustomerValidator.normalizeDigits(email));
             idFront = null;
             idBack = null;
+            pendingFace = null;
+            faceCaptured.setValue(false);
             frontCaptured.setValue(false);
             backCaptured.setValue(false);
         }
@@ -508,11 +510,31 @@ public class OfficerViewModel extends ViewModel {
         });
     }
 
+    private FaceCapture pendingFace;
+    private final MutableLiveData<Boolean> faceCaptured = new MutableLiveData<>(false);
+
+    /** Khuôn mặt vừa quét ở bước eKYC, giữ tạm tới khi cán bộ bấm Hoàn tất eKYC. */
+    public void setPendingFace(@Nullable FaceCapture face) {
+        pendingFace = face;
+        faceCaptured.setValue(face != null);
+    }
+
+    @Nullable
+    public FaceCapture getPendingFace() {
+        return pendingFace;
+    }
+
+    public LiveData<Boolean> getFaceCaptured() {
+        return faceCaptured;
+    }
+
     /** Bỏ nháp và ảnh CCCD đã chụp (hủy giữa chừng hoặc đã xong). */
     public void resetCustomerFlow() {
         draft = null;
         idFront = null;
         idBack = null;
+        pendingFace = null;
+        faceCaptured.setValue(false);
         frontCaptured.setValue(false);
         backCaptured.setValue(false);
     }

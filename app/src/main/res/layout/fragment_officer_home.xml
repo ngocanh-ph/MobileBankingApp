@@ -4,7 +4,7 @@
     android:id="@+id/officerRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:clipToPadding="false"
     android:fillViewport="true">
 
@@ -15,81 +15,37 @@
         android:clipChildren="false"
         android:orientation="vertical">
 
-        <!-- Header tím tràn qua status bar: thông tin cán bộ và hai thẻ số liệu hôm nay -->
-        <LinearLayout
+        <!-- Hero: ảnh thành phố có lớp phủ tối, thông tin cán bộ và nút Đăng xuất -->
+        <FrameLayout
             android:id="@+id/header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_home_header"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/mav_space_lg">
+            android:padding="@dimen/mav_space_xs">
 
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/mav_space_lg"
-                android:paddingTop="@dimen/mav_space_xs"
-                android:paddingEnd="@dimen/mav_space_lg"
-                android:paddingBottom="@dimen/mav_space_xs">
+                android:layout_height="@dimen/mav_size_officer_hero"
+                android:background="@drawable/bg_home_hero_clip"
+                android:clipToOutline="true">
 
-                <FrameLayout
-                    android:layout_width="@dimen/mav_size_avatar_md"
-                    android:layout_height="@dimen/mav_size_avatar_md"
-                    android:background="@drawable/bg_circle_glass">
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/bg_home_hero" />
 
-                    <TextView
-                        android:id="@+id/tvAvatar"
-                        style="@style/MAV.TextAppearance.H3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:textColor="@color/mav_text_on_brand" />
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_sm"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        style="@style/MAV.TextAppearance.CaptionDefault"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/officer_home_role"
-                        android:textColor="@color/mav_text_on_brand_muted" />
-
-                    <TextView
-                        android:id="@+id/tvOfficerName"
-                        style="@style/MAV.TextAppearance.H3"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@color/mav_text_on_brand" />
-                </LinearLayout>
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:background="@drawable/bg_officer_badge"
-                    android:paddingStart="@dimen/mav_space_sm"
-                    android:paddingTop="@dimen/mav_space_2xs"
-                    android:paddingEnd="@dimen/mav_space_sm"
-                    android:paddingBottom="@dimen/mav_space_2xs"
-                    android:text="@string/officer_home_branch"
-                    android:textColor="@color/mav_text_on_brand" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_home_hero_overlay" />
 
                 <FrameLayout
                     android:id="@+id/btnLogout"
                     android:layout_width="@dimen/mav_size_icon_button"
                     android:layout_height="@dimen/mav_size_icon_button"
-                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="@dimen/mav_space_md"
                     android:background="@drawable/bg_circle_glass"
                     android:clickable="true"
                     android:contentDescription="@string/officer_cd_logout"
@@ -103,35 +59,67 @@
                         android:src="@drawable/ic_logout"
                         app:tint="@color/mav_text_on_brand" />
                 </FrameLayout>
-            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/mav_space_lg"
-                android:paddingTop="@dimen/mav_space_2xs"
-                android:paddingEnd="@dimen/mav_space_lg">
-
-                <com.example.mobilebanking.ui.components.StatCardView
-                    android:id="@+id/statNewCustomers"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    app:mavStatKind="income"
-                    app:mavStatLabel="@string/officer_stat_new_customers" />
+                    android:layout_gravity="bottom"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/mav_space_md">
 
-                <com.example.mobilebanking.ui.components.StatCardView
-                    android:id="@+id/statAccountsOpened"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    app:mavStatKind="expense"
-                    app:mavStatLabel="@string/officer_stat_accounts_opened" />
-            </LinearLayout>
-        </LinearLayout>
+                    <ImageView
+                        android:layout_width="@dimen/mav_size_avatar_xl"
+                        android:layout_height="@dimen/mav_size_avatar_xl"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_avatar_default" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/mav_space_sm"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/MAV.TextAppearance.BodyDefault"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/officer_hero_greeting"
+                            android:textColor="@color/mav_text_on_brand_muted" />
+
+                        <TextView
+                            android:id="@+id/tvOfficerName"
+                            style="@style/MAV.TextAppearance.H1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/mav_text_on_brand" />
+
+                        <TextView
+                            style="@style/MAV.TextAppearance.CaptionDefault"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/officer_home_branch"
+                            android:textColor="@color/mav_text_on_brand_muted" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.CaptionDefault"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/mav_space_xs"
+                        android:background="@drawable/bg_officer_badge"
+                        android:paddingStart="@dimen/mav_space_xs"
+                        android:paddingTop="@dimen/mav_space_2xs"
+                        android:paddingEnd="@dimen/mav_space_xs"
+                        android:paddingBottom="@dimen/mav_space_2xs"
+                        android:text="@string/officer_badge"
+                        android:textColor="@color/mav_text_on_brand" />
+                </LinearLayout>
+            </FrameLayout>
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/officerBody"
@@ -139,121 +127,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="@dimen/mav_space_lg"
-            android:paddingTop="@dimen/mav_space_xl"
+            android:paddingTop="@dimen/mav_space_sm"
             android:paddingEnd="@dimen/mav_space_lg"
-            android:paddingBottom="@dimen/mav_space_xl">
-
-            <TextView
-                style="@style/MAV.TextAppearance.H2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/officer_home_services"
-                android:textColor="@color/mav_text_primary" />
+            android:paddingBottom="@dimen/mav_space_lg">
 
             <LinearLayout
+                android:id="@+id/listActions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:clipChildren="false"
-                android:orientation="horizontal">
-
-                <com.example.mobilebanking.ui.components.OfficerActionView
-                    android:id="@+id/actionCreateCustomer"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_users"
-                    app:mavQuickLabel="@string/officer_action_create_customer" />
-
-                <com.example.mobilebanking.ui.components.OfficerActionView
-                    android:id="@+id/actionOpenAccount"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_credit_card"
-                    app:mavQuickLabel="@string/officer_action_open_account" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:clipChildren="false"
-                android:orientation="horizontal">
-
-                <com.example.mobilebanking.ui.components.OfficerActionView
-                    android:id="@+id/actionCreateLoan"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_building"
-                    app:mavQuickLabel="@string/officer_action_create_loan" />
-
-                <com.example.mobilebanking.ui.components.OfficerActionView
-                    android:id="@+id/actionLookup"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    app:mavQuickIcon="@drawable/ic_search"
-                    app:mavQuickLabel="@string/officer_action_lookup" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:clipChildren="false"
-                android:orientation="horizontal">
-
-                <com.example.mobilebanking.ui.components.OfficerActionView
-                    android:id="@+id/actionRates"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:mavQuickIcon="@drawable/ic_percent"
-                    app:mavQuickLabel="@string/officer_action_rates" />
-            </LinearLayout>
-
-            <com.example.mobilebanking.ui.components.SectionHeaderView
-                android:id="@+id/sectionRecent"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xl"
-                app:mavSectionAction="@string/officer_recent_see_more"
-                app:mavSectionTitle="@string/officer_recent_title" />
-
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:background="@drawable/bg_card_surface"
-                android:elevation="@dimen/mav_elevation_card"
-                android:paddingStart="@dimen/mav_space_md"
-                android:paddingTop="@dimen/mav_space_2xs"
-                android:paddingEnd="@dimen/mav_space_md"
-                android:paddingBottom="@dimen/mav_space_2xs">
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvCustomers"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
-                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-
-                <TextView
-                    android:id="@+id/tvNoCustomers"
-                    style="@style/MAV.TextAppearance.BodyRegular"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:padding="@dimen/mav_space_md"
-                    android:text="@string/officer_recent_empty"
-                    android:textColor="@color/mav_text_secondary"
-                    android:visibility="gone" />
-            </FrameLayout>
+                android:orientation="vertical" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
