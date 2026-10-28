@@ -51,11 +51,12 @@ public class TransferFailFragment extends TransferFragment {
                 });
 
         TransferFailure failure = result.getFailure() == null ? TransferFailure.SYSTEM_ERROR : result.getFailure();
-        binding.tvAmount.setText(Money.format(result.getAmount()));
-        binding.tvMessage.setText(TransferFailureMessages.message(failure));
+        binding.tvMessage.setText(getString(TransferFailureMessages.shortReason(failure)));
+        binding.rowAmount.setValue(Money.format(result.getAmount()));
+        binding.rowStatus.setValue(getString(R.string.fail_status_failed));
+        binding.rowStatus.setValueColor(androidx.core.content.ContextCompat.getColor(requireContext(),
+                R.color.mav_state_danger));
         binding.rowRef.setValue(result.getRefCode());
-        binding.rowRecipient.setValue(result.getRecipient().getName());
-        binding.rowReason.setValue(getString(TransferFailureMessages.shortReason(failure)));
 
         // Về màn Xác nhận; txnId mới được sinh khi bấm Xác nhận lần nữa
         binding.btnRetry.setOnClickListener(v -> nav.popBackStack(R.id.confirmFragment, false));

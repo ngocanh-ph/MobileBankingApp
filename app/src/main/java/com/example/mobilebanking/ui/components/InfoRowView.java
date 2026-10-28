@@ -48,4 +48,9 @@ public class InfoRowView extends LinearLayout {
     public void setValue(@Nullable CharSequence value) {
         binding.tvInfoValue.setText(value);
     }
+
+    /** Tô màu giá trị (ví dụ "Thành công" xanh, "Thất bại" đỏ). */
+    public void setValueColor(@androidx.annotation.ColorInt int color) {
+        binding.tvInfoValue.setTextColor(color);
+    }
 }

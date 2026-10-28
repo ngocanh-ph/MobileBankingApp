@@ -56,27 +56,16 @@ public class TransferSuccessFragment extends TransferFragment {
 
         Recipient recipient = result.getRecipient();
         binding.tvAmount.setText(Money.format(result.getAmount()));
-        binding.tvTime.setText(getString(R.string.success_time,
-                DateUtils.formatTime(result.getCreatedAt()), DateUtils.formatDate(result.getCreatedAt())));
         binding.rowRef.setValue(result.getRefCode());
+        binding.rowTime.setValue(getString(R.string.success_time_value,
+                DateUtils.formatDate(result.getCreatedAt()), DateUtils.formatTime(result.getCreatedAt())));
         binding.rowRecipient.setValue(recipient.getName());
-        binding.rowAccount.setValue(recipient.getFormattedNumber());
-        binding.rowNote.setValue(result.getNote());
-
-        binding.btnSaveContact.setVisibility(viewModel.isInContacts(recipient) ? View.GONE : View.VISIBLE);
-        binding.btnSaveContact.setOnClickListener(v -> viewModel.saveToContacts(recipient));
-        viewModel.getSaveEvents().observe(getViewLifecycleOwner(), event -> {
-            Resource<?> saved = event.getContentIfNotHandled();
-            if (saved == null) {
-                return;
-            }
-            if (saved.status == Resource.Status.SUCCESS) {
-                binding.btnSaveContact.setVisibility(View.GONE);
-                Snackbar.make(binding.getRoot(), getString(R.string.success_saved, recipient.getName()),
-                        Snackbar.LENGTH_SHORT).show();
-            } else if (saved.message != null) {
-                Snackbar.make(binding.getRoot(), saved.message, Snackbar.LENGTH_LONG).show();
-            }
+        binding.rowStatus.setValue(getString(R.string.success_status_ok));
+        binding.rowStatus.setValueColor(androidx.core.content.ContextCompat.getColor(requireContext(),
+                R.color.mav_state_success));
+        binding.btnHistory.setOnClickListener(v -> {
+            goHome(nav);
+            nav.navigate(R.id.historyFragment);
         });
         binding.btnHome.setOnClickListener(v -> goHome(nav));
     }

@@ -37,6 +37,14 @@
     <string name="success_note">Nội dung</string>
     <string name="success_save_contact">Lưu vào danh bạ</string>
     <string name="success_saved">Đã lưu %1$s vào danh bạ.</string>
+    <string name="success_time_label">Thời gian</string>
+    <string name="success_time_value">%1$s · %2$s</string>
+    <string name="success_status_label">Trạng thái</string>
+    <string name="success_status_ok">Thành công</string>
+    <string name="success_history">Xem lịch sử giao dịch</string>
+    <string name="fail_amount_label">Số tiền</string>
+    <string name="fail_status_label">Trạng thái</string>
+    <string name="fail_status_failed">Thất bại</string>
     <string name="success_go_home">Về trang chủ</string>
     <string name="fail_title">Chuyển tiền thất bại</string>
     <string name="fail_ref">Mã tham chiếu</string>
