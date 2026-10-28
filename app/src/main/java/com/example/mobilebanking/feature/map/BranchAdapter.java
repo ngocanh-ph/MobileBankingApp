@@ -1,23 +1,33 @@
 package com.example.mobilebanking.feature.map;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ItemBranchBinding;
 import com.example.mobilebanking.domain.map.BranchDistance;
 import com.example.mobilebanking.domain.map.RouteFormat;
+import com.example.mobilebanking.domain.model.Branch;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 
-/** Danh sách các điểm giao dịch gần bạn (không gồm điểm đang chọn), kèm khoảng cách. */
+/** Danh sách điểm giao dịch gần bạn (Figma V3), điểm đang chọn viền tím; mỗi dòng: tên, địa chỉ · giờ mở, khoảng cách. */
 class BranchAdapter extends ListAdapter<BranchDistance, BranchAdapter.Holder> {
 
+    private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
+
     private final Consumer<BranchDistance> onClick;
+    private String selectedId;
+    private LocalTime now = LocalTime.now();
 
     BranchAdapter(@NonNull Consumer<BranchDistance> onClick) {
         super(new DiffUtil.ItemCallback<BranchDistance>() {
@@ -34,6 +44,12 @@ class BranchAdapter extends ListAdapter<BranchDistance, BranchAdapter.Holder> {
         this.onClick = onClick;
     }
 
+    void setSelection(@Nullable String id, @NonNull LocalTime time) {
+        selectedId = id;
+        now = time;
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -43,8 +59,17 @@ class BranchAdapter extends ListAdapter<BranchDistance, BranchAdapter.Holder> {
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         BranchDistance item = getItem(position);
-        holder.binding.tvName.setText(item.getBranch().getName());
+        Branch branch = item.getBranch();
+        Context context = holder.binding.getRoot().getContext();
+        holder.binding.tvName.setText(branch.getName());
+        boolean open = branch.isOpenAt(now);
+        holder.binding.tvSub.setText(open
+                ? context.getString(R.string.map_item_sub, branch.getAddress(), branch.getClosesAt().format(HOUR))
+                : context.getString(R.string.map_item_sub_closed, branch.getAddress(), branch.getOpensAt().format(HOUR)));
         holder.binding.tvDistance.setText(RouteFormat.distance(item.getMeters()));
+        boolean selected = branch.getId().equals(selectedId);
+        holder.binding.cardBranch.setStrokeWidth(selected
+                ? context.getResources().getDimensionPixelSize(R.dimen.mav_stroke_active) : 0);
         holder.binding.getRoot().setOnClickListener(v -> onClick.accept(item));
     }
 

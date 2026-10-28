@@ -1,44 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardBranch"
+    style="@style/MAV.PhotoCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
-    android:clickable="true"
-    android:focusable="true"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingTop="@dimen/mav_space_2xs"
-    android:paddingBottom="@dimen/mav_space_2xs">
+    android:layout_marginBottom="@dimen/mav_space_sm"
+    app:strokeColor="@color/mav_bg_brand"
+    app:strokeWidth="0dp">
 
-    <FrameLayout
-        android:layout_width="@dimen/mav_size_bank_tile"
-        android:layout_height="@dimen/mav_size_bank_tile"
-        android:background="@drawable/bg_icon_tile_brand">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/mav_space_md">
 
         <ImageView
-            android:layout_width="@dimen/mav_size_icon_sm"
-            android:layout_height="@dimen/mav_size_icon_sm"
-            android:layout_gravity="center"
+            android:layout_width="@dimen/mav_size_list_icon"
+            android:layout_height="@dimen/mav_size_list_icon"
+            android:background="@drawable/bg_icon_tile_brand"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_map_pin"
+            android:padding="@dimen/mav_space_xs"
+            android:src="@drawable/ic_bank"
             app:tint="@color/mav_icon_brand" />
-    </FrameLayout>
 
-    <TextView
-        android:id="@+id/tvName"
-        style="@style/MAV.TextAppearance.BodyDefault"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/mav_space_sm"
-        android:layout_weight="1"
-        android:textColor="@color/mav_text_primary" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/mav_space_sm"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvDistance"
-        style="@style/MAV.TextAppearance.CaptionDefault"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/mav_space_xs"
-        android:textColor="@color/mav_text_secondary" />
-</LinearLayout>
+            <TextView
+                android:id="@+id/tvName"
+                style="@style/MAV.TextAppearance.BodyDefault"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mav_text_primary" />
+
+            <TextView
+                android:id="@+id/tvSub"
+                style="@style/MAV.TextAppearance.CaptionDefault"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_2xs"
+                android:textColor="@color/mav_text_secondary" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvDistance"
+            style="@style/MAV.TextAppearance.BodyDefault"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/mav_space_sm"
+            android:textColor="@color/mav_text_brand" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

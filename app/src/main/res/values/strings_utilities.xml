@@ -4,6 +4,18 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
+    <string name="map_directions_walk">Chỉ đường đi bộ</string>
+    <string name="map_title_v3">Chi nhánh gần nhất</string>
+    <string name="map_nearest_title">Gần bạn nhất</string>
+    <string name="map_item_sub">%1$s · Mở đến %2$s</string>
+    <string name="map_item_sub_closed">%1$s · Mở lúc %2$s</string>
+    <string name="route_title_v3">Đường đi bộ ngắn nhất</string>
+    <string name="route_row_distance">Quãng đường</string>
+    <string name="route_row_duration">Thời gian đi bộ</string>
+    <string name="route_row_hours">Giờ mở cửa</string>
+    <string name="route_duration_about">≈ %1$s</string>
+    <string name="route_hours_value">%1$s – %2$s</string>
+    <string name="route_banner">Tính theo đường đi bộ</string>
     <string name="flight_one_way">Một chiều</string>
     <string name="flight_round_trip">Khứ hồi</string>
     <string name="flight_from_field">Điểm đi</string>

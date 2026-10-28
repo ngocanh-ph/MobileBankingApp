@@ -84,8 +84,7 @@ public class BranchMapFragment extends Fragment {
         MapSetup.configure(requireContext());
         binding = FragmentBranchMapBinding.inflate(inflater, container, false);
         // Bản đồ tràn kín màn; chỉ thẻ trên và bảng dưới nhận inset hệ thống
-        SystemBars.applyInsetsPadding(binding.topArea, true, false);
-        SystemBars.applyInsetsPadding(binding.sheet, false, true);
+        SystemBars.applyInsetsPadding(binding.getRoot());
         return binding.getRoot();
     }
 
@@ -100,32 +99,6 @@ public class BranchMapFragment extends Fragment {
         viewModel = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(BranchMapViewModel.class);
         adapter = new BranchAdapter(item -> viewModel.select(item.getBranch().getId()));
         binding.rvBranches.setAdapter(adapter);
-
-        binding.btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
-        binding.chipBranch.setOnCheckedChangeListener((b, checked) -> viewModel.setShowBranch(checked));
-        binding.chipAtm.setOnCheckedChangeListener((b, checked) -> viewModel.setShowAtm(checked));
-        binding.chipOpen.setOnCheckedChangeListener((b, checked) -> viewModel.setOpenOnly(checked));
-        binding.etSearch.addTextChangedListener(new android.text.TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                viewModel.setQuery(s.toString());
-            }
-
-            @Override
-            public void afterTextChanged(android.text.Editable s) {
-            }
-        });
-        binding.etSearch.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                FormUtils.hideKeyboard(requireActivity());
-                return true;
-            }
-            return false;
-        });
 
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         ensureLocation();
@@ -225,32 +198,13 @@ public class BranchMapFragment extends Fragment {
         drawMap(state);
         boolean empty = state.selected == null;
         binding.tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
-        binding.cardSelected.setVisibility(empty ? View.GONE : View.VISIBLE);
-        binding.rowActions.setVisibility(empty ? View.GONE : View.VISIBLE);
-        binding.tvCount.setText(getString(R.string.map_results_count, state.results.size()));
-
-        List<BranchDistance> others = new ArrayList<>(state.results);
+        binding.btnDirections.setVisibility(empty ? View.GONE : View.VISIBLE);
+        adapter.submitList(new ArrayList<>(state.results));
+        adapter.setSelection(state.selected == null ? null : state.selected.getBranch().getId(), state.now);
         if (state.selected != null) {
-            others.remove(state.selected);
-            bindSelected(state.selected, state.now, state.origin);
+            Branch branch = state.selected.getBranch();
+            binding.btnDirections.setOnClickListener(v -> openRoute(branch, state.origin));
         }
-        adapter.submitList(others);
-    }
-
-    private void bindSelected(@NonNull BranchDistance selected, @NonNull LocalTime now, @NonNull LatLng origin) {
-        Branch branch = selected.getBranch();
-        binding.tvName.setText(branch.getName());
-        binding.tvAddress.setText(branch.getAddress());
-        binding.tvHotline.setText(getString(R.string.map_hotline, formatPhone(branch.getPhone())));
-        boolean open = branch.isOpenAt(now);
-        String distance = RouteFormat.distance(selected.getMeters());
-        binding.tvStatus.setText(open
-                ? getString(R.string.map_distance_open, distance, formatTime(branch.getClosesAt()))
-                : getString(R.string.map_distance_closed, distance, formatTime(branch.getOpensAt())));
-        binding.tvStatus.setTextColor(ContextCompat.getColor(requireContext(),
-                open ? R.color.mav_state_success : R.color.mav_text_secondary));
-        binding.btnDirections.setOnClickListener(v -> openRoute(branch, origin));
-        binding.btnCall.setOnClickListener(v -> dial(branch.getPhone()));
     }
 
     private void drawMap(@NonNull BranchMapViewModel.State state) {
@@ -295,29 +249,6 @@ public class BranchMapFragment extends Fragment {
         args.putFloat(ARG_FROM_LON, (float) origin.getLongitude());
         NavHostFragment.findNavController(this).navigate(R.id.action_branch_map_to_route, args);
     }
-
-    /** Mở trình quay số với số của chi nhánh; không cần quyền CALL_PHONE vì người dùng tự bấm gọi. */
-    private void dial(@NonNull String phone) {
-        try {
-            startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(phone))));
-        } catch (ActivityNotFoundException e) {
-            notice(R.string.map_dial_error);
-        }
-    }
-
-    /** "19006868" thành "1900 6868". */
-    @NonNull
-    static String formatPhone(@NonNull String phone) {
-        return phone.matches("1900\\d{4}") ? phone.substring(0, 4) + " " + phone.substring(4) : phone;
-    }
-
-    @NonNull
-    static String formatTime(@NonNull LocalTime time) {
-        return LocalTime.MAX.equals(time) ? "24:00" : String.format(java.util.Locale.ROOT, "%02d:%02d",
-                time.getHour(), time.getMinute());
-    }
-
-    // ---- Vòng đời MapView ----
 
     @Override
     public void onResume() {

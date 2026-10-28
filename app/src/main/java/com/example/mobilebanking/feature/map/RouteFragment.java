@@ -38,7 +38,6 @@ public class RouteFragment extends Fragment {
 
     private FragmentRouteBinding binding;
     private RouteViewModel viewModel;
-    private final RouteStepAdapter stepAdapter = new RouteStepAdapter();
     private final List<Overlay> routeOverlays = new ArrayList<>();
     private LatLng startPoint;
 
@@ -48,8 +47,7 @@ public class RouteFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         MapSetup.configure(requireContext());
         binding = FragmentRouteBinding.inflate(inflater, container, false);
-        SystemBars.applyInsetsPadding(binding.topArea, true, false);
-        SystemBars.applyInsetsPadding(binding.sheet, false, true);
+        SystemBars.applyInsetsPadding(binding.getRoot());
         return binding.getRoot();
     }
 
@@ -57,8 +55,6 @@ public class RouteFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         MapSetup.init(binding.mapView);
-        binding.rvSteps.setAdapter(stepAdapter);
-        binding.btnBack.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
         Bundle args = requireArguments();
         String branchId = args.getString(BranchMapFragment.ARG_BRANCH_ID, "");
@@ -69,10 +65,6 @@ public class RouteFragment extends Fragment {
         viewModel = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(RouteViewModel.class);
         viewModel.getResult().observe(getViewLifecycleOwner(), this::render);
         viewModel.load(branchId, from);
-        binding.btnStart.setOnClickListener(v -> {
-            binding.mapView.getController().setZoom(CLOSE_ZOOM);
-            binding.mapView.getController().animateTo(MapSetup.toGeo(startPoint));
-        });
     }
 
     private void render(@Nullable Resource<RouteViewModel.Result> resource) {
@@ -92,39 +84,16 @@ public class RouteFragment extends Fragment {
         }
         RouteViewModel.Result result = resource.data;
         Route route = result.route;
-        binding.tvTitle.setText(getString(R.string.route_title, result.branch.getName()));
+        binding.tvTitle.setText(result.branch.getName());
         binding.summary.setVisibility(View.VISIBLE);
-        binding.tvDuration.setText(RouteFormat.duration(route.getDurationSeconds()));
-        binding.tvDistance.setText(getString(R.string.route_walking, RouteFormat.distance(route.getDistanceMeters())));
+        binding.rowDistance.setValue(RouteFormat.distance(route.getDistanceMeters()));
+        binding.rowDuration.setValue(getString(R.string.route_duration_about,
+                RouteFormat.duration(route.getDurationSeconds())));
+        java.time.format.DateTimeFormatter hour = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+        binding.rowHours.setValue(getString(R.string.route_hours_value, result.branch.getOpensAt().format(hour),
+                result.branch.getClosesAt().format(hour)));
         binding.tvEstimated.setVisibility(route.isEstimated() ? View.VISIBLE : View.GONE);
-        binding.btnStart.setVisibility(View.VISIBLE);
-        stepAdapter.submit(buildSteps(result));
         drawRoute(result);
-    }
-
-    @NonNull
-    private List<String> buildSteps(@NonNull RouteViewModel.Result result) {
-        List<String> items = new ArrayList<>();
-        Route route = result.route;
-        if (route.getSteps().isEmpty()) {
-            items.add(getString(R.string.route_estimated_step, RouteFormat.distance(route.getDistanceMeters())));
-            items.add(getString(R.string.route_arrived, result.branch.getName()));
-            return items;
-        }
-        List<Route.Step> steps = route.getSteps();
-        for (int i = 0; i < steps.size(); i++) {
-            Route.Step step = steps.get(i);
-            if (step.getInstruction().isEmpty()) {
-                continue;
-            }
-            boolean last = i == steps.size() - 1;
-            items.add(last || step.getMeters() <= 0 ? step.getInstruction()
-                    : step.getInstruction() + " · " + RouteFormat.distance(step.getMeters()));
-        }
-        if (items.isEmpty()) {
-            items.add(getString(R.string.route_arrived, result.branch.getName()));
-        }
-        return items;
     }
 
     private void drawRoute(@NonNull RouteViewModel.Result result) {
