@@ -4,9 +4,6 @@
 
     <!-- Tổng quan -->
     <string name="officer_home_branch">Chi nhánh Q.7</string>
-    <string name="officer_customer_sub_pending">CIF %1$s · Chờ eKYC</string>
-    <string name="officer_customer_sub_has_account">CIF %1$s · Đã mở TK</string>
-    <string name="officer_customer_sub_verified">CIF %1$s · Đã eKYC</string>
     <string name="officer_cd_logout">Đăng xuất</string>
 
     <!-- Tạo khách hàng: thông tin -->
@@ -122,9 +119,6 @@
     <string name="mortgage_error_no_repay">Vui lòng chọn tài khoản trả nợ.</string>
 
     <!-- Lịch trả nợ -->
-    <string name="schedule_item_title">Kỳ %1$d · %2$s</string>
-    <string name="schedule_item_parts">Gốc %1$s · Lãi %2$s</string>
-    <string name="schedule_item_balance">Dư nợ %1$s</string>
 
     <!-- Thành công -->
     <string name="officer_success_customer_title">Đã tạo khách hàng</string>

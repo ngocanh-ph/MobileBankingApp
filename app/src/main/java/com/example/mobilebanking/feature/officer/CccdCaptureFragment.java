@@ -198,7 +198,6 @@ public class CccdCaptureFragment extends OfficerFragment {
     private void goToFaceEnrollment() {
         if (binding != null) {
             binding.btnShutter.setEnabled(true);
-            reEnrollViewModel().startCreateFlow();
             NavHostFragment.findNavController(this).popBackStack();
         }
     }

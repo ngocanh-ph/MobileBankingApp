@@ -93,7 +93,6 @@ public class EkycFragment extends OfficerFragment {
             openCccd();
             return;
         }
-        reEnrollViewModel().startCreateFlow();
         NavHostFragment.findNavController(this).navigate(R.id.action_ekyc_to_face_scan);
     }
 

@@ -40,14 +40,6 @@ public abstract class OfficerFragment extends Fragment {
                 ServiceLocator.viewModelFactory()).get(OfficerViewModel.class);
     }
 
-    /** ViewModel đăng ký lại khuôn mặt, cũng gắn với officer_graph để giữ lý do giữa màn nhập lý do và màn quét. */
-    @NonNull
-    protected ReEnrollFaceViewModel reEnrollViewModel() {
-        return new ViewModelProvider(
-                NavHostFragment.findNavController(this).getViewModelStoreOwner(R.id.officer_graph),
-                ServiceLocator.viewModelFactory()).get(ReEnrollFaceViewModel.class);
-    }
-
     /** Câu báo lỗi cho một lý do bị từ chối. */
     @NonNull
     protected String messageFor(@NonNull OfficerError error) {

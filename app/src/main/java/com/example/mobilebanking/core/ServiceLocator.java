@@ -423,7 +423,6 @@ public final class ServiceLocator {
 
     private static com.example.mobilebanking.domain.repository.KycRepository kycRepository;
     private static com.example.mobilebanking.domain.usecase.FaceVerifyUseCase faceVerifyUseCase;
-    private static com.example.mobilebanking.domain.usecase.ReEnrollFaceUseCase reEnrollFaceUseCase;
 
     /** Hồ sơ khuôn mặt kyc/{uid}: Firestore khi USE_FIREBASE, ngược lại bản rỗng trong bộ nhớ. */
     @NonNull
@@ -443,15 +442,6 @@ public final class ServiceLocator {
                     auditLogRepository(), Clock.systemUTC());
         }
         return faceVerifyUseCase;
-    }
-
-    @NonNull
-    public static synchronized com.example.mobilebanking.domain.usecase.ReEnrollFaceUseCase reEnrollFaceUseCase() {
-        if (reEnrollFaceUseCase == null) {
-            reEnrollFaceUseCase = new com.example.mobilebanking.domain.usecase.ReEnrollFaceUseCase(
-                    customerRepository(), kycRepository(), auditLogRepository(), Clock.systemUTC());
-        }
-        return reEnrollFaceUseCase;
     }
 
     @NonNull
@@ -918,9 +908,6 @@ public final class ServiceLocator {
                 policyRepository(), transferDeviceRepository(), withdrawUseCase(), otpVerifier()));
         suppliers.put(SelfEditViewModel.class, () -> new SelfEditViewModel(authRepository(), customerRepository(),
                 otpVerifier(), selfEditProfileUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.officer.ReEnrollFaceViewModel.class,
-                () -> new com.example.mobilebanking.feature.officer.ReEnrollFaceViewModel(authRepository(),
-                        reEnrollFaceUseCase()));
         suppliers.put(com.example.mobilebanking.feature.officer.ReEnrollScanViewModel.class,
                 () -> new com.example.mobilebanking.feature.officer.ReEnrollScanViewModel(facePipeline(),
                         new com.example.mobilebanking.data.face.MlKitFaceDetector(false)));

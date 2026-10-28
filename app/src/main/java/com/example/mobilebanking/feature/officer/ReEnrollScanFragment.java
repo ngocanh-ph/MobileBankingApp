@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,23 +18,19 @@ import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentReEnrollScanBinding;
 import com.example.mobilebanking.domain.face.LivenessAction;
 import com.example.mobilebanking.domain.model.FaceCapture;
-import com.example.mobilebanking.domain.usecase.ReEnrollFaceUseCase;
 import com.example.mobilebanking.feature.ekyc.CameraBinder;
 import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
 import com.example.mobilebanking.feature.ekyc.FaceCameraController;
-import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Quét khuôn mặt thật để đăng ký lại (Figma Section 09): camera trước trong khung tròn, liveness hai thử thách ngẫu
- * nhiên, chụp nhiều khung rồi lưu qua {@link ReEnrollFaceUseCase}. Có FLAG_SECURE vì màn chứa khuôn mặt khách.
+ * Quét khuôn mặt thật của khách ở bước eKYC: camera trước trong khung tròn, liveness hai thử thách ngẫu
+ * nhiên, chụp nhiều khung rồi lưu qua trong bộ nhớ cho bước eKYC. Có FLAG_SECURE vì màn chứa khuôn mặt khách.
  */
 public class ReEnrollScanFragment extends OfficerFragment {
 
     private FragmentReEnrollScanBinding binding;
     private ReEnrollScanViewModel scan;
-    private ReEnrollFaceViewModel enroll;
     private OfficerViewModel officer;
-    private boolean createMode;
     private CameraPermissionHelper permission;
     private FaceCameraController camera;
     private boolean cameraRequested;
@@ -59,43 +54,20 @@ public class ReEnrollScanFragment extends OfficerFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        enroll = reEnrollViewModel();
         officer = officerViewModel();
-        createMode = enroll.getMode() == ReEnrollFaceViewModel.Mode.CREATE;
-        if (createMode && (!officer.hasCustomerDraft() || !officer.isCccdComplete())) {
+        if (!officer.hasCustomerDraft() || !officer.isCccdComplete()) {
             NavHostFragment.findNavController(this).popBackStack();
             return;
         }
         scan = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(ReEnrollScanViewModel.class);
         binding.btnCancel.setOnClickListener(v -> cancel());
-        if (createMode) {
-            binding.btnSkip.setVisibility(View.GONE);
-            officer.getBusy().observe(getViewLifecycleOwner(), busy -> {
-                boolean working = Boolean.TRUE.equals(busy);
-                binding.btnCancel.setEnabled(!working);
-                binding.btnSkip.setEnabled(!working);
-                if (working) {
-                    binding.tvHeadline.setText(R.string.create_scan_saving);
-                }
-            });
-            officer.getSubmitEvents().observe(getViewLifecycleOwner(), event -> {
-                OfficerViewModel.SubmitResult result = event.getContentIfNotHandled();
-                if (result != null) {
-                    onCreated(result);
-                }
-            });
-        }
+        officer.getBusy().observe(getViewLifecycleOwner(),
+                busy -> binding.btnCancel.setEnabled(!Boolean.TRUE.equals(busy)));
         binding.btnRetry.setOnClickListener(v -> {
             saving = false;
             scan.restart();
         });
         scan.getState().observe(getViewLifecycleOwner(), this::render);
-        enroll.getResults().observe(getViewLifecycleOwner(), event -> {
-            ReEnrollFaceUseCase.Result result = event.getContentIfNotHandled();
-            if (result != null) {
-                onSaved(result);
-            }
-        });
     }
 
     @Override
@@ -154,39 +126,14 @@ public class ReEnrollScanFragment extends OfficerFragment {
         cameraRequested = false;
     }
 
-    /** Hủy: luồng tạo khách thì bỏ nháp và về Tổng quan; đăng ký lại thì quay về màn lý do. */
+    /** Hủy: bỏ nháp tạo khách và về Tổng quan. */
     private void cancel() {
-        if (createMode) {
-            officer.resetCustomerFlow();
-            NavHostFragment.findNavController(this).popBackStack(R.id.officerHomeFragment, false);
-        } else {
-            NavHostFragment.findNavController(this).popBackStack();
-        }
-    }
-
-    /** "Bỏ qua, đăng ký sau": tạo khách chưa có khuôn mặt (kyc giữ chỗ). */
-    private void skip() {
-        stopCamera();
-        saving = true;
-        officer.finishFaceEnrollment(null);
-    }
-
-    private void onCreated(@NonNull OfficerViewModel.SubmitResult result) {
-        if (binding == null) {
-            return;
-        }
-        if (result.summary != null) {
-            officer.resetCustomerFlow();
-            NavHostFragment.findNavController(this).navigate(R.id.action_face_scan_to_success);
-        } else if (result.error != null) {
-            // Trùng số điện thoại hoặc CCCD: quay lại sửa thông tin
-            Snackbar.make(binding.getRoot(), messageFor(result.error), Snackbar.LENGTH_LONG).show();
-            NavHostFragment.findNavController(this).popBackStack(R.id.createCustomerFragment, false);
-        }
+        officer.resetCustomerFlow();
+        NavHostFragment.findNavController(this).popBackStack(R.id.officerHomeFragment, false);
     }
 
     private void render(@NonNull ReEnrollScanViewModel.State s) {
-        if (binding == null || saving && createMode) {
+        if (binding == null || saving) {
             return;
         }
         boolean running = s.phase == ReEnrollScanViewModel.Phase.LIVENESS
@@ -268,42 +215,9 @@ public class ReEnrollScanFragment extends OfficerFragment {
             return;
         }
         saving = true;
-        if (createMode) {
-            officer.setPendingFace(captured);
-            stopCamera();
-            NavHostFragment.findNavController(this).popBackStack();
-        } else {
-            enroll.submit(captured.getEmbedding(), captured.getFaceJpegBase64(), captured.getModelVersion());
-        }
-    }
-
-    private void onSaved(@NonNull ReEnrollFaceUseCase.Result result) {
-        if (binding == null) {
-            return;
-        }
-        if (result.isSuccess()) {
-            Toast.makeText(requireContext(), R.string.re_enroll_done, Toast.LENGTH_SHORT).show();
-            NavHostFragment.findNavController(this).popBackStack(R.id.editCustomerFragment, false);
-            return;
-        }
-        saving = false;
-        ReEnrollFaceUseCase.Error error = result.getError();
-        int message;
-        if (error == ReEnrollFaceUseCase.Error.INVALID_FACE) {
-            message = R.string.re_enroll_error_face;
-        } else if (error == ReEnrollFaceUseCase.Error.SERVICE_UNAVAILABLE) {
-            message = R.string.officer_error_service_unavailable;
-        } else if (error == ReEnrollFaceUseCase.Error.FORBIDDEN) {
-            message = R.string.officer_error_forbidden;
-        } else if (error == ReEnrollFaceUseCase.Error.NOT_FOUND) {
-            message = R.string.officer_error_customer_not_found;
-        } else {
-            // Lý do bị từ chối (không xảy ra vì đã kiểm ở màn trước): quay lại sửa
-            NavHostFragment.findNavController(this).popBackStack();
-            return;
-        }
-        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
-        binding.btnRetry.setVisibility(View.VISIBLE);
+        officer.setPendingFace(captured);
+        stopCamera();
+        NavHostFragment.findNavController(this).popBackStack();
     }
 
     @StringRes

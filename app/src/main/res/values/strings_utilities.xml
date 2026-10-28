@@ -175,19 +175,14 @@
 
     <!-- Vé máy bay -->
     <string name="flight_title">Vé máy bay</string>
-    <string name="flight_item_meta">%1$s · %2$s</string>
-    <string name="flight_sold_out">Hết chỗ</string>
     <string name="flight_empty">Chưa có chuyến bay cho ngày này.</string>
 
     <!-- Vé xem phim -->
     <string name="movie_title">Vé xem phim</string>
 
     <!-- Khách sạn -->
-    <string name="hotel_rating">%1$s · %2$s</string>
-    <string name="hotel_sold_out">Hết phòng</string>
 
     <!-- Mua sắm -->
-    <string name="shop_sold_out">Hết hàng</string>
 
     <!-- Xác nhận đơn hàng -->
     <string name="checkout_title">Xác nhận đơn hàng</string>

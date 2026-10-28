@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient
-        android:angle="315"
-        android:endColor="@color/mav_accent_info"
-        android:startColor="@color/mav_bg_brand_deep" />
-    <corners android:radius="@dimen/mav_radius_lg" />
-</shape>

@@ -9,10 +9,6 @@
     <string name="re_enroll_scan_body">Khách hàng làm theo hướng dẫn trên màn hình. Ảnh chỉ được xử lý trên máy; hồ sơ lưu gồm vector đặc trưng và một ảnh mặt nén nhỏ.</string>
     <string name="re_enroll_scan_progress">Đã chụp %1$d/%2$d khung</string>
     <string name="re_enroll_scan_cd_camera">Khung camera đăng ký khuôn mặt</string>
-    <string name="create_scan_skip">Bỏ qua, đăng ký sau</string>
-    <string name="create_scan_saving">Đang lưu hồ sơ khách hàng…</string>
     <string name="re_enroll_problem_model">Chưa dùng được tính năng nhận diện khuôn mặt trên máy này.</string>
 
-    <string name="re_enroll_done">Đã đăng ký lại khuôn mặt cho khách</string>
-    <string name="re_enroll_error_face">Khuôn mặt chụp được không hợp lệ, vui lòng quét lại</string>
 </resources>

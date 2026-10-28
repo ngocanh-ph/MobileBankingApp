@@ -25,7 +25,6 @@ public class FaceUseCasesTest {
     private Fakes.FakeAudit audit;
     private Fakes.FakeKyc kyc;
     private FaceVerifyUseCase verify;
-    private ReEnrollFaceUseCase reEnroll;
 
     @Before
     public void setUp() {
@@ -34,7 +33,6 @@ public class FaceUseCasesTest {
         audit = new Fakes.FakeAudit();
         kyc = new Fakes.FakeKyc();
         verify = new FaceVerifyUseCase(kyc, audit, Fakes.CLOCK);
-        reEnroll = new ReEnrollFaceUseCase(customers, kyc, audit, Fakes.CLOCK);
     }
 
     // ---- FaceVerifyUseCase ----
@@ -74,86 +72,4 @@ public class FaceUseCasesTest {
         assertEquals(2, log.getAfter().size());
     }
 
-    // ---- ReEnrollFaceUseCase ----
-
-    @Test
-    public void reEnroll_keepsTheIdPhotosAlreadyStored() {
-        kyc.records.put(UID, new KycRecord(UID, new float[]{0f, 1f}, "old", "old-model", "off-old",
-                java.time.Instant.parse("2026-10-12T00:00:00Z"), "front64", "back64"));
-        assertTrue(reEnroll.execute(Fakes.OFFICER, UID, "Khách đổi diện mạo", new float[]{1f, 0f}, "newFace", MODEL)
-                .isSuccess());
-        KycRecord saved = kyc.records.get(UID);
-        assertEquals("newFace", saved.getFaceJpegBase64());
-        assertEquals("front64", saved.getIdFrontBase64());
-        assertEquals("back64", saved.getIdBackBase64());
-    }
-
-    @Test
-    public void officerReEnrolls_overwritesRecord_auditHasNoBiometrics() {
-        kyc.records.put(UID, new KycRecord(UID, new float[]{0f, 1f}, "old", "old-model", "off-old",
-                java.time.Instant.parse("2026-10-12T00:00:00Z")));
-        float[] embedding = {1f, 0f};
-        ReEnrollFaceUseCase.Result result = reEnroll.execute(Fakes.OFFICER, UID, "  Khách thay đổi   diện mạo ",
-                embedding, "jpegBase64", MODEL);
-        assertTrue(result.isSuccess());
-        KycRecord saved = kyc.records.get(UID);
-        assertArrayEquals(embedding, saved.getEmbedding(), 0f);
-        assertEquals("jpegBase64", saved.getFaceJpegBase64());
-        assertEquals(MODEL, saved.getModelVersion());
-        assertEquals(Fakes.OFFICER.getId(), saved.getEnrolledBy());
-        assertEquals(Fakes.CLOCK.instant(), saved.getEnrolledAt());
-
-        AuditLog log = audit.logs.get(0);
-        assertEquals(AuditAction.RE_ENROLL_FACE, log.getAction());
-        assertEquals(UID, log.getTargetId());
-        assertEquals("old-model", log.getBefore().get("modelVersion"));
-        assertEquals("2026-10-12T00:00:00Z", log.getBefore().get("enrolledAt"));
-        assertEquals(MODEL, log.getAfter().get("modelVersion"));
-        assertEquals("Khách thay đổi diện mạo", log.getAfter().get("reason"));
-        // Không vector, không ảnh trong log
-        assertFalse(log.getAfter().containsKey("embedding"));
-        assertFalse(log.getAfter().containsKey("faceJpegBase64"));
-        assertEquals(3, log.getAfter().size());
-        assertEquals(2, log.getBefore().size());
-    }
-
-    @Test
-    public void customerCannotReEnroll() {
-        ReEnrollFaceUseCase.Result result = reEnroll.execute(Fakes.CUSTOMER_USER, UID, "lý do", new float[]{1f}, null,
-                MODEL);
-        assertEquals(ReEnrollFaceUseCase.Error.FORBIDDEN, result.getError());
-        assertNull(kyc.records.get(UID));
-        assertTrue(audit.logs.isEmpty());
-    }
-
-    @Test
-    public void reasonIsRequiredAndBounded() {
-        assertEquals(ReEnrollFaceUseCase.Error.REASON_REQUIRED, reEnroll.validate(Fakes.OFFICER, UID, "   "));
-        assertEquals(ReEnrollFaceUseCase.Error.REASON_REQUIRED, reEnroll.validate(Fakes.OFFICER, UID, null));
-        StringBuilder tooLong = new StringBuilder();
-        for (int i = 0; i < ReEnrollFaceUseCase.MAX_REASON_LENGTH + 1; i++) {
-            tooLong.append('a');
-        }
-        assertEquals(ReEnrollFaceUseCase.Error.REASON_TOO_LONG, reEnroll.validate(Fakes.OFFICER, UID, tooLong.toString()));
-        assertNull(reEnroll.validate(Fakes.OFFICER, UID, "Khách thay đổi diện mạo"));
-    }
-
-    @Test
-    public void unknownCustomer_andEmptyEmbedding_andSaveFailure() {
-        assertEquals(ReEnrollFaceUseCase.Error.NOT_FOUND, reEnroll.validate(Fakes.OFFICER, "nobody", "lý do"));
-        assertEquals(ReEnrollFaceUseCase.Error.INVALID_FACE,
-                reEnroll.execute(Fakes.OFFICER, UID, "lý do", new float[0], null, MODEL).getError());
-        kyc.failOnSave = true;
-        assertEquals(ReEnrollFaceUseCase.Error.SERVICE_UNAVAILABLE,
-                reEnroll.execute(Fakes.OFFICER, UID, "lý do", new float[]{1f}, null, MODEL).getError());
-        assertTrue("Lưu lỗi thì không được ghi audit", audit.logs.isEmpty());
-    }
-
-    @Test
-    public void currentIsNullForPlaceholder() {
-        kyc.records.put(UID, new KycRecord(UID, null, null, "mock", "off", Fakes.CLOCK.instant()));
-        assertNull(reEnroll.current(UID));
-        kyc.records.put(UID, new KycRecord(UID, new float[]{1f}, null, MODEL, "off", Fakes.CLOCK.instant()));
-        assertEquals(MODEL, reEnroll.current(UID).getModelVersion());
-    }
 }

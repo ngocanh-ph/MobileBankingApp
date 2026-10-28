@@ -82,9 +82,6 @@
     <dimen name="mav_size_mascot">96dp</dimen>
     <dimen name="mav_size_avatar_md">44dp</dimen>
     <dimen name="mav_size_avatar_lg">48dp</dimen>
-    <dimen name="mav_size_quick_tile_lg">56dp</dimen>
-    <dimen name="mav_size_quick_tile_sm">48dp</dimen>
-    <dimen name="mav_size_quick_action_min_width">72dp</dimen>
     <dimen name="mav_size_list_icon">44dp</dimen>
     <dimen name="mav_size_icon_md">22dp</dimen>
     <dimen name="mav_size_icon_sm">18dp</dimen>
@@ -138,8 +135,6 @@
     <dimen name="mav_stroke_dash_width">6dp</dimen>
     <dimen name="mav_stroke_dash_gap">4dp</dimen>
     <!-- Tiện ích: ảnh minh họa, thẻ chọn -->
-    <dimen name="mav_size_thumb_hotel">88dp</dimen>
-    <dimen name="mav_size_product_art">120dp</dimen>
     <!-- Thống kê, tiết kiệm, khoản vay -->
     <dimen name="mav_radius_bar">4dp</dimen>
     <dimen name="mav_size_progress_track">8dp</dimen>
@@ -155,7 +150,6 @@
     <dimen name="mav_size_chat_send">48dp</dimen>
     <dimen name="mav_size_sheet_handle_width">40dp</dimen>
     <dimen name="mav_size_sheet_handle_height">4dp</dimen>
-    <dimen name="mav_size_route_step_tile">32dp</dimen>
     <dimen name="mav_size_typing_dot">8dp</dimen>
     <dimen name="mav_stroke_route">6dp</dimen>
     <!-- Ô nhập lãi suất ở màn Lãi suất tiết kiệm (Figma 96x44) -->
