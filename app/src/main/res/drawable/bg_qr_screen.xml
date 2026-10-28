@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nền màn Quét mã QR (Figma V3): chuyển từ ink sang tím đậm -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="@color/mav_bg_brand_deep"
+        android:startColor="@color/mav_bg_ink" />
+</shape>

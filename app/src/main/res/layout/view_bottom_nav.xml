@@ -105,7 +105,7 @@
                     android:layout_height="@dimen/mav_size_icon"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_send"
+                    android:src="@drawable/ic_qr_code"
                     app:tint="@color/mav_text_on_brand" />
             </FrameLayout>
 

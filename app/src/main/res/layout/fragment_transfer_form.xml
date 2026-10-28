@@ -30,6 +30,35 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_md">
 
+            <!-- Chỉ hiện khi mở từ mã QR -->
+            <LinearLayout
+                android:id="@+id/bannerQr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/mav_space_md"
+                android:background="@drawable/bg_tile_tint"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/mav_space_md"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="@dimen/mav_size_icon_search"
+                    android:layout_height="@dimen/mav_size_icon_search"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_check"
+                    app:tint="@color/mav_icon_brand" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:layout_weight="1"
+                    android:text="@string/qr_banner"
+                    android:textColor="@color/mav_text_primary" />
+            </LinearLayout>
+
             <!-- Cùng ngân hàng / Ngân hàng khác -->
             <LinearLayout
                 android:layout_width="match_parent"

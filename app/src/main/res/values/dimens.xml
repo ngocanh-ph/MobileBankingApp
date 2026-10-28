@@ -197,5 +197,7 @@
     <dimen name="mav_size_avatar_profile">96dp</dimen>
     <dimen name="mav_size_avatar_badge">32dp</dimen>
     <dimen name="mav_size_otp_circle">72dp</dimen>
+    <dimen name="mav_size_qr_frame">264dp</dimen>
+    <dimen name="mav_size_qr_icon">48dp</dimen>
     <dimen name="mav_size_option_icon">40dp</dimen>
 </resources>

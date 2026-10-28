@@ -286,6 +286,13 @@
         </fragment>
     </navigation>
 
+    <!-- Quét mã QR (mục giữa thanh nav): đọc VietQR rồi mở transfer_graph với thông tin điền sẵn -->
+    <fragment
+        android:id="@+id/qrScanFragment"
+        android:name="com.example.mobilebanking.feature.qr.QrScanFragment"
+        android:label="QrScanFragment"
+        tools:layout="@layout/fragment_qr_scan" />
+
     <!--
         Luồng Chuyển tiền: form một màn (tab Cùng ngân hàng / Ngân hàng khác, chọn ngân hàng, số tài khoản, số tiền) -> xác nhận.
         Mở từ FAB của BottomNav, nút "Chuyển tiền" ở Home và Chi tiết tài khoản. TransferViewModel gắn với graph này.

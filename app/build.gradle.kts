@@ -88,6 +88,7 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
     implementation(libs.mlkit.face.detection)
+    implementation(libs.mlkit.barcode)
     implementation(libs.tensorflow.lite)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)

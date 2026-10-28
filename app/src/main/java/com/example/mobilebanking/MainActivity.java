@@ -54,7 +54,7 @@ public class MainActivity extends AppCompatActivity {
 
         appLock = new AppLock(this, binding.getRoot(), () -> navController.navigate(R.id.action_global_logout));
         binding.bottomNav.setOnTabSelectedListener(this::onTabSelected);
-        binding.bottomNav.setOnTransferClickListener(v -> navController.navigate(R.id.transfer_graph));
+        binding.bottomNav.setOnTransferClickListener(v -> navController.navigate(R.id.qrScanFragment));
     }
 
     @Override

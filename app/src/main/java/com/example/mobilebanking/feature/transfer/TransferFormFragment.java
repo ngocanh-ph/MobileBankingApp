@@ -23,7 +23,10 @@ import com.example.mobilebanking.domain.model.Bank;
 import com.example.mobilebanking.domain.model.Policy;
 import com.example.mobilebanking.domain.model.Recipient;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
+import com.example.mobilebanking.domain.qr.QrBankDirectory;
 import com.example.mobilebanking.domain.rules.ValidationResult;
+import com.example.mobilebanking.feature.qr.QrScanFragment;
+import com.google.android.material.snackbar.Snackbar;
 import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 
 import java.util.List;
@@ -46,6 +49,9 @@ public class TransferFormFragment extends TransferFragment {
     private long amount;
     /** Ngân hàng ngoài MAV đã chọn gần nhất, để quay lại tab Ngân hàng khác không phải chọn lại. */
     private Bank lastExternal;
+    /** Mở từ mã QR: ngân hàng và số tài khoản bị khóa, số tiền khóa khi mã QR có sẵn. */
+    private boolean qrMode;
+    private boolean qrFilled;
 
     @Nullable
     @Override
@@ -61,6 +67,19 @@ public class TransferFormFragment extends TransferFragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = transferViewModel();
 
+        Bundle args = getArguments();
+        qrMode = args != null && args.getString(QrScanFragment.ARG_ACCOUNT) != null;
+        qrFilled = !viewModel.getAccountNumberInput().isEmpty();
+        if (qrMode) {
+            binding.bannerQr.setVisibility(View.VISIBLE);
+            binding.tabInternal.setEnabled(false);
+            binding.tabExternal.setEnabled(false);
+            binding.cardBank.setClickable(false);
+            binding.etAccountNumber.setEnabled(false);
+            if (args.getLong(QrScanFragment.ARG_AMOUNT, 0) > 0) {
+                binding.etAmount.setEnabled(false);
+            }
+        }
         binding.tabInternal.setOnClickListener(v -> selectInternalTab());
         binding.tabExternal.setOnClickListener(v -> selectExternalTab());
         binding.cardBank.setOnClickListener(v -> {
@@ -124,7 +143,10 @@ public class TransferFormFragment extends TransferFragment {
             NavHostFragment.findNavController(this).navigate(R.id.action_form_to_confirm);
         });
 
-        viewModel.getBanks().observe(getViewLifecycleOwner(), banks -> renderBank(viewModel.getSelectedBank().getValue()));
+        viewModel.getBanks().observe(getViewLifecycleOwner(), banks -> {
+            applyQr();
+            renderBank(viewModel.getSelectedBank().getValue());
+        });
         viewModel.getSelectedBank().observe(getViewLifecycleOwner(), this::renderBank);
         viewModel.getPolicy().observe(getViewLifecycleOwner(), policy -> render());
         viewModel.getSourceAccount().observe(getViewLifecycleOwner(), account -> render());
@@ -138,6 +160,38 @@ public class TransferFormFragment extends TransferFragment {
             handler.removeCallbacks(pendingLookup);
         }
         binding = null;
+    }
+
+    /** Điền sẵn ngân hàng, số tài khoản, số tiền và nội dung từ mã QR (một lần, khi danh sách ngân hàng đã tải). */
+    private void applyQr() {
+        Bundle args = getArguments();
+        List<Bank> banks = viewModel.getBanks().getValue();
+        if (!qrMode || qrFilled || args == null || banks == null || banks.isEmpty()) {
+            return;
+        }
+        qrFilled = true;
+        String code = QrBankDirectory.bankCodeOf(args.getString(QrScanFragment.ARG_BIN, ""));
+        Bank bank = null;
+        for (Bank candidate : banks) {
+            if (candidate.getCode().equals(code)) {
+                bank = candidate;
+            }
+        }
+        if (bank == null) {
+            Snackbar.make(binding.getRoot(), R.string.qr_unsupported_bank, Snackbar.LENGTH_LONG).show();
+            binding.getRoot().post(() -> NavHostFragment.findNavController(this).popBackStack());
+            return;
+        }
+        viewModel.selectBank(bank);
+        binding.etAccountNumber.setText(AccountNumberRule.format(args.getString(QrScanFragment.ARG_ACCOUNT, "")));
+        long qrAmount = args.getLong(QrScanFragment.ARG_AMOUNT, 0);
+        if (qrAmount > 0) {
+            binding.etAmount.setText(Money.formatPlain(qrAmount));
+        }
+        String qrNote = args.getString(QrScanFragment.ARG_NOTE, "");
+        if (!qrNote.isEmpty()) {
+            binding.etNote.setText(qrNote);
+        }
     }
 
     private void selectInternalTab() {
@@ -193,7 +247,7 @@ public class TransferFormFragment extends TransferFragment {
         binding.tvBankName.setText(bank.getName());
         binding.tvBankSub.setText(internal ? getString(R.string.transfer_bank_yours) : bank.getCode());
         binding.ivBankAction.setImageResource(internal ? R.drawable.ic_lock : R.drawable.ic_chevron_down);
-        binding.cardBank.setClickable(!internal);
+        binding.cardBank.setClickable(!internal && !qrMode);
         binding.tilAccountNumber.setHelperText(getString(internal
                 ? R.string.new_account_number_helper_internal : R.string.new_account_number_helper_external));
         render();
@@ -239,7 +293,10 @@ public class TransferFormFragment extends TransferFragment {
                 && lookup.recipient != null;
         Bank bank = viewModel.getSelectedBank().getValue();
         Policy policy = viewModel.getPolicy().getValue();
-        binding.tilAmount.setHelperText(feeHint(bank, policy));
+        boolean qrAmount = qrMode && getArguments() != null && getArguments().getLong(QrScanFragment.ARG_AMOUNT, 0) > 0;
+        String hint = feeHint(bank, policy);
+        binding.tilAmount.setHelperText(qrAmount
+                ? getString(R.string.qr_amount_helper) + (hint == null ? "" : " · " + hint) : hint);
 
         boolean ok = false;
         String error = null;
