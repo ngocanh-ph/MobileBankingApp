@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Huy hiệu camera trên ảnh đại diện: nền tím, viền trắng -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/mav_bg_brand" />
+    <stroke
+        android:width="@dimen/mav_stroke_active"
+        android:color="@color/mav_bg_surface" />
+</shape>

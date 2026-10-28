@@ -24,7 +24,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Host xác thực cho việc khách tự sửa email và địa chỉ, gắn với profile_edit_graph. Dùng chung màn Smart OTP qua
+ * Host xác thực cho việc khách tự sửa email và địa chỉ, gắn với tab_profile. Dùng chung màn Smart OTP qua
  * {@link AuthStepHost}; hồ sơ chỉ đổi sau khi mã đúng, qua {@link SelfEditProfileUseCase} (có audit và thông báo).
  * Việc này chỉ cần Smart OTP, không quét mặt.
  */
@@ -78,6 +78,17 @@ public class SelfEditViewModel extends ViewModel implements AuthStepHost {
         attempts.reset();
     }
 
+    /** Email đang chờ xác thực (null nếu chưa lưu lần nào), để điền lại form khi quay về từ Smart OTP thất bại. */
+    @Nullable
+    public String pendingEmail() {
+        return email;
+    }
+
+    @Nullable
+    public String pendingAddress() {
+        return address;
+    }
+
     /** Lý do thất bại (sau khi quay lại màn sửa), phát một lần. */
     @NonNull
     public LiveData<Event<SelfEditProfileUseCase.Error>> getFailures() {
@@ -91,7 +102,7 @@ public class SelfEditViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int fallbackDestination() {
-        return R.id.editProfileFragment;
+        return R.id.profileFragment;
     }
 
     @NonNull

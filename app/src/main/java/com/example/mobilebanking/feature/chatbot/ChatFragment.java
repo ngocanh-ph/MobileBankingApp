@@ -117,7 +117,7 @@ public class ChatFragment extends Fragment {
                 }
                 break;
             case LIMITS:
-                nav.navigate(R.id.settings_graph);
+                nav.navigate(R.id.tab_profile); // màn Hạn mức đã bỏ ở Figma V3, tạm mở Cá nhân (xử lý ở Bước 7)
                 break;
             case ACCOUNTS:
                 nav.navigate(R.id.tab_accounts);

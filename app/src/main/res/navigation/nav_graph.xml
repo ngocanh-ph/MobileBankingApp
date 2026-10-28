@@ -253,7 +253,37 @@
             android:id="@+id/profileFragment"
             android:name="com.example.mobilebanking.feature.profile.ProfileFragment"
             android:label="ProfileFragment"
-            tools:layout="@layout/fragment_profile" />
+            tools:layout="@layout/fragment_profile">
+            <argument
+                android:name="edited"
+                android:defaultValue="false"
+                app:argType="boolean" />
+            <action
+                android:id="@+id/action_profile_to_smart_otp"
+                app:destination="@id/profileSmartOtpFragment" />
+        </fragment>
+        <!-- Khách tự sửa email, địa chỉ: Lưu thay đổi -> Smart OTP (dùng chung màn authstep) -> về Cá nhân. SelfEditViewModel gắn với tab_profile. -->
+        <fragment
+            android:id="@+id/profileSmartOtpFragment"
+            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:label="SmartOtpFragment"
+            tools:layout="@layout/fragment_smart_otp">
+            <action
+                android:id="@+id/action_smart_otp_to_success"
+                app:destination="@id/profileFragment"
+                app:popUpTo="@id/profileFragment"
+                app:popUpToInclusive="true">
+                <argument
+                    android:name="edited"
+                    android:defaultValue="true"
+                    app:argType="boolean" />
+            </action>
+            <action
+                android:id="@+id/action_smart_otp_to_fail"
+                app:destination="@id/profileFragment"
+                app:popUpTo="@id/profileFragment"
+                app:popUpToInclusive="true" />
+        </fragment>
     </navigation>
 
     <!--
@@ -751,86 +781,6 @@
             android:defaultValue="false"
             app:argType="boolean" />
     </fragment>
-    <fragment
-        android:id="@+id/personalInfoFragment"
-        android:name="com.example.mobilebanking.feature.profile.PersonalInfoFragment"
-        android:label="PersonalInfoFragment"
-        tools:layout="@layout/fragment_personal_info">
-        <argument
-            android:name="edited"
-            android:defaultValue="false"
-            app:argType="boolean" />
-    </fragment>
-
-    <!--
-        Khách tự sửa email và địa chỉ (Khối 13B): form -> Smart OTP (dùng chung màn authstep) -> về Thông tin cá nhân
-        (dựng lại để hiện giá trị mới) hoặc quay lại form nếu thất bại. SelfEditViewModel (AuthStepHost) gắn với graph này.
-    -->
-    <navigation
-        android:id="@+id/profile_edit_graph"
-        app:startDestination="@id/editProfileFragment">
-        <fragment
-            android:id="@+id/editProfileFragment"
-            android:name="com.example.mobilebanking.feature.profile.EditProfileFragment"
-            android:label="EditProfileFragment"
-            tools:layout="@layout/fragment_edit_profile">
-            <action
-                android:id="@+id/action_edit_profile_to_smart_otp"
-                app:destination="@id/profileEditSmartOtpFragment" />
-        </fragment>
-        <fragment
-            android:id="@+id/profileEditSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
-            android:label="SmartOtpFragment"
-            tools:layout="@layout/fragment_smart_otp">
-            <action
-                android:id="@+id/action_smart_otp_to_success"
-                app:destination="@id/personalInfoFragment"
-                app:popUpTo="@id/personalInfoFragment"
-                app:popUpToInclusive="true">
-                <argument
-                    android:name="edited"
-                    android:defaultValue="true"
-                    app:argType="boolean" />
-            </action>
-            <action
-                android:id="@+id/action_smart_otp_to_fail"
-                app:destination="@id/editProfileFragment"
-                app:popUpTo="@id/editProfileFragment"
-                app:popUpToInclusive="true" />
-        </fragment>
-    </navigation>
-    <!-- eKYC Lab (chỉ mở từ Cá nhân ở bản debug) -->
-    <fragment
-        android:id="@+id/ekycLabFragment"
-        android:name="com.example.mobilebanking.feature.ekyc.EkycLabFragment"
-        android:label="EkycLabFragment"
-        tools:layout="@layout/fragment_ekyc_lab" />
-    <fragment
-        android:id="@+id/devicesFragment"
-        android:name="com.example.mobilebanking.feature.settings.DevicesFragment"
-        android:label="DevicesFragment"
-        tools:layout="@layout/fragment_devices" />
-    <fragment
-        android:id="@+id/smartOtpManageFragment"
-        android:name="com.example.mobilebanking.feature.settings.SmartOtpManageFragment"
-        android:label="SmartOtpManageFragment"
-        tools:layout="@layout/fragment_smart_otp_manage" />
-    <fragment
-        android:id="@+id/beneficiaryListFragment"
-        android:name="com.example.mobilebanking.feature.settings.BeneficiaryListFragment"
-        android:label="BeneficiaryListFragment"
-        tools:layout="@layout/fragment_beneficiary_list">
-        <action
-            android:id="@+id/action_beneficiaries_to_add"
-            app:destination="@id/addBeneficiaryFragment" />
-    </fragment>
-    <fragment
-        android:id="@+id/addBeneficiaryFragment"
-        android:name="com.example.mobilebanking.feature.settings.AddBeneficiaryFragment"
-        android:label="AddBeneficiaryFragment"
-        tools:layout="@layout/fragment_add_beneficiary" />
-
     <!--
         Rút tiền (Khối 13B): form -> (quét mặt khi BiometricRule yêu cầu) -> Smart OTP -> thành công hoặc thất bại. Dùng
         chung màn khuôn mặt và Smart OTP với chuyển tiền; WithdrawViewModel (AuthStepHost) gắn với graph này. Mở từ ô
@@ -897,44 +847,6 @@
             android:name="com.example.mobilebanking.feature.withdraw.WithdrawFailFragment"
             android:label="WithdrawFailFragment"
             tools:layout="@layout/fragment_withdraw_fail" />
-    </navigation>
-
-    <!--
-        Hạn mức giao dịch: đổi hạn mức cần Smart OTP nên dùng chung màn Smart OTP; SettingsActionViewModel (AuthStepHost)
-        gắn với graph này. Xác thực xong quay lại chính màn hạn mức (dựng lại) và báo kết quả.
-    -->
-    <navigation
-        android:id="@+id/settings_graph"
-        app:startDestination="@id/transactionLimitFragment">
-        <fragment
-            android:id="@+id/transactionLimitFragment"
-            android:name="com.example.mobilebanking.feature.settings.TransactionLimitFragment"
-            android:label="TransactionLimitFragment"
-            tools:layout="@layout/fragment_transaction_limit">
-            <argument
-                android:name="accountNumber"
-                android:defaultValue=""
-                app:argType="string" />
-            <action
-                android:id="@+id/action_limit_to_smart_otp"
-                app:destination="@id/settingsSmartOtpFragment" />
-        </fragment>
-        <fragment
-            android:id="@+id/settingsSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
-            android:label="SmartOtpFragment"
-            tools:layout="@layout/fragment_smart_otp">
-            <action
-                android:id="@+id/action_smart_otp_to_success"
-                app:destination="@id/transactionLimitFragment"
-                app:popUpTo="@id/transactionLimitFragment"
-                app:popUpToInclusive="true" />
-            <action
-                android:id="@+id/action_smart_otp_to_fail"
-                app:destination="@id/transactionLimitFragment"
-                app:popUpTo="@id/transactionLimitFragment"
-                app:popUpToInclusive="true" />
-        </fragment>
     </navigation>
 
     <!-- Đăng xuất: về Login và xóa toàn bộ back stack (kể cả AuthViewModel gắn với nav_graph) -->
