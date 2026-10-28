@@ -289,6 +289,30 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         return billLookup;
     }
 
+    /** Mã khách hàng điện của khách mẫu; hóa đơn chưa thanh toán của mã này hiện ở thẻ "sắp đến hạn" (dữ liệu mock). */
+    public static final String DEMO_ELECTRIC_CODE = "PE0123456789";
+
+    private final MutableLiveData<Quote> dueBill = new MutableLiveData<>();
+
+    /** Hóa đơn điện sắp đến hạn của khách; null khi không có hoặc đã thanh toán. */
+    @NonNull
+    public LiveData<Quote> getDueBill() {
+        return dueBill;
+    }
+
+    public void loadDueBill() {
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.CUSTOMER_CODE, DEMO_ELECTRIC_CODE);
+        UtilityRequest request = new UtilityRequest(ServiceType.ELECTRICITY, params);
+        executor.execute(() -> {
+            try {
+                dueBill.postValue(payUseCase.quote(request));
+            } catch (ProviderException e) {
+                dueBill.postValue(null);
+            }
+        });
+    }
+
     public void resetBillLookup() {
         billLookup.setValue(new BillLookup(BillLookup.Status.IDLE, null, null));
     }

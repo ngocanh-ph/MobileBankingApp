@@ -29,6 +29,14 @@ import java.time.LocalDate;
 public class BillPaymentFragment extends UtilityFragment {
 
     public static final String ARG_SERVICE_TYPE = "serviceType";
+    /** Mã khách hàng điền sẵn và tra cứu ngay (mở từ thẻ hóa đơn sắp đến hạn). */
+    public static final String ARG_CUSTOMER_CODE = "customerCode";
+
+    private static final long LOOKUP_DEBOUNCE_MS = 600;
+    private static final int MIN_CODE_LENGTH = 8;
+
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable pendingLookup;
 
     private FragmentBillPaymentBinding binding;
     private UtilitiesViewModel viewModel;
@@ -49,25 +57,31 @@ public class BillPaymentFragment extends UtilityFragment {
         viewModel = utilitiesViewModel();
         String arg = getArguments() == null ? null : getArguments().getString(ARG_SERVICE_TYPE);
         type = ServiceType.WATER.name().equals(arg) ? ServiceType.WATER : ServiceType.ELECTRICITY;
-        boolean electric = type == ServiceType.ELECTRICITY;
-
-        binding.header.setTitle(getString(electric ? R.string.bill_title_electricity : R.string.bill_title_water));
-        binding.tvProviderName.setText(electric ? R.string.bill_provider_electricity : R.string.bill_provider_water);
-        binding.ivProvider.setImageResource(electric ? R.drawable.ic_zap : R.drawable.ic_droplet);
-        ViewCompat.setBackgroundTintList(binding.providerTile, ContextCompat.getColorStateList(requireContext(),
-                electric ? R.color.mav_tile_electric : R.color.mav_tile_water));
-        binding.tilCode.setHelperText(getString(electric
-                ? R.string.bill_code_helper_electricity : R.string.bill_code_helper_water));
-
-        // Sửa mã sau khi đã tra cứu thì kết quả cũ không còn đúng
-        FormUtils.onTextChanged(binding.etCode, () -> {
-            binding.tilCode.setError(null);
-            if (viewModel.getBillLookup().getValue() != null
-                    && viewModel.getBillLookup().getValue().status != UtilitiesViewModel.BillLookup.Status.IDLE) {
+        binding.chipElectric.setChecked(type == ServiceType.ELECTRICITY);
+        binding.chipWater.setChecked(type == ServiceType.WATER);
+        renderType();
+        binding.chipTypes.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty()) {
+                return;
+            }
+            ServiceType selected = ids.get(0) == R.id.chipWater ? ServiceType.WATER : ServiceType.ELECTRICITY;
+            if (selected != type) {
+                type = selected;
+                binding.etCode.setText("");
                 viewModel.resetBillLookup();
+                renderType();
             }
         });
-        binding.btnLookup.setOnClickListener(v -> lookup());
+
+        // Sửa mã thì kết quả cũ không còn đúng; gõ đủ mã thì tự tra cứu
+        FormUtils.onTextChanged(binding.etCode, () -> {
+            binding.tilCode.setError(null);
+            UtilitiesViewModel.BillLookup current = viewModel.getBillLookup().getValue();
+            if (current != null && current.status != UtilitiesViewModel.BillLookup.Status.IDLE) {
+                viewModel.resetBillLookup();
+            }
+            scheduleLookup();
+        });
         binding.etCode.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 lookup();
@@ -75,8 +89,46 @@ public class BillPaymentFragment extends UtilityFragment {
             }
             return false;
         });
+        String code = getArguments() == null ? null : getArguments().getString(ARG_CUSTOMER_CODE);
+        if (code != null && savedInstanceState == null) {
+            binding.etCode.setText(code);
+        }
+        viewModel.getSourceAccount().observe(getViewLifecycleOwner(), this::renderSource);
         binding.btnPay.setOnClickListener(v -> pay());
         viewModel.getBillLookup().observe(getViewLifecycleOwner(), this::render);
+    }
+
+    private void renderType() {
+        boolean electric = type == ServiceType.ELECTRICITY;
+        binding.header.setTitle(getString(R.string.bill_title));
+        binding.tilCode.setHelperText(getString(electric
+                ? R.string.bill_code_helper_electricity : R.string.bill_code_helper_water));
+    }
+
+    private void renderSource(@Nullable com.example.mobilebanking.domain.model.Account account) {
+        if (account == null) {
+            return;
+        }
+        binding.etSource.setText(getString(R.string.vnpay_target, account.getName(),
+                com.example.mobilebanking.domain.rules.AccountNumberRule.format(account.getNumber())));
+        binding.tilSource.setHelperText(getString(R.string.vnpay_balance, Money.format(account.getBalance())));
+    }
+
+    /** Đợi người dùng gõ xong một nhịp rồi mới tra cứu khi mã đủ dài. */
+    private void scheduleLookup() {
+        if (pendingLookup != null) {
+            handler.removeCallbacks(pendingLookup);
+        }
+        String code = FormUtils.textOf(binding.etCode).trim();
+        if (code.length() < MIN_CODE_LENGTH) {
+            return;
+        }
+        pendingLookup = () -> {
+            if (binding != null) {
+                viewModel.lookupBill(type, FormUtils.textOf(binding.etCode).trim());
+            }
+        };
+        handler.postDelayed(pendingLookup, LOOKUP_DEBOUNCE_MS);
     }
 
     private void lookup() {
@@ -92,9 +144,7 @@ public class BillPaymentFragment extends UtilityFragment {
     private void render(@NonNull UtilitiesViewModel.BillLookup state) {
         boolean loading = state.status == UtilitiesViewModel.BillLookup.Status.LOADING;
         boolean found = state.status == UtilitiesViewModel.BillLookup.Status.FOUND && state.quote != null;
-        binding.btnLookup.setEnabled(!loading);
-        binding.btnLookup.setText(loading ? R.string.bill_looking_up : R.string.bill_lookup);
-        binding.tvInfoTitle.setVisibility(found ? View.VISIBLE : View.GONE);
+        binding.progressLookup.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.cardInfo.setVisibility(found ? View.VISIBLE : View.GONE);
         binding.btnPay.setEnabled(found);
         if (found) {
@@ -103,9 +153,6 @@ public class BillPaymentFragment extends UtilityFragment {
             binding.rowPeriod.setValue(quote.getPayload().get("period"));
             binding.rowDue.setValue(dueDate(quote.getPayload().get("dueDate")));
             binding.rowAmount.setValue(Money.format(quote.getAmount()));
-            binding.btnPay.setText(getString(R.string.bill_pay, Money.format(quote.getAmount())));
-        } else {
-            binding.btnPay.setText(R.string.utilities_pay_placeholder);
         }
         if (state.status == UtilitiesViewModel.BillLookup.Status.ERROR && state.reason != null) {
             binding.tilCode.setError(errorFor(state.reason));
@@ -145,6 +192,9 @@ public class BillPaymentFragment extends UtilityFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        if (pendingLookup != null) {
+            handler.removeCallbacks(pendingLookup);
+        }
         binding = null;
     }
 }

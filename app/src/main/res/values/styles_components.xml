@@ -180,6 +180,15 @@
         <item name="trackColor">@color/mav_glow_light_clear</item>
     </style>
 
+    <!-- ===== Thẻ có ảnh phía trên (Figma V3: Đặt vé) ===== -->
+    <style name="MAV.PhotoCard" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/mav_bg_surface</item>
+        <item name="cardCornerRadius">@dimen/mav_radius_xl</item>
+        <item name="cardElevation">@dimen/mav_elevation_card</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
     <!-- ===== Hàng lựa chọn trong bottom sheet (Đổi ảnh đại diện) ===== -->
     <style name="MAV.AvatarOption" parent="">
         <item name="android:layout_width">match_parent</item>

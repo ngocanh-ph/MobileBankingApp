@@ -4,6 +4,23 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
+    <string name="bill_title">Thanh toán hóa đơn</string>
+    <string name="bill_pay_from">Thanh toán từ</string>
+    <string name="utilities_section_pay">Thanh toán</string>
+    <string name="utilities_section_tickets">Đặt vé</string>
+    <string name="utilities_tile_electric">Tiền điện</string>
+    <string name="utilities_tile_water">Tiền nước</string>
+    <string name="utilities_tile_phone">Nạp ĐT</string>
+    <string name="utilities_tile_shop">Đơn hàng</string>
+    <string name="utilities_card_movie">Vé xem phim</string>
+    <string name="utilities_card_movie_sub">Rạp chiếu gần bạn</string>
+    <string name="utilities_card_hotel">Khách sạn</string>
+    <string name="utilities_card_hotel_sub">Đặt phòng giá tốt</string>
+    <string name="utilities_card_flight">Vé máy bay</string>
+    <string name="utilities_card_flight_sub">Tìm chuyến và đặt vé</string>
+    <string name="utilities_pay_due">Thanh toán</string>
+    <string name="utilities_due_label">Sắp đến hạn · %1$s</string>
+    <string name="utilities_due_title">Tiền điện tháng %1$d</string>
     <string name="utilities_search_hint">Tìm dịch vụ</string>
     <string name="utilities_section_bills">Thanh toán hóa đơn</string>
     <string name="utilities_section_shop">Đặt vé và mua sắm</string>

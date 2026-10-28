@@ -4,7 +4,7 @@
     android:id="@+id/utilitiesRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.ui.components.PageHeaderView
@@ -26,123 +26,20 @@
             android:clipChildren="false"
             android:orientation="vertical"
             android:paddingStart="@dimen/mav_space_lg"
-            android:paddingTop="@dimen/mav_space_xs"
+            android:paddingTop="@dimen/mav_space_sm"
             android:paddingEnd="@dimen/mav_space_lg"
-            android:paddingBottom="@dimen/mav_space_xl">
+            android:paddingBottom="@dimen/mav_size_nav_clearance">
 
-            <com.example.mobilebanking.ui.components.SearchFieldView
-                android:id="@+id/searchField"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:mavSearchHint="@string/utilities_search_hint" />
-
-            <TextView
-                android:id="@+id/tvSectionBills"
-                style="@style/MAV.TextAppearance.H3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:text="@string/utilities_section_bills"
-                android:textColor="@color/mav_text_primary" />
-
+            <!-- Hóa đơn sắp đến hạn: chỉ hiện khi tra được hóa đơn điện chưa thanh toán -->
             <LinearLayout
-                android:id="@+id/rowBills"
+                android:id="@+id/cardDueBill"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <com.example.mobilebanking.ui.components.IconTileView
-                    android:id="@+id/tileElectric"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavTileCategory="electric" />
-
-                <com.example.mobilebanking.ui.components.IconTileView
-                    android:id="@+id/tileWater"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavTileCategory="water" />
-
-                <com.example.mobilebanking.ui.components.IconTileView
-                    android:id="@+id/tilePhone"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavTileCategory="phone" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvSectionShop"
-                style="@style/MAV.TextAppearance.H3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:text="@string/utilities_section_shop"
-                android:textColor="@color/mav_text_primary" />
-
-            <LinearLayout
-                android:id="@+id/rowShop"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
-
-                <com.example.mobilebanking.ui.components.IconTileView
-                    android:id="@+id/tileFlight"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavTileCategory="flight" />
-
-                <com.example.mobilebanking.ui.components.IconTileView
-                    android:id="@+id/tileMovie"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavTileCategory="movie" />
-
-                <com.example.mobilebanking.ui.components.IconTileView
-                    android:id="@+id/tileHotel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavTileCategory="hotel" />
-
-                <com.example.mobilebanking.ui.components.IconTileView
-                    android:id="@+id/tileShop"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    app:mavTileCategory="shop" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tvEmpty"
-                style="@style/MAV.TextAppearance.BodyRegular"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="@dimen/mav_space_xl"
-                android:text="@string/utilities_search_empty"
-                android:textColor="@color/mav_text_secondary"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/bannerVnpay"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_lg"
-                android:background="@drawable/bg_loan_summary"
-                android:clickable="true"
-                android:focusable="true"
+                android:background="@drawable/bg_due_bill"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="@dimen/mav_space_md">
+                android:padding="@dimen/mav_space_lg"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -151,28 +48,239 @@
                     android:orientation="vertical">
 
                     <TextView
-                        style="@style/MAV.TextAppearance.H3"
+                        android:id="@+id/tvDueLabel"
+                        style="@style/MAV.TextAppearance.CaptionDefault"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/utilities_vnpay_title"
+                        android:textColor="@color/mav_text_on_brand_muted" />
+
+                    <TextView
+                        android:id="@+id/tvDueTitle"
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_2xs"
                         android:textColor="@color/mav_text_on_brand" />
+
+                    <TextView
+                        android:id="@+id/tvDueAmount"
+                        style="@style/MAV.TextAppearance.H1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/mav_space_2xs"
+                        android:maxLines="1"
+                        android:textColor="@color/mav_text_on_brand" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPayDue"
+                    style="@style/MAV.Button.Soft.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_md"
+                    android:text="@string/utilities_pay_due" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:text="@string/utilities_section_pay"
+                android:textColor="@color/mav_text_primary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:background="@drawable/bg_card_surface_xl"
+                android:baselineAligned="false"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="horizontal"
+                android:padding="@dimen/mav_space_md">
+
+                <com.example.mobilebanking.ui.components.IconTileView
+                    android:id="@+id/tileElectric"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:mavTileCategory="electric"
+                    app:mavTileLabel="@string/utilities_tile_electric" />
+
+                <com.example.mobilebanking.ui.components.IconTileView
+                    android:id="@+id/tileWater"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:mavTileCategory="water"
+                    app:mavTileLabel="@string/utilities_tile_water" />
+
+                <com.example.mobilebanking.ui.components.IconTileView
+                    android:id="@+id/tilePhone"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:mavTileCategory="phone"
+                    app:mavTileLabel="@string/utilities_tile_phone" />
+
+                <com.example.mobilebanking.ui.components.IconTileView
+                    android:id="@+id/tileShop"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:mavTileCategory="shop"
+                    app:mavTileLabel="@string/utilities_tile_shop" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:text="@string/utilities_section_tickets"
+                android:textColor="@color/mav_text_primary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardMovie"
+                    style="@style/MAV.PhotoCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/mav_size_photo_card"
+                            android:importantForAccessibility="no"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_util_movie" />
+
+                        <TextView
+                            style="@style/MAV.TextAppearance.H3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/mav_space_sm"
+                            android:layout_marginTop="@dimen/mav_space_sm"
+                            android:text="@string/utilities_card_movie"
+                            android:textColor="@color/mav_text_primary" />
+
+                        <TextView
+                            style="@style/MAV.TextAppearance.CaptionDefault"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/mav_space_sm"
+                            android:layout_marginTop="@dimen/mav_space_2xs"
+                            android:layout_marginBottom="@dimen/mav_space_sm"
+                            android:text="@string/utilities_card_movie_sub"
+                            android:textColor="@color/mav_text_secondary" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardHotel"
+                    style="@style/MAV.PhotoCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/mav_size_photo_card"
+                            android:importantForAccessibility="no"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_util_hotel" />
+
+                        <TextView
+                            style="@style/MAV.TextAppearance.H3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/mav_space_sm"
+                            android:layout_marginTop="@dimen/mav_space_sm"
+                            android:text="@string/utilities_card_hotel"
+                            android:textColor="@color/mav_text_primary" />
+
+                        <TextView
+                            style="@style/MAV.TextAppearance.CaptionDefault"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/mav_space_sm"
+                            android:layout_marginTop="@dimen/mav_space_2xs"
+                            android:layout_marginBottom="@dimen/mav_space_sm"
+                            android:text="@string/utilities_card_hotel_sub"
+                            android:textColor="@color/mav_text_secondary" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowFlight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_surface_xl"
+                android:clickable="true"
+                android:elevation="@dimen/mav_elevation_card"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/mav_space_md">
+
+                <ImageView
+                    android:layout_width="@dimen/mav_size_list_icon"
+                    android:layout_height="@dimen/mav_size_list_icon"
+                    android:background="@drawable/bg_icon_tile_brand"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/mav_space_xs"
+                    android:src="@drawable/ic_plane"
+                    app:tint="@color/mav_icon_brand" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/utilities_card_flight"
+                        android:textColor="@color/mav_text_primary" />
 
                     <TextView
                         style="@style/MAV.TextAppearance.CaptionDefault"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/mav_space_2xs"
-                        android:text="@string/utilities_vnpay_sub"
-                        android:textColor="@color/mav_text_on_brand_muted" />
+                        android:text="@string/utilities_card_flight_sub"
+                        android:textColor="@color/mav_text_secondary" />
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="@dimen/mav_size_icon_md"
-                    android:layout_height="@dimen/mav_size_icon_md"
-                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:layout_width="@dimen/mav_size_icon_search"
+                    android:layout_height="@dimen/mav_size_icon_search"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="@color/mav_text_on_brand" />
+                    app:tint="@color/mav_icon_muted" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
