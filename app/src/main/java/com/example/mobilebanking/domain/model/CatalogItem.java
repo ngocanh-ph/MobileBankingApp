@@ -23,6 +23,7 @@ public final class CatalogItem {
     public static final String MOVIE_ID = "movieId";
     public static final String TIME = "time";
     public static final String CINEMA = "cinema";
+    public static final String CINEMA_AREA = "cinemaArea";
     public static final String AREA = "area";
     public static final String RATING = "rating";
     public static final String REVIEWS = "reviews";

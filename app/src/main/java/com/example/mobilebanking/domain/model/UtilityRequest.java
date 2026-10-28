@@ -22,6 +22,8 @@ public final class UtilityRequest {
     public static final String DENOMINATION = "denomination";
     public static final String ITEM_ID = "itemId";
     public static final String QTY = "qty";
+    /** Danh sách ghế chọn, ngăn cách bằng dấu phẩy: "E5,E6". */
+    public static final String SEATS = "seats";
 
     private final ServiceType serviceType;
     private final Map<String, String> params;

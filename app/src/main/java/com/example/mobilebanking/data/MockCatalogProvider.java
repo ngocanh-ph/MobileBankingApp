@@ -36,7 +36,9 @@ import java.util.Set;
  */
 public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
 
-    public static final int MOVIE_CAPACITY = 60;
+    public static final String SEAT_ROWS = "ABCDEF";
+    public static final int SEAT_COLUMNS = 8;
+    public static final int MOVIE_CAPACITY = SEAT_ROWS.length() * SEAT_COLUMNS;
     public static final String CINEMA = "Rạp MAV Cinema · Quận 7";
 
     private static final DateTimeFormatter COMPACT = DateTimeFormatter.BASIC_ISO_DATE;
@@ -46,6 +48,8 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
     private final Map<String, CatalogItem> items = new LinkedHashMap<>();
     private final Set<String> usedCodes = new HashSet<>();
     private final Map<String, Receipt> fulfilled = new HashMap<>();
+    /** Ghế đã bán hoặc đã giữ theo từng suất chiếu. */
+    private final Map<String, Set<String>> takenSeats = new HashMap<>();
 
     public MockCatalogProvider(@NonNull Clock clock, @NonNull Random random) {
         this.random = random;
@@ -86,25 +90,52 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
     }
 
     private void seedMovies(LocalDate today) {
-        String[][] movies = {
-                {"hanh-trinh-sao", "Hành trình sao", "Khoa học viễn tưởng · 2D · 112 phút"},
-                {"mua-dem", "Mưa đêm", "Tâm lý · 2D · 98 phút"},
-                {"nang-ha", "Nắng hạ", "Tình cảm · 2D · 105 phút"}};
-        int[] movieArt = {6, 7, 2};
-        String[] times = {"17:30", "19:30", "21:15"};
-        int[] sold = {10, 34, 22};
-        for (int day = 1; day <= 3; day++) {
-            LocalDate date = today.plusDays(day);
-            for (int m = 0; m < movies.length; m++) {
-                for (int t = 0; t < times.length; t++) {
-                    add(new CatalogItem("MV-" + movies[m][0] + "-" + times[t].replace(":", "") + "-"
-                            + COMPACT.format(date), ServiceType.MOVIE, "MAVCINEMA", movies[m][1], movies[m][2],
-                            95_000L, MOVIE_CAPACITY - sold[t], movieArt[m],
-                            map(CatalogItem.DATE, date.toString(), CatalogItem.TIME, times[t],
-                                    CatalogItem.MOVIE_ID, movies[m][0], CatalogItem.CINEMA, CINEMA)));
+        String[] times = {"18:30", "20:15", "22:00"};
+        int movieIndex = 0;
+        for (com.example.mobilebanking.domain.model.MovieInfo movie : MockMovies.MOVIES) {
+            if (movie.isNowShowing()) {
+                for (int day = 0; day <= 2; day++) {
+                    LocalDate date = today.plusDays(day);
+                    for (int c = 0; c < MockMovies.CINEMAS.length; c++) {
+                        String[] cinema = MockMovies.CINEMAS[c];
+                        for (int t = 0; t < times.length; t++) {
+                            String id = "MV-" + movie.getId() + "-" + cinema[0] + "-" + times[t].replace(":", "") + "-"
+                                    + COMPACT.format(date);
+                            int sold = (movieIndex * 7 + c * 5 + t * 11 + day * 3) % 30 + 6;
+                            Set<String> taken = new LinkedHashSet<>(pickSeats(id, sold));
+                            takenSeats.put(id, taken);
+                            add(new CatalogItem(id, ServiceType.MOVIE, "MAVCINEMA", movie.getTitle(),
+                                    movie.getGenre() + " · " + movie.getMinutes() + " phút · " + movie.getRating(),
+                                    95_000L, MOVIE_CAPACITY - taken.size(), movieIndex,
+                                    map(CatalogItem.DATE, date.toString(), CatalogItem.TIME, times[t],
+                                            CatalogItem.MOVIE_ID, movie.getId(), CatalogItem.CINEMA, cinema[1],
+                                            CatalogItem.CINEMA_AREA, cinema[2])));
+                        }
+                    }
                 }
             }
+            movieIndex++;
         }
+    }
+
+    /** Nhãn mọi ghế theo thứ tự hàng rồi cột: A1..A8, B1..B8... */
+    @NonNull
+    static List<String> allSeats() {
+        List<String> seats = new ArrayList<>();
+        for (int r = 0; r < SEAT_ROWS.length(); r++) {
+            for (int c = 1; c <= SEAT_COLUMNS; c++) {
+                seats.add(SEAT_ROWS.charAt(r) + Integer.toString(c));
+            }
+        }
+        return seats;
+    }
+
+    /** Chọn {@code count} ghế đã bán ban đầu, rải rác nhưng cố định theo mã suất chiếu. */
+    @NonNull
+    private static List<String> pickSeats(@NonNull String itemId, int count) {
+        List<String> seats = allSeats();
+        Collections.shuffle(seats, new Random(itemId.hashCode()));
+        return seats.subList(0, count);
     }
 
     private void seedHotels() {
@@ -143,7 +174,18 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         if (item == null || item.getServiceType() != request.getServiceType()) {
             throw new ProviderException(ProviderException.Reason.NOT_FOUND);
         }
-        long qty = request.longParam(UtilityRequest.QTY, 1);
+        List<String> chosenSeats = parseSeats(request.param(UtilityRequest.SEATS));
+        if (item.getServiceType() == ServiceType.MOVIE && request.param(UtilityRequest.SEATS) != null) {
+            if (chosenSeats.isEmpty() || chosenSeats.size() > MAX_QTY || !allSeats().containsAll(chosenSeats)) {
+                throw new ProviderException(ProviderException.Reason.INVALID_REQUEST);
+            }
+            for (String seat : chosenSeats) {
+                if (takenSeats.getOrDefault(item.getId(), Collections.emptySet()).contains(seat)) {
+                    throw new ProviderException(ProviderException.Reason.OUT_OF_STOCK);
+                }
+            }
+        }
+        long qty = chosenSeats.isEmpty() ? request.longParam(UtilityRequest.QTY, 1) : chosenSeats.size();
         if (qty < 1 || qty > MAX_QTY) {
             throw new ProviderException(ProviderException.Reason.INVALID_REQUEST);
         }
@@ -154,6 +196,9 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         payload.put(UtilityRequest.ITEM_ID, item.getId());
         payload.put("title", item.getTitle());
         payload.put(UtilityRequest.QTY, Long.toString(qty));
+        if (!chosenSeats.isEmpty()) {
+            payload.put(UtilityRequest.SEATS, String.join(", ", chosenSeats));
+        }
         payload.put("unitPrice", Long.toString(item.getUnitPrice()));
         payload.putAll(item.getDetails());
         payload.put("art", Integer.toString(item.getArt()));
@@ -185,7 +230,26 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         }
         Map<String, String> details = new LinkedHashMap<>();
         if (item.getServiceType() == ServiceType.MOVIE) {
-            details.put("seats", seatLabels(MOVIE_CAPACITY - item.getStock() + 1, qty));
+            Set<String> taken = takenSeats.computeIfAbsent(item.getId(), k -> new LinkedHashSet<>());
+            List<String> chosen = parseSeats(order.getPayload().get(UtilityRequest.SEATS));
+            if (chosen.isEmpty()) {
+                for (String seat : allSeats()) {
+                    if (chosen.size() < qty && !taken.contains(seat)) {
+                        chosen.add(seat);
+                    }
+                }
+            } else {
+                for (String seat : chosen) {
+                    if (taken.contains(seat)) {
+                        throw new ProviderException(ProviderException.Reason.OUT_OF_STOCK);
+                    }
+                }
+            }
+            if (chosen.size() != qty) {
+                throw new ProviderException(ProviderException.Reason.OUT_OF_STOCK);
+            }
+            taken.addAll(chosen);
+            details.put("seats", String.join(", ", chosen));
         }
         items.put(item.getId(), item.withStock(item.getStock() - qty));
         String code = TicketCodeGenerator.generate(prefixOf(item.getServiceType()), random, usedCodes::contains);
@@ -195,14 +259,25 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         return receipt;
     }
 
-    /** Nhãn ghế liên tiếp từ ghế số {@code first}: 10 ghế mỗi hàng, ghế 35 là D5. */
+    /** "E5, E6" hoặc "E5,E6" thành danh sách nhãn ghế; rỗng nếu null hoặc rỗng. */
     @NonNull
-    static String seatLabels(int first, int count) {
-        List<String> labels = new ArrayList<>();
-        for (int k = first; k < first + count; k++) {
-            labels.add(((char) ('A' + (k - 1) / 10)) + Integer.toString((k - 1) % 10 + 1));
+    static List<String> parseSeats(String raw) {
+        List<String> seats = new ArrayList<>();
+        if (raw != null) {
+            for (String part : raw.split(",")) {
+                String seat = part.trim().toUpperCase(java.util.Locale.ROOT);
+                if (!seat.isEmpty() && !seats.contains(seat)) {
+                    seats.add(seat);
+                }
+            }
         }
-        return String.join(", ", labels);
+        return seats;
+    }
+
+    @NonNull
+    @Override
+    public synchronized Set<String> getTakenSeats(@NonNull String itemId) {
+        return new LinkedHashSet<>(takenSeats.getOrDefault(itemId, Collections.emptySet()));
     }
 
     @NonNull

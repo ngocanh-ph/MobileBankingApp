@@ -167,7 +167,7 @@ public class MockProvidersTest {
         assertEquals(1_250_000L, flights.get(0).getUnitPrice());
         assertEquals("08:30", flights.get(0).detail(CatalogItem.DEPART));
         assertEquals("2026-10-18", flights.get(0).detail(CatalogItem.DATE));
-        assertEquals(27, provider.getItems(ServiceType.MOVIE).size()); // 3 phim x 3 ngày x 3 suất
+        assertEquals(81, provider.getItems(ServiceType.MOVIE).size()); // 3 phim x 3 ngày x 3 rạp x 3 suất
         List<CatalogItem> hotels = provider.getItems(ServiceType.HOTEL);
         assertEquals(3, hotels.size());
         assertEquals(1_350_000L, hotels.get(0).getUnitPrice());
@@ -211,18 +211,55 @@ public class MockProvidersTest {
         assertEquals(1, provider.getItems(ServiceType.HOTEL).get(2).getStock());
     }
 
+    private static List<String> firstFreeSeats(MockCatalogProvider provider, String id, int count) {
+        java.util.Set<String> taken = provider.getTakenSeats(id);
+        List<String> free = new java.util.ArrayList<>();
+        for (String seat : MockCatalogProvider.allSeats()) {
+            if (!taken.contains(seat) && free.size() < count) {
+                free.add(seat);
+            }
+        }
+        return free;
+    }
+
     @Test
-    public void catalog_movieSeatsFollowSoldCountSoNextTwoAreD5D6() {
+    public void catalog_movieAutoAssignsFirstFreeSeats() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
-        String id = "MV-hanh-trinh-sao-1930-20261018";
+        String id = provider.getItems(ServiceType.MOVIE).get(0).getId();
+        List<String> expected = firstFreeSeats(provider, id, 2);
         Quote quote = provider.lookup(item(ServiceType.MOVIE, id, 2));
         assertEquals(190_000L, quote.getAmount());
         Receipt receipt = provider.fulfill(orderOf(quote, "o1"));
-        assertEquals("D5, D6", receipt.getDetails().get("seats"));
+        assertEquals(String.join(", ", expected), receipt.getDetails().get("seats"));
         assertTrue(receipt.getCode().startsWith("MV-"));
-        // Hai vé kế tiếp tiếp tục từ D7
-        Receipt next = provider.fulfill(orderOf(provider.lookup(item(ServiceType.MOVIE, id, 2)), "o2"));
-        assertEquals("D7, D8", next.getDetails().get("seats"));
+        // Hai vé kế tiếp lấy hai ghế trống kế tiếp, không trùng ghế đã giữ
+        List<String> next = firstFreeSeats(provider, id, 2);
+        Receipt second = provider.fulfill(orderOf(provider.lookup(item(ServiceType.MOVIE, id, 2)), "o2"));
+        assertEquals(String.join(", ", next), second.getDetails().get("seats"));
+        assertFalse(expected.removeAll(next));
+    }
+
+    @Test
+    public void catalog_movieExplicitSeatsAreReservedAndCannotBeTakenTwice() {
+        MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
+        String id = provider.getItems(ServiceType.MOVIE).get(0).getId();
+        List<String> free = firstFreeSeats(provider, id, 2);
+        java.util.Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.ITEM_ID, id);
+        params.put(UtilityRequest.SEATS, String.join(",", free));
+        UtilityRequest request = new UtilityRequest(ServiceType.MOVIE, params);
+        Quote quote = provider.lookup(request);
+        assertEquals(190_000L, quote.getAmount());
+        assertEquals(String.join(", ", free), quote.getPayload().get(UtilityRequest.SEATS));
+        Receipt receipt = provider.fulfill(orderOf(quote, "o1"));
+        assertEquals(String.join(", ", free), receipt.getDetails().get("seats"));
+        assertTrue(provider.getTakenSeats(id).containsAll(free));
+        assertEquals(ProviderException.Reason.OUT_OF_STOCK, reasonOf(() -> provider.lookup(request)));
+        // Ghế không có trên sơ đồ
+        java.util.Map<String, String> bad = new HashMap<>(params);
+        bad.put(UtilityRequest.SEATS, "Z9");
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(new UtilityRequest(ServiceType.MOVIE, bad))));
     }
 
     @Test
@@ -239,7 +276,7 @@ public class MockProvidersTest {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(5));
         Set<String> codes = new HashSet<>();
         for (int i = 0; i < 20; i++) {
-            Quote quote = provider.lookup(item(ServiceType.MOVIE, "MV-hanh-trinh-sao-1930-20261018", 1));
+            Quote quote = provider.lookup(item(ServiceType.MOVIE, provider.getItems(ServiceType.MOVIE).get(0).getId(), 1));
             assertTrue(codes.add(provider.fulfill(orderOf(quote, "o" + i)).getCode()));
         }
         assertEquals(codes, provider.issuedCodes());
