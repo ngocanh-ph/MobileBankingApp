@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Thông tin cá nhân -->
-    <string name="pi_title">Thông tin cá nhân</string>
-    <string name="pi_role_customer">Khách hàng · CIF %1$s</string>
-    <string name="pi_cccd">Số CCCD</string>
-    <string name="pi_dob">Ngày sinh</string>
-    <string name="pi_phone">Số điện thoại</string>
-    <string name="pi_email">Email</string>
-    <string name="pi_address">Địa chỉ</string>
-    <string name="pi_empty">Chưa cập nhật</string>
-    <string name="pi_note">Số điện thoại, họ tên, CCCD và ngày sinh do ngân hàng quản lý. Muốn đổi, vui lòng đến quầy giao dịch.</string>
-    <string name="pi_edit_button">Chỉnh sửa email và địa chỉ</string>
-    <string name="pi_edit_done">Đã cập nhật email và địa chỉ.</string>
 
     <!-- Đổi mật khẩu -->
     <string name="pw_title">Đổi mật khẩu</string>
@@ -46,70 +35,14 @@
     <string name="pw_cd_rule_missing">Chưa đạt</string>
 
     <!-- Hạn mức giao dịch -->
-    <string name="lim_title">Hạn mức giao dịch</string>
-    <string name="lim_account">Tài khoản</string>
-    <string name="lim_today">Hạn mức hôm nay</string>
-    <string name="lim_used">Đã dùng %1$s · Còn lại %2$s</string>
-    <string name="lim_face_title">Ngưỡng xác thực khuôn mặt</string>
-    <string name="lim_face_note">Vượt mức cần xác thực khuôn mặt</string>
-    <string name="lim_per_txn_label">Hạn mức tối đa mỗi giao dịch</string>
-    <string name="lim_daily_label">Hạn mức tối đa mỗi ngày</string>
-    <string name="lim_range_helper">Từ %1$s đến %2$s</string>
-    <string name="lim_submit">Cập nhật hạn mức</string>
-    <string name="lim_pick_account">Chọn tài khoản</string>
-    <string name="lim_no_account">Chưa có tài khoản thanh toán</string>
-    <string name="lim_err_positive">Hạn mức phải lớn hơn 0</string>
-    <string name="lim_err_min">Hạn mức tối thiểu %1$s</string>
-    <string name="lim_err_policy_txn">Mỗi giao dịch tối đa %1$s theo chính sách ngân hàng</string>
-    <string name="lim_err_policy_daily">Mỗi ngày tối đa %1$s theo chính sách ngân hàng</string>
-    <string name="lim_err_txn_above_daily">Hạn mức mỗi giao dịch không được lớn hơn hạn mức ngày</string>
-    <string name="lim_otp_prompt">Xác nhận đặt hạn mức %1$s mỗi giao dịch và %2$s mỗi ngày.</string>
-    <string name="lim_done">Đã cập nhật hạn mức</string>
-    <string name="lim_failed">Không cập nhật được hạn mức, vui lòng thử lại</string>
 
     <!-- Thiết bị -->
-    <string name="dev_title">Thiết bị đã đăng nhập</string>
-    <string name="dev_this_line">Thiết bị này · %1$s · Vừa xong</string>
-    <string name="dev_this_line_no_place">Thiết bị này · Vừa xong</string>
-    <string name="dev_remove_failed">Không xóa được thiết bị. Kiểm tra kết nối mạng rồi thử lại.</string>
-    <string name="dev_line">%1$s · %2$s</string>
-    <string name="dev_logout">Đăng xuất</string>
-    <string name="dev_confirm_title">Đăng xuất thiết bị?</string>
-    <string name="dev_confirm_body">%1$s sẽ bị đăng xuất và phải xác thực lại bằng OTP ở lần đăng nhập sau.</string>
-    <string name="dev_removed">Đã đăng xuất %1$s</string>
-    <string name="dev_cant_remove">Không thể đăng xuất thiết bị đang dùng</string>
-    <string name="dev_cd_logout">Đăng xuất %1$s</string>
 
     <!-- Quản lý Smart OTP -->
-    <string name="otp_title">Smart OTP</string>
-    <string name="otp_current_code">Mã Smart OTP hiện tại</string>
-    <string name="otp_refresh">Tự làm mới sau %1$d giây</string>
-    <string name="otp_change_pin">Đổi mã PIN Smart OTP</string>
-    <string name="otp_biometric">Dùng sinh trắc học để mở khóa</string>
-    <string name="otp_device">Thiết bị đang liên kết: %1$s</string>
-    <string name="otp_note">Mã được tạo ngay trên thiết bị, không gửi qua SMS. Không cung cấp mã cho bất kỳ ai.</string>
-    <string name="otp_deactivate">Hủy kích hoạt Smart OTP</string>
-    <string name="pin_title">Đổi mã PIN</string>
-    <string name="pin_old">PIN hiện tại</string>
-    <string name="pin_new">PIN mới (6 số)</string>
-    <string name="pin_confirm">Nhập lại PIN mới</string>
-    <string name="pin_ok">Đổi PIN</string>
     <string name="pin_cancel">Hủy</string>
-    <string name="pin_err_wrong_old">PIN hiện tại không đúng</string>
     <string name="pin_err_invalid">PIN phải gồm đúng 6 chữ số</string>
     <string name="pin_err_same_digits">PIN không được gồm 6 số giống nhau</string>
     <string name="pin_err_sequential">PIN không được là dãy số liên tiếp (123456, 654321...)</string>
-    <string name="pin_err_locked">Nhập sai quá nhiều lần, đang bị khóa tạm. Thử lại sau.</string>
-    <string name="pin_err_same">PIN mới phải khác PIN hiện tại</string>
-    <string name="pin_err_mismatch">PIN nhập lại chưa khớp</string>
-    <string name="pin_err_not_active">Smart OTP chưa được kích hoạt</string>
-    <string name="pin_changed">Đã đổi PIN Smart OTP</string>
-    <string name="deact_title">Hủy kích hoạt Smart OTP?</string>
-    <string name="deact_body">Bạn sẽ không xác nhận được giao dịch cho tới khi thiết lập lại PIN ở lần đăng nhập sau. Nhập mật khẩu đăng nhập để xác nhận.</string>
-    <string name="deact_password">Mật khẩu đăng nhập</string>
-    <string name="deact_ok">Hủy kích hoạt</string>
-    <string name="deact_wrong">Mật khẩu không đúng</string>
-    <string name="deact_done">Đã hủy kích hoạt Smart OTP. Hãy đăng nhập lại để thiết lập PIN mới.</string>
 
     <!-- Sinh trắc học -->
     <string name="bio_prompt_title">Xác thực sinh trắc học</string>
@@ -117,12 +50,9 @@
     <string name="bio_prompt_login">Đăng nhập vào MAV Bank</string>
     <string name="bio_cancel">Hủy</string>
     <string name="bio_prompt_unlock_otp">Mở khóa Smart OTP</string>
-    <string name="profile_allow_fixed_otp">Cho phép mã Smart OTP cố định 123456 (debug)</string>
     <string name="unlock_pin_label">Mã PIN Smart OTP</string>
-    <string name="unlock_pin_title">Mở khóa Smart OTP</string>
     <string name="unlock_pin_ok">Mở khóa</string>
     <string name="unlock_wrong">PIN không đúng. Bạn còn %1$d lần thử.</string>
-    <string name="unlock_locked_hint">Chạm để mở khóa và xem mã</string>
     <string name="bio_none">Thiết bị chưa đăng ký sinh trắc học (vân tay hoặc khuôn mặt) trong Cài đặt của Android</string>
     <string name="bio_failed">Xác thực sinh trắc học không thành công</string>
     <string name="login_bio_enable_failed">Không bật được đăng nhập sinh trắc học. Hãy đăng ký vân tay trong Cài đặt của máy rồi thử lại.</string>
@@ -136,41 +66,8 @@
     <string name="login_bio_unavailable">Hãy đăng nhập bằng mật khẩu và bật “Đăng nhập sinh trắc học” ở mục Cá nhân trước</string>
 
     <!-- Danh bạ người nhận -->
-    <string name="ben_title">Danh bạ người nhận</string>
-    <string name="ben_empty">Chưa có người nhận nào</string>
-    <string name="ben_add">Thêm người nhận</string>
-    <string name="ben_remove_title">Xóa người nhận?</string>
-    <string name="ben_remove_body">Xóa %1$s khỏi danh bạ?</string>
-    <string name="ben_remove_ok">Xóa</string>
-    <string name="ben_removed">Đã xóa khỏi danh bạ</string>
-    <string name="ben_cd_remove">Xóa %1$s</string>
-    <string name="ben_row_sub">%1$s · %2$s</string>
-    <string name="add_title">Thêm người nhận</string>
-    <string name="add_bank">Ngân hàng</string>
-    <string name="add_account">Số tài khoản</string>
-    <string name="add_account_hint">Hệ thống sẽ tự tra cứu tên chủ tài khoản</string>
-    <string name="add_owner">Chủ tài khoản</string>
-    <string name="add_alias">Tên gợi nhớ (không bắt buộc)</string>
-    <string name="add_save">Lưu vào danh bạ</string>
-    <string name="add_looking">Đang tra cứu…</string>
-    <string name="add_not_found">Không tìm thấy tài khoản</string>
-    <string name="add_saved">Đã lưu vào danh bạ</string>
-    <string name="add_account_invalid">Số tài khoản MAV gồm 10 chữ số, ngân hàng khác từ 8 đến 16 chữ số</string>
-    <string name="add_pick_bank">Chọn ngân hàng</string>
 
     <!-- Nhận tiền và mở tài khoản -->
-    <string name="recv_title">Nhận tiền</string>
-    <string name="recv_sub">Chia sẻ thông tin này để người khác chuyển tiền cho bạn</string>
-    <string name="recv_bank">MAV Bank</string>
-    <string name="recv_copy">Sao chép số tài khoản</string>
-    <string name="recv_share">Chia sẻ</string>
-    <string name="recv_copied">Đã sao chép số tài khoản</string>
-    <string name="recv_share_text">Chủ tài khoản %1$s, số tài khoản %2$s tại MAV Bank</string>
-    <string name="recv_share_title">Chia sẻ thông tin nhận tiền</string>
-    <string name="counter_title">Mở tài khoản tại quầy</string>
-    <string name="counter_body">Tài khoản do cán bộ ngân hàng mở tại quầy giao dịch. Bạn hãy mang CCCD đến chi nhánh gần nhất.</string>
-    <string name="counter_branches">Tìm chi nhánh</string>
-    <string name="counter_close">Đóng</string>
 
     <!-- Tra cứu khách hàng (cán bộ) -->
     <string name="lookup_title">Tra cứu khách hàng</string>

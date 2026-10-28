@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Khối 12 pha B: Officer đăng ký lại khuôn mặt (Figma Section 09) -->
-    <string name="edit_customer_re_enroll_button">Đăng ký lại khuôn mặt</string>
-    <string name="re_enroll_title">Đăng ký lại khuôn mặt</string>
-    <string name="re_enroll_current_label">Khuôn mặt hiện tại</string>
-    <string name="re_enroll_current_value">Đã đăng ký %1$s</string>
-    <string name="re_enroll_current_none">Chưa đăng ký khuôn mặt</string>
-    <string name="re_enroll_current_helper">Dữ liệu khuôn mặt cũ sẽ bị thay thế khi quét xong</string>
-    <string name="re_enroll_reason_label">Lý do đăng ký lại</string>
-    <string name="re_enroll_reason_helper">Bắt buộc, ghi vào nhật ký kiểm toán</string>
-    <string name="re_enroll_note">Khách phải có mặt tại quầy. Khuôn mặt mới thay thế dữ liệu cũ ngay khi quét xong.</string>
-    <string name="re_enroll_start">Bắt đầu quét khuôn mặt</string>
 
     <string name="re_enroll_scan_title">Đăng ký khuôn mặt</string>
     <string name="re_enroll_scan_headline_look">Khách nhìn thẳng vào camera</string>
@@ -19,13 +9,10 @@
     <string name="re_enroll_scan_body">Khách hàng làm theo hướng dẫn trên màn hình. Ảnh chỉ được xử lý trên máy; hồ sơ lưu gồm vector đặc trưng và một ảnh mặt nén nhỏ.</string>
     <string name="re_enroll_scan_progress">Đã chụp %1$d/%2$d khung</string>
     <string name="re_enroll_scan_cd_camera">Khung camera đăng ký khuôn mặt</string>
-    <string name="create_scan_title">Đăng ký khuôn mặt</string>
     <string name="create_scan_skip">Bỏ qua, đăng ký sau</string>
     <string name="create_scan_saving">Đang lưu hồ sơ khách hàng…</string>
     <string name="re_enroll_problem_model">Chưa dùng được tính năng nhận diện khuôn mặt trên máy này.</string>
 
     <string name="re_enroll_done">Đã đăng ký lại khuôn mặt cho khách</string>
-    <string name="re_enroll_error_reason_empty">Vui lòng nhập lý do đăng ký lại</string>
-    <string name="re_enroll_error_reason_long">Lý do quá dài (tối đa 200 ký tự)</string>
     <string name="re_enroll_error_face">Khuôn mặt chụp được không hợp lệ, vui lòng quét lại</string>
 </resources>

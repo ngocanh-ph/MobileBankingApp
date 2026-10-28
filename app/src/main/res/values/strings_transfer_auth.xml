@@ -3,13 +3,10 @@
     <!-- Khối 4b: xác thực khuôn mặt, Smart OTP, kết quả chuyển tiền -->
     <string name="face_title">Xác thực khuôn mặt</string>
     <string name="face_step_title_look">Nhìn thẳng vào camera</string>
-    <string name="face_step_title_blink">Nhìn thẳng và chớp mắt</string>
-    <string name="face_step_title_turn">Hãy quay đầu sang trái</string>
     <string name="face_body">Đặt khuôn mặt vào khung tròn, giữ điện thoại ngang tầm mắt trong nơi đủ sáng.</string>
     <string name="face_step_look">Nhìn thẳng camera</string>
     <string name="face_step_blink">Chớp mắt</string>
     <string name="face_step_turn">Quay đầu sang trái</string>
-    <string name="bio_prompt_transaction">Xác nhận giao dịch bằng vân tay</string>
     <string name="face_place_title">Đặt khuôn mặt vào khung</string>
     <string name="face_scanning">Đang quét… %1$d%%</string>
     <string name="face_attempts_chip">Còn %1$d lần thử</string>
@@ -36,10 +33,6 @@
     <string name="success_time">Giao dịch đã được ghi nhận lúc %1$s, %2$s.</string>
     <string name="success_ref">Mã giao dịch</string>
     <string name="success_recipient">Người nhận</string>
-    <string name="success_account">Tài khoản</string>
-    <string name="success_note">Nội dung</string>
-    <string name="success_save_contact">Lưu vào danh bạ</string>
-    <string name="success_saved">Đã lưu %1$s vào danh bạ.</string>
     <string name="success_time_label">Thời gian</string>
     <string name="success_time_value">%1$s · %2$s</string>
     <string name="success_status_label">Trạng thái</string>
@@ -51,7 +44,6 @@
     <string name="success_go_home">Về trang chủ</string>
     <string name="fail_title">Chuyển tiền thất bại</string>
     <string name="fail_ref">Mã tham chiếu</string>
-    <string name="fail_recipient">Người nhận</string>
     <string name="fail_reason">Lý do</string>
     <string name="fail_retry">Thử lại</string>
     <string name="fail_go_home">Về trang chủ</string>

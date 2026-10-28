@@ -1,31 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Bản đồ chi nhánh -->
-    <string name="map_search_hint">Tìm chi nhánh, ATM gần bạn</string>
-    <string name="map_chip_branch">Chi nhánh</string>
-    <string name="map_chip_atm">ATM</string>
-    <string name="map_chip_open">Đang mở cửa</string>
-    <string name="map_sheet_title">Gần bạn nhất</string>
-    <string name="map_results_count">%1$d kết quả</string>
     <string name="map_empty">Không tìm thấy điểm giao dịch phù hợp</string>
-    <string name="map_hotline">Hotline: %1$s</string>
-    <string name="map_distance_open">Cách %1$s · Đang mở cửa đến %2$s</string>
-    <string name="map_distance_closed">Cách %1$s · Đã đóng cửa, mở lại lúc %2$s</string>
-    <string name="map_directions">Chỉ đường</string>
-    <string name="map_call">Gọi</string>
     <string name="map_location_default">Chưa có vị trí của bạn, đang dùng vị trí gần Đại học Tôn Đức Thắng</string>
     <string name="map_location_denied">Bạn chưa cấp quyền vị trí, đang dùng vị trí gần Đại học Tôn Đức Thắng</string>
-    <string name="map_dial_error">Thiết bị không hỗ trợ gọi điện</string>
     <string name="map_cd_my_location">Vị trí của bạn</string>
 
     <!-- Chỉ đường -->
-    <string name="route_title">Đến %1$s</string>
-    <string name="route_from_you">Từ vị trí của bạn</string>
-    <string name="route_walking">%1$s · đi bộ</string>
-    <string name="route_start">Bắt đầu</string>
     <string name="route_loading">Đang tìm đường đi…</string>
     <string name="route_estimated">Đang dùng ước tính</string>
-    <string name="route_estimated_step">Đi bộ khoảng %1$s theo hướng về chi nhánh (ước tính)</string>
-    <string name="route_arrived">%1$s ở điểm đến</string>
     <string name="route_error">Không tìm được đường đi</string>
 </resources>

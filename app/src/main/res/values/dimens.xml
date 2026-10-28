@@ -16,7 +16,6 @@
     <dimen name="mav_radius_md">12dp</dimen>
     <dimen name="mav_radius_lg">16dp</dimen>
     <dimen name="mav_radius_xl">24dp</dimen>
-    <dimen name="mav_radius_2xl">28dp</dimen>
     <dimen name="mav_radius_sheet">32dp</dimen>
     <dimen name="mav_radius_full">999dp</dimen>
 
@@ -41,16 +40,11 @@
     <dimen name="mav_size_tx_row_min_height">60dp</dimen>
     <dimen name="mav_size_page_header">56dp</dimen>
     <dimen name="mav_size_section_header_min_height">28dp</dimen>
-    <dimen name="mav_size_nav_bar">72dp</dimen>
     <dimen name="mav_size_nav_tab">64dp</dimen>
     <dimen name="mav_size_nav_fab">40dp</dimen>
-    <dimen name="mav_size_nav_fab_space">72dp</dimen>
-    <dimen name="mav_size_nav_indicator_width">28dp</dimen>
-    <dimen name="mav_size_nav_indicator_height">3dp</dimen>
     <dimen name="mav_nav_tab_gap">3dp</dimen>
     <dimen name="mav_stroke_fab">4dp</dimen>
     <dimen name="mav_elevation_float">12dp</dimen>
-    <dimen name="mav_elevation_fab">8dp</dimen>
     <!-- Decor / glow (vẽ trong drawable nền thẻ) -->
     <dimen name="mav_glow_glass_left">-96dp</dimen>
     <dimen name="mav_glow_glass_top">-116dp</dimen>
@@ -71,27 +65,21 @@
     <!-- Auth -->
     <dimen name="mav_size_logo_lg">96dp</dimen>
     <dimen name="mav_size_logo_md">56dp</dimen>
-    <dimen name="mav_size_lab_thumb">112dp</dimen>
     <dimen name="mav_size_hero_tile">72dp</dimen>
     <dimen name="mav_size_icon_lg">32dp</dimen>
     <dimen name="mav_size_pin_dot">16dp</dimen>
     <dimen name="mav_size_pin_key">56dp</dimen>
     <dimen name="mav_pin_key_gap">10dp</dimen>
     <dimen name="mav_stroke_active">2dp</dimen>
-    <dimen name="mav_glow_splash_tl_size">260dp</dimen>
     <dimen name="mav_glow_splash_tl_left">-80dp</dimen>
     <dimen name="mav_glow_splash_tl_top">60dp</dimen>
     <dimen name="mav_glow_splash_br_size">320dp</dimen>
-    <dimen name="mav_glow_splash_br_right">-60dp</dimen>
-    <dimen name="mav_glow_splash_br_bottom">60dp</dimen>
 
     <!-- Home / Tài khoản / Thông báo / Cá nhân -->
     <dimen name="mav_home_hero_min_height">340dp</dimen>
     <dimen name="mav_size_monthly_chart_height">132dp</dimen>
     <dimen name="mav_size_dot_legend">8dp</dimen>
     <dimen name="mav_size_mascot">96dp</dimen>
-    <dimen name="mav_home_header_overlap">80dp</dimen>
-    <dimen name="mav_home_header_overlap_neg">-80dp</dimen>
     <dimen name="mav_size_avatar_md">44dp</dimen>
     <dimen name="mav_size_avatar_lg">48dp</dimen>
     <dimen name="mav_size_quick_tile_lg">56dp</dimen>
@@ -119,7 +107,6 @@
     <dimen name="mav_size_step_dot">22dp</dimen>
     <dimen name="mav_size_result_outer">96dp</dimen>
     <dimen name="mav_size_result_inner">64dp</dimen>
-    <dimen name="mav_size_hero_small">64dp</dimen>
     <dimen name="mav_size_icon_result">32dp</dimen>
 
     <!-- Cỡ chữ (sp) -->
@@ -143,7 +130,6 @@
     <dimen name="text_line_14">14sp</dimen>
     <!-- Cán bộ: eKYC giả lập, thẻ nghiệp vụ, danh sách khách hàng -->
     <dimen name="mav_size_shutter">72dp</dimen>
-    <dimen name="mav_size_shutter_inner">56dp</dimen>
     <dimen name="mav_size_slot_icon">36dp</dimen>
     <dimen name="mav_size_radio">22dp</dimen>
     <dimen name="mav_size_step_badge">26dp</dimen>
@@ -153,28 +139,13 @@
     <dimen name="mav_stroke_dash_gap">4dp</dimen>
     <!-- Tiện ích: ảnh minh họa, thẻ chọn -->
     <dimen name="mav_size_thumb_hotel">88dp</dimen>
-    <dimen name="mav_size_thumb_checkout">64dp</dimen>
     <dimen name="mav_size_product_art">120dp</dimen>
-    <dimen name="mav_size_stepper">36dp</dimen>
-    <dimen name="mav_stroke_poster">3dp</dimen>
     <!-- Thống kê, tiết kiệm, khoản vay -->
-    <dimen name="mav_size_donut">132dp</dimen>
-    <dimen name="mav_stroke_donut">22dp</dimen>
-    <dimen name="mav_size_chart_height">70dp</dimen>
-    <dimen name="mav_size_chart_label_height">18dp</dimen>
-    <dimen name="mav_size_chart_bar_width">10dp</dimen>
-    <dimen name="mav_size_chart_bar_gap">3dp</dimen>
-    <dimen name="mav_size_chart_bar_min">2dp</dimen>
     <dimen name="mav_radius_bar">4dp</dimen>
     <dimen name="mav_size_progress_track">8dp</dimen>
-    <dimen name="mav_size_legend_dot">10dp</dimen>
-    <dimen name="mav_size_pdf_tile_width">48dp</dimen>
-    <dimen name="mav_size_pdf_tile_height">56dp</dimen>
     <!-- Cài đặt và bảo mật -->
     <dimen name="mav_size_avatar_hero">80dp</dimen>
     <dimen name="mav_size_rule_dot">20dp</dimen>
-    <dimen name="mav_size_countdown_width">200dp</dimen>
-    <dimen name="mav_size_progress_track_small">6dp</dimen>
     <!-- Bản đồ và Trợ lý AI -->
     <dimen name="mav_radius_bubble">18dp</dimen>
     <dimen name="mav_radius_bubble_tail">6dp</dimen>

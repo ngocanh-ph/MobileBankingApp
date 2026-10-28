@@ -51,6 +51,7 @@ public final class QrCameraController {
         this.listener = listener;
     }
 
+    @androidx.annotation.OptIn(markerClass = androidx.camera.core.ExperimentalGetImage.class)
     public void start(@NonNull LifecycleOwner owner, @NonNull PreviewView previewView, @NonNull ErrorListener errors) {
         CameraBinder.bind(context, owner, false, () -> closed, () -> {
             Preview preview = CameraBinder.newPreview(previewView);

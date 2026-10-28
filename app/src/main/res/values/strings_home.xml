@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Section 02: Home, Tài khoản, Chi tiết, Thông báo, Cá nhân -->
-    <string name="home_greeting">Xin chào,</string>
     <string name="home_greeting_morning">Chào buổi sáng!</string>
     <string name="home_greeting_afternoon">Chào buổi chiều!</string>
     <string name="home_greeting_evening">Chào buổi tối!</string>
@@ -30,13 +29,7 @@
     <string name="account_type_mortgage">Khoản vay thế chấp</string>
     <string name="accounts_title">Tài khoản</string>
     <string name="accounts_subtitle">3 loại tài khoản của bạn</string>
-    <string name="accounts_total_assets">Tổng tài sản</string>
-    <string name="accounts_filter_all">Tất cả</string>
-    <string name="accounts_filter_checking">Thanh toán</string>
-    <string name="accounts_filter_saving">Tiết kiệm</string>
-    <string name="accounts_filter_loan">Vay</string>
     <string name="accounts_empty">Không có tài khoản nào.</string>
-    <string name="accounts_cd_open">Mở tài khoản</string>
     <string name="account_row_available">Khả dụng</string>
     <string name="account_row_saving_rate">Lãi %1$s%%/năm</string>
     <string name="account_row_saving_maturity">Đáo hạn %1$s</string>
@@ -47,22 +40,8 @@
     <string name="account_detail_history">Lịch sử giao dịch</string>
     <string name="account_detail_filter">Xem tất cả</string>
     <string name="account_detail_not_found">Không tìm thấy tài khoản.</string>
-    <string name="profile_role_customer_cif">Khách hàng · CIF %1$s</string>
-    <string name="profile_group_personal">Cài đặt cá nhân</string>
-    <string name="profile_group_transactions">Giao dịch</string>
-    <string name="profile_group_session">Phiên đăng nhập</string>
-    <string name="profile_personal_info">Thông tin cá nhân</string>
     <string name="profile_change_password">Đổi mật khẩu</string>
-    <string name="profile_smart_otp">Quản lý Smart OTP</string>
     <string name="profile_biometric_login">Đăng nhập sinh trắc học</string>
-    <string name="profile_beneficiaries">Danh bạ người nhận</string>
-    <string name="profile_transaction_limits">Hạn mức giao dịch</string>
-    <string name="profile_devices">Thiết bị đã đăng nhập</string>
-    <string name="profile_group_debug">Chỉ bản debug</string>
-    <string name="profile_simulate_new_device">Giả lập thiết bị mới</string>
-    <string name="profile_simulate_transfer_error">Giả lập lỗi giao dịch</string>
-    <string name="profile_logout">Đăng xuất</string>
-    <string name="profile_cd_edit">Chỉnh sửa hồ sơ</string>
     <!-- trạng thái giao dịch -->
     <string name="transaction_status_success">Thành công</string>
     <string name="transaction_status_pending">Đang xử lý</string>

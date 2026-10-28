@@ -3,18 +3,7 @@
     <!-- Khối 5: Cán bộ (Tổng quan, tạo khách hàng, eKYC, mở tài khoản, khoản vay) -->
 
     <!-- Tổng quan -->
-    <string name="officer_home_role">Cán bộ giao dịch</string>
     <string name="officer_home_branch">Chi nhánh Q.7</string>
-    <string name="officer_stat_new_customers">Khách hàng mới</string>
-    <string name="officer_stat_accounts_opened">Tài khoản đã mở</string>
-    <string name="officer_home_services">Nghiệp vụ</string>
-    <string name="officer_action_create_customer">Tạo khách hàng</string>
-    <string name="officer_action_open_account">Mở tài khoản</string>
-    <string name="officer_action_create_loan">Tạo khoản vay</string>
-    <string name="officer_action_lookup">Tra cứu khách hàng</string>
-    <string name="officer_recent_title">Khách hàng gần đây</string>
-    <string name="officer_recent_see_more">Xem thêm</string>
-    <string name="officer_recent_empty">Chưa có khách hàng nào.</string>
     <string name="officer_customer_sub_pending">CIF %1$s · Chờ eKYC</string>
     <string name="officer_customer_sub_has_account">CIF %1$s · Đã mở TK</string>
     <string name="officer_customer_sub_verified">CIF %1$s · Đã eKYC</string>
@@ -123,7 +112,6 @@
     <string name="mortgage_first_payment">Kỳ trả đầu tiên (ước tính)</string>
     <string name="mortgage_total_interest">Tổng lãi dự kiến</string>
     <string name="mortgage_first_payment_empty">Nhập số tiền, kỳ hạn và lãi suất để xem</string>
-    <string name="mortgage_view_schedule">Xem lịch trả nợ</string>
     <string name="mortgage_submit">Giải ngân khoản vay</string>
     <string name="mortgage_error_principal_empty">Vui lòng nhập số tiền vay.</string>
     <string name="mortgage_error_principal_range">Số tiền vay từ %1$s đến %2$s.</string>
@@ -134,12 +122,9 @@
     <string name="mortgage_error_no_repay">Vui lòng chọn tài khoản trả nợ.</string>
 
     <!-- Lịch trả nợ -->
-    <string name="schedule_title">Lịch trả nợ</string>
-    <string name="schedule_summary">%1$d kỳ · tổng lãi %2$s</string>
     <string name="schedule_item_title">Kỳ %1$d · %2$s</string>
     <string name="schedule_item_parts">Gốc %1$s · Lãi %2$s</string>
     <string name="schedule_item_balance">Dư nợ %1$s</string>
-    <string name="schedule_empty">Chưa có lịch trả nợ. Hãy nhập đủ thông tin khoản vay.</string>
 
     <!-- Thành công -->
     <string name="officer_success_customer_title">Đã tạo khách hàng</string>
@@ -229,7 +214,6 @@
     <string name="edit_customer_error_duplicate_phone">Số điện thoại này đã thuộc về một khách hàng khác.</string>
 
     <!-- Lãi suất tiết kiệm (Figma: Officer · Lãi suất tiết kiệm) -->
-    <string name="officer_action_rates">Lãi suất tiết kiệm</string>
     <string name="rates_title">Lãi suất tiết kiệm</string>
     <string name="rates_note">Lãi suất mới chỉ áp dụng cho sổ mở sau khi lưu. Sổ đang gửi giữ lãi suất đã chốt.</string>
     <string name="rates_col_term">Kỳ hạn</string>

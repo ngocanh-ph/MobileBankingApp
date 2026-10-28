@@ -37,7 +37,6 @@ Kiểm tra Firestore đang ở test mode (hoặc đăng nhập cán bộ) và đ
     <string name="error_password_short">Mật khẩu tối thiểu 8 ký tự.</string>
     <string name="error_phone_empty">Vui lòng nhập số điện thoại.</string>
     <string name="error_phone_invalid">Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.</string>
-    <string name="error_otp_incomplete">Vui lòng nhập đủ 6 chữ số.</string>
     <string name="mav_cd_otp_input">Nhập mã OTP</string>
     <string name="mav_cd_pin_delete">Xóa số cuối</string>
     <string name="mav_cd_pin_fingerprint">Mở khóa bằng vân tay</string>

@@ -7,7 +7,6 @@
     <string name="mav_balance_hidden">••••••••</string>
     <string name="mav_cd_back">Quay lại</string>
     <string name="mav_cd_toggle_balance">Ẩn hoặc hiện số dư</string>
-    <string name="mav_cd_transfer">Chuyển tiền</string>
     <string name="mav_nav_home">Trang chủ</string>
     <string name="mav_nav_accounts">Tài khoản</string>
     <string name="mav_nav_utilities">Tiện ích</string>
@@ -21,6 +20,4 @@
     <string name="mav_tile_hotel">Khách sạn</string>
     <string name="mav_tile_shop">Đơn hàng</string>
 
-    <string name="role_customer">Khách hàng</string>
-    <string name="role_officer">Cán bộ</string>
 </resources>
