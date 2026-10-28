@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/orderRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen_gradient"
+    android:orientation="vertical">
+
+    <com.example.mobilebanking.ui.components.PageHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavHeaderStyle="light"
+        app:mavHeaderTitle="@string/order_title" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/mav_space_lg"
+            android:paddingTop="@dimen/mav_space_sm"
+            android:paddingEnd="@dimen/mav_space_lg"
+            android:paddingBottom="@dimen/mav_space_md">
+
+            <TextView
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/order_platform_title"
+                android:textColor="@color/mav_text_primary" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipPlatforms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                app:chipSpacingHorizontal="@dimen/mav_space_xs"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipShopee"
+                    style="@style/MAV.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/order_platform_shopee" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipLazada"
+                    style="@style/MAV.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_platform_lazada" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTiki"
+                    style="@style/MAV.Chip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_platform_tiki" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:labelFor="@+id/etCode"
+                android:text="@string/order_code_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCode"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperText="@string/order_code_helper"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCode"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters"
+                    android:maxLength="20" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progressLookup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/cardInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.H3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/order_info_title"
+                    android:textColor="@color/mav_text_primary" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowPlatform"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavInfoLabel="@string/order_row_platform" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowSeller"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavInfoLabel="@string/order_row_seller" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavInfoLabel="@string/order_row_code" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavInfoLabel="@string/order_row_amount" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:labelFor="@+id/etSource"
+                android:text="@string/bill_pay_from" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilSource"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:helperTextEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSource"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    android:importantForAutofill="no"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_footer_sheet"
+        android:elevation="@dimen/mav_elevation_float"
+        android:orientation="vertical"
+        android:padding="@dimen/mav_space_lg">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPay"
+            style="@style/MAV.Button.Primary.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="@string/utilities_pay_placeholder" />
+    </LinearLayout>
+</LinearLayout>

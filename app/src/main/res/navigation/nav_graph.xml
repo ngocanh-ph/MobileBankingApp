@@ -403,8 +403,8 @@
                 android:id="@+id/action_utilities_to_hotel"
                 app:destination="@id/hotelFragment" />
             <action
-                android:id="@+id/action_utilities_to_shop"
-                app:destination="@id/shopFragment" />
+                android:id="@+id/action_utilities_to_order"
+                app:destination="@id/orderPaymentFragment" />
             <action
                 android:id="@+id/action_utilities_to_vnpay"
                 app:destination="@id/vnPayFragment" />
@@ -459,12 +459,12 @@
                 app:destination="@id/checkoutFragment" />
         </fragment>
         <fragment
-            android:id="@+id/shopFragment"
-            android:name="com.example.mobilebanking.feature.utilities.ShopFragment"
-            android:label="ShopFragment"
-            tools:layout="@layout/fragment_shop">
+            android:id="@+id/orderPaymentFragment"
+            android:name="com.example.mobilebanking.feature.utilities.OrderPaymentFragment"
+            android:label="OrderPaymentFragment"
+            tools:layout="@layout/fragment_order_payment">
             <action
-                android:id="@+id/action_shop_to_checkout"
+                android:id="@+id/action_order_to_checkout"
                 app:destination="@id/checkoutFragment" />
         </fragment>
         <fragment

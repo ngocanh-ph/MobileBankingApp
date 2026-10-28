@@ -44,7 +44,7 @@ public class UtilitiesFragment extends UtilityFragment {
         binding.tileElectric.setOnClickListener(v -> openBill(ServiceType.ELECTRICITY, null));
         binding.tileWater.setOnClickListener(v -> openBill(ServiceType.WATER, null));
         binding.tilePhone.setOnClickListener(v -> go(R.id.action_utilities_to_topup));
-        binding.tileShop.setOnClickListener(v -> go(R.id.action_utilities_to_shop));
+        binding.tileShop.setOnClickListener(v -> go(R.id.action_utilities_to_order));
         binding.cardMovie.setOnClickListener(v -> go(R.id.action_utilities_to_movie));
         binding.cardHotel.setOnClickListener(v -> go(R.id.action_utilities_to_hotel));
         binding.rowFlight.setOnClickListener(v -> go(R.id.action_utilities_to_flight));

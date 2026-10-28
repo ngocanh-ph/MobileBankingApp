@@ -15,6 +15,8 @@ import java.util.Map;
 public final class UtilityRequest {
 
     public static final String CUSTOMER_CODE = "customerCode";
+    public static final String PLATFORM = "platform";
+    public static final String ORDER_CODE = "orderCode";
     public static final String CARRIER = "carrier";
     public static final String PHONE = "phone";
     public static final String DENOMINATION = "denomination";

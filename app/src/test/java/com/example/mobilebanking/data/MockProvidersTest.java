@@ -171,49 +171,44 @@ public class MockProvidersTest {
         List<CatalogItem> hotels = provider.getItems(ServiceType.HOTEL);
         assertEquals(3, hotels.size());
         assertEquals(1_350_000L, hotels.get(0).getUnitPrice());
-        List<CatalogItem> products = provider.getItems(ServiceType.ECOMMERCE);
-        assertEquals(4, products.size());
-        assertEquals(890_000L, products.get(0).getUnitPrice());
+        assertTrue(provider.getItems(ServiceType.ECOMMERCE).isEmpty()); // đơn hàng tra theo mã, không có danh mục
         assertTrue(provider.getItems(ServiceType.WATER).isEmpty());
     }
 
     @Test
     public void catalog_lookupPricesByQuantityAndChecksStock() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
-        Quote quote = provider.lookup(item(ServiceType.ECOMMERCE, "PR-TAINGHE", 2));
-        assertEquals(1_780_000L, quote.getAmount());
-        assertEquals("Mua Tai nghe không dây", quote.getPayload().get(Quote.DESCRIPTION));
+        Quote quote = provider.lookup(item(ServiceType.HOTEL, "HT-SUNRISE", 2));
+        assertEquals(2_700_000L, quote.getAmount());
         assertEquals(ProviderException.Reason.OUT_OF_STOCK,
                 reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-OCEANPEARL", 4))));
         assertEquals(ProviderException.Reason.INVALID_REQUEST,
-                reasonOf(() -> provider.lookup(item(ServiceType.ECOMMERCE, "PR-TAINGHE", 10))));
-        assertEquals(ProviderException.Reason.INVALID_REQUEST,
-                reasonOf(() -> provider.lookup(item(ServiceType.ECOMMERCE, "PR-TAINGHE", 0))));
+                reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-SUNRISE", 0))));
         assertEquals(ProviderException.Reason.NOT_FOUND,
-                reasonOf(() -> provider.lookup(item(ServiceType.ECOMMERCE, "PR-NONE", 1))));
-        // Sai loại: mã sản phẩm không phải vé máy bay
+                reasonOf(() -> provider.lookup(item(ServiceType.HOTEL, "HT-NONE", 1))));
+        // Sai loại: mã khách sạn không phải vé máy bay
         assertEquals(ProviderException.Reason.NOT_FOUND,
-                reasonOf(() -> provider.lookup(item(ServiceType.FLIGHT, "PR-TAINGHE", 1))));
+                reasonOf(() -> provider.lookup(item(ServiceType.FLIGHT, "HT-SUNRISE", 1))));
     }
 
     @Test
     public void catalog_fulfillDecrementsStockAndIssuesTicketCode() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
-        Quote quote = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BALO", 3));
+        Quote quote = provider.lookup(item(ServiceType.HOTEL, "HT-RIVERSIDE", 1));
         Receipt receipt = provider.fulfill(orderOf(quote, "o1"));
         assertNotNull(receipt.getCode());
-        assertTrue(receipt.getCode().startsWith("OD-"));
-        assertEquals(7, provider.getItems(ServiceType.ECOMMERCE).get(3).getStock());
+        assertTrue(receipt.getCode().startsWith("HT-"));
+        assertEquals(3, provider.getItems(ServiceType.HOTEL).get(1).getStock());
     }
 
     @Test
     public void catalog_fulfillRejectsWhenStockRunOutBetweenQuoteAndFulfill() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
-        Quote first = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BALO", 9));
-        Quote second = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BALO", 2));
+        Quote first = provider.lookup(item(ServiceType.HOTEL, "HT-OCEANPEARL", 2));
+        Quote second = provider.lookup(item(ServiceType.HOTEL, "HT-OCEANPEARL", 2));
         provider.fulfill(orderOf(first, "o1"));
         assertEquals(ProviderException.Reason.OUT_OF_STOCK, reasonOf(() -> provider.fulfill(orderOf(second, "o2"))));
-        assertEquals(1, provider.getItems(ServiceType.ECOMMERCE).get(3).getStock());
+        assertEquals(1, provider.getItems(ServiceType.HOTEL).get(2).getStock());
     }
 
     @Test
@@ -243,12 +238,11 @@ public class MockProvidersTest {
     public void catalog_ticketCodesNeverRepeat() {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(5));
         Set<String> codes = new HashSet<>();
-        for (int i = 0; i < 40; i++) {
-            Quote quote = provider.lookup(item(ServiceType.ECOMMERCE, "PR-BINHGIUNHIET", 1));
+        for (int i = 0; i < 20; i++) {
+            Quote quote = provider.lookup(item(ServiceType.MOVIE, "MV-hanh-trinh-sao-1930-20261018", 1));
             assertTrue(codes.add(provider.fulfill(orderOf(quote, "o" + i)).getCode()));
         }
         assertEquals(codes, provider.issuedCodes());
-        assertFalse(provider.getItems(ServiceType.ECOMMERCE).get(2).getStock() > 0);
     }
 
     @Test
@@ -270,5 +264,43 @@ public class MockProvidersTest {
         MockCatalogProvider provider = new MockCatalogProvider(CLOCK, new Random(1));
         LocalDate first = LocalDate.parse(provider.getItems(ServiceType.FLIGHT).get(0).detail(CatalogItem.DATE));
         assertEquals(LocalDate.of(2026, 10, 18), first);
+    }
+
+    // ---- Đơn hàng sàn thương mại điện tử ----
+
+    private static UtilityRequest order(String platform, String code) {
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.PLATFORM, platform);
+        params.put(UtilityRequest.ORDER_CODE, code);
+        return new UtilityRequest(ServiceType.ECOMMERCE, params);
+    }
+
+    @Test
+    public void ecommerce_lookupReturnsSellerAndFixedAmount() {
+        MockEcommerceProvider provider = new MockEcommerceProvider();
+        Quote quote = provider.lookup(order(MockEcommerceProvider.SHOPEE, " spx2610 278841 "));
+        assertEquals(590_000L, quote.getAmount());
+        assertEquals("ABC Store", quote.getPayload().get("seller"));
+        assertEquals("Shopee", quote.getPayload().get("platformName"));
+    }
+
+    @Test
+    public void ecommerce_wrongPlatformOrUnknownCodeIsNotFound() {
+        MockEcommerceProvider provider = new MockEcommerceProvider();
+        assertEquals(ProviderException.Reason.NOT_FOUND,
+                reasonOf(() -> provider.lookup(order(MockEcommerceProvider.LAZADA, "SPX2610278841"))));
+        assertEquals(ProviderException.Reason.NOT_FOUND,
+                reasonOf(() -> provider.lookup(order(MockEcommerceProvider.SHOPEE, "SPX0000000000"))));
+        assertEquals(ProviderException.Reason.INVALID_REQUEST,
+                reasonOf(() -> provider.lookup(order(MockEcommerceProvider.SHOPEE, "SPX1"))));
+    }
+
+    @Test
+    public void ecommerce_eachOrderPaysOnlyOnce() {
+        MockEcommerceProvider provider = new MockEcommerceProvider();
+        Quote quote = provider.lookup(order(MockEcommerceProvider.TIKI, "TKI7700112233"));
+        provider.fulfill(orderOf(quote, "o1"));
+        assertEquals(ProviderException.Reason.ALREADY_PAID,
+                reasonOf(() -> provider.lookup(order(MockEcommerceProvider.TIKI, "TKI7700112233"))));
     }
 }

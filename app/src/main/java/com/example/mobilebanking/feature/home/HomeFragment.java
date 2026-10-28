@@ -219,7 +219,7 @@ public class HomeFragment extends Fragment {
         binding.tileFlight.setOnClickListener(v -> go(R.id.flightFragment));
         binding.tileMovie.setOnClickListener(v -> go(R.id.movieFragment));
         binding.tileHotel.setOnClickListener(v -> go(R.id.hotelFragment));
-        binding.tileShop.setOnClickListener(v -> go(R.id.shopFragment));
+        binding.tileShop.setOnClickListener(v -> go(R.id.orderPaymentFragment));
     }
 
     private void go(int destinationId) {

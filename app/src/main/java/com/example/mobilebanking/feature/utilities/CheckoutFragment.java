@@ -163,6 +163,8 @@ public class CheckoutFragment extends UtilityFragment {
                 return R.color.mav_tile_water;
             case PHONE_TOPUP:
                 return R.color.mav_tile_phone;
+            case ECOMMERCE:
+                return R.color.mav_tile_shop;
             default:
                 return R.color.mav_tile_electric;
         }
@@ -175,6 +177,8 @@ public class CheckoutFragment extends UtilityFragment {
                 return R.drawable.ic_droplet;
             case PHONE_TOPUP:
                 return R.drawable.ic_smartphone;
+            case ECOMMERCE:
+                return R.drawable.ic_bag;
             default:
                 return R.drawable.ic_zap;
         }

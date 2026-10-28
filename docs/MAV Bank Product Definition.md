@@ -14,9 +14,9 @@ Ngoài phạm vi (ghi rõ trong report): thẻ vật lý, đa tiền tệ, chuy�
 ## 4. Utilities: 7 dịch vụ, 3 pattern, provider mock
 | Pattern | Luồng | Dịch vụ |
 |---|---|---|
-| Bill payment | Nhập mã KH, tra cứu hóa đơn, xác nhận, thanh toán | Điện, Nước |
+| Bill payment | Nhập mã (KH hoặc đơn hàng), tra cứu, xác nhận, thanh toán | Điện, Nước, Đơn hàng sàn TMĐT (Shopee, Lazada, Tiki) |
 | Top-up | Chọn nhà mạng và mệnh giá, xác nhận, thanh toán | Nạp điện thoại |
-| Catalog checkout | Tìm, chọn, xác nhận, thanh toán, nhận vé hoặc đơn | Vé máy bay, vé phim, khách sạn, e-commerce |
+| Catalog checkout | Tìm, chọn, xác nhận, thanh toán, nhận vé hoặc đơn | Vé máy bay, vé phim, khách sạn |
 Provider là mock theo interface chuẩn (dữ liệu giả, thanh toán trừ tiền thật trong hệ thống). Thay bằng API thật chỉ cần đổi lớp cài đặt.
 
 ## 5. Business rules

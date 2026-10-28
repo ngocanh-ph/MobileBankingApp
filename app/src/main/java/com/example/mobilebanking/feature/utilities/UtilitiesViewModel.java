@@ -335,6 +335,25 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         });
     }
 
+    /** Tra đơn hàng sàn thương mại điện tử theo mã đơn; kết quả qua cùng {@link #getBillLookup()} như hóa đơn. */
+    public void lookupOrder(@NonNull String platform, @NonNull String orderCode) {
+        billLookup.setValue(new BillLookup(BillLookup.Status.LOADING, null, null));
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.PLATFORM, platform);
+        params.put(UtilityRequest.ORDER_CODE, orderCode);
+        UtilityRequest request = new UtilityRequest(ServiceType.ECOMMERCE, params);
+        executor.execute(() -> {
+            sleep(LOOKUP_DELAY_MS);
+            try {
+                Quote quote = payUseCase.quote(request);
+                billLookup.postValue(new BillLookup(BillLookup.Status.FOUND, quote, null));
+                purchase.postValue(new Purchase(request, quote));
+            } catch (ProviderException e) {
+                billLookup.postValue(new BillLookup(BillLookup.Status.ERROR, null, e.getReason()));
+            }
+        });
+    }
+
     // ---- Chọn thứ mua ----
 
     @NonNull

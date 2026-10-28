@@ -329,7 +329,7 @@ public class PayUtilityUseCaseTest {
         Set<String> codes = new HashSet<>();
         for (int i = 0; i < 15; i++) {
             PayUtilityUseCase.Outcome outcome = useCase.execute(
-                    request("t" + i, item(ServiceType.ECOMMERCE, "PR-TAINGHE", 1)), POLICY);
+                    request("t" + i, item(ServiceType.MOVIE, "MV-hanh-trinh-sao-1930-20261018", 1)), POLICY);
             assertTrue(outcome.isSuccess());
             assertTrue(codes.add(outcome.getOrder().getTicketCode()));
         }
@@ -338,10 +338,10 @@ public class PayUtilityUseCaseTest {
 
     @Test
     public void quoteComesFromProviderNotFromClient() {
-        Quote quote = useCase.quote(item(ServiceType.ECOMMERCE, "PR-TAINGHE", 1));
-        assertEquals(890_000L, quote.getAmount());
+        Quote quote = useCase.quote(item(ServiceType.HOTEL, "HT-SUNRISE", 1));
+        assertEquals(1_350_000L, quote.getAmount());
         try {
-            useCase.quote(item(ServiceType.ECOMMERCE, "PR-NONE", 1));
+            useCase.quote(item(ServiceType.HOTEL, "HT-NONE", 1));
             org.junit.Assert.fail("Mặt hàng lạ phải bị từ chối");
         } catch (ProviderException expected) {
             assertEquals(ProviderException.Reason.NOT_FOUND, expected.getReason());

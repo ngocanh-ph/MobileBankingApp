@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 /**
  * Loại dịch vụ tiện ích (Security and Data Model, B5): điện, nước, nạp điện thoại, vé máy bay, vé phim, khách sạn,
- * mua sắm. Mỗi loại ánh xạ sang loại giao dịch ghi vào lịch sử (BILL_PAYMENT, TOPUP hoặc CHECKOUT).
+ * đơn hàng thương mại điện tử. Mỗi loại ánh xạ sang loại giao dịch ghi vào lịch sử (BILL_PAYMENT, TOPUP hoặc CHECKOUT).
  */
 public enum ServiceType {
     ELECTRICITY(Transaction.Type.BILL_PAYMENT),
@@ -13,7 +13,7 @@ public enum ServiceType {
     FLIGHT(Transaction.Type.CHECKOUT),
     MOVIE(Transaction.Type.CHECKOUT),
     HOTEL(Transaction.Type.CHECKOUT),
-    ECOMMERCE(Transaction.Type.CHECKOUT);
+    ECOMMERCE(Transaction.Type.BILL_PAYMENT);
 
     private final Transaction.Type transactionType;
 
@@ -31,8 +31,13 @@ public enum ServiceType {
         return this == ELECTRICITY || this == WATER;
     }
 
-    /** Có danh mục để chọn (vé máy bay, vé phim, khách sạn, mua sắm). */
+    /** Thanh toán đơn hàng sàn thương mại điện tử: nhập mã đơn, tra cứu rồi thanh toán (như hóa đơn). */
+    public boolean isOrder() {
+        return this == ECOMMERCE;
+    }
+
+    /** Có danh mục để chọn (vé máy bay, vé phim, khách sạn). */
     public boolean isCatalog() {
-        return this == FLIGHT || this == MOVIE || this == HOTEL || this == ECOMMERCE;
+        return this == FLIGHT || this == MOVIE || this == HOTEL;
     }
 }

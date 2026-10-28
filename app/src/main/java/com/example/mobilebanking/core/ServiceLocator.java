@@ -694,7 +694,8 @@ public final class ServiceLocator {
     public static synchronized PayUtilityUseCase payUtilityUseCase() {
         if (payUtilityUseCase == null) {
             payUtilityUseCase = new PayUtilityUseCase(ledger(), transactionService(),
-                    new UtilityProviders(new MockBillProvider(), topupProvider(), catalogProvider()),
+                    new UtilityProviders(new MockBillProvider(), new com.example.mobilebanking.data.MockEcommerceProvider(),
+                            topupProvider(), catalogProvider()),
                     orderRepository(), Clock.systemUTC());
         }
         return payUtilityUseCase;

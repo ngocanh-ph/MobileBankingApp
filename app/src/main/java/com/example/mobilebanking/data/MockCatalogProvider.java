@@ -53,7 +53,6 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         seedFlights(today);
         seedMovies(today);
         seedHotels();
-        seedProducts();
     }
 
     private void add(CatalogItem item) {
@@ -118,17 +117,6 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
         add(new CatalogItem("HT-OCEANPEARL", ServiceType.HOTEL, "OCEANPEARL", "Ocean Pearl Resort",
                 "Sơn Trà, Đà Nẵng", 2_150_000L, 3, 5, map(CatalogItem.AREA, "Đà Nẵng", CatalogItem.RATING, "4,7",
                 CatalogItem.REVIEWS, "1.2k đánh giá", CatalogItem.TAGS, "popular,sea")));
-    }
-
-    private void seedProducts() {
-        add(new CatalogItem("PR-TAINGHE", ServiceType.ECOMMERCE, "MAVSHOP", "Tai nghe không dây", "", 890_000L, 15, 0,
-                map(CatalogItem.CATEGORY, "Phụ kiện")));
-        add(new CatalogItem("PR-DENBAN", ServiceType.ECOMMERCE, "MAVSHOP", "Đèn bàn LED", "", 350_000L, 25, 2,
-                map(CatalogItem.CATEGORY, "Gia dụng")));
-        add(new CatalogItem("PR-BINHGIUNHIET", ServiceType.ECOMMERCE, "MAVSHOP", "Bình giữ nhiệt", "", 260_000L, 40, 1,
-                map(CatalogItem.CATEGORY, "Gia dụng")));
-        add(new CatalogItem("PR-BALO", ServiceType.ECOMMERCE, "MAVSHOP", "Balo laptop", "", 720_000L, 10, 8,
-                map(CatalogItem.CATEGORY, "Phụ kiện")));
     }
 
     @NonNull

@@ -4,6 +4,21 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
+    <string name="order_title">Thanh toán đơn hàng</string>
+    <string name="order_platform_title">Sàn thương mại điện tử</string>
+    <string name="order_platform_shopee">Shopee</string>
+    <string name="order_platform_lazada">Lazada</string>
+    <string name="order_platform_tiki">Tiki</string>
+    <string name="order_code_label">Mã đơn hàng</string>
+    <string name="order_code_helper">Hoặc quét mã QR của đơn</string>
+    <string name="order_info_title">Thông tin đơn hàng</string>
+    <string name="order_row_platform">Sàn</string>
+    <string name="order_row_seller">Người bán</string>
+    <string name="order_row_code">Mã đơn</string>
+    <string name="order_row_amount">Số tiền</string>
+    <string name="order_error_not_found">Không tìm thấy đơn hàng.</string>
+    <string name="order_error_paid">Đơn hàng này đã được thanh toán.</string>
+    <string name="order_error_invalid">Mã đơn hàng không hợp lệ.</string>
     <string name="bill_title">Thanh toán hóa đơn</string>
     <string name="bill_pay_from">Thanh toán từ</string>
     <string name="utilities_section_pay">Thanh toán</string>
