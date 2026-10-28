@@ -47,9 +47,7 @@
                 android:id="@+id/tilPhone"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/edit_customer_phone_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPhone"
@@ -73,9 +71,7 @@
                 android:id="@+id/tilEmail"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/edit_customer_email_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etEmail"
@@ -98,9 +94,7 @@
                 android:id="@+id/tilAddress"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/edit_customer_address_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etAddress"
@@ -123,9 +117,7 @@
                 android:id="@+id/tilReason"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/edit_customer_reason_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etReason"

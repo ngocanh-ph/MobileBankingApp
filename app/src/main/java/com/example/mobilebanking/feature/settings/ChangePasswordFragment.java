@@ -99,7 +99,6 @@ public class ChangePasswordFragment extends Fragment {
         binding.etOld.addTextChangedListener(watcher);
         binding.etNew.addTextChangedListener(watcher);
         binding.etConfirm.addTextChangedListener(watcher);
-        binding.tilNew.setHelperText(getString(R.string.pw_new_hint));
         renderRules();
         binding.btnSubmit.setOnClickListener(v -> submit(nav, userId, useCase));
     }

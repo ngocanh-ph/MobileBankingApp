@@ -8,24 +8,13 @@
 
     <!-- Tạo khách hàng: thông tin -->
     <string name="officer_create_title">Tạo khách hàng</string>
-    <string name="officer_step_number_1">1</string>
-    <string name="officer_step_number_2">2</string>
-    <string name="officer_step_number_3">3</string>
-    <string name="officer_step_info">Thông tin</string>
-    <string name="officer_step_cccd">CCCD</string>
-    <string name="officer_step_face">Khuôn mặt</string>
+    <string name="officer_step_info_1_of_2">Bước 1/2 · Thông tin khách hàng</string>
     <string name="customer_name_label">Họ và tên</string>
-    <string name="customer_name_helper">Như trên CCCD</string>
     <string name="customer_cccd_label">Số CCCD</string>
-    <string name="customer_cccd_helper">12 chữ số</string>
     <string name="customer_dob_label">Ngày sinh</string>
-    <string name="customer_dob_helper">dd/mm/yyyy</string>
     <string name="customer_phone_label">Số điện thoại</string>
-    <string name="customer_phone_helper">Dùng để nhận OTP</string>
     <string name="customer_email_label">Email</string>
-    <string name="customer_email_helper">Không bắt buộc</string>
     <string name="customer_address_label">Địa chỉ</string>
-    <string name="customer_address_helper">Không bắt buộc</string>
     <string name="customer_continue">Tiếp tục: eKYC</string>
     <string name="customer_error_name_empty">Vui lòng nhập họ và tên.</string>
     <string name="customer_error_name_invalid">Nhập đủ họ và tên, không chứa chữ số.</string>
@@ -194,11 +183,7 @@
 
     <!-- Sửa thông tin khách (Figma: Officer · Sửa thông tin khách) -->
     <string name="edit_customer_title">Sửa thông tin khách</string>
-    <string name="edit_customer_phone_helper">Dùng để nhận OTP</string>
-    <string name="edit_customer_email_helper">Thông báo và sao kê gửi về email</string>
-    <string name="edit_customer_address_helper">Theo yêu cầu của khách</string>
     <string name="edit_customer_reason_label">Lý do thay đổi</string>
-    <string name="edit_customer_reason_helper">Bắt buộc, ghi vào nhật ký kiểm toán</string>
     <string name="edit_customer_locked_note">Họ tên, CCCD và ngày sinh khớp eKYC nên không sửa ở đây.</string>
     <string name="edit_customer_save">Lưu thay đổi</string>
     <string name="edit_customer_saved">Đã lưu thông tin khách hàng.</string>

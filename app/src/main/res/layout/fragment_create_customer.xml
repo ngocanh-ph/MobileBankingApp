@@ -30,80 +30,12 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <!-- Bước 1/3: Thông tin, CCCD, Khuôn mặt -->
-            <LinearLayout
+            <TextView
+                style="@style/MAV.TextAppearance.BodyDefault"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="@dimen/mav_size_step_badge"
-                    android:layout_height="@dimen/mav_size_step_badge"
-                    android:background="@drawable/bg_step_badge_active"
-                    android:gravity="center"
-                    android:text="@string/officer_step_number_1"
-                    android:textColor="@color/mav_text_on_brand" />
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:text="@string/officer_step_info"
-                    android:textColor="@color/mav_text_primary" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/mav_stroke_active"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:layout_marginEnd="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    android:background="@color/mav_border_default" />
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="@dimen/mav_size_step_badge"
-                    android:layout_height="@dimen/mav_size_step_badge"
-                    android:background="@drawable/bg_step_badge_idle"
-                    android:gravity="center"
-                    android:text="@string/officer_step_number_2"
-                    android:textColor="@color/mav_text_secondary" />
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:text="@string/officer_step_cccd"
-                    android:textColor="@color/mav_text_secondary" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/mav_stroke_active"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:layout_marginEnd="@dimen/mav_space_xs"
-                    android:layout_weight="1"
-                    android:background="@color/mav_border_default" />
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="@dimen/mav_size_step_badge"
-                    android:layout_height="@dimen/mav_size_step_badge"
-                    android:background="@drawable/bg_step_badge_idle"
-                    android:gravity="center"
-                    android:text="@string/officer_step_number_3"
-                    android:textColor="@color/mav_text_secondary" />
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_xs"
-                    android:text="@string/officer_step_face"
-                    android:textColor="@color/mav_text_secondary" />
-            </LinearLayout>
+                android:text="@string/officer_step_info_1_of_2"
+                android:textColor="@color/mav_text_brand" />
 
             <TextView
                 style="@style/MAV.Input.Label"
@@ -117,9 +49,7 @@
                 android:id="@+id/tilName"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/customer_name_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etName"
@@ -135,7 +65,7 @@
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
+                android:layout_marginTop="@dimen/mav_space_xl"
                 android:labelFor="@+id/etCccd"
                 android:text="@string/customer_cccd_label" />
 
@@ -143,9 +73,7 @@
                 android:id="@+id/tilCccd"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/customer_cccd_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCccd"
@@ -161,7 +89,7 @@
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
+                android:layout_marginTop="@dimen/mav_space_xl"
                 android:labelFor="@+id/etDob"
                 android:text="@string/customer_dob_label" />
 
@@ -169,9 +97,7 @@
                 android:id="@+id/tilDob"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/customer_dob_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etDob"
@@ -188,7 +114,7 @@
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
+                android:layout_marginTop="@dimen/mav_space_xl"
                 android:labelFor="@+id/etPhone"
                 android:text="@string/customer_phone_label" />
 
@@ -196,9 +122,7 @@
                 android:id="@+id/tilPhone"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/customer_phone_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPhone"
@@ -214,7 +138,7 @@
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
+                android:layout_marginTop="@dimen/mav_space_xl"
                 android:labelFor="@+id/etEmail"
                 android:text="@string/customer_email_label" />
 
@@ -222,9 +146,7 @@
                 android:id="@+id/tilEmail"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/customer_email_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etEmail"
@@ -239,7 +161,7 @@
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
+                android:layout_marginTop="@dimen/mav_space_xl"
                 android:labelFor="@+id/etAddress"
                 android:text="@string/customer_address_label" />
 
@@ -247,9 +169,7 @@
                 android:id="@+id/tilAddress"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/customer_address_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etAddress"
