@@ -45,6 +45,7 @@ public class BankPickerFragment extends TransferFragment {
             NavHostFragment.findNavController(this).popBackStack();
         });
         binding.rvBanks.setAdapter(adapter);
+        binding.btnClose.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.searchField.setOnQueryChangedListener(text -> {
             query = text;
             render();

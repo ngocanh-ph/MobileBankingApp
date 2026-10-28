@@ -48,6 +48,7 @@
     <string name="new_account_continue">Tiếp tục</string>
     <string name="new_account_cd_pick_bank">Chọn ngân hàng nhận</string>
     <string name="bank_picker_title">Chọn ngân hàng</string>
+    <string name="bank_picker_cd_close">Đóng</string>
     <string name="bank_picker_search_hint">Tìm tên hoặc mã ngân hàng</string>
     <string name="bank_picker_empty">Không tìm thấy ngân hàng.</string>
     <string name="amount_to">Đến</string>
