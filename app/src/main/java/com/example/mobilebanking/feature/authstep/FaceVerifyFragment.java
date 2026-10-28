@@ -166,6 +166,8 @@ public class FaceVerifyFragment extends AuthStepFragment {
         binding.btnCancel.setText(R.string.face_cancel);
         setRingColor(R.color.mav_bg_brand);
         binding.tvBody.setText(R.string.face_body);
+        binding.tvFaceChip.setVisibility(View.GONE);
+        binding.ivScanIcon.setImageResource(R.drawable.ic_scan_face);
 
         switch (s.phase) {
             case CHECKING:
@@ -222,13 +224,20 @@ public class FaceVerifyFragment extends AuthStepFragment {
         } else {
             title = titleOf(actions.get(s.rowsDone - 1));
         }
-        binding.tvStepTitle.setText(title);
-        binding.faceProgress.setProgressCompat(s.rowsDone * 100 / 3, true);
+        binding.tvStepTitle.setText(R.string.face_place_title);
+        binding.tvBody.setText(title);
+        int percent = s.rowsDone * 100 / 3;
+        binding.tvFaceChip.setText(getString(R.string.face_scanning, percent));
+        binding.tvFaceChip.setVisibility(View.VISIBLE);
+        binding.faceProgress.setProgressCompat(percent, true);
     }
 
     private void renderMatch() {
         binding.tvStepTitle.setText(R.string.face_match_title);
         binding.tvBody.setText(R.string.face_match_body);
+        binding.ivScanIcon.setImageResource(R.drawable.ic_check);
+        binding.ivScanIcon.setVisibility(View.VISIBLE);
+        binding.previewView.setVisibility(View.GONE);
         setRow(0, R.string.face_step_look, RowState.DONE);
         List<LivenessAction> actions = viewModel.getState().getValue() == null ? null
                 : viewModel.getState().getValue().challenges;
@@ -253,6 +262,11 @@ public class FaceVerifyFragment extends AuthStepFragment {
     private void renderMismatch(@NonNull FaceVerifyViewModel.State s) {
         binding.tvStepTitle.setText(R.string.face_mismatch_title);
         binding.tvBody.setText(R.string.face_mismatch_body);
+        binding.ivScanIcon.setImageResource(R.drawable.ic_x);
+        binding.ivScanIcon.setVisibility(View.VISIBLE);
+        binding.previewView.setVisibility(View.GONE);
+        binding.tvFaceChip.setText(getString(R.string.face_attempts_chip, s.remainingAttempts));
+        binding.tvFaceChip.setVisibility(View.VISIBLE);
         setRow(0, R.string.face_row_live, RowState.DONE);
         setRow(1, R.string.face_row_match, RowState.FAILED);
         setRow(2, 0, RowState.PENDING);

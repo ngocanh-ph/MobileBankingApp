@@ -91,11 +91,28 @@
                 android:text="@string/face_body"
                 android:textColor="@color/mav_text_secondary" />
 
+            <TextView
+                android:id="@+id/tvFaceChip"
+                style="@style/MAV.TextAppearance.CaptionDefault"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_success_tint"
+                android:paddingStart="@dimen/mav_space_sm"
+                android:paddingTop="@dimen/mav_space_xs"
+                android:paddingEnd="@dimen/mav_space_sm"
+                android:paddingBottom="@dimen/mav_space_xs"
+                android:textColor="@color/mav_state_success"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_lg"
-                android:orientation="vertical">
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_sm">
 
                 <LinearLayout
                     android:id="@+id/rowStep1"

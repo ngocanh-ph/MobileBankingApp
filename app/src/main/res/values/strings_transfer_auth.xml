@@ -10,6 +10,9 @@
     <string name="face_step_blink">Chớp mắt</string>
     <string name="face_step_turn">Quay đầu sang trái</string>
     <string name="bio_prompt_transaction">Xác nhận giao dịch bằng vân tay</string>
+    <string name="face_place_title">Đặt khuôn mặt vào khung</string>
+    <string name="face_scanning">Đang quét… %1$d%%</string>
+    <string name="face_attempts_chip">Còn %1$d lần thử</string>
     <string name="face_cancel">Hủy</string>
     <string name="face_failed">Xác thực khuôn mặt không thành công. Vui lòng thử lại.</string>
     <string name="face_cd_camera">Khung camera xác thực khuôn mặt</string>

@@ -14,11 +14,11 @@
     <string name="face_hold_still">Giữ mặt thẳng, nhìn vào camera để chụp</string>
 
     <string name="face_match_title">Khuôn mặt đã khớp</string>
-    <string name="face_match_body">Đã xác minh bạn là chủ tài khoản. Tiếp tục nhập mã Smart OTP để hoàn tất giao dịch.</string>
+    <string name="face_match_body">Tiếp tục nhập mã Smart OTP</string>
     <string name="face_continue">Tiếp tục</string>
 
     <string name="face_mismatch_title">Khuôn mặt chưa khớp</string>
-    <string name="face_mismatch_body">Không nhận ra khuôn mặt với hồ sơ đã đăng ký. Hãy tháo khẩu trang, kính tối màu và thử lại nơi đủ sáng.</string>
+    <string name="face_mismatch_body">Hãy thử lại nơi đủ sáng</string>
     <string name="face_row_live">Phát hiện người thật</string>
     <string name="face_row_match">Khớp hồ sơ khuôn mặt</string>
     <string name="face_row_attempts_left">Còn %1$d lần thử</string>
