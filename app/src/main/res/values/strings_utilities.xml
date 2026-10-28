@@ -4,6 +4,27 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
+    <string name="checkout_amount_label">Số tiền thanh toán</string>
+    <string name="checkout_row_service">Dịch vụ</string>
+    <string name="checkout_row_source">Trừ từ</string>
+    <string name="checkout_row_fee_short">Phí</string>
+    <string name="checkout_row_customer_code">Mã khách hàng</string>
+    <string name="checkout_row_period">Kỳ cước</string>
+    <string name="checkout_row_phone">Số điện thoại</string>
+    <string name="checkout_row_denomination">Mệnh giá</string>
+    <string name="checkout_row_order_code">Mã đơn</string>
+    <string name="checkout_row_seller">Người bán</string>
+    <string name="checkout_row_item">Mục đã chọn</string>
+    <string name="checkout_row_quantity">Số lượng</string>
+    <string name="checkout_service_electricity">Tiền điện</string>
+    <string name="checkout_service_water">Tiền nước</string>
+    <string name="checkout_service_topup">Nạp điện thoại</string>
+    <string name="checkout_service_flight">Vé máy bay</string>
+    <string name="checkout_service_movie">Vé xem phim</string>
+    <string name="checkout_service_hotel">Khách sạn</string>
+    <string name="checkout_service_order">Đơn hàng %1$s</string>
+    <string name="checkout_period_month">Tháng %1$s</string>
+    <string name="checkout_need_otp">Cần OTP để hoàn tất</string>
     <string name="order_title">Thanh toán đơn hàng</string>
     <string name="order_platform_title">Sàn thương mại điện tử</string>
     <string name="order_platform_shopee">Shopee</string>

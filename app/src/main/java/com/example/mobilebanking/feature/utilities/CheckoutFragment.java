@@ -5,11 +5,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
@@ -24,14 +21,13 @@ import com.example.mobilebanking.domain.usecase.PayUtilityUseCase;
 import com.example.mobilebanking.feature.authstep.AuthMessages;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.ui.dialog.ListPickerDialog;
-import com.example.mobilebanking.ui.util.ArtDrawables;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Xác nhận đơn hàng (Figma: Xác nhận đơn hàng), dùng chung cho hóa đơn, nạp điện thoại, vé và mua sắm: tóm tắt thứ mua,
- * chọn tài khoản nguồn, tạm tính, phí và tổng. Nêu rõ phương thức xác thực theo BiometricRule rồi sang khuôn mặt (nếu
+ * Xác nhận thanh toán (Figma V3), dùng chung cho hóa đơn, nạp điện thoại, vé và đơn hàng: số tiền, dịch vụ, mã tham
+ * chiếu, tài khoản trừ tiền (chạm để đổi) và phí. Nêu rõ phương thức xác thực theo BiometricRule rồi sang khuôn mặt (nếu
  * cần) và Smart OTP của luồng chuyển tiền (dùng chung màn, không sao chép).
  */
 public class CheckoutFragment extends UtilityFragment {
@@ -64,9 +60,9 @@ public class CheckoutFragment extends UtilityFragment {
         });
         viewModel.getSourceAccount().observe(getViewLifecycleOwner(), account -> renderPayment());
         viewModel.getCheckingAccounts().observe(getViewLifecycleOwner(), accounts -> renderPayment());
-        binding.cardSource.setSelected(true);
-        binding.cardSource.setOnClickListener(v -> pickSource());
+        binding.rowSource.setOnClickListener(v -> pickSource());
         binding.btnPay.setOnClickListener(v -> pay());
+        binding.btnBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         viewModel.getLoadErrors().observe(getViewLifecycleOwner(), event -> {
             String message = event.getContentIfNotHandled();
             if (message != null) {
@@ -78,26 +74,55 @@ public class CheckoutFragment extends UtilityFragment {
     private void renderPurchase(@NonNull UtilitiesViewModel.Purchase purchase) {
         Quote quote = purchase.quote;
         ServiceType type = quote.getServiceType();
-        binding.tvItemTitle.setText(quote.getTitle());
-        binding.tvItemPrice.setText(Money.format(quote.getAmount()));
-        if (type.isCatalog()) {
-            long qty = purchase.request.longParam(UtilityRequest.QTY, 1);
-            binding.tvItemSub.setText(getString(R.string.checkout_quantity, (int) qty));
-            ViewCompat.setBackgroundTintList(binding.thumb, null);
-            binding.thumb.setBackgroundResource(ArtDrawables.of(parseArt(quote.getPayload().get("art"))));
-            binding.ivThumbIcon.setVisibility(View.GONE);
-        } else {
-            binding.tvItemSub.setText(quote.getSubtitle());
-            binding.thumb.setBackgroundResource(R.drawable.bg_tile_solid);
-            ViewCompat.setBackgroundTintList(binding.thumb, ContextCompat.getColorStateList(requireContext(),
-                    tileColor(type)));
-            binding.ivThumbIcon.setImageResource(tileIcon(type));
-            binding.ivThumbIcon.setVisibility(View.VISIBLE);
-        }
-        binding.rowSubtotal.setValue(Money.format(quote.getAmount()));
-        binding.rowFee.setValue(PayUtilityUseCase.UTILITY_FEE == 0 ? getString(R.string.new_account_fee_free)
+        java.util.Map<String, String> payload = quote.getPayload();
+        long total = Money.sum(quote.getAmount(), PayUtilityUseCase.UTILITY_FEE);
+        binding.tvAmount.setText(Money.format(total));
+        binding.rowFee.setValue(PayUtilityUseCase.UTILITY_FEE == 0 ? Money.format(0)
                 : Money.format(PayUtilityUseCase.UTILITY_FEE));
-        binding.rowTotal.setValue(Money.format(Money.sum(quote.getAmount(), PayUtilityUseCase.UTILITY_FEE)));
+        switch (type) {
+            case ELECTRICITY:
+            case WATER:
+                binding.rowService.setValue(getString(type == ServiceType.WATER
+                        ? R.string.checkout_service_water : R.string.checkout_service_electricity));
+                rows(R.string.checkout_row_customer_code, payload.get(UtilityRequest.CUSTOMER_CODE),
+                        R.string.checkout_row_period, getString(R.string.checkout_period_month,
+                                String.valueOf(payload.get("period"))));
+                break;
+            case PHONE_TOPUP:
+                binding.rowService.setValue(getString(R.string.checkout_service_topup));
+                rows(R.string.checkout_row_phone, payload.get(UtilityRequest.PHONE),
+                        R.string.checkout_row_denomination,
+                        Money.format(longOf(payload.get(UtilityRequest.DENOMINATION))));
+                break;
+            case ECOMMERCE:
+                binding.rowService.setValue(getString(R.string.checkout_service_order,
+                        String.valueOf(payload.get("platformName"))));
+                rows(R.string.checkout_row_order_code, payload.get(UtilityRequest.ORDER_CODE),
+                        R.string.checkout_row_seller, payload.get("seller"));
+                break;
+            default:
+                binding.rowService.setValue(getString(type == ServiceType.FLIGHT ? R.string.checkout_service_flight
+                        : type == ServiceType.MOVIE ? R.string.checkout_service_movie
+                        : R.string.checkout_service_hotel));
+                rows(R.string.checkout_row_item, quote.getTitle(), R.string.checkout_row_quantity,
+                        String.valueOf(purchase.request.longParam(UtilityRequest.QTY, 1)));
+                break;
+        }
+    }
+
+    private void rows(int labelA, @Nullable String valueA, int labelB, @Nullable String valueB) {
+        binding.rowRef.setLabel(getString(labelA));
+        binding.rowRef.setValue(valueA == null ? "" : valueA);
+        binding.rowDetail.setLabel(getString(labelB));
+        binding.rowDetail.setValue(valueB == null ? "" : valueB);
+    }
+
+    private static long longOf(@Nullable String value) {
+        try {
+            return value == null ? 0 : Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private void renderPayment() {
@@ -107,15 +132,15 @@ public class CheckoutFragment extends UtilityFragment {
             return;
         }
         if (account != null) {
-            binding.tvSourceName.setText(account.getName());
-            binding.tvSourceBalance.setText(getString(R.string.checkout_available, Money.format(account.getBalance())));
+            binding.rowSource.setValue(com.example.mobilebanking.domain.rules.AccountNumberRule.format(account.getNumber()));
         }
         AuthRequirement auth = viewModel.authRequirement();
         boolean biometric = auth != null && auth.biometric;
-        binding.tvAuthInfo.setText(AuthMessages.describe(requireContext(), auth));
+        binding.ivAuthIcon.setImageResource(biometric ? R.drawable.ic_scan_face : R.drawable.ic_lock);
+        binding.tvAuthInfo.setText(biometric ? AuthMessages.describe(requireContext(), auth)
+                : getString(R.string.checkout_need_otp));
         long total = Money.sum(purchase.quote.getAmount(), PayUtilityUseCase.UTILITY_FEE);
-        binding.btnPay.setText(biometric ? getString(R.string.confirm_button_biometric)
-                : getString(R.string.checkout_pay, Money.format(total)));
+        binding.btnPay.setText(biometric ? R.string.confirm_button_biometric : R.string.confirm_button_otp);
         boolean insufficient = viewModel.checkAffordable() != null;
         binding.tvError.setVisibility(insufficient ? View.VISIBLE : View.GONE);
         if (insufficient) {
@@ -147,41 +172,6 @@ public class CheckoutFragment extends UtilityFragment {
         viewModel.beginAuthentication();
         NavHostFragment.findNavController(this).navigate(
                 auth.biometric ? R.id.action_checkout_to_face : R.id.action_checkout_to_smart_otp);
-    }
-
-    private static int parseArt(@Nullable String art) {
-        try {
-            return art == null ? 0 : Integer.parseInt(art);
-        } catch (NumberFormatException e) {
-            return 0;
-        }
-    }
-
-    private static int tileColor(@NonNull ServiceType type) {
-        switch (type) {
-            case WATER:
-                return R.color.mav_tile_water;
-            case PHONE_TOPUP:
-                return R.color.mav_tile_phone;
-            case ECOMMERCE:
-                return R.color.mav_tile_shop;
-            default:
-                return R.color.mav_tile_electric;
-        }
-    }
-
-    @DrawableRes
-    private static int tileIcon(@NonNull ServiceType type) {
-        switch (type) {
-            case WATER:
-                return R.drawable.ic_droplet;
-            case PHONE_TOPUP:
-                return R.drawable.ic_smartphone;
-            case ECOMMERCE:
-                return R.drawable.ic_bag;
-            default:
-                return R.drawable.ic_zap;
-        }
     }
 
     @Override
