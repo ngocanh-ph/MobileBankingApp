@@ -91,7 +91,7 @@ public class FaceVerifyFragment extends AuthStepFragment {
     public void onStart() {
         super.onStart();
         SecureWindow.enable(requireActivity());
-        SystemBars.setLightStatusBar(requireActivity(), false);
+        SystemBars.setLightStatusBar(requireActivity(), true);
     }
 
     @Override
@@ -164,7 +164,7 @@ public class FaceVerifyFragment extends AuthStepFragment {
         binding.btnCancel.setVisibility(View.VISIBLE);
         binding.btnCancel.setEnabled(true);
         binding.btnCancel.setText(R.string.face_cancel);
-        setRingColor(R.color.mav_text_on_brand_muted);
+        setRingColor(R.color.mav_bg_brand);
         binding.tvBody.setText(R.string.face_body);
 
         switch (s.phase) {
@@ -330,8 +330,8 @@ public class FaceVerifyFragment extends AuthStepFragment {
         if (label != 0) {
             labels[index].setText(label);
         }
-        rows[index].setBackgroundResource(state == RowState.ACTIVE ? R.drawable.bg_face_step_active
-                : R.drawable.bg_face_step_idle);
+        rows[index].setBackgroundResource(state == RowState.ACTIVE ? R.drawable.bg_face_light_step_active
+                : R.drawable.bg_face_light_step_idle);
         labels[index].setAlpha(state == RowState.PENDING ? 0.6f : 1f);
         switch (state) {
             case DONE:
@@ -349,7 +349,7 @@ public class FaceVerifyFragment extends AuthStepFragment {
                 checks[index].setVisibility(View.GONE);
                 break;
             default:
-                dots[index].setBackgroundResource(R.drawable.bg_step_dot_pending);
+                dots[index].setBackgroundResource(R.drawable.bg_step_dot_light_pending);
                 checks[index].setVisibility(View.GONE);
                 break;
         }

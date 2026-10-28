@@ -4,14 +4,14 @@
     android:id="@+id/faceRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_face_screen"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.ui.components.PageHeaderView
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:mavHeaderStyle="glass"
+        app:mavHeaderStyle="light"
         app:mavHeaderTitle="@string/face_title" />
 
     <androidx.core.widget.NestedScrollView
@@ -42,13 +42,15 @@
                     android:layout_height="match_parent"
                     android:max="100"
                     android:progress="0"
-                    app:indeterminateAnimationType="disjoint" />
+                    app:indeterminateAnimationType="disjoint"
+                    app:indicatorColor="@color/mav_bg_brand"
+                    app:trackColor="@color/mav_border_default" />
 
                 <FrameLayout
                     android:layout_width="@dimen/mav_size_face_camera"
                     android:layout_height="@dimen/mav_size_face_camera"
                     android:layout_gravity="center"
-                    android:background="@drawable/bg_face_camera"
+                    android:background="@drawable/bg_face_camera_light"
                     android:clipToOutline="true">
 
                     <androidx.camera.view.PreviewView
@@ -66,7 +68,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_scan_face"
-                        app:tint="@color/mav_text_on_brand_muted" />
+                        app:tint="@color/mav_icon_brand" />
                 </FrameLayout>
             </FrameLayout>
 
@@ -77,7 +79,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_lg"
                 android:gravity="center"
-                android:textColor="@color/mav_text_on_brand" />
+                android:textColor="@color/mav_text_primary" />
 
             <TextView
                 android:id="@+id/tvBody"
@@ -87,7 +89,7 @@
                 android:layout_marginTop="@dimen/mav_space_lg"
                 android:gravity="center"
                 android:text="@string/face_body"
-                android:textColor="@color/mav_text_on_brand_muted" />
+                android:textColor="@color/mav_text_secondary" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -99,7 +101,7 @@
                     android:id="@+id/rowStep1"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_face_step_idle"
+                    android:background="@drawable/bg_face_light_step_idle"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="@dimen/mav_space_sm">
@@ -108,7 +110,7 @@
                         android:id="@+id/dot1"
                         android:layout_width="@dimen/mav_size_step_dot"
                         android:layout_height="@dimen/mav_size_step_dot"
-                        android:background="@drawable/bg_step_dot_pending">
+                        android:background="@drawable/bg_step_dot_light_pending">
 
                         <ImageView
                             android:id="@+id/check1"
@@ -129,7 +131,7 @@
                         android:layout_marginStart="@dimen/mav_space_sm"
                         android:layout_weight="1"
                         android:text="@string/face_step_look"
-                        android:textColor="@color/mav_text_on_brand" />
+                        android:textColor="@color/mav_text_primary" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -137,7 +139,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/mav_space_xs"
-                    android:background="@drawable/bg_face_step_idle"
+                    android:background="@drawable/bg_face_light_step_idle"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="@dimen/mav_space_sm">
@@ -146,7 +148,7 @@
                         android:id="@+id/dot2"
                         android:layout_width="@dimen/mav_size_step_dot"
                         android:layout_height="@dimen/mav_size_step_dot"
-                        android:background="@drawable/bg_step_dot_pending">
+                        android:background="@drawable/bg_step_dot_light_pending">
 
                         <ImageView
                             android:id="@+id/check2"
@@ -167,7 +169,7 @@
                         android:layout_marginStart="@dimen/mav_space_sm"
                         android:layout_weight="1"
                         android:text="@string/face_step_blink"
-                        android:textColor="@color/mav_text_on_brand" />
+                        android:textColor="@color/mav_text_primary" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -175,7 +177,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/mav_space_xs"
-                    android:background="@drawable/bg_face_step_idle"
+                    android:background="@drawable/bg_face_light_step_idle"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="@dimen/mav_space_sm">
@@ -184,7 +186,7 @@
                         android:id="@+id/dot3"
                         android:layout_width="@dimen/mav_size_step_dot"
                         android:layout_height="@dimen/mav_size_step_dot"
-                        android:background="@drawable/bg_step_dot_pending">
+                        android:background="@drawable/bg_step_dot_light_pending">
 
                         <ImageView
                             android:id="@+id/check3"
@@ -205,7 +207,7 @@
                         android:layout_marginStart="@dimen/mav_space_sm"
                         android:layout_weight="1"
                         android:text="@string/face_step_turn"
-                        android:textColor="@color/mav_text_on_brand" />
+                        android:textColor="@color/mav_text_primary" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -224,7 +226,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancel"
-                style="@style/MAV.Button.Glass"
+                style="@style/MAV.Button.Outline.Large"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_xs"
