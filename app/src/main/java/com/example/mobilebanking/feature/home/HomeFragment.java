@@ -27,6 +27,7 @@ import com.example.mobilebanking.domain.model.ServiceType;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.feature.account.AccountNavigator;
 import com.example.mobilebanking.feature.utilities.BillPaymentFragment;
+import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.time.LocalTime;
@@ -69,6 +70,10 @@ public class HomeFragment extends Fragment {
         binding.tvGreeting.setText(greeting());
         binding.tvName.setText(user.getDisplayName().toUpperCase(Locale.ROOT));
 
+        binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
+            ServiceLocator.authRepository().logout();
+            NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
+        }));
         binding.btnToggleBalance.setOnClickListener(v -> {
             balanceHidden = !balanceHidden;
             renderBalance();

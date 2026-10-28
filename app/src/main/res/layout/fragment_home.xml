@@ -42,22 +42,55 @@
                 android:orientation="vertical"
                 android:padding="@dimen/mav_space_lg">
 
-                <TextView
-                    android:id="@+id/tvGreeting"
-                    style="@style/MAV.TextAppearance.BodyLarge"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/mav_space_sm"
-                    android:textColor="@color/mav_text_on_brand_muted" />
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvName"
-                    style="@style/MAV.TextAppearance.H1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/mav_text_on_brand" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvGreeting"
+                            style="@style/MAV.TextAppearance.BodyLarge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/mav_text_on_brand_muted" />
+
+                        <TextView
+                            android:id="@+id/tvName"
+                            style="@style/MAV.TextAppearance.H1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/mav_text_on_brand" />
+
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnLogout"
+                        android:layout_width="@dimen/mav_size_icon_button"
+                        android:layout_height="@dimen/mav_size_icon_button"
+                        android:layout_marginStart="@dimen/mav_space_xs"
+                        android:background="@drawable/bg_circle_glass"
+                        android:clickable="true"
+                        android:contentDescription="@string/officer_cd_logout"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:layout_width="@dimen/mav_size_icon"
+                            android:layout_height="@dimen/mav_size_icon"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_logout"
+                            app:tint="@color/mav_text_on_brand" />
+                    </FrameLayout>
+                </LinearLayout>
 
                 <Space
                     android:layout_width="match_parent"
@@ -95,7 +128,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/account_type_checking"
-                                android:textColor="@color/mav_text_on_brand_muted" />
+                            android:textColor="@color/mav_text_on_brand_muted" />
 
                             <TextView
                                 android:id="@+id/tvPrimaryNumber"
