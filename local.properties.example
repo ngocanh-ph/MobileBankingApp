@@ -13,6 +13,3 @@ ORS_API_KEY=thay-bang-key-openrouteservice
 #ORS_BASE_URL=https://api.heigit.org
 #ORS_LEGACY_BASE_URL=https://api.openrouteservice.org
 
-# Khối 9: true thì dùng Firebase Spark (Auth + Firestore, cần app/google-services.json); false hoặc bỏ trống thì dùng dữ liệu mock
-# trong bộ nhớ để demo offline. Đổi giá trị xong phải build lại.
-USE_FIREBASE=false

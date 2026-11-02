@@ -37,7 +37,7 @@ public final class FirebaseEnv {
             }
             return FirebaseApp.initializeApp(context) != null;
         } catch (RuntimeException e) {
-            Log.w(TAG, "Firebase chưa được cấu hình, dùng dữ liệu mock", e);
+            Log.w(TAG, "Firebase chưa được cấu hình", e);
             return false;
         }
     }

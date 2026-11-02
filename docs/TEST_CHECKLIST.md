@@ -2,7 +2,7 @@
 
 Cập nhật: 27/10/2026. Làm theo thứ tự. Mỗi màn hình phải đạt trên **ba cỡ máy ảo**: Pixel 4a (nhỏ), Medium Phone, Pixel 8 Pro (lớn), chỉ chiều dọc. Ghi chú kết quả: OK, lỗi (kèm ảnh), hoặc chưa kiểm.
 
-## Tài khoản demo trên Firebase (USE_FIREBASE=true)
+## Tài khoản demo trên Firebase (Firebase)
 
 Nạp bằng script `firebase/seed` (`npm run seed`, xem `firebase/seed/README.md`), không có nút nạp trong app. Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Đăng nhập Firebase chỉ bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ), KHÔNG dùng CCCD. Thiết bị mới xác thực bằng vân tay (không có mã OTP).
 
@@ -19,7 +19,6 @@ Dữ liệu tham chiếu cũng được nạp: 9 ngân hàng, 6 chi nhánh/ATM, 
 
 **Khối 10 (dòng tiền trên Firestore):** chuyển tiền, thanh toán tiện ích, nạp VNPay, đáo hạn/tất toán, trả nợ, nạp ban đầu và giải ngân đều ghi lên Firestore qua `FirestoreTransferLedger`. Cần **dán `firestore.rules` v2** sau khi nạp dữ liệu mẫu. Muốn có lịch sử giao dịch mẫu và số dư gốc thì nạp lại dữ liệu mẫu khi Firestore đang ở **test mode** (Rules v2 chặn ghi số dư từ client). Thông báo `RATE_CHANGED` của cán bộ cũng đã ghi lên Firestore.
 
-Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201001234`, mật khẩu `Mav@12345`; cán bộ `officer01` / `Mav@12345`; OTP quên mật khẩu `123456`; thiết bị mới xác thực bằng vân tay (không có mã OTP). **Smart OTP là PIN bạn tạo ở màn thiết lập** (nếu chưa tạo PIN thì mã thử `123456`). Mã VNPay giả lập `123456`.
 
 ## A. Kiểm tra chung trên mỗi cỡ máy (làm cho MỌI màn dưới đây)
 - [ ] Không chữ bị cắt, không nút bị che bởi thanh điều hướng hệ thống hoặc bàn phím.
@@ -83,7 +82,7 @@ Dữ liệu mock (`USE_FIREBASE=false`): khách `0901234567` hoặc CCCD `079201
 - [ ] Xoay màn hình và quay lại từ app khác: bản đồ vẫn hiển thị đúng, không trắng.
 - [ ] Trợ lý: câu chào theo tên; hỏi "số dư", "so du", "sd", "chi nhánh gần nhất", "lãi suất tiết kiệm", "chuyển tiền", "nạp điện thoại"; nút trong bong bóng mở đúng màn; câu không liên quan được trả lời lịch sự.
 
-## H. Dòng tiền trên Firebase (Khối 10), chạy với USE_FIREBASE=true và Rules v2 đã dán
+## H. Dòng tiền trên Firebase (Khối 10), chạy với Firebase và Rules v2 đã dán
 Các quy tắc của Rules đã được kiểm tự động bằng Emulator (`firebase/rules-test`); mục này kiểm đường đi qua Firestore SDK thật trên máy ảo, thứ mà JUnit và Emulator chưa chạm tới. Dùng tài khoản demo ở đầu file; tick `Mav@12345`; thiết bị mới xác thực bằng vân tay.
 - [ ] Chuyển nội bộ 2.000.000 ₫ từ `3344345334` sang `1122334455`: Home đổi số dư ngay, màn Thành công có mã tham chiếu dạng `MAVyyyyMMdd` + 6 số, trong Firestore có `transactions/<txnId>` (accountIds, participantUids, fromBalanceAfter, toBalanceAfter), `refCodes`, `auditLogs/txn-<txnId>` và hai thông báo. Đăng nhập `0933221100`: số dư `1122334455` tăng đúng 2.000.000 ₫ và có thông báo nhận tiền.
 - [ ] Chuyển liên ngân hàng 5.000.000 ₫ (VCB): chỉ trừ bên gửi, phí 1.100 ₫; từ 10 triệu (cần khuôn mặt/vân tay) phí 5.500 ₫.
@@ -131,7 +130,7 @@ Cần máy có vân tay đã đăng ký (máy ảo: Settings, Security, Fingerpr
 - [ ] `local.properties` không nằm trong commit (`git ls-files | findstr local.properties` chỉ ra `local.properties.example`).
 
 ### Khối 12 pha B: quét mặt thật khi chuyển tiền và Officer đăng ký lại khuôn mặt
-Chạy với `USE_FIREBASE=true`, đã nạp dữ liệu mẫu và dán `firestore.rules` mới. Máy thật (camera trước), ánh sáng đủ, thử trên 3 cỡ màn hình. Model đã đặt vào `assets/face/`.
+Chạy với `Firebase`, đã nạp dữ liệu mẫu và dán `firestore.rules` mới. Máy thật (camera trước), ánh sáng đủ, thử trên 3 cỡ màn hình. Model đã đặt vào `assets/face/`.
 - [ ] **Chuẩn bị "Khớp":** đăng nhập `officer01`, Tra cứu khách, mở Khách 1 (`0901234567`), bấm "Đăng ký lại khuôn mặt": màn hiện "Đã đăng ký <ngày>" (từ vector giả lập); để trống lý do bấm "Bắt đầu quét khuôn mặt" báo lỗi; nhập lý do, quét theo hướng dẫn (nhìn thẳng, hai thử thách ngẫu nhiên, giữ yên để chụp 3 khung): quay lại màn Sửa thông tin khách với thông báo thành công. Console Firestore: `kyc/{uid}` có `embedding` 128 số, `faceJpegBase64`, `modelVersion`, `enrolledBy`, `enrolledAt`; `auditLogs` có `RE_ENROLL_FACE` với `before` và `after` chỉ có `modelVersion`, `enrolledAt` (và `reason` ở `after`), KHÔNG có vector hay ảnh.
 - [ ] **Chuyển 5 triệu (không quét mặt):** Khách 1 chuyển 5.000.000 ₫, tổng trong ngày còn dưới 20 triệu, máy không "thiết bị mới": đi thẳng Xác nhận, Smart OTP, Thành công; `transactions.authMethod` là `OTP`.
 - [ ] **Chuyển 12 triệu (phải quét mặt):** Khách 1 chuyển 12.000.000 ₫: Xác nhận chuyển sang màn khuôn mặt với camera trong khung tròn; hàng "Nhìn thẳng camera" rồi HAI thử thách ngẫu nhiên (lặp lại vài lần để thấy các thử thách khác nhau), sau đó chụp khi thẳng mặt. Mặt đúng: ring xanh, "Khuôn mặt đã khớp", "Tiếp tục" sang Smart OTP; sau OTP thành công `transactions.authMethod` là `OTP_FACE`. Không có ảnh khuôn mặt nào được ghi ra Firestore hay bộ nhớ máy lúc verify.
@@ -173,7 +172,7 @@ Mục đích: có số liệu thật cho report và chọn ngưỡng cosine. C�
 5. Đặt ngưỡng đã chọn vào `policy/main.faceMatchThreshold` (Firestore) hoặc `DEFAULT_MATCH_THRESHOLD`, đo lại 20 cặp để xác nhận, và ghi vào report: số mẫu, điều kiện, ngưỡng, tỉ lệ chấp nhận nhầm/từ chối nhầm, thời gian suy luận trung bình trên từng máy.
 
 ### Khối 13A: lấp lỗ nhỏ theo RUBRIC_AUDIT
-Chạy với `USE_FIREBASE=true`, đã nạp dữ liệu mẫu MỚI (chạy lại seeder để có khoản vay 2 tuần) và dán `firestore.rules` mới. Làm trên 3 cỡ màn hình.
+Chạy với `Firebase`, đã nạp dữ liệu mẫu MỚI (chạy lại seeder để có khoản vay 2 tuần) và dán `firestore.rules` mới. Làm trên 3 cỡ màn hình.
 - [ ] **Khóa khách:** `officer01`, Tra cứu khách, mở Khách 1, nút "Khóa tài khoản" (viền và chữ màu cảnh báo) hiện; để trống lý do báo lỗi; nhập lý do rồi Khóa: Toast thành công, nút Khóa ẩn, khối "Tài khoản đang bị khóa" hiện; `auditLogs` có `LOCK_CUSTOMER` (before ACTIVE, after LOCKED kèm lý do); Khách 1 nhận thông báo bảo mật.
 - [ ] **Khách bị khóa không giao dịch được:** trên máy khác đã đăng nhập sẵn Khách 1 rồi bị khóa: chuyển tiền tới bước Smart OTP báo tài khoản đã bị khóa (không đếm sai); thoát và đăng nhập lại báo "Tài khoản đã bị khóa...". Mở khóa bằng nút "Mở khóa tài khoản" thì đăng nhập và chuyển tiền lại được.
 - [ ] **Nạp VNPay qua 2FA:** Khách 1 nạp 500.000 ₫: Tiếp tục sang Smart OTP (không qua cổng ngay), nhập đúng thì mới mở WebView cổng; nhập sai quá số lần cho phép hoặc Back thì không mở cổng và không cộng tiền. Nạp 12.000.000 ₫ phải quét mặt trước Smart OTP; `transactions.authMethod` lần lượt `OTP` và `OTP_FACE`.
@@ -187,7 +186,7 @@ Chạy với `USE_FIREBASE=true`, đã nạp dữ liệu mẫu MỚI (chạy l�
 - [ ] **Rules (`npm test` trong `firebase/rules-test`, JDK 21 trở lên):** 42 ca xanh, thêm ca ảnh CCCD (chỉ cán bộ ghi, tối đa 350.000 ký tự mỗi ảnh, kiểu chuỗi, tên trường lạ bị từ chối) và ca cán bộ khóa/mở khóa khách.
 
 ### Khối 13B: khách tự sửa thông tin và Rút tiền
-Chạy với `USE_FIREBASE=true`, đã nạp dữ liệu mẫu và dán `firestore.rules` v3.2 (mới) vào console rồi Publish. Chế độ mock (`USE_FIREBASE=false`) chạy được hết, riêng các kiểm tra "Console Firestore" và Rules thì không áp dụng. Làm trên 3 cỡ màn hình (Pixel 4a, Medium Phone, Pixel 8 Pro). Đăng nhập Khách 1 `0901234567` / `Mav@12345`.
+Chạy với `Firebase`, đã nạp dữ liệu mẫu và dán `firestore.rules` v3.2 (mới) vào console rồi Publish. Chế độ mock (`USE_FIREBASE=false`) chạy được hết, riêng các kiểm tra "Console Firestore" và Rules thì không áp dụng. Làm trên 3 cỡ màn hình (Pixel 4a, Medium Phone, Pixel 8 Pro). Đăng nhập Khách 1 `0901234567` / `Mav@12345`.
 
 **Khách tự sửa email và địa chỉ (Cá nhân, Thông tin cá nhân, "Chỉnh sửa email và địa chỉ")**
 - [ ] **Đúng:** form điền sẵn email và địa chỉ hiện tại, thẻ khách có chữ cái đầu, tên, CIF; không có ô số điện thoại, họ tên, CCCD, ngày sinh; ghi chú "do ngân hàng quản lý" hiện. Đổi email thành `moi@mail.com` và địa chỉ mới, bấm "Xác nhận bằng Smart OTP", nhập đúng PIN: về Thông tin cá nhân đã hiện giá trị MỚI kèm thông báo "Đã cập nhật email và địa chỉ"; SĐT, CCCD, ngày sinh không đổi. Màn Thông báo có "Thông tin cá nhân đã thay đổi". Console Firestore: `users/{uid}` chỉ `email`, `address` đổi; `auditLogs` có `CUSTOMER_SELF_EDIT` (actor và target là uid khách, `before` và `after` chỉ có `email` và `address`, id dạng `selfedit-<uid>-<64 ký tự hex HOA>`).
