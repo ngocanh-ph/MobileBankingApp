@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -30,7 +30,7 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <com.example.mobilebanking.ui.components.AccountCardView
+            <com.example.mobilebanking.presentation.common.component.AccountCardView
                 android:id="@+id/accountCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -64,7 +64,7 @@
                     android:text="@string/account_detail_withdraw" />
             </LinearLayout>
 
-            <com.example.mobilebanking.ui.components.SectionHeaderView
+            <com.example.mobilebanking.presentation.common.component.SectionHeaderView
                 android:id="@+id/sectionHistory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

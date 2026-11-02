@@ -1,30 +1,30 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.auth.domain.ChangePasswordUseCase;
-import com.example.mobilebanking.face.domain.KycStatus;
-import com.example.mobilebanking.officer.domain.CustomerStatus;
-import com.example.mobilebanking.profile.domain.RemoveDeviceUseCase;
-import com.example.mobilebanking.profile.domain.UpdateLimitsUseCase;
-import com.example.mobilebanking.profile.domain.UpdateProfileUseCase;
+import com.example.mobilebanking.domain.usecase.identity.ChangePasswordUseCase;
+import com.example.mobilebanking.domain.model.identity.KycStatus;
+import com.example.mobilebanking.domain.model.officer.CustomerStatus;
+import com.example.mobilebanking.domain.usecase.identity.RemoveDeviceUseCase;
+import com.example.mobilebanking.domain.usecase.identity.UpdateLimitsUseCase;
+import com.example.mobilebanking.domain.usecase.identity.UpdateProfileUseCase;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.officer.domain.AuditAction;
-import com.example.mobilebanking.officer.domain.AuditLog;
-import com.example.mobilebanking.transfer.domain.Beneficiary;
-import com.example.mobilebanking.transfer.domain.BeneficiaryBook;
-import com.example.mobilebanking.officer.domain.Customer;
-import com.example.mobilebanking.profile.domain.Device;
-import com.example.mobilebanking.common.domain.Policy;
-import com.example.mobilebanking.profile.domain.DeviceRepository;
-import com.example.mobilebanking.transfer.domain.LimitPolicy;
-import com.example.mobilebanking.auth.domain.PasswordPolicy;
-import com.example.mobilebanking.transfer.domain.TransferLimitRule;
-import com.example.mobilebanking.common.domain.ValidationResult;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.officer.AuditAction;
+import com.example.mobilebanking.domain.model.officer.AuditLog;
+import com.example.mobilebanking.domain.model.banking.Beneficiary;
+import com.example.mobilebanking.domain.model.banking.BeneficiaryBook;
+import com.example.mobilebanking.domain.model.officer.Customer;
+import com.example.mobilebanking.domain.model.identity.Device;
+import com.example.mobilebanking.domain.model.banking.Policy;
+import com.example.mobilebanking.domain.repository.identity.DeviceRepository;
+import com.example.mobilebanking.domain.rules.banking.LimitPolicy;
+import com.example.mobilebanking.domain.rules.identity.PasswordPolicy;
+import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
+import com.example.mobilebanking.domain.rules.identity.ValidationResult;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -356,8 +356,8 @@ public class SettingsUseCasesTest {
         Fakes.FakeCustomers repo = new Fakes.FakeCustomers();
         repo.list.add(new Customer(UID, "0012345", "Phạm Ngọc Anh", "079201001234", "0901234567",
                 java.time.LocalDate.of(2005, 11, 25), "Quận 7, TP.HCM", "anh.pham@email.com",
-                com.example.mobilebanking.officer.domain.CustomerStatus.ACTIVE,
-                com.example.mobilebanking.face.domain.KycStatus.ENROLLED, NOW, "off-officer01"));
+                com.example.mobilebanking.domain.model.officer.CustomerStatus.ACTIVE,
+                com.example.mobilebanking.domain.model.identity.KycStatus.ENROLLED, NOW, "off-officer01"));
         return repo;
     }
 
@@ -472,8 +472,8 @@ public class SettingsUseCasesTest {
     public void profile_rejectsBadInputDuplicatePhoneAndNoChange() {
         Fakes.FakeCustomers repo = customers();
         repo.list.add(Fakes.customer("cus-other", "0922222222", "079305007777",
-                com.example.mobilebanking.officer.domain.CustomerStatus.ACTIVE,
-                com.example.mobilebanking.face.domain.KycStatus.ENROLLED));
+                com.example.mobilebanking.domain.model.officer.CustomerStatus.ACTIVE,
+                com.example.mobilebanking.domain.model.identity.KycStatus.ENROLLED));
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
         assertEquals(UpdateProfileUseCase.Error.INVALID_PHONE,
                 useCase.execute(Fakes.OFFICER, UID, "123", "a@b.co", "x", "Lý do").getError());

@@ -2,8 +2,8 @@ package com.example.mobilebanking.testing;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.auth.domain.SecretHasher;
-import com.example.mobilebanking.auth.domain.CredentialStore;
+import com.example.mobilebanking.domain.rules.identity.SecretHasher;
+import com.example.mobilebanking.domain.repository.identity.CredentialStore;
 
 import java.util.HashMap;
 import java.util.Map;

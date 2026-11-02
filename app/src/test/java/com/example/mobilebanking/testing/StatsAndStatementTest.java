@@ -1,17 +1,17 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.history.domain.SpendingCategory;
-import com.example.mobilebanking.history.domain.StatsReport;
-import com.example.mobilebanking.history.domain.StatsUseCase;
+import com.example.mobilebanking.domain.model.banking.SpendingCategory;
+import com.example.mobilebanking.domain.model.banking.StatsReport;
+import com.example.mobilebanking.domain.usecase.banking.StatsUseCase;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.history.domain.TransactionHistory;
-import com.example.mobilebanking.history.domain.MonthlySummary;
-import com.example.mobilebanking.history.domain.Transaction;
-import com.example.mobilebanking.history.domain.Statement;
-import com.example.mobilebanking.history.domain.StatementBuilder;
+import com.example.mobilebanking.domain.rules.banking.TransactionHistory;
+import com.example.mobilebanking.domain.model.banking.MonthlySummary;
+import com.example.mobilebanking.domain.model.banking.Transaction;
+import com.example.mobilebanking.domain.model.banking.Statement;
+import com.example.mobilebanking.domain.rules.banking.StatementBuilder;
 
 import org.junit.Test;
 

@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -122,25 +122,25 @@
                     android:text="@string/order_info_title"
                     android:textColor="@color/mav_text_primary" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowPlatform"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/order_row_platform" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowSeller"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/order_row_seller" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowCode"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/order_row_code" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

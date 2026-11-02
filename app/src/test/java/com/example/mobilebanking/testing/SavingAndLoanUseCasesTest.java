@@ -1,32 +1,32 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.account.domain.RefreshProductsUseCase;
-import com.example.mobilebanking.account.domain.SettleMaturedSavingUseCase;
-import com.example.mobilebanking.loan.domain.LoanRepaymentUseCase;
-import com.example.mobilebanking.saving.domain.DemandRate;
-import com.example.mobilebanking.transfer.domain.TransactionService;
+import com.example.mobilebanking.domain.usecase.banking.RefreshProductsUseCase;
+import com.example.mobilebanking.domain.usecase.banking.SettleMaturedSavingUseCase;
+import com.example.mobilebanking.domain.usecase.banking.LoanRepaymentUseCase;
+import com.example.mobilebanking.domain.rules.banking.DemandRate;
+import com.example.mobilebanking.domain.usecase.banking.TransactionService;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.loan.domain.LoanSchedulers;
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.auth.domain.AuthMethod;
-import com.example.mobilebanking.loan.domain.Installment;
-import com.example.mobilebanking.loan.domain.InstallmentStatus;
-import com.example.mobilebanking.loan.domain.LoanStatus;
-import com.example.mobilebanking.loan.domain.LoanTerms;
-import com.example.mobilebanking.home.domain.Notification;
-import com.example.mobilebanking.common.domain.Policy;
-import com.example.mobilebanking.loan.domain.RepaymentFrequency;
-import com.example.mobilebanking.loan.domain.RepaymentMethod;
-import com.example.mobilebanking.saving.domain.SavingTerms;
-import com.example.mobilebanking.history.domain.Transaction;
-import com.example.mobilebanking.transfer.domain.TransferFailure;
-import com.example.mobilebanking.saving.domain.InterestCalculator;
-import com.example.mobilebanking.transfer.domain.TransferLimitRule;
+import com.example.mobilebanking.domain.rules.banking.LoanSchedulers;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.identity.AuthMethod;
+import com.example.mobilebanking.domain.model.banking.Installment;
+import com.example.mobilebanking.domain.model.banking.InstallmentStatus;
+import com.example.mobilebanking.domain.model.banking.LoanStatus;
+import com.example.mobilebanking.domain.model.banking.LoanTerms;
+import com.example.mobilebanking.domain.model.banking.Notification;
+import com.example.mobilebanking.domain.model.banking.Policy;
+import com.example.mobilebanking.domain.model.banking.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.banking.RepaymentMethod;
+import com.example.mobilebanking.domain.model.banking.SavingTerms;
+import com.example.mobilebanking.domain.model.banking.Transaction;
+import com.example.mobilebanking.domain.model.banking.TransferFailure;
+import com.example.mobilebanking.domain.rules.banking.InterestCalculator;
+import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
 
 import org.junit.Test;
 

@@ -1,15 +1,15 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.core.firebase.DocRunner;
-import com.example.mobilebanking.core.firebase.FirestoreMappers;
+import com.example.mobilebanking.data.firebase.DocRunner;
+import com.example.mobilebanking.data.firebase.FirestoreMappers;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.loan.domain.Installment;
-import com.example.mobilebanking.account.domain.AccountRepository;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.banking.Installment;
+import com.example.mobilebanking.domain.repository.banking.AccountRepository;
 
 import java.util.ArrayList;
 import java.util.List;

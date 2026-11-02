@@ -1,6 +1,6 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.account.domain.Account;
+import com.example.mobilebanking.domain.model.banking.Account;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
@@ -13,15 +13,15 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.officer.domain.Customer;
-import com.example.mobilebanking.auth.domain.LoginResult;
-import com.example.mobilebanking.auth.domain.Role;
-import com.example.mobilebanking.auth.domain.User;
-import com.example.mobilebanking.auth.domain.AuthRepository;
-import com.example.mobilebanking.auth.domain.AuthValidator;
-import com.example.mobilebanking.officer.domain.CustomerValidator;
-import com.example.mobilebanking.auth.domain.CredentialStore;
-import com.example.mobilebanking.auth.domain.SmartOtpManager;
+import com.example.mobilebanking.domain.model.officer.Customer;
+import com.example.mobilebanking.domain.model.identity.LoginResult;
+import com.example.mobilebanking.domain.model.identity.Role;
+import com.example.mobilebanking.domain.model.identity.User;
+import com.example.mobilebanking.domain.repository.identity.AuthRepository;
+import com.example.mobilebanking.domain.rules.identity.AuthValidator;
+import com.example.mobilebanking.domain.rules.officer.CustomerValidator;
+import com.example.mobilebanking.domain.repository.identity.CredentialStore;
+import com.example.mobilebanking.domain.usecase.identity.SmartOtpManager;
 
 import java.util.Arrays;
 import java.util.HashSet;

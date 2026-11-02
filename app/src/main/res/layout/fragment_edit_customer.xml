@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -30,7 +30,7 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <com.example.mobilebanking.ui.components.OfficerCustomerCardView
+            <com.example.mobilebanking.presentation.common.component.OfficerCustomerCardView
                 android:id="@+id/customerCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />

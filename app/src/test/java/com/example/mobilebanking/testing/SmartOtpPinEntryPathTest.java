@@ -1,7 +1,7 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.auth.domain.SmartOtpManager;
-import com.example.mobilebanking.auth.domain.SmartOtpManagerTest;
+import com.example.mobilebanking.domain.usecase.identity.SmartOtpManager;
+import com.example.mobilebanking.domain.usecase.identity.SmartOtpManagerTest;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -9,11 +9,11 @@ import static org.junit.Assert.assertTrue;
 
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.auth.data.SmartOtpVerifier;
-import com.example.mobilebanking.auth.domain.LockoutPolicy;
-import com.example.mobilebanking.auth.domain.PinHasher;
-import com.example.mobilebanking.auth.ui.AuthStepHost;
-import com.example.mobilebanking.auth.ui.OtpAttempts;
+import com.example.mobilebanking.data.identity.SmartOtpVerifier;
+import com.example.mobilebanking.domain.rules.identity.LockoutPolicy;
+import com.example.mobilebanking.domain.rules.identity.PinHasher;
+import com.example.mobilebanking.presentation.identity.auth.AuthStepHost;
+import com.example.mobilebanking.presentation.identity.auth.OtpAttempts;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -6,9 +6,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.loan.domain.Installment;
-import com.example.mobilebanking.account.domain.AccountRepository;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.banking.Installment;
+import com.example.mobilebanking.domain.repository.banking.AccountRepository;
 
 import java.util.ArrayList;
 import java.util.List;

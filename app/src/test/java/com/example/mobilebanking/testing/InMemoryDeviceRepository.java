@@ -2,8 +2,8 @@ package com.example.mobilebanking.testing;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.profile.domain.Device;
-import com.example.mobilebanking.profile.domain.DeviceRepository;
+import com.example.mobilebanking.domain.model.identity.Device;
+import com.example.mobilebanking.domain.repository.identity.DeviceRepository;
 
 import java.time.Clock;
 import java.util.ArrayList;

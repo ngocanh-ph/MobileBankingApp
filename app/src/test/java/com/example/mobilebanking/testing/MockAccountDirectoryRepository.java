@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
 import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.transfer.domain.AccountLookup;
-import com.example.mobilebanking.transfer.domain.AccountDirectoryRepository;
+import com.example.mobilebanking.domain.model.banking.AccountLookup;
+import com.example.mobilebanking.domain.repository.banking.AccountDirectoryRepository;
 
 import java.util.Arrays;
 import java.util.Collections;

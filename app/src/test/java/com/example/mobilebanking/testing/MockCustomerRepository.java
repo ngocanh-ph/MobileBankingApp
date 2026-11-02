@@ -6,13 +6,13 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.officer.domain.AuditLog;
-import com.example.mobilebanking.officer.domain.Customer;
-import com.example.mobilebanking.officer.domain.CustomerStatus;
-import com.example.mobilebanking.face.domain.KycStatus;
-import com.example.mobilebanking.officer.domain.AuditLogRepository;
-import com.example.mobilebanking.officer.domain.CustomerRepository;
-import com.example.mobilebanking.officer.domain.CustomerValidator;
+import com.example.mobilebanking.domain.model.officer.AuditLog;
+import com.example.mobilebanking.domain.model.officer.Customer;
+import com.example.mobilebanking.domain.model.officer.CustomerStatus;
+import com.example.mobilebanking.domain.model.identity.KycStatus;
+import com.example.mobilebanking.domain.repository.officer.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.officer.CustomerRepository;
+import com.example.mobilebanking.domain.rules.officer.CustomerValidator;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

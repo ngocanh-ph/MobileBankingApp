@@ -16,9 +16,9 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.databinding.ActivityMainBinding;
-import com.example.mobilebanking.auth.domain.RoleGuard;
-import com.example.mobilebanking.auth.ui.AppLock;
-import com.example.mobilebanking.ui.components.BottomNavView;
+import com.example.mobilebanking.domain.rules.identity.RoleGuard;
+import com.example.mobilebanking.presentation.identity.auth.AppLock;
+import com.example.mobilebanking.presentation.common.component.BottomNavView;
 
 /**
  * Single Activity: NavHostFragment (res/navigation/nav_graph.xml) và thanh BottomNav dùng chung.

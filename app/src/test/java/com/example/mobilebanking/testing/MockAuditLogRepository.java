@@ -5,9 +5,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.officer.domain.AuditAction;
-import com.example.mobilebanking.officer.domain.AuditLog;
-import com.example.mobilebanking.officer.domain.AuditLogRepository;
+import com.example.mobilebanking.domain.model.officer.AuditAction;
+import com.example.mobilebanking.domain.model.officer.AuditLog;
+import com.example.mobilebanking.domain.repository.officer.AuditLogRepository;
 
 import java.time.Clock;
 import java.time.Instant;

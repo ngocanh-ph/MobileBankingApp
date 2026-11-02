@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -91,17 +91,17 @@
                     android:text="@string/pe_managed_label"
                     android:textColor="@color/mav_text_secondary" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowCccd"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowDob"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
@@ -223,7 +223,7 @@
                     android:text="@string/pe_security_title"
                     android:textColor="@color/mav_text_primary" />
 
-                <com.example.mobilebanking.ui.components.SettingsRowView
+                <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowBiometric"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -231,7 +231,7 @@
                     app:mavRowTitle="@string/profile_biometric_login"
                     app:mavRowTrailing="switcher" />
 
-                <com.example.mobilebanking.ui.components.SettingsRowView
+                <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowChangePassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

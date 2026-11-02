@@ -1,13 +1,13 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.officer.domain.CreateCustomerUseCase;
-import com.example.mobilebanking.officer.domain.CreateLoanUseCase;
-import com.example.mobilebanking.officer.domain.OfficerError;
-import com.example.mobilebanking.officer.domain.OfficerResult;
-import com.example.mobilebanking.officer.domain.OpenAccountUseCase;
-import com.example.mobilebanking.officer.domain.UpdateInterestRateUseCase;
-import com.example.mobilebanking.saving.domain.InterestRate;
-import com.example.mobilebanking.transfer.domain.TransactionService;
+import com.example.mobilebanking.domain.usecase.officer.CreateCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.officer.CreateLoanUseCase;
+import com.example.mobilebanking.domain.model.officer.OfficerError;
+import com.example.mobilebanking.domain.model.officer.OfficerResult;
+import com.example.mobilebanking.domain.usecase.officer.OpenAccountUseCase;
+import com.example.mobilebanking.domain.usecase.officer.UpdateInterestRateUseCase;
+import com.example.mobilebanking.domain.model.banking.InterestRate;
+import com.example.mobilebanking.domain.usecase.banking.TransactionService;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -15,24 +15,24 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.account.domain.AccountType;
-import com.example.mobilebanking.officer.domain.AuditAction;
-import com.example.mobilebanking.officer.domain.AuditLog;
-import com.example.mobilebanking.auth.domain.AuthMethod;
-import com.example.mobilebanking.officer.domain.Customer;
-import com.example.mobilebanking.officer.domain.CustomerStatus;
-import com.example.mobilebanking.loan.domain.Installment;
-import com.example.mobilebanking.face.domain.KycStatus;
-import com.example.mobilebanking.home.domain.Notification;
-import com.example.mobilebanking.common.domain.Policy;
-import com.example.mobilebanking.history.domain.Transaction;
-import com.example.mobilebanking.loan.domain.LoanTerms;
-import com.example.mobilebanking.loan.domain.RepaymentFrequency;
-import com.example.mobilebanking.loan.domain.RepaymentMethod;
-import com.example.mobilebanking.account.domain.AccountNumberRule;
-import com.example.mobilebanking.auth.domain.AuthValidator;
-import com.example.mobilebanking.transfer.domain.TransferLimitRule;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.banking.AccountType;
+import com.example.mobilebanking.domain.model.officer.AuditAction;
+import com.example.mobilebanking.domain.model.officer.AuditLog;
+import com.example.mobilebanking.domain.model.identity.AuthMethod;
+import com.example.mobilebanking.domain.model.officer.Customer;
+import com.example.mobilebanking.domain.model.officer.CustomerStatus;
+import com.example.mobilebanking.domain.model.banking.Installment;
+import com.example.mobilebanking.domain.model.identity.KycStatus;
+import com.example.mobilebanking.domain.model.banking.Notification;
+import com.example.mobilebanking.domain.model.banking.Policy;
+import com.example.mobilebanking.domain.model.banking.Transaction;
+import com.example.mobilebanking.domain.model.banking.LoanTerms;
+import com.example.mobilebanking.domain.model.banking.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.banking.RepaymentMethod;
+import com.example.mobilebanking.domain.rules.banking.AccountNumberRule;
+import com.example.mobilebanking.domain.rules.identity.AuthValidator;
+import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -327,7 +327,7 @@ public class OfficerUseCasesTest {
 
     @Test
     public void updateRate_changesRateAndAuditsBeforeAndAfter() {
-        OfficerResult<com.example.mobilebanking.saving.domain.InterestRate> result =
+        OfficerResult<com.example.mobilebanking.domain.model.banking.InterestRate> result =
                 updateRate.execute(Fakes.OFFICER, 12, 6.1);
         assertTrue(result.isSuccess());
         assertEquals(6.1, rates.find(12).getAnnualRatePercent(), 0.0);
@@ -352,7 +352,7 @@ public class OfficerUseCasesTest {
     @Test
     public void rates_haveFiveTermsFromNoTermToTwelveMonths() {
         List<Integer> terms = new ArrayList<>();
-        for (com.example.mobilebanking.saving.domain.InterestRate rate : rates.getRates()) {
+        for (com.example.mobilebanking.domain.model.banking.InterestRate rate : rates.getRates()) {
             terms.add(rate.getTermMonths());
         }
         assertEquals(java.util.Arrays.asList(0, 1, 3, 6, 12), terms);
@@ -366,7 +366,7 @@ public class OfficerUseCasesTest {
         table.put(3, 4.8);
         table.put(6, 5.2);
         table.put(12, 6.0);
-        OfficerResult<List<com.example.mobilebanking.saving.domain.InterestRate>> result =
+        OfficerResult<List<com.example.mobilebanking.domain.model.banking.InterestRate>> result =
                 updateRate.executeAll(Fakes.OFFICER, table);
         assertTrue(result.isSuccess());
         assertEquals(2, result.getValue().size());
@@ -397,7 +397,7 @@ public class OfficerUseCasesTest {
                 new OpenAccountUseCase.Request(customer.getUid(), AccountType.SAVING, 50_000_000L, 6));
         int auditBefore = audit.logs.size();
         int notificationsBefore = accounts.getNotifications(customer.getUid()).size();
-        OfficerResult<List<com.example.mobilebanking.saving.domain.InterestRate>> result =
+        OfficerResult<List<com.example.mobilebanking.domain.model.banking.InterestRate>> result =
                 updateRate.executeAll(Fakes.OFFICER, java.util.Collections.singletonMap(6, 5.2));
         assertTrue(result.isSuccess());
         assertTrue(result.getValue().isEmpty());

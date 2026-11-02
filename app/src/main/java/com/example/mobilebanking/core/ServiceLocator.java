@@ -1,20 +1,20 @@
 package com.example.mobilebanking.core;
 
-import com.example.mobilebanking.auth.ui.FaceVerifyViewModel;
-import com.example.mobilebanking.face.data.FacePipeline;
-import com.example.mobilebanking.face.data.FirebaseKycRepository;
-import com.example.mobilebanking.face.data.MlKitFaceDetector;
-import com.example.mobilebanking.face.data.TfliteFaceEmbedder;
-import com.example.mobilebanking.face.domain.FaceMath;
-import com.example.mobilebanking.face.domain.FaceVerifyUseCase;
-import com.example.mobilebanking.face.domain.KycRepository;
-import com.example.mobilebanking.home.domain.Notification;
-import com.example.mobilebanking.officer.domain.LockCustomerUseCase;
-import com.example.mobilebanking.officer.domain.UnlockCustomerUseCase;
-import com.example.mobilebanking.officer.ui.ReEnrollScanViewModel;
-import com.example.mobilebanking.profile.data.FirebaseDeviceRepository;
-import com.example.mobilebanking.transfer.data.DeviceBackedTransferDeviceRepository;
-import com.example.mobilebanking.utilities.data.MockEcommerceProvider;
+import com.example.mobilebanking.presentation.identity.auth.FaceVerifyViewModel;
+import com.example.mobilebanking.data.identity.FacePipeline;
+import com.example.mobilebanking.data.identity.FirebaseKycRepository;
+import com.example.mobilebanking.data.identity.MlKitFaceDetector;
+import com.example.mobilebanking.data.identity.TfliteFaceEmbedder;
+import com.example.mobilebanking.domain.rules.identity.FaceMath;
+import com.example.mobilebanking.domain.usecase.identity.FaceVerifyUseCase;
+import com.example.mobilebanking.domain.repository.identity.KycRepository;
+import com.example.mobilebanking.domain.model.banking.Notification;
+import com.example.mobilebanking.domain.usecase.officer.LockCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.officer.UnlockCustomerUseCase;
+import com.example.mobilebanking.presentation.officer.ReEnrollScanViewModel;
+import com.example.mobilebanking.data.identity.FirebaseDeviceRepository;
+import com.example.mobilebanking.data.banking.DeviceBackedTransferDeviceRepository;
+import com.example.mobilebanking.data.service.MockEcommerceProvider;
 import android.app.Application;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
@@ -24,111 +24,111 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.core.firebase.FirestoreDocRunner;
-import com.example.mobilebanking.utilities.data.FirestoreOrderRepository;
-import com.example.mobilebanking.history.data.FirestoreTransactionRepository;
-import com.example.mobilebanking.transfer.data.FirestoreTransferLedger;
-import com.example.mobilebanking.transfer.data.FirebaseAccountDirectoryRepository;
-import com.example.mobilebanking.account.data.FirebaseAccountRepository;
-import com.example.mobilebanking.officer.data.FirebaseAuditLogRepository;
-import com.example.mobilebanking.transfer.data.FirebaseBankRepository;
-import com.example.mobilebanking.transfer.data.FirebaseBeneficiaryRepository;
-import com.example.mobilebanking.map.data.FirebaseBranchRepository;
-import com.example.mobilebanking.saving.data.FirebaseInterestRateRepository;
-import com.example.mobilebanking.home.data.FirebaseNotificationRepository;
-import com.example.mobilebanking.common.data.FirebasePolicyRepository;
-import com.example.mobilebanking.auth.data.FirebaseAuthRepository;
-import com.example.mobilebanking.auth.data.FirebaseCredentialStore;
-import com.example.mobilebanking.officer.data.FirebaseCustomerRepository;
-import com.example.mobilebanking.core.firebase.FirebaseEnv;
-import com.example.mobilebanking.chatbot.data.AppChatDataProvider;
-import com.example.mobilebanking.auth.data.KeystoreSecretVault;
-import com.example.mobilebanking.auth.data.PrefsSecretStore;
-import com.example.mobilebanking.auth.data.SmartOtpVerifier;
-import com.example.mobilebanking.auth.data.FirestoreAuthLockRepository;
-import com.example.mobilebanking.auth.domain.AuthLockRepository;
-import com.example.mobilebanking.auth.domain.LockoutPolicy;
-import com.example.mobilebanking.auth.domain.PinHasher;
-import com.example.mobilebanking.auth.domain.SecretStore;
-import com.example.mobilebanking.auth.domain.SecretVault;
-import com.example.mobilebanking.auth.data.SecurityPreferences;
-import com.example.mobilebanking.profile.domain.DeviceRepository;
-import com.example.mobilebanking.home.domain.SecurityNotifier;
-import com.example.mobilebanking.auth.domain.CredentialStore;
-import com.example.mobilebanking.auth.domain.ChangePasswordUseCase;
-import com.example.mobilebanking.profile.domain.RemoveDeviceUseCase;
-import com.example.mobilebanking.auth.domain.SmartOtpManager;
-import com.example.mobilebanking.profile.domain.SelfEditProfileUseCase;
-import com.example.mobilebanking.profile.domain.UpdateLimitsUseCase;
-import com.example.mobilebanking.withdraw.domain.WithdrawUseCase;
-import com.example.mobilebanking.profile.domain.UpdateProfileUseCase;
-import com.example.mobilebanking.profile.data.DebugSettings;
-import com.example.mobilebanking.map.data.OrsRoutingService;
-import com.example.mobilebanking.map.data.UserLocationHolder;
-import com.example.mobilebanking.chatbot.domain.ChatbotEngine;
-import com.example.mobilebanking.chatbot.domain.NoopLlmClient;
-import com.example.mobilebanking.map.domain.FallbackRoutingService;
-import com.example.mobilebanking.map.domain.RoutingService;
-import com.example.mobilebanking.map.domain.StraightLineRoutingService;
-import com.example.mobilebanking.map.domain.BranchRepository;
-import com.example.mobilebanking.history.domain.StatsUseCase;
-import com.example.mobilebanking.loan.domain.LoanRepaymentUseCase;
-import com.example.mobilebanking.account.domain.RefreshProductsUseCase;
-import com.example.mobilebanking.account.domain.SettleMaturedSavingUseCase;
-import com.example.mobilebanking.account.ui.ProductActionViewModel;
-import com.example.mobilebanking.chatbot.ui.ChatViewModel;
-import com.example.mobilebanking.history.ui.HistoryViewModel;
-import com.example.mobilebanking.loan.ui.LoanDetailViewModel;
-import com.example.mobilebanking.saving.ui.SavingDetailViewModel;
-import com.example.mobilebanking.profile.ui.SelfEditViewModel;
-import com.example.mobilebanking.withdraw.ui.WithdrawViewModel;
-import com.example.mobilebanking.map.ui.BranchMapViewModel;
-import com.example.mobilebanking.map.ui.RouteViewModel;
-import com.example.mobilebanking.auth.data.LoginPreferences;
+import com.example.mobilebanking.data.firebase.FirestoreDocRunner;
+import com.example.mobilebanking.data.service.FirestoreOrderRepository;
+import com.example.mobilebanking.data.banking.FirestoreTransactionRepository;
+import com.example.mobilebanking.data.banking.FirestoreTransferLedger;
+import com.example.mobilebanking.data.banking.FirebaseAccountDirectoryRepository;
+import com.example.mobilebanking.data.banking.FirebaseAccountRepository;
+import com.example.mobilebanking.data.officer.FirebaseAuditLogRepository;
+import com.example.mobilebanking.data.banking.FirebaseBankRepository;
+import com.example.mobilebanking.data.banking.FirebaseBeneficiaryRepository;
+import com.example.mobilebanking.data.service.FirebaseBranchRepository;
+import com.example.mobilebanking.data.banking.FirebaseInterestRateRepository;
+import com.example.mobilebanking.data.banking.FirebaseNotificationRepository;
+import com.example.mobilebanking.data.banking.FirebasePolicyRepository;
+import com.example.mobilebanking.data.identity.FirebaseAuthRepository;
+import com.example.mobilebanking.data.identity.FirebaseCredentialStore;
+import com.example.mobilebanking.data.officer.FirebaseCustomerRepository;
+import com.example.mobilebanking.data.firebase.FirebaseEnv;
+import com.example.mobilebanking.data.service.AppChatDataProvider;
+import com.example.mobilebanking.data.identity.KeystoreSecretVault;
+import com.example.mobilebanking.data.identity.PrefsSecretStore;
+import com.example.mobilebanking.data.identity.SmartOtpVerifier;
+import com.example.mobilebanking.data.identity.FirestoreAuthLockRepository;
+import com.example.mobilebanking.domain.repository.identity.AuthLockRepository;
+import com.example.mobilebanking.domain.rules.identity.LockoutPolicy;
+import com.example.mobilebanking.domain.rules.identity.PinHasher;
+import com.example.mobilebanking.domain.repository.identity.SecretStore;
+import com.example.mobilebanking.domain.repository.identity.SecretVault;
+import com.example.mobilebanking.data.identity.SecurityPreferences;
+import com.example.mobilebanking.domain.repository.identity.DeviceRepository;
+import com.example.mobilebanking.domain.repository.banking.SecurityNotifier;
+import com.example.mobilebanking.domain.repository.identity.CredentialStore;
+import com.example.mobilebanking.domain.usecase.identity.ChangePasswordUseCase;
+import com.example.mobilebanking.domain.usecase.identity.RemoveDeviceUseCase;
+import com.example.mobilebanking.domain.usecase.identity.SmartOtpManager;
+import com.example.mobilebanking.domain.usecase.identity.SelfEditProfileUseCase;
+import com.example.mobilebanking.domain.usecase.identity.UpdateLimitsUseCase;
+import com.example.mobilebanking.domain.usecase.banking.WithdrawUseCase;
+import com.example.mobilebanking.domain.usecase.identity.UpdateProfileUseCase;
+import com.example.mobilebanking.data.identity.DebugSettings;
+import com.example.mobilebanking.data.service.OrsRoutingService;
+import com.example.mobilebanking.data.service.UserLocationHolder;
+import com.example.mobilebanking.domain.usecase.service.ChatbotEngine;
+import com.example.mobilebanking.domain.rules.service.NoopLlmClient;
+import com.example.mobilebanking.domain.rules.service.FallbackRoutingService;
+import com.example.mobilebanking.domain.repository.service.RoutingService;
+import com.example.mobilebanking.domain.rules.service.StraightLineRoutingService;
+import com.example.mobilebanking.domain.repository.service.BranchRepository;
+import com.example.mobilebanking.domain.usecase.banking.StatsUseCase;
+import com.example.mobilebanking.domain.usecase.banking.LoanRepaymentUseCase;
+import com.example.mobilebanking.domain.usecase.banking.RefreshProductsUseCase;
+import com.example.mobilebanking.domain.usecase.banking.SettleMaturedSavingUseCase;
+import com.example.mobilebanking.presentation.banking.account.ProductActionViewModel;
+import com.example.mobilebanking.presentation.service.chatbot.ChatViewModel;
+import com.example.mobilebanking.presentation.banking.history.HistoryViewModel;
+import com.example.mobilebanking.presentation.banking.loan.LoanDetailViewModel;
+import com.example.mobilebanking.presentation.banking.saving.SavingDetailViewModel;
+import com.example.mobilebanking.presentation.identity.profile.SelfEditViewModel;
+import com.example.mobilebanking.presentation.banking.withdraw.WithdrawViewModel;
+import com.example.mobilebanking.presentation.service.map.BranchMapViewModel;
+import com.example.mobilebanking.presentation.service.map.RouteViewModel;
+import com.example.mobilebanking.data.identity.LoginPreferences;
 import com.example.mobilebanking.BuildConfig;
-import com.example.mobilebanking.utilities.data.MockBillProvider;
-import com.example.mobilebanking.utilities.data.MockCatalogProvider;
-import com.example.mobilebanking.deposit.data.FallbackPaymentGateway;
-import com.example.mobilebanking.deposit.data.MockPaymentGateway;
-import com.example.mobilebanking.utilities.data.MockTopupProvider;
-import com.example.mobilebanking.deposit.data.MockVnPayServer;
-import com.example.mobilebanking.deposit.data.VnPaySandboxGateway;
-import com.example.mobilebanking.transfer.data.MockTransferFaultInjector;
-import com.example.mobilebanking.transfer.domain.AccountDirectoryRepository;
-import com.example.mobilebanking.utilities.domain.UtilityProviders;
-import com.example.mobilebanking.officer.domain.AuditLogRepository;
-import com.example.mobilebanking.utilities.domain.CatalogRepository;
-import com.example.mobilebanking.utilities.domain.OrderRepository;
-import com.example.mobilebanking.officer.domain.CustomerRepository;
-import com.example.mobilebanking.saving.domain.InterestRateRepository;
-import com.example.mobilebanking.account.domain.AccountRepository;
-import com.example.mobilebanking.transfer.domain.BankRepository;
-import com.example.mobilebanking.transfer.domain.BeneficiaryRepository;
-import com.example.mobilebanking.common.domain.PolicyRepository;
-import com.example.mobilebanking.common.domain.Policy;
-import com.example.mobilebanking.auth.domain.User;
-import com.example.mobilebanking.transfer.domain.TransferDeviceRepository;
-import com.example.mobilebanking.transfer.domain.TransferLimitRule;
-import com.example.mobilebanking.auth.domain.OtpVerifier;
-import com.example.mobilebanking.officer.domain.CreateCustomerUseCase;
-import com.example.mobilebanking.deposit.domain.GatewayDepositUseCase;
-import com.example.mobilebanking.utilities.domain.PayUtilityUseCase;
-import com.example.mobilebanking.officer.domain.CreateLoanUseCase;
-import com.example.mobilebanking.officer.domain.OpenAccountUseCase;
-import com.example.mobilebanking.transfer.domain.TransactionService;
-import com.example.mobilebanking.officer.domain.UpdateInterestRateUseCase;
-import com.example.mobilebanking.officer.ui.OfficerViewModel;
-import com.example.mobilebanking.utilities.ui.UtilitiesViewModel;
-import com.example.mobilebanking.transfer.domain.TransferUseCase;
+import com.example.mobilebanking.data.service.MockBillProvider;
+import com.example.mobilebanking.data.service.MockCatalogProvider;
+import com.example.mobilebanking.data.banking.FallbackPaymentGateway;
+import com.example.mobilebanking.data.banking.MockPaymentGateway;
+import com.example.mobilebanking.data.service.MockTopupProvider;
+import com.example.mobilebanking.data.banking.MockVnPayServer;
+import com.example.mobilebanking.data.banking.VnPaySandboxGateway;
+import com.example.mobilebanking.data.banking.MockTransferFaultInjector;
+import com.example.mobilebanking.domain.repository.banking.AccountDirectoryRepository;
+import com.example.mobilebanking.domain.repository.service.UtilityProviders;
+import com.example.mobilebanking.domain.repository.officer.AuditLogRepository;
+import com.example.mobilebanking.domain.repository.service.CatalogRepository;
+import com.example.mobilebanking.domain.repository.service.OrderRepository;
+import com.example.mobilebanking.domain.repository.officer.CustomerRepository;
+import com.example.mobilebanking.domain.repository.banking.InterestRateRepository;
+import com.example.mobilebanking.domain.repository.banking.AccountRepository;
+import com.example.mobilebanking.domain.repository.banking.BankRepository;
+import com.example.mobilebanking.domain.repository.banking.BeneficiaryRepository;
+import com.example.mobilebanking.domain.repository.banking.PolicyRepository;
+import com.example.mobilebanking.domain.model.banking.Policy;
+import com.example.mobilebanking.domain.model.identity.User;
+import com.example.mobilebanking.domain.repository.banking.TransferDeviceRepository;
+import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
+import com.example.mobilebanking.domain.repository.identity.OtpVerifier;
+import com.example.mobilebanking.domain.usecase.officer.CreateCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.banking.GatewayDepositUseCase;
+import com.example.mobilebanking.domain.usecase.service.PayUtilityUseCase;
+import com.example.mobilebanking.domain.usecase.officer.CreateLoanUseCase;
+import com.example.mobilebanking.domain.usecase.officer.OpenAccountUseCase;
+import com.example.mobilebanking.domain.usecase.banking.TransactionService;
+import com.example.mobilebanking.domain.usecase.officer.UpdateInterestRateUseCase;
+import com.example.mobilebanking.presentation.officer.OfficerViewModel;
+import com.example.mobilebanking.presentation.service.utilities.UtilitiesViewModel;
+import com.example.mobilebanking.domain.usecase.banking.TransferUseCase;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-import com.example.mobilebanking.auth.domain.AuthRepository;
-import com.example.mobilebanking.home.domain.NotificationRepository;
-import com.example.mobilebanking.history.domain.TransactionRepository;
-import com.example.mobilebanking.transfer.domain.TransferLedger;
+import com.example.mobilebanking.domain.repository.identity.AuthRepository;
+import com.example.mobilebanking.domain.repository.banking.NotificationRepository;
+import com.example.mobilebanking.domain.repository.banking.TransactionRepository;
+import com.example.mobilebanking.domain.repository.banking.TransferLedger;
 
 /**
  * Nơi duy nhất tạo và cấp phát các phụ thuộc (thay cho Hilt). App chạy hoàn toàn trên Firebase Spark (Auth + Firestore),
@@ -190,8 +190,8 @@ public final class ServiceLocator {
     private static SelfEditProfileUseCase selfEditProfileUseCase;
     private static WithdrawUseCase withdrawUseCase;
     private static UpdateProfileUseCase updateProfileUseCase;
-    private static com.example.mobilebanking.officer.domain.UnlockCustomerUseCase unlockCustomerUseCase;
-    private static com.example.mobilebanking.officer.domain.LockCustomerUseCase lockCustomerUseCase;
+    private static com.example.mobilebanking.domain.usecase.officer.UnlockCustomerUseCase unlockCustomerUseCase;
+    private static com.example.mobilebanking.domain.usecase.officer.LockCustomerUseCase lockCustomerUseCase;
     private static RemoveDeviceUseCase removeDeviceUseCase;
 
     private ServiceLocator() {
@@ -303,7 +303,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized DeviceRepository deviceRepository() {
         if (deviceRepository == null) {
-            deviceRepository = new com.example.mobilebanking.profile.data.FirebaseDeviceRepository(FirebaseEnv.db(),
+            deviceRepository = new com.example.mobilebanking.data.identity.FirebaseDeviceRepository(FirebaseEnv.db(),
                     DeviceId.get(application), Clock.systemUTC());
         }
         return deviceRepository;
@@ -316,9 +316,9 @@ public final class ServiceLocator {
             securityNotifier = (userId, title, body) -> {
                 try {
                     java.time.Instant now = java.time.Instant.now();
-                    ledger().addNotification(userId, new com.example.mobilebanking.home.domain.Notification(
+                    ledger().addNotification(userId, new com.example.mobilebanking.domain.model.banking.Notification(
                             "ntf-sec-" + java.util.UUID.randomUUID(),
-                            com.example.mobilebanking.home.domain.Notification.Type.SECURITY_ALERT, title, body, now,
+                            com.example.mobilebanking.domain.model.banking.Notification.Type.SECURITY_ALERT, title, body, now,
                             false, null));
                 } catch (RuntimeException e) {
                     android.util.Log.w("SecurityNotifier", "Không gửi được cảnh báo", e);
@@ -371,39 +371,39 @@ public final class ServiceLocator {
     }
 
     @NonNull
-    public static synchronized com.example.mobilebanking.officer.domain.UnlockCustomerUseCase unlockCustomerUseCase() {
+    public static synchronized com.example.mobilebanking.domain.usecase.officer.UnlockCustomerUseCase unlockCustomerUseCase() {
         if (unlockCustomerUseCase == null) {
-            unlockCustomerUseCase = new com.example.mobilebanking.officer.domain.UnlockCustomerUseCase(
+            unlockCustomerUseCase = new com.example.mobilebanking.domain.usecase.officer.UnlockCustomerUseCase(
                     customerRepository(), auditLogRepository(), Clock.systemUTC(), securityNotifier());
         }
         return unlockCustomerUseCase;
     }
 
     @NonNull
-    public static synchronized com.example.mobilebanking.officer.domain.LockCustomerUseCase lockCustomerUseCase() {
+    public static synchronized com.example.mobilebanking.domain.usecase.officer.LockCustomerUseCase lockCustomerUseCase() {
         if (lockCustomerUseCase == null) {
-            lockCustomerUseCase = new com.example.mobilebanking.officer.domain.LockCustomerUseCase(
+            lockCustomerUseCase = new com.example.mobilebanking.domain.usecase.officer.LockCustomerUseCase(
                     customerRepository(), auditLogRepository(), Clock.systemUTC(), securityNotifier());
         }
         return lockCustomerUseCase;
     }
 
-    private static com.example.mobilebanking.face.domain.KycRepository kycRepository;
-    private static com.example.mobilebanking.face.domain.FaceVerifyUseCase faceVerifyUseCase;
+    private static com.example.mobilebanking.domain.repository.identity.KycRepository kycRepository;
+    private static com.example.mobilebanking.domain.usecase.identity.FaceVerifyUseCase faceVerifyUseCase;
 
     /** Hồ sơ khuôn mặt kyc/{uid}: Firestore khi USE_FIREBASE, ngược lại bản rỗng trong bộ nhớ. */
     @NonNull
-    public static synchronized com.example.mobilebanking.face.domain.KycRepository kycRepository() {
+    public static synchronized com.example.mobilebanking.domain.repository.identity.KycRepository kycRepository() {
         if (kycRepository == null) {
-            kycRepository = new com.example.mobilebanking.face.data.FirebaseKycRepository(FirebaseEnv.db());
+            kycRepository = new com.example.mobilebanking.data.identity.FirebaseKycRepository(FirebaseEnv.db());
         }
         return kycRepository;
     }
 
     @NonNull
-    public static synchronized com.example.mobilebanking.face.domain.FaceVerifyUseCase faceVerifyUseCase() {
+    public static synchronized com.example.mobilebanking.domain.usecase.identity.FaceVerifyUseCase faceVerifyUseCase() {
         if (faceVerifyUseCase == null) {
-            faceVerifyUseCase = new com.example.mobilebanking.face.domain.FaceVerifyUseCase(kycRepository(),
+            faceVerifyUseCase = new com.example.mobilebanking.domain.usecase.identity.FaceVerifyUseCase(kycRepository(),
                     auditLogRepository(), Clock.systemUTC());
         }
         return faceVerifyUseCase;
@@ -554,7 +554,7 @@ public final class ServiceLocator {
     @NonNull
     public static synchronized TransferDeviceRepository transferDeviceRepository() {
         if (transferDeviceRepository == null) {
-            transferDeviceRepository = new com.example.mobilebanking.transfer.data.DeviceBackedTransferDeviceRepository(deviceRepository(),
+            transferDeviceRepository = new com.example.mobilebanking.data.banking.DeviceBackedTransferDeviceRepository(deviceRepository(),
                             DeviceId.get(application), () -> debugSettings().isSimulateNewDevice());
         }
         return transferDeviceRepository;
@@ -616,7 +616,7 @@ public final class ServiceLocator {
     public static synchronized PayUtilityUseCase payUtilityUseCase() {
         if (payUtilityUseCase == null) {
             payUtilityUseCase = new PayUtilityUseCase(ledger(), transactionService(),
-                    new UtilityProviders(new MockBillProvider(), new com.example.mobilebanking.utilities.data.MockEcommerceProvider(),
+                    new UtilityProviders(new MockBillProvider(), new com.example.mobilebanking.data.service.MockEcommerceProvider(),
                             topupProvider(), catalogProvider()),
                     orderRepository(), Clock.systemUTC());
         }
@@ -685,24 +685,24 @@ public final class ServiceLocator {
         return otpVerifier;
     }
 
-    private static com.example.mobilebanking.face.data.TfliteFaceEmbedder faceEmbedder;
-    private static com.example.mobilebanking.face.data.FacePipeline facePipeline;
+    private static com.example.mobilebanking.data.identity.TfliteFaceEmbedder faceEmbedder;
+    private static com.example.mobilebanking.data.identity.FacePipeline facePipeline;
 
     /** Model TFLite nhận diện mặt; thiếu file trong assets thì {@code isAvailable()} là false. */
     @NonNull
-    public static synchronized com.example.mobilebanking.face.data.TfliteFaceEmbedder faceEmbedder() {
+    public static synchronized com.example.mobilebanking.data.identity.TfliteFaceEmbedder faceEmbedder() {
         if (faceEmbedder == null) {
-            faceEmbedder = new com.example.mobilebanking.face.data.TfliteFaceEmbedder(application);
+            faceEmbedder = new com.example.mobilebanking.data.identity.TfliteFaceEmbedder(application);
         }
         return faceEmbedder;
     }
 
     /** Đường ống ảnh tĩnh (enroll, so khớp): ML Kit chế độ chính xác, căn chỉnh, TFLite. */
     @NonNull
-    public static synchronized com.example.mobilebanking.face.data.FacePipeline facePipeline() {
+    public static synchronized com.example.mobilebanking.data.identity.FacePipeline facePipeline() {
         if (facePipeline == null) {
-            facePipeline = new com.example.mobilebanking.face.data.FacePipeline(
-                    new com.example.mobilebanking.face.data.MlKitFaceDetector(true), faceEmbedder());
+            facePipeline = new com.example.mobilebanking.data.identity.FacePipeline(
+                    new com.example.mobilebanking.data.identity.MlKitFaceDetector(true), faceEmbedder());
         }
         return facePipeline;
     }
@@ -711,7 +711,7 @@ public final class ServiceLocator {
     public static double faceMatchThreshold() {
         return lockPolicyLoaded
                 ? lockPolicySource.getFaceMatchThreshold()
-                : com.example.mobilebanking.face.domain.FaceMath.DEFAULT_MATCH_THRESHOLD;
+                : com.example.mobilebanking.domain.rules.identity.FaceMath.DEFAULT_MATCH_THRESHOLD;
     }
 
     /** Ngưỡng một lần cần sinh trắc từ policy/main (cho câu chữ ở màn khuôn mặt); chưa tải thì dùng mặc định. */
@@ -838,12 +838,12 @@ public final class ServiceLocator {
                 policyRepository(), transferDeviceRepository(), withdrawUseCase(), otpVerifier()));
         suppliers.put(SelfEditViewModel.class, () -> new SelfEditViewModel(authRepository(), customerRepository(),
                 otpVerifier(), selfEditProfileUseCase()));
-        suppliers.put(com.example.mobilebanking.officer.ui.ReEnrollScanViewModel.class,
-                () -> new com.example.mobilebanking.officer.ui.ReEnrollScanViewModel(facePipeline(),
-                        new com.example.mobilebanking.face.data.MlKitFaceDetector(false)));
-        suppliers.put(com.example.mobilebanking.auth.ui.FaceVerifyViewModel.class,
-                () -> new com.example.mobilebanking.auth.ui.FaceVerifyViewModel(facePipeline(),
-                        new com.example.mobilebanking.face.data.MlKitFaceDetector(false), faceVerifyUseCase(),
+        suppliers.put(com.example.mobilebanking.presentation.officer.ReEnrollScanViewModel.class,
+                () -> new com.example.mobilebanking.presentation.officer.ReEnrollScanViewModel(facePipeline(),
+                        new com.example.mobilebanking.data.identity.MlKitFaceDetector(false)));
+        suppliers.put(com.example.mobilebanking.presentation.identity.auth.FaceVerifyViewModel.class,
+                () -> new com.example.mobilebanking.presentation.identity.auth.FaceVerifyViewModel(facePipeline(),
+                        new com.example.mobilebanking.data.identity.MlKitFaceDetector(false), faceVerifyUseCase(),
                         faceMatchThreshold()));
     }
 }

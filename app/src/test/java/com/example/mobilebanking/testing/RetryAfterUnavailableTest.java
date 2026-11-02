@@ -1,27 +1,27 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.core.firebase.DocRunner;
-import com.example.mobilebanking.core.firebase.DocStore;
-import com.example.mobilebanking.core.firebase.FirestoreMappers;
-import com.example.mobilebanking.transfer.data.FirestoreTransferLedger;
+import com.example.mobilebanking.data.firebase.DocRunner;
+import com.example.mobilebanking.data.firebase.DocStore;
+import com.example.mobilebanking.data.firebase.FirestoreMappers;
+import com.example.mobilebanking.data.banking.FirestoreTransferLedger;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.common.domain.Policy;
-import com.example.mobilebanking.transfer.domain.Recipient;
-import com.example.mobilebanking.auth.domain.Role;
-import com.example.mobilebanking.transfer.domain.TransferFailure;
-import com.example.mobilebanking.transfer.domain.TransferRequest;
-import com.example.mobilebanking.transfer.domain.TransferResult;
-import com.example.mobilebanking.auth.domain.User;
-import com.example.mobilebanking.transfer.domain.LedgerUnavailableException;
-import com.example.mobilebanking.transfer.domain.TransferLimitRule;
-import com.example.mobilebanking.transfer.domain.RetryableTxnId;
-import com.example.mobilebanking.transfer.domain.TransactionService;
-import com.example.mobilebanking.transfer.domain.TransferUseCase;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.banking.Policy;
+import com.example.mobilebanking.domain.model.banking.Recipient;
+import com.example.mobilebanking.domain.model.identity.Role;
+import com.example.mobilebanking.domain.model.banking.TransferFailure;
+import com.example.mobilebanking.domain.model.banking.TransferRequest;
+import com.example.mobilebanking.domain.model.banking.TransferResult;
+import com.example.mobilebanking.domain.model.identity.User;
+import com.example.mobilebanking.domain.repository.banking.LedgerUnavailableException;
+import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
+import com.example.mobilebanking.domain.rules.banking.RetryableTxnId;
+import com.example.mobilebanking.domain.usecase.banking.TransactionService;
+import com.example.mobilebanking.domain.usecase.banking.TransferUseCase;
 
 import org.junit.Before;
 import org.junit.Test;

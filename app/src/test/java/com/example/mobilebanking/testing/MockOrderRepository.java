@@ -3,8 +3,8 @@ package com.example.mobilebanking.testing;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.utilities.domain.Order;
-import com.example.mobilebanking.utilities.domain.OrderRepository;
+import com.example.mobilebanking.domain.model.service.Order;
+import com.example.mobilebanking.domain.repository.service.OrderRepository;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -99,7 +99,7 @@
                 android:orientation="horizontal"
                 android:padding="@dimen/mav_space_md">
 
-                <com.example.mobilebanking.ui.components.IconTileView
+                <com.example.mobilebanking.presentation.common.component.IconTileView
                     android:id="@+id/tileElectric"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -107,7 +107,7 @@
                     app:mavTileCategory="electric"
                     app:mavTileLabel="@string/utilities_tile_electric" />
 
-                <com.example.mobilebanking.ui.components.IconTileView
+                <com.example.mobilebanking.presentation.common.component.IconTileView
                     android:id="@+id/tileWater"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -115,7 +115,7 @@
                     app:mavTileCategory="water"
                     app:mavTileLabel="@string/utilities_tile_water" />
 
-                <com.example.mobilebanking.ui.components.IconTileView
+                <com.example.mobilebanking.presentation.common.component.IconTileView
                     android:id="@+id/tilePhone"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -123,7 +123,7 @@
                     app:mavTileCategory="phone"
                     app:mavTileLabel="@string/utilities_tile_phone" />
 
-                <com.example.mobilebanking.ui.components.IconTileView
+                <com.example.mobilebanking.presentation.common.component.IconTileView
                     android:id="@+id/tileShop"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"

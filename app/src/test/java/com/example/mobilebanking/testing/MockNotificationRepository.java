@@ -5,8 +5,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
 import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.home.domain.Notification;
-import com.example.mobilebanking.home.domain.NotificationRepository;
+import com.example.mobilebanking.domain.model.banking.Notification;
+import com.example.mobilebanking.domain.repository.banking.NotificationRepository;
 
 import java.util.List;
 

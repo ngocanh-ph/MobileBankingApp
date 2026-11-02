@@ -1,9 +1,9 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.utilities.data.MockBillProvider;
-import com.example.mobilebanking.utilities.data.MockCatalogProvider;
-import com.example.mobilebanking.utilities.data.MockEcommerceProvider;
-import com.example.mobilebanking.utilities.data.MockTopupProvider;
+import com.example.mobilebanking.data.service.MockBillProvider;
+import com.example.mobilebanking.data.service.MockCatalogProvider;
+import com.example.mobilebanking.data.service.MockEcommerceProvider;
+import com.example.mobilebanking.data.service.MockTopupProvider;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -11,15 +11,15 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.example.mobilebanking.utilities.domain.CatalogItem;
-import com.example.mobilebanking.utilities.domain.Order;
-import com.example.mobilebanking.utilities.domain.OrderStatus;
-import com.example.mobilebanking.utilities.domain.Quote;
-import com.example.mobilebanking.history.domain.Receipt;
-import com.example.mobilebanking.utilities.domain.ServiceType;
-import com.example.mobilebanking.utilities.domain.UtilityRequest;
-import com.example.mobilebanking.utilities.domain.ProviderException;
-import com.example.mobilebanking.utilities.domain.TicketCodeGenerator;
+import com.example.mobilebanking.domain.model.service.CatalogItem;
+import com.example.mobilebanking.domain.model.service.Order;
+import com.example.mobilebanking.domain.model.service.OrderStatus;
+import com.example.mobilebanking.domain.model.service.Quote;
+import com.example.mobilebanking.domain.model.banking.Receipt;
+import com.example.mobilebanking.domain.model.service.ServiceType;
+import com.example.mobilebanking.domain.model.service.UtilityRequest;
+import com.example.mobilebanking.domain.model.service.ProviderException;
+import com.example.mobilebanking.domain.rules.service.TicketCodeGenerator;
 
 import org.junit.Test;
 

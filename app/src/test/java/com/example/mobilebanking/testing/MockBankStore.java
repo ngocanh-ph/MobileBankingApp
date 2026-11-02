@@ -6,16 +6,16 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.loan.domain.LoanSchedulers;
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.account.domain.AccountStatus;
-import com.example.mobilebanking.loan.domain.Installment;
-import com.example.mobilebanking.loan.domain.LoanTerms;
-import com.example.mobilebanking.loan.domain.RepaymentFrequency;
-import com.example.mobilebanking.loan.domain.RepaymentMethod;
-import com.example.mobilebanking.saving.domain.SavingTerms;
-import com.example.mobilebanking.home.domain.Notification;
-import com.example.mobilebanking.history.domain.Transaction;
+import com.example.mobilebanking.domain.rules.banking.LoanSchedulers;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.banking.AccountStatus;
+import com.example.mobilebanking.domain.model.banking.Installment;
+import com.example.mobilebanking.domain.model.banking.LoanTerms;
+import com.example.mobilebanking.domain.model.banking.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.banking.RepaymentMethod;
+import com.example.mobilebanking.domain.model.banking.SavingTerms;
+import com.example.mobilebanking.domain.model.banking.Notification;
+import com.example.mobilebanking.domain.model.banking.Transaction;
 
 import java.time.Instant;
 import java.time.LocalDate;

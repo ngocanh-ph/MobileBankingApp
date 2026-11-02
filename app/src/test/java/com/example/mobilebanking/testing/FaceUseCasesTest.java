@@ -1,18 +1,18 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.face.domain.FaceVerifyUseCase;
+import com.example.mobilebanking.domain.usecase.identity.FaceVerifyUseCase;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.face.domain.FaceMatcher;
-import com.example.mobilebanking.officer.domain.AuditAction;
-import com.example.mobilebanking.officer.domain.AuditLog;
-import com.example.mobilebanking.officer.domain.CustomerStatus;
-import com.example.mobilebanking.face.domain.KycRecord;
-import com.example.mobilebanking.face.domain.KycStatus;
+import com.example.mobilebanking.domain.rules.identity.FaceMatcher;
+import com.example.mobilebanking.domain.model.officer.AuditAction;
+import com.example.mobilebanking.domain.model.officer.AuditLog;
+import com.example.mobilebanking.domain.model.officer.CustomerStatus;
+import com.example.mobilebanking.domain.model.identity.KycRecord;
+import com.example.mobilebanking.domain.model.identity.KycStatus;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -1,19 +1,19 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.map.domain.BranchFinder;
-import com.example.mobilebanking.map.domain.FallbackRoutingService;
-import com.example.mobilebanking.map.domain.OrsRouteParser;
-import com.example.mobilebanking.map.domain.Route;
-import com.example.mobilebanking.map.domain.RoutingException;
-import com.example.mobilebanking.map.domain.RoutingService;
-import com.example.mobilebanking.map.domain.StraightLineRoutingService;
+import com.example.mobilebanking.domain.rules.service.BranchFinder;
+import com.example.mobilebanking.domain.rules.service.FallbackRoutingService;
+import com.example.mobilebanking.domain.rules.service.OrsRouteParser;
+import com.example.mobilebanking.domain.model.service.Route;
+import com.example.mobilebanking.domain.model.service.RoutingException;
+import com.example.mobilebanking.domain.repository.service.RoutingService;
+import com.example.mobilebanking.domain.rules.service.StraightLineRoutingService;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.example.mobilebanking.map.data.OrsRoutingService;
-import com.example.mobilebanking.map.domain.LatLng;
+import com.example.mobilebanking.data.service.OrsRoutingService;
+import com.example.mobilebanking.domain.model.service.LatLng;
 
 import org.junit.Test;
 

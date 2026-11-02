@@ -1,19 +1,19 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.transfer.domain.TransactionService;
-import com.example.mobilebanking.transfer.domain.TransferUseCase;
+import com.example.mobilebanking.domain.usecase.banking.TransactionService;
+import com.example.mobilebanking.domain.usecase.banking.TransferUseCase;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.account.domain.Account;
-import com.example.mobilebanking.auth.domain.AuthMethod;
-import com.example.mobilebanking.common.domain.Policy;
-import com.example.mobilebanking.transfer.domain.Recipient;
-import com.example.mobilebanking.transfer.domain.TransferFailure;
-import com.example.mobilebanking.transfer.domain.TransferRequest;
-import com.example.mobilebanking.transfer.domain.TransferResult;
-import com.example.mobilebanking.transfer.domain.TransferLimitRule;
+import com.example.mobilebanking.domain.model.banking.Account;
+import com.example.mobilebanking.domain.model.identity.AuthMethod;
+import com.example.mobilebanking.domain.model.banking.Policy;
+import com.example.mobilebanking.domain.model.banking.Recipient;
+import com.example.mobilebanking.domain.model.banking.TransferFailure;
+import com.example.mobilebanking.domain.model.banking.TransferRequest;
+import com.example.mobilebanking.domain.model.banking.TransferResult;
+import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -1,7 +1,7 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.auth.domain.PinHasher;
-import com.example.mobilebanking.auth.domain.PinPolicy;
+import com.example.mobilebanking.domain.rules.identity.PinHasher;
+import com.example.mobilebanking.domain.rules.identity.PinPolicy;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;

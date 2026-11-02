@@ -91,35 +91,26 @@ Nguyên tắc:
 6. Không đăng Google Play theo thỏa thuận với giảng viên.
 7. Giới hạn miễn phí Firestore (Spark): hạn chế listener realtime thừa.
 ## 9. Cấu trúc source
-Tổ chức theo tính năng. Mỗi tính năng một thư mục, bên trong chia ba lớp: `ui` (Fragment, ViewModel, Adapter), `domain` (model, use case, luật nghiệp vụ, interface Repository) và `data` (cài đặt Firebase, nhà cung cấp dữ liệu). Phụ thuộc đi một chiều: ui -> domain <- data.
+Clean Architecture kết hợp MVVM. Bốn thư mục gốc; phụ thuộc đi một chiều: `presentation` -> `domain` <- `data` (domain không biết gì về Firebase hay giao diện; ngoại lệ chấp nhận: LiveData và `Resource` xuất hiện ở interface Repository).
+Cấp 1 chia theo loại, cấp 2 chia theo 4 vùng nghiệp vụ: `banking` (tài khoản, chuyển tiền, rút/nạp, tiết kiệm, vay, lịch sử), `identity` (đăng nhập, Smart OTP, khuôn mặt, cá nhân), `service` (tiện ích, QR, bản đồ, chatbot), `officer` (nghiệp vụ cán bộ).
 ```
 MobileBankingApp/
   app/src/main/java/com/example/mobilebanking/
-    core/        Money, DateUtils, Resource, Event, ServiceLocator
-      firebase/    FirebaseEnv, mapper và LiveData dùng chung cho Firestore
-      security/    DeviceId, LoginGate, SmartOtpBiometrics
-      ui/          SystemBars, SecureWindow, FormUtils
-    ui/          component, dialog, tiện ích giao diện dùng chung (Design System)
-    common/      Policy, TextNormalizer, AuditTrail, ValidationResult (dùng chéo nhiều tính năng)
-    auth/        đăng nhập, Smart OTP, đổi mật khẩu, bước xác thực dùng chung
-    face/        khuôn mặt, liveness, KYC, camera
-    account/     danh sách và chi tiết tài khoản
-    home/        trang chủ, thông báo
-    history/     lịch sử giao dịch, thống kê, sao kê
-    transfer/    chuyển tiền, ngân hàng, người nhận, sổ cái
-    withdraw/    rút tiền
-    deposit/     nạp tiền, cổng VNPay
-    qr/          quét VietQR
-    utilities/   hóa đơn, nạp ĐT, vé phim, khách sạn, máy bay, đơn hàng
-    saving/      sổ tiết kiệm, lãi suất
-    loan/        khoản vay thế chấp, lịch trả nợ
-    map/         chi nhánh, đường đi bộ
-    chatbot/     trợ lý MAV
-    profile/     cá nhân, thiết bị
-    officer/     nghiệp vụ cán bộ, khách hàng
-  app/src/main/res/   layout XML, drawable, theme
-  app/src/test/       unit test, đặt cùng tên thư mục với lớp được test; testing/ chứa fake và mock dùng riêng cho test
-  firebase/           seed dữ liệu mẫu, test rules
+    core/            Money, DateUtils, Resource, Event, ServiceLocator, security/ (DeviceId, LoginGate)
+    domain/
+      model/         entity và giá trị: Account, Transaction, Customer ...   (banking | identity | service | officer)
+      repository/    interface Repository, cổng ra ngoài (PaymentGateway, RoutingService ...)
+      usecase/       use case: TransferUseCase, OpenAccountUseCase ...
+      rules/         luật nghiệp vụ, tính toán, kiểm tra (lãi, hạn mức, Liveness, VietQR ...)
+    data/
+      firebase/      hạ tầng Firestore dùng chung (FirebaseEnv, mapper, LiveData)
+      banking/ identity/ service/ officer/    cài đặt Repository, nhà cung cấp dữ liệu giả của Tiện ích, cổng VNPay
+    presentation/
+      common/        component, dialog, tiện ích giao diện dùng chung (Design System)
+      banking/ identity/ service/ officer/    mỗi màn một Fragment + ViewModel, nhóm theo tính năng
+  app/src/main/res/  layout XML, drawable, theme
+  app/src/test/      unit test đặt theo đúng cấu trúc của source; testing/ chứa fake và mock dùng riêng cho test
+  firebase/          seed dữ liệu mẫu, test rules
   docs/
 ```
 
