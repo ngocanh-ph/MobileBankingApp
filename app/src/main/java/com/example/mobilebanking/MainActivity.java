@@ -1,7 +1,6 @@
 package com.example.mobilebanking;
 
 import android.os.Bundle;
-import android.view.ViewGroup;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -17,8 +16,8 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.databinding.ActivityMainBinding;
-import com.example.mobilebanking.domain.rules.RoleGuard;
-import com.example.mobilebanking.feature.auth.AppLock;
+import com.example.mobilebanking.auth.domain.RoleGuard;
+import com.example.mobilebanking.auth.ui.AppLock;
 import com.example.mobilebanking.ui.components.BottomNavView;
 
 /**

@@ -91,17 +91,35 @@ Nguyên tắc:
 6. Không đăng Google Play theo thỏa thuận với giảng viên.
 7. Giới hạn miễn phí Firestore (Spark): hạn chế listener realtime thừa.
 ## 9. Cấu trúc source
+Tổ chức theo tính năng. Mỗi tính năng một thư mục, bên trong chia ba lớp: `ui` (Fragment, ViewModel, Adapter), `domain` (model, use case, luật nghiệp vụ, interface Repository) và `data` (cài đặt Firebase, nhà cung cấp dữ liệu). Phụ thuộc đi một chiều: ui -> domain <- data.
 ```
 MobileBankingApp/
   app/src/main/java/com/example/mobilebanking/
-    core/ (Money, DateUtils, Resource<T>, Event<T>, ServiceLocator, security/ SmartOtp, KeystoreManager, DeviceId, ui/ SystemBars, SecureWindow)
-    domain/ (model, rules, repository, usecase)
-    data/ (firebase, provider, payment, mock)
-    feature/ auth, ekyc, account, transfer, utilities, map, chatbot, officer, profile
-    ui/components/ (custom view dùng chung của Design System)
-  app/src/main/res/ (layout XML, drawable, theme)
-  app/src/test/ (unit test domain/rules)
-  firebase/ (firestore.rules, seed data)
+    core/        Money, DateUtils, Resource, Event, ServiceLocator
+      firebase/    FirebaseEnv, mapper và LiveData dùng chung cho Firestore
+      security/    DeviceId, LoginGate, SmartOtpBiometrics
+      ui/          SystemBars, SecureWindow, FormUtils
+    ui/          component, dialog, tiện ích giao diện dùng chung (Design System)
+    common/      Policy, TextNormalizer, AuditTrail, ValidationResult (dùng chéo nhiều tính năng)
+    auth/        đăng nhập, Smart OTP, đổi mật khẩu, bước xác thực dùng chung
+    face/        khuôn mặt, liveness, KYC, camera
+    account/     danh sách và chi tiết tài khoản
+    home/        trang chủ, thông báo
+    history/     lịch sử giao dịch, thống kê, sao kê
+    transfer/    chuyển tiền, ngân hàng, người nhận, sổ cái
+    withdraw/    rút tiền
+    deposit/     nạp tiền, cổng VNPay
+    qr/          quét VietQR
+    utilities/   hóa đơn, nạp ĐT, vé phim, khách sạn, máy bay, đơn hàng
+    saving/      sổ tiết kiệm, lãi suất
+    loan/        khoản vay thế chấp, lịch trả nợ
+    map/         chi nhánh, đường đi bộ
+    chatbot/     trợ lý MAV
+    profile/     cá nhân, thiết bị
+    officer/     nghiệp vụ cán bộ, khách hàng
+  app/src/main/res/   layout XML, drawable, theme
+  app/src/test/       unit test, đặt cùng tên thư mục với lớp được test; testing/ chứa fake và mock dùng riêng cho test
+  firebase/           seed dữ liệu mẫu, test rules
   docs/
 ```
 

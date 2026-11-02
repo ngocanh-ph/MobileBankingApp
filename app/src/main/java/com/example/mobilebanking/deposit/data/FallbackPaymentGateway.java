@@ -1,0 +1,66 @@
+package com.example.mobilebanking.deposit.data;
+
+import androidx.annotation.NonNull;
+
+import com.example.mobilebanking.deposit.domain.GatewayResult;
+import com.example.mobilebanking.deposit.domain.GatewayReturnSimulator;
+import com.example.mobilebanking.deposit.domain.PaymentGateway;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
+
+/**
+ * Chọn cổng cho từng khoản nạp: VNPay sandbox thật khi cờ USE_VNPAY_SANDBOX bật, có khóa và đang có mạng; ngược lại
+ * dùng {@link MockPaymentGateway}. Mỗi txnId nhớ cổng đã tạo URL để kiểm tra kết quả đúng cổng đó. Cũng đóng vai
+ * {@link GatewayReturnSimulator}: khoản nạp qua sandbox KHÔNG bao giờ được ký giùm (kết quả phải do VNPay ký), chỉ khoản
+ * mock mới được ký lại bằng {@link MockVnPayServer}.
+ */
+public class FallbackPaymentGateway implements PaymentGateway, GatewayReturnSimulator {
+
+    private final VnPaySandboxGateway sandbox;
+    private final MockPaymentGateway mock;
+    private final MockVnPayServer mockServer;
+    private final boolean sandboxEnabled;
+    private final BooleanSupplier online;
+    private final Set<String> sandboxTxns = ConcurrentHashMap.newKeySet();
+
+    public FallbackPaymentGateway(@NonNull VnPaySandboxGateway sandbox, @NonNull MockPaymentGateway mock,
+                                  @NonNull MockVnPayServer mockServer, boolean sandboxEnabled,
+                                  @NonNull BooleanSupplier online) {
+        this.sandbox = sandbox;
+        this.mock = mock;
+        this.mockServer = mockServer;
+        this.sandboxEnabled = sandboxEnabled;
+        this.online = online;
+    }
+
+    @NonNull
+    @Override
+    public String createPaymentUrl(long amount, @NonNull String txnId) {
+        if (sandboxEnabled && sandbox.isConfigured() && online.getAsBoolean()) {
+            String url = sandbox.createPaymentUrl(amount, txnId);
+            sandboxTxns.add(txnId);
+            return url;
+        }
+        return mock.createPaymentUrl(amount, txnId);
+    }
+
+    @NonNull
+    @Override
+    public GatewayResult verifyReturn(@NonNull Map<String, String> params) {
+        return isSandbox(params) ? sandbox.verifyReturn(params) : mock.verifyReturn(params);
+    }
+
+    @NonNull
+    @Override
+    public Map<String, String> signReturn(@NonNull Map<String, String> params) {
+        return isSandbox(params) ? params : mockServer.signReturn(params);
+    }
+
+    private boolean isSandbox(@NonNull Map<String, String> params) {
+        String txnRef = params.get("vnp_TxnRef");
+        return txnRef != null && sandboxTxns.contains(txnRef);
+    }
+}

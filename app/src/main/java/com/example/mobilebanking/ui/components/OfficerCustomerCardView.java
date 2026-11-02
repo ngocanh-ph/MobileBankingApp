@@ -13,7 +13,7 @@ import androidx.core.widget.ImageViewCompat;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ViewOfficerCustomerCardBinding;
-import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.officer.domain.Customer;
 
 /**
  * Thẻ khách hàng đang chọn ở màn Mở tài khoản và Khoản vay (Figma: thẻ "Phạm Ngọc Anh · CIF · eKYC đã xác minh").

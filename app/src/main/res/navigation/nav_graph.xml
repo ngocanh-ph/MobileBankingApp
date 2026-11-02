@@ -10,7 +10,7 @@
     <!-- Splash: tự chuyển sau ~2s hoặc bấm "Bắt đầu" -->
     <fragment
         android:id="@+id/splashFragment"
-        android:name="com.example.mobilebanking.feature.auth.SplashFragment"
+        android:name="com.example.mobilebanking.auth.ui.SplashFragment"
         android:label="SplashFragment"
         tools:layout="@layout/fragment_splash">
         <action
@@ -23,7 +23,7 @@
     <!-- Login: sang Quên mật khẩu, xác thực thiết bị mới, thiết lập Smart OTP hoặc vào Home -->
     <fragment
         android:id="@+id/loginFragment"
-        android:name="com.example.mobilebanking.feature.auth.LoginFragment"
+        android:name="com.example.mobilebanking.auth.ui.LoginFragment"
         android:label="LoginFragment"
         tools:layout="@layout/fragment_login">
         <action
@@ -56,7 +56,7 @@
         app:startDestination="@id/officerHomeFragment">
         <fragment
             android:id="@+id/officerHomeFragment"
-            android:name="com.example.mobilebanking.feature.officer.OfficerHomeFragment"
+            android:name="com.example.mobilebanking.officer.ui.OfficerHomeFragment"
             android:label="OfficerHomeFragment"
             tools:layout="@layout/fragment_officer_home">
             <action
@@ -77,7 +77,7 @@
         </fragment>
         <fragment
             android:id="@+id/customerLookupFragment"
-            android:name="com.example.mobilebanking.feature.officer.CustomerLookupFragment"
+            android:name="com.example.mobilebanking.officer.ui.CustomerLookupFragment"
             android:label="CustomerLookupFragment"
             tools:layout="@layout/fragment_customer_lookup">
             <action
@@ -86,13 +86,13 @@
         </fragment>
         <fragment
             android:id="@+id/editCustomerFragment"
-            android:name="com.example.mobilebanking.feature.officer.EditCustomerFragment"
+            android:name="com.example.mobilebanking.officer.ui.EditCustomerFragment"
             android:label="EditCustomerFragment"
             tools:layout="@layout/fragment_edit_customer">
         </fragment>
         <fragment
             android:id="@+id/reEnrollScanFragment"
-            android:name="com.example.mobilebanking.feature.officer.ReEnrollScanFragment"
+            android:name="com.example.mobilebanking.officer.ui.ReEnrollScanFragment"
             android:label="ReEnrollScanFragment"
             tools:layout="@layout/fragment_re_enroll_scan">
             <action
@@ -102,12 +102,12 @@
         </fragment>
         <fragment
             android:id="@+id/interestRatesFragment"
-            android:name="com.example.mobilebanking.feature.officer.InterestRatesFragment"
+            android:name="com.example.mobilebanking.officer.ui.InterestRatesFragment"
             android:label="InterestRatesFragment"
             tools:layout="@layout/fragment_interest_rates" />
         <fragment
             android:id="@+id/createCustomerFragment"
-            android:name="com.example.mobilebanking.feature.officer.CreateCustomerFragment"
+            android:name="com.example.mobilebanking.officer.ui.CreateCustomerFragment"
             android:label="CreateCustomerFragment"
             tools:layout="@layout/fragment_create_customer">
             <action
@@ -116,13 +116,13 @@
         </fragment>
         <fragment
             android:id="@+id/cccdCaptureFragment"
-            android:name="com.example.mobilebanking.feature.officer.CccdCaptureFragment"
+            android:name="com.example.mobilebanking.officer.ui.CccdCaptureFragment"
             android:label="CccdCaptureFragment"
             tools:layout="@layout/fragment_cccd_capture">
         </fragment>
         <fragment
             android:id="@+id/ekycFragment"
-            android:name="com.example.mobilebanking.feature.officer.EkycFragment"
+            android:name="com.example.mobilebanking.officer.ui.EkycFragment"
             android:label="EkycFragment"
             tools:layout="@layout/fragment_ekyc">
             <action
@@ -138,7 +138,7 @@
         </fragment>
         <fragment
             android:id="@+id/openAccountFragment"
-            android:name="com.example.mobilebanking.feature.officer.OpenAccountFragment"
+            android:name="com.example.mobilebanking.officer.ui.OpenAccountFragment"
             android:label="OpenAccountFragment"
             tools:layout="@layout/fragment_open_account">
             <action
@@ -151,7 +151,7 @@
         </fragment>
         <fragment
             android:id="@+id/mortgageFragment"
-            android:name="com.example.mobilebanking.feature.officer.MortgageFragment"
+            android:name="com.example.mobilebanking.officer.ui.MortgageFragment"
             android:label="MortgageFragment"
             tools:layout="@layout/fragment_mortgage">
             <action
@@ -161,7 +161,7 @@
         </fragment>
         <fragment
             android:id="@+id/officerSuccessFragment"
-            android:name="com.example.mobilebanking.feature.officer.OfficerSuccessFragment"
+            android:name="com.example.mobilebanking.officer.ui.OfficerSuccessFragment"
             android:label="OfficerSuccessFragment"
             tools:layout="@layout/fragment_officer_success">
             <action
@@ -174,7 +174,7 @@
     <!-- Thiết bị mới (OTP): xong thì thiết lập Smart OTP (hoặc vào Home nếu đã có PIN) -->
     <fragment
         android:id="@+id/newDeviceFragment"
-        android:name="com.example.mobilebanking.feature.auth.NewDeviceFragment"
+        android:name="com.example.mobilebanking.auth.ui.NewDeviceFragment"
         android:label="NewDeviceFragment"
         tools:layout="@layout/fragment_new_device">
         <action
@@ -192,7 +192,7 @@
     <!-- Smart OTP (tạo PIN): xong thì vào Home và xóa toàn bộ luồng Auth khỏi back stack -->
     <fragment
         android:id="@+id/smartOtpSetupFragment"
-        android:name="com.example.mobilebanking.feature.auth.SmartOtpSetupFragment"
+        android:name="com.example.mobilebanking.auth.ui.SmartOtpSetupFragment"
         android:label="SmartOtpSetupFragment"
         tools:layout="@layout/fragment_smart_otp_setup">
         <action
@@ -211,7 +211,7 @@
         app:startDestination="@id/homeFragment">
         <fragment
             android:id="@+id/homeFragment"
-            android:name="com.example.mobilebanking.feature.home.HomeFragment"
+            android:name="com.example.mobilebanking.home.ui.HomeFragment"
             android:label="HomeFragment"
             tools:layout="@layout/fragment_home" />
     </navigation>
@@ -221,7 +221,7 @@
         app:startDestination="@id/accountListFragment">
         <fragment
             android:id="@+id/accountListFragment"
-            android:name="com.example.mobilebanking.feature.account.AccountListFragment"
+            android:name="com.example.mobilebanking.account.ui.AccountListFragment"
             android:label="AccountListFragment"
             tools:layout="@layout/fragment_account_list">
             <action
@@ -230,7 +230,7 @@
         </fragment>
         <fragment
             android:id="@+id/accountDetailFragment"
-            android:name="com.example.mobilebanking.feature.account.AccountDetailFragment"
+            android:name="com.example.mobilebanking.account.ui.AccountDetailFragment"
             android:label="AccountDetailFragment"
             tools:layout="@layout/fragment_account_detail">
             <argument
@@ -245,7 +245,7 @@
         app:startDestination="@id/profileFragment">
         <fragment
             android:id="@+id/profileFragment"
-            android:name="com.example.mobilebanking.feature.profile.ProfileFragment"
+            android:name="com.example.mobilebanking.profile.ui.ProfileFragment"
             android:label="ProfileFragment"
             tools:layout="@layout/fragment_profile">
             <argument
@@ -259,7 +259,7 @@
         <!-- Khách tự sửa email, địa chỉ: Lưu thay đổi -> Smart OTP (dùng chung màn authstep) -> về Cá nhân. SelfEditViewModel gắn với tab_profile. -->
         <fragment
             android:id="@+id/profileSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:name="com.example.mobilebanking.auth.ui.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -283,7 +283,7 @@
     <!-- Quét mã QR (mục giữa thanh nav): đọc VietQR rồi mở transfer_graph với thông tin điền sẵn -->
     <fragment
         android:id="@+id/qrScanFragment"
-        android:name="com.example.mobilebanking.feature.qr.QrScanFragment"
+        android:name="com.example.mobilebanking.qr.ui.QrScanFragment"
         android:label="QrScanFragment"
         tools:layout="@layout/fragment_qr_scan" />
 
@@ -296,7 +296,7 @@
         app:startDestination="@id/transferFormFragment">
         <fragment
             android:id="@+id/transferFormFragment"
-            android:name="com.example.mobilebanking.feature.transfer.TransferFormFragment"
+            android:name="com.example.mobilebanking.transfer.ui.TransferFormFragment"
             android:label="TransferFormFragment"
             tools:layout="@layout/fragment_transfer_form">
             <action
@@ -308,12 +308,12 @@
         </fragment>
         <fragment
             android:id="@+id/bankPickerFragment"
-            android:name="com.example.mobilebanking.feature.transfer.BankPickerFragment"
+            android:name="com.example.mobilebanking.transfer.ui.BankPickerFragment"
             android:label="BankPickerFragment"
             tools:layout="@layout/fragment_bank_picker" />
         <fragment
             android:id="@+id/confirmFragment"
-            android:name="com.example.mobilebanking.feature.transfer.ConfirmFragment"
+            android:name="com.example.mobilebanking.transfer.ui.ConfirmFragment"
             android:label="ConfirmFragment"
             tools:layout="@layout/fragment_confirm">
             <action
@@ -325,7 +325,7 @@
         </fragment>
         <fragment
             android:id="@+id/faceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:name="com.example.mobilebanking.auth.ui.FaceVerifyFragment"
             android:label="FaceVerifyFragment"
             tools:layout="@layout/fragment_face_verify">
             <action
@@ -341,7 +341,7 @@
         </fragment>
         <fragment
             android:id="@+id/smartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:name="com.example.mobilebanking.auth.ui.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -357,12 +357,12 @@
         </fragment>
         <fragment
             android:id="@+id/transferSuccessFragment"
-            android:name="com.example.mobilebanking.feature.transfer.TransferSuccessFragment"
+            android:name="com.example.mobilebanking.transfer.ui.TransferSuccessFragment"
             android:label="TransferSuccessFragment"
             tools:layout="@layout/fragment_transfer_success" />
         <fragment
             android:id="@+id/transferFailFragment"
-            android:name="com.example.mobilebanking.feature.transfer.TransferFailFragment"
+            android:name="com.example.mobilebanking.transfer.ui.TransferFailFragment"
             android:label="TransferFailFragment"
             tools:layout="@layout/fragment_transfer_fail" />
     </navigation>
@@ -378,7 +378,7 @@
         app:startDestination="@id/utilitiesFragment">
         <fragment
             android:id="@+id/utilitiesFragment"
-            android:name="com.example.mobilebanking.feature.utilities.UtilitiesFragment"
+            android:name="com.example.mobilebanking.utilities.ui.UtilitiesFragment"
             android:label="UtilitiesFragment"
             tools:layout="@layout/fragment_utilities">
             <action
@@ -405,7 +405,7 @@
         </fragment>
         <fragment
             android:id="@+id/billPaymentFragment"
-            android:name="com.example.mobilebanking.feature.utilities.BillPaymentFragment"
+            android:name="com.example.mobilebanking.utilities.ui.BillPaymentFragment"
             android:label="BillPaymentFragment"
             tools:layout="@layout/fragment_bill_payment">
             <deepLink app:uri="mavbank://utilities/bill/{serviceType}" />
@@ -419,7 +419,7 @@
         </fragment>
         <fragment
             android:id="@+id/topUpFragment"
-            android:name="com.example.mobilebanking.feature.utilities.TopUpFragment"
+            android:name="com.example.mobilebanking.utilities.ui.TopUpFragment"
             android:label="TopUpFragment"
             tools:layout="@layout/fragment_topup">
             <deepLink app:uri="mavbank://utilities/topup" />
@@ -429,7 +429,7 @@
         </fragment>
         <fragment
             android:id="@+id/flightFragment"
-            android:name="com.example.mobilebanking.feature.utilities.FlightFragment"
+            android:name="com.example.mobilebanking.utilities.ui.FlightFragment"
             android:label="FlightFragment"
             tools:layout="@layout/fragment_flight">
             <deepLink app:uri="mavbank://utilities/flight" />
@@ -439,7 +439,7 @@
         </fragment>
         <fragment
             android:id="@+id/movieFragment"
-            android:name="com.example.mobilebanking.feature.utilities.MovieFragment"
+            android:name="com.example.mobilebanking.utilities.ui.MovieFragment"
             android:label="MovieFragment"
             tools:layout="@layout/fragment_movie">
             <deepLink app:uri="mavbank://utilities/movie" />
@@ -449,7 +449,7 @@
         </fragment>
         <fragment
             android:id="@+id/movieShowtimeFragment"
-            android:name="com.example.mobilebanking.feature.utilities.MovieShowtimeFragment"
+            android:name="com.example.mobilebanking.utilities.ui.MovieShowtimeFragment"
             android:label="MovieShowtimeFragment"
             tools:layout="@layout/fragment_movie_showtime">
             <argument
@@ -462,7 +462,7 @@
         </fragment>
         <fragment
             android:id="@+id/movieSeatsFragment"
-            android:name="com.example.mobilebanking.feature.utilities.MovieSeatsFragment"
+            android:name="com.example.mobilebanking.utilities.ui.MovieSeatsFragment"
             android:label="MovieSeatsFragment"
             tools:layout="@layout/fragment_movie_seats">
             <argument
@@ -475,7 +475,7 @@
         </fragment>
         <fragment
             android:id="@+id/hotelFragment"
-            android:name="com.example.mobilebanking.feature.utilities.HotelFragment"
+            android:name="com.example.mobilebanking.utilities.ui.HotelFragment"
             android:label="HotelFragment"
             tools:layout="@layout/fragment_hotel">
             <deepLink app:uri="mavbank://utilities/hotel" />
@@ -485,7 +485,7 @@
         </fragment>
         <fragment
             android:id="@+id/hotelResultsFragment"
-            android:name="com.example.mobilebanking.feature.utilities.HotelResultsFragment"
+            android:name="com.example.mobilebanking.utilities.ui.HotelResultsFragment"
             android:label="HotelResultsFragment"
             tools:layout="@layout/fragment_hotel_results">
             <action
@@ -494,7 +494,7 @@
         </fragment>
         <fragment
             android:id="@+id/orderPaymentFragment"
-            android:name="com.example.mobilebanking.feature.utilities.OrderPaymentFragment"
+            android:name="com.example.mobilebanking.utilities.ui.OrderPaymentFragment"
             android:label="OrderPaymentFragment"
             tools:layout="@layout/fragment_order_payment">
             <deepLink app:uri="mavbank://utilities/order" />
@@ -504,7 +504,7 @@
         </fragment>
         <fragment
             android:id="@+id/checkoutFragment"
-            android:name="com.example.mobilebanking.feature.utilities.CheckoutFragment"
+            android:name="com.example.mobilebanking.utilities.ui.CheckoutFragment"
             android:label="CheckoutFragment"
             tools:layout="@layout/fragment_checkout">
             <action
@@ -516,7 +516,7 @@
         </fragment>
         <fragment
             android:id="@+id/utilFaceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:name="com.example.mobilebanking.auth.ui.FaceVerifyFragment"
             android:label="FaceVerifyFragment"
             tools:layout="@layout/fragment_face_verify">
             <action
@@ -532,7 +532,7 @@
         </fragment>
         <fragment
             android:id="@+id/utilSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:name="com.example.mobilebanking.auth.ui.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -548,17 +548,17 @@
         </fragment>
         <fragment
             android:id="@+id/utilitySuccessFragment"
-            android:name="com.example.mobilebanking.feature.utilities.UtilitySuccessFragment"
+            android:name="com.example.mobilebanking.utilities.ui.UtilitySuccessFragment"
             android:label="UtilitySuccessFragment"
             tools:layout="@layout/fragment_utility_success" />
         <fragment
             android:id="@+id/utilityFailFragment"
-            android:name="com.example.mobilebanking.feature.utilities.UtilityFailFragment"
+            android:name="com.example.mobilebanking.utilities.ui.UtilityFailFragment"
             android:label="UtilityFailFragment"
             tools:layout="@layout/fragment_utility_fail" />
         <fragment
             android:id="@+id/vnPayFragment"
-            android:name="com.example.mobilebanking.feature.utilities.VnPayFragment"
+            android:name="com.example.mobilebanking.deposit.ui.VnPayFragment"
             android:label="VnPayFragment"
             tools:layout="@layout/fragment_vnpay">
             <deepLink app:uri="mavbank://utilities/vnpay" />
@@ -572,7 +572,7 @@
         <!-- Nạp tiền cũng qua 2FA: cùng hai màn xác thực dùng chung, đích khác (cổng VNPay thay vì màn Thành công) -->
         <fragment
             android:id="@+id/vnPayFaceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:name="com.example.mobilebanking.auth.ui.FaceVerifyFragment"
             android:label="FaceVerifyFragment"
             tools:layout="@layout/fragment_face_verify">
             <action
@@ -588,7 +588,7 @@
         </fragment>
         <fragment
             android:id="@+id/vnPaySmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:name="com.example.mobilebanking.auth.ui.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -604,7 +604,7 @@
         </fragment>
         <fragment
             android:id="@+id/vnPayWebFragment"
-            android:name="com.example.mobilebanking.feature.utilities.VnPayWebFragment"
+            android:name="com.example.mobilebanking.deposit.ui.VnPayWebFragment"
             android:label="VnPayWebFragment"
             tools:layout="@layout/fragment_vnpay_web" />
     </navigation>
@@ -619,7 +619,7 @@
         app:startDestination="@id/savingDetailFragment">
         <fragment
             android:id="@+id/savingDetailFragment"
-            android:name="com.example.mobilebanking.feature.saving.SavingDetailFragment"
+            android:name="com.example.mobilebanking.saving.ui.SavingDetailFragment"
             android:label="savingDetailFragment"
             tools:layout="@layout/fragment_saving_detail">
             <argument
@@ -634,7 +634,7 @@
         </fragment>
         <fragment
             android:id="@+id/savingFaceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:name="com.example.mobilebanking.auth.ui.FaceVerifyFragment"
             android:label="FaceVerifyFragment"
             tools:layout="@layout/fragment_face_verify">
             <action
@@ -650,7 +650,7 @@
         </fragment>
         <fragment
             android:id="@+id/savingSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:name="com.example.mobilebanking.auth.ui.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -666,7 +666,7 @@
         </fragment>
         <fragment
             android:id="@+id/savingResultFragment"
-            android:name="com.example.mobilebanking.feature.account.ProductResultFragment"
+            android:name="com.example.mobilebanking.account.ui.ProductResultFragment"
             android:label="ProductResultFragment"
             tools:layout="@layout/fragment_product_result" />
     </navigation>
@@ -676,7 +676,7 @@
         app:startDestination="@id/loanDetailFragment">
         <fragment
             android:id="@+id/loanDetailFragment"
-            android:name="com.example.mobilebanking.feature.loan.LoanDetailFragment"
+            android:name="com.example.mobilebanking.loan.ui.LoanDetailFragment"
             android:label="loanDetailFragment"
             tools:layout="@layout/fragment_loan_detail">
             <argument
@@ -691,7 +691,7 @@
         </fragment>
         <fragment
             android:id="@+id/loanFaceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:name="com.example.mobilebanking.auth.ui.FaceVerifyFragment"
             android:label="FaceVerifyFragment"
             tools:layout="@layout/fragment_face_verify">
             <action
@@ -707,7 +707,7 @@
         </fragment>
         <fragment
             android:id="@+id/loanSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:name="com.example.mobilebanking.auth.ui.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -723,7 +723,7 @@
         </fragment>
         <fragment
             android:id="@+id/loanResultFragment"
-            android:name="com.example.mobilebanking.feature.account.ProductResultFragment"
+            android:name="com.example.mobilebanking.account.ui.ProductResultFragment"
             android:label="ProductResultFragment"
             tools:layout="@layout/fragment_product_result" />
     </navigation>
@@ -731,7 +731,7 @@
     <!-- Lịch sử giao dịch (mở từ Trang chủ, Chi tiết tài khoản) -->
     <fragment
         android:id="@+id/historyFragment"
-        android:name="com.example.mobilebanking.feature.history.HistoryFragment"
+        android:name="com.example.mobilebanking.history.ui.HistoryFragment"
         android:label="HistoryFragment"
         tools:layout="@layout/fragment_history">
         <argument
@@ -743,7 +743,7 @@
     <!-- Bản đồ chi nhánh gần nhất và chỉ đường đi bộ (Khối 7). Mở từ Trang chủ. -->
     <fragment
         android:id="@+id/branchMapFragment"
-        android:name="com.example.mobilebanking.feature.map.BranchMapFragment"
+        android:name="com.example.mobilebanking.map.ui.BranchMapFragment"
         android:label="BranchMapFragment"
         tools:layout="@layout/fragment_branch_map">
         <action
@@ -752,14 +752,14 @@
     </fragment>
     <fragment
         android:id="@+id/routeFragment"
-        android:name="com.example.mobilebanking.feature.map.RouteFragment"
+        android:name="com.example.mobilebanking.map.ui.RouteFragment"
         android:label="RouteFragment"
         tools:layout="@layout/fragment_route" />
 
     <!-- Trợ lý MAV (chatbot). Mở từ Trang chủ. -->
     <fragment
         android:id="@+id/chatFragment"
-        android:name="com.example.mobilebanking.feature.chatbot.ChatFragment"
+        android:name="com.example.mobilebanking.chatbot.ui.ChatFragment"
         android:label="ChatFragment"
         tools:layout="@layout/fragment_chat" />
 
@@ -770,7 +770,7 @@
     -->
     <fragment
         android:id="@+id/forcedChangePasswordFragment"
-        android:name="com.example.mobilebanking.feature.settings.ChangePasswordFragment"
+        android:name="com.example.mobilebanking.auth.ui.ChangePasswordFragment"
         android:label="ForcedChangePasswordFragment"
         tools:layout="@layout/fragment_change_password">
         <argument
@@ -795,7 +795,7 @@
     </fragment>
     <fragment
         android:id="@+id/changePasswordFragment"
-        android:name="com.example.mobilebanking.feature.settings.ChangePasswordFragment"
+        android:name="com.example.mobilebanking.auth.ui.ChangePasswordFragment"
         android:label="ChangePasswordFragment"
         tools:layout="@layout/fragment_change_password">
         <argument
@@ -813,7 +813,7 @@
         app:startDestination="@id/withdrawFragment">
         <fragment
             android:id="@+id/withdrawFragment"
-            android:name="com.example.mobilebanking.feature.withdraw.WithdrawFragment"
+            android:name="com.example.mobilebanking.withdraw.ui.WithdrawFragment"
             android:label="WithdrawFragment"
             tools:layout="@layout/fragment_withdraw">
             <argument
@@ -829,7 +829,7 @@
         </fragment>
         <fragment
             android:id="@+id/withdrawFaceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+            android:name="com.example.mobilebanking.auth.ui.FaceVerifyFragment"
             android:label="FaceVerifyFragment"
             tools:layout="@layout/fragment_face_verify">
             <action
@@ -845,7 +845,7 @@
         </fragment>
         <fragment
             android:id="@+id/withdrawSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
+            android:name="com.example.mobilebanking.auth.ui.SmartOtpFragment"
             android:label="SmartOtpFragment"
             tools:layout="@layout/fragment_smart_otp">
             <action
@@ -861,12 +861,12 @@
         </fragment>
         <fragment
             android:id="@+id/withdrawSuccessFragment"
-            android:name="com.example.mobilebanking.feature.withdraw.WithdrawSuccessFragment"
+            android:name="com.example.mobilebanking.withdraw.ui.WithdrawSuccessFragment"
             android:label="WithdrawSuccessFragment"
             tools:layout="@layout/fragment_withdraw_success" />
         <fragment
             android:id="@+id/withdrawFailFragment"
-            android:name="com.example.mobilebanking.feature.withdraw.WithdrawFailFragment"
+            android:name="com.example.mobilebanking.withdraw.ui.WithdrawFailFragment"
             android:label="WithdrawFailFragment"
             tools:layout="@layout/fragment_withdraw_fail" />
     </navigation>
