@@ -99,7 +99,7 @@ public class VnPayWebFragment extends UtilityFragment {
         configure(binding.webView);
         binding.btnHome.setOnClickListener(v -> {
             if (!nav.popBackStack(R.id.homeFragment, false)) {
-                nav.navigate(R.id.homeFragment);
+                nav.navigate(R.id.tab_home);
             }
         });
         binding.btnRetry.setOnClickListener(v -> {

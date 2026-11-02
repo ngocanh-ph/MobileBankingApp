@@ -73,7 +73,7 @@ public class UtilityFailFragment extends UtilityFragment {
 
     private void goHome(@NonNull NavController nav) {
         if (!nav.popBackStack(R.id.homeFragment, false)) {
-            nav.navigate(R.id.homeFragment);
+            nav.navigate(R.id.tab_home);
         }
     }
 

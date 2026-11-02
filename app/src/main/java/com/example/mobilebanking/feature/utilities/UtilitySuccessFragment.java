@@ -91,7 +91,7 @@ public class UtilitySuccessFragment extends UtilityFragment {
     private void goHome(@NonNull NavController nav) {
         // Home còn nằm dưới utilities_graph trong back stack: pop về đó là xóa cả luồng tiện ích
         if (!nav.popBackStack(R.id.homeFragment, false)) {
-            nav.navigate(R.id.homeFragment);
+            nav.navigate(R.id.tab_home);
         }
     }
 

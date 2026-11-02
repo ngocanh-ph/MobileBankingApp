@@ -26,7 +26,9 @@ public final class AccountNavigator {
                 NavHostFragment.findNavController(from).navigate(R.id.loan_graph, args);
                 break;
             default:
-                NavHostFragment.findNavController(from).navigate(R.id.accountDetailFragment, args);
+                // accountDetailFragment nằm trong tab_accounts: từ Home phải đi qua deep link nội bộ
+                NavHostFragment.findNavController(from).navigate(
+                        android.net.Uri.parse("mavbank://account/" + account.getNumber()));
                 break;
         }
     }

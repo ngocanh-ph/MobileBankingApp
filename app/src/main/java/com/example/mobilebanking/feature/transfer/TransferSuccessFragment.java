@@ -73,7 +73,7 @@ public class TransferSuccessFragment extends TransferFragment {
     private void goHome(@NonNull NavController nav) {
         // Home còn nằm dưới transfer_graph trong back stack: pop về đó là xóa cả luồng chuyển tiền
         if (!nav.popBackStack(R.id.homeFragment, false)) {
-            nav.navigate(R.id.homeFragment);
+            nav.navigate(R.id.tab_home);
         }
     }
 

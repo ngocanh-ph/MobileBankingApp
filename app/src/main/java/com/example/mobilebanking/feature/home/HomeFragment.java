@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.home;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -26,7 +27,6 @@ import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.ServiceType;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.feature.account.AccountNavigator;
-import com.example.mobilebanking.feature.utilities.BillPaymentFragment;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -79,11 +79,11 @@ public class HomeFragment extends Fragment {
             renderBalance();
         });
         binding.btnDeposit.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.vnPayFragment));
+                openUtility("vnpay"));
         binding.btnTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
         binding.sectionAccounts.setOnActionClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.accountListFragment));
+                NavHostFragment.findNavController(this).navigate(R.id.tab_accounts));
         binding.sectionUtilities.setOnActionClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.utilities_graph));
         binding.btnChat.setOnClickListener(v ->
@@ -220,20 +220,22 @@ public class HomeFragment extends Fragment {
     private void bindUtilityTiles() {
         binding.tileElectric.setOnClickListener(v -> openBill(ServiceType.ELECTRICITY));
         binding.tileWater.setOnClickListener(v -> openBill(ServiceType.WATER));
-        binding.tilePhone.setOnClickListener(v -> go(R.id.topUpFragment));
-        binding.tileFlight.setOnClickListener(v -> go(R.id.flightFragment));
-        binding.tileMovie.setOnClickListener(v -> go(R.id.movieFragment));
-        binding.tileHotel.setOnClickListener(v -> go(R.id.hotelFragment));
-        binding.tileShop.setOnClickListener(v -> go(R.id.orderPaymentFragment));
+        binding.tilePhone.setOnClickListener(v -> openUtility("topup"));
+        binding.tileFlight.setOnClickListener(v -> openUtility("flight"));
+        binding.tileMovie.setOnClickListener(v -> openUtility("movie"));
+        binding.tileHotel.setOnClickListener(v -> openUtility("hotel"));
+        binding.tileShop.setOnClickListener(v -> openUtility("order"));
     }
 
-    private void go(int destinationId) {
-        NavHostFragment.findNavController(this).navigate(destinationId);
+    /**
+     * Mở thẳng một màn trong utilities_graph. Màn nằm trong đồ thị con nên navigate(id) từ Home không tìm thấy; đi qua
+     * deep link nội bộ (mavbank://utilities/...) thì NavController dựng cả đồ thị cha, ViewModel dùng chung vẫn có.
+     */
+    private void openUtility(@NonNull String path) {
+        NavHostFragment.findNavController(this).navigate(Uri.parse("mavbank://utilities/" + path));
     }
 
     private void openBill(@NonNull ServiceType type) {
-        Bundle args = new Bundle();
-        args.putString(BillPaymentFragment.ARG_SERVICE_TYPE, type.name());
-        NavHostFragment.findNavController(this).navigate(R.id.billPaymentFragment, args);
+        openUtility("bill/" + type.name());
     }
 }

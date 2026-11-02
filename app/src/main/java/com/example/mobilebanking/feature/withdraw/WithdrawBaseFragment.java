@@ -25,7 +25,7 @@ abstract class WithdrawBaseFragment extends Fragment {
     /** Thoát luồng về trang chủ (Home còn nằm dưới withdraw_graph trong back stack hoặc được mở lại). */
     protected void goHome(@NonNull NavController nav) {
         if (!nav.popBackStack(R.id.homeFragment, false)) {
-            nav.navigate(R.id.homeFragment);
+            nav.navigate(R.id.tab_home);
         }
     }
 }

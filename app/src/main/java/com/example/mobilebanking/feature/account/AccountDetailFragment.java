@@ -55,7 +55,7 @@ public class AccountDetailFragment extends Fragment {
         binding.rvTransactions.setAdapter(adapter);
 
         binding.btnDeposit.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.vnPayFragment));
+                NavHostFragment.findNavController(this).navigate(android.net.Uri.parse("mavbank://utilities/vnpay")));
         binding.btnWithdraw.setOnClickListener(v -> {
             Bundle withdrawArgs = new Bundle();
             withdrawArgs.putString(WithdrawFragment.ARG_ACCOUNT_NUMBER, accountNumber);

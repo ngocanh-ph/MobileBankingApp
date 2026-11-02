@@ -236,6 +236,7 @@
             <argument
                 android:name="accountNumber"
                 app:argType="string" />
+            <deepLink app:uri="mavbank://account/{accountNumber}" />
         </fragment>
     </navigation>
 
@@ -407,6 +408,7 @@
             android:name="com.example.mobilebanking.feature.utilities.BillPaymentFragment"
             android:label="BillPaymentFragment"
             tools:layout="@layout/fragment_bill_payment">
+            <deepLink app:uri="mavbank://utilities/bill/{serviceType}" />
             <argument
                 android:name="serviceType"
                 android:defaultValue="ELECTRICITY"
@@ -420,6 +422,7 @@
             android:name="com.example.mobilebanking.feature.utilities.TopUpFragment"
             android:label="TopUpFragment"
             tools:layout="@layout/fragment_topup">
+            <deepLink app:uri="mavbank://utilities/topup" />
             <action
                 android:id="@+id/action_topup_to_checkout"
                 app:destination="@id/checkoutFragment" />
@@ -429,6 +432,7 @@
             android:name="com.example.mobilebanking.feature.utilities.FlightFragment"
             android:label="FlightFragment"
             tools:layout="@layout/fragment_flight">
+            <deepLink app:uri="mavbank://utilities/flight" />
             <action
                 android:id="@+id/action_flight_to_checkout"
                 app:destination="@id/checkoutFragment" />
@@ -438,6 +442,7 @@
             android:name="com.example.mobilebanking.feature.utilities.MovieFragment"
             android:label="MovieFragment"
             tools:layout="@layout/fragment_movie">
+            <deepLink app:uri="mavbank://utilities/movie" />
             <action
                 android:id="@+id/action_movie_to_showtime"
                 app:destination="@id/movieShowtimeFragment" />
@@ -473,6 +478,7 @@
             android:name="com.example.mobilebanking.feature.utilities.HotelFragment"
             android:label="HotelFragment"
             tools:layout="@layout/fragment_hotel">
+            <deepLink app:uri="mavbank://utilities/hotel" />
             <action
                 android:id="@+id/action_hotel_to_results"
                 app:destination="@id/hotelResultsFragment" />
@@ -491,6 +497,7 @@
             android:name="com.example.mobilebanking.feature.utilities.OrderPaymentFragment"
             android:label="OrderPaymentFragment"
             tools:layout="@layout/fragment_order_payment">
+            <deepLink app:uri="mavbank://utilities/order" />
             <action
                 android:id="@+id/action_order_to_checkout"
                 app:destination="@id/checkoutFragment" />
@@ -554,6 +561,7 @@
             android:name="com.example.mobilebanking.feature.utilities.VnPayFragment"
             android:label="VnPayFragment"
             tools:layout="@layout/fragment_vnpay">
+            <deepLink app:uri="mavbank://utilities/vnpay" />
             <action
                 android:id="@+id/action_vnpay_to_face"
                 app:destination="@id/vnPayFaceVerifyFragment" />
