@@ -12,9 +12,9 @@ import androidx.annotation.StringRes;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.Percent;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
+import com.example.mobilebanking.domain.model.banking.Money;
+import com.example.mobilebanking.domain.model.banking.Percent;
 import com.example.mobilebanking.presentation.common.util.SecureWindow;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.FragmentOfficerSuccessBinding;

@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.FragmentHistoryBinding;

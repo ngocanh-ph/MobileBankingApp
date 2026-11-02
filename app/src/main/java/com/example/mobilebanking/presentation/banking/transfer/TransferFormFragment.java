@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.FragmentTransferFormBinding;
 import com.example.mobilebanking.domain.model.banking.Account;

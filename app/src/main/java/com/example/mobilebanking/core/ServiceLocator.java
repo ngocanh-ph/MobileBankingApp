@@ -23,7 +23,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.data.identity.DeviceId;
 import com.example.mobilebanking.data.firebase.FirestoreDocRunner;
 import com.example.mobilebanking.data.service.FirestoreOrderRepository;
 import com.example.mobilebanking.data.banking.FirestoreTransactionRepository;

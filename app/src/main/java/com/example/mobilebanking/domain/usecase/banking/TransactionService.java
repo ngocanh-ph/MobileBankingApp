@@ -12,8 +12,8 @@ import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.domain.model.banking.Account;
 import com.example.mobilebanking.domain.model.banking.AccountStatus;
 import com.example.mobilebanking.domain.model.banking.AccountType;

@@ -10,7 +10,7 @@ import com.example.mobilebanking.domain.rules.banking.FeeCalculator;
 import com.example.mobilebanking.domain.rules.banking.TransferLimitRule;
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.model.banking.Account;
 import com.example.mobilebanking.domain.model.identity.AuthMethod;
 import com.example.mobilebanking.domain.model.banking.Policy;

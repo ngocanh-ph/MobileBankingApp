@@ -1,6 +1,6 @@
 package com.example.mobilebanking.presentation.service.utilities;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.FragmentFlightBinding;
 import com.example.mobilebanking.databinding.ItemFlightOptionBinding;
@@ -155,7 +155,7 @@ public class FlightFragment extends UtilityFragment {
 
     @NonNull
     private String dateText(@Nullable LocalDate date) {
-        return date == null ? "" : com.example.mobilebanking.core.DateUtils.formatDate(date);
+        return date == null ? "" : com.example.mobilebanking.domain.model.banking.DateUtils.formatDate(date);
     }
 
     private void fill(@NonNull LinearLayout list, @NonNull String from, @Nullable LocalDate date, boolean outbound) {

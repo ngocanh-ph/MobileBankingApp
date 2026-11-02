@@ -4,7 +4,7 @@ import com.example.mobilebanking.data.firebase.FirestoreMappers;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.model.identity.AuthMethod;
 import com.example.mobilebanking.domain.model.banking.Recipient;
 import com.example.mobilebanking.domain.model.banking.Transaction;

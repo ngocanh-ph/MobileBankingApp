@@ -1,5 +1,6 @@
-package com.example.mobilebanking;
+package com.example.mobilebanking.presentation.main;
 
+import com.example.mobilebanking.R;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;

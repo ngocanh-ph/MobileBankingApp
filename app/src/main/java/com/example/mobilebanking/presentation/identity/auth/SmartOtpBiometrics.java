@@ -1,5 +1,6 @@
-package com.example.mobilebanking.core.security;
+package com.example.mobilebanking.presentation.identity.auth;
 
+import com.example.mobilebanking.data.identity.DeviceId;
 import android.content.Context;
 import android.os.Build;
 import android.security.keystore.KeyGenParameterSpec;

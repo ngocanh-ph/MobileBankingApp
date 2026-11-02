@@ -96,9 +96,9 @@ Cấp 1 chia theo loại, cấp 2 chia theo 4 vùng nghiệp vụ: `banking` (t�
 ```
 MobileBankingApp/
   app/src/main/java/com/example/mobilebanking/
-    core/            Money, DateUtils, Resource, Event, ServiceLocator, security/ (DeviceId, LoginGate)
+    core/            hạ tầng kỹ thuật: ServiceLocator, AppViewModelFactory, Resource, Event, Background, MavLock
     domain/
-      model/         entity và giá trị: Account, Transaction, Customer ...   (banking | identity | service | officer)
+      model/         entity và giá trị: Account, Transaction, Customer, Money, Percent, DateUtils ...   (banking | identity | service | officer)
       repository/    interface Repository, cổng ra ngoài (PaymentGateway, RoutingService ...)
       usecase/       use case: TransferUseCase, OpenAccountUseCase ...
       rules/         luật nghiệp vụ, tính toán, kiểm tra (lãi, hạn mức, Liveness, VietQR ...)
@@ -107,6 +107,7 @@ MobileBankingApp/
       banking/ identity/ service/ officer/    cài đặt Repository, nhà cung cấp dữ liệu giả của Tiện ích, cổng VNPay
     presentation/
       common/        component, dialog, tiện ích giao diện dùng chung (Design System)
+      main/          MainActivity, GalleryActivity
       banking/ identity/ service/ officer/    mỗi màn một Fragment + ViewModel, nhóm theo tính năng
   app/src/main/res/  layout XML, drawable, theme
   app/src/test/      unit test đặt theo đúng cấu trúc của source; testing/ chứa fake và mock dùng riêng cho test

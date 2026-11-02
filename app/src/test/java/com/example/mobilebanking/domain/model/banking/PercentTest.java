@@ -1,4 +1,4 @@
-package com.example.mobilebanking.core;
+package com.example.mobilebanking.domain.model.banking;
 
 import static org.junit.Assert.assertEquals;
 

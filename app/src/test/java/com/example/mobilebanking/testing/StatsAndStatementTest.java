@@ -6,7 +6,7 @@ import com.example.mobilebanking.domain.usecase.banking.StatsUseCase;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.domain.rules.banking.TransactionHistory;
 import com.example.mobilebanking.domain.model.banking.MonthlySummary;
 import com.example.mobilebanking.domain.model.banking.Transaction;

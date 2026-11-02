@@ -5,7 +5,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.model.officer.AuditLog;
 import com.example.mobilebanking.domain.model.officer.Customer;
 import com.example.mobilebanking.domain.model.officer.CustomerStatus;

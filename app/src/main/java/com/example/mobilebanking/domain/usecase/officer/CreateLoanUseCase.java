@@ -10,7 +10,7 @@ import com.example.mobilebanking.domain.rules.identity.AuditTrail;
 import com.example.mobilebanking.domain.usecase.banking.TransactionService;
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.rules.banking.LoanSchedulers;
 import com.example.mobilebanking.domain.model.banking.Account;
 import com.example.mobilebanking.domain.model.banking.AccountStatus;

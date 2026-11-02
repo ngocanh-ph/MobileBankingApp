@@ -1,4 +1,4 @@
-package com.example.mobilebanking.core.security;
+package com.example.mobilebanking.data.identity;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;

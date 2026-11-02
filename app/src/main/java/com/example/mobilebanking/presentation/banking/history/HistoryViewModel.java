@@ -7,7 +7,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.rules.banking.TransactionHistory;
 import com.example.mobilebanking.domain.model.banking.Account;

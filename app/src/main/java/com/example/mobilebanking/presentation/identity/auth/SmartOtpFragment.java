@@ -14,7 +14,6 @@ import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.MavLock;
 import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.security.SmartOtpBiometrics;
 import com.example.mobilebanking.domain.model.identity.User;
 import com.example.mobilebanking.domain.model.identity.OtpCheck;
 import com.example.mobilebanking.domain.repository.identity.SecretStore;

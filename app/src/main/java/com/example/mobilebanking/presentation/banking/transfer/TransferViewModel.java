@@ -1,7 +1,7 @@
 package com.example.mobilebanking.presentation.banking.transfer;
 
 import com.example.mobilebanking.core.MavLock;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
@@ -11,7 +11,7 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.rules.identity.FaceAttempts;
@@ -660,7 +660,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     public CharSequence otpPrompt(@NonNull android.content.Context context) {
         Recipient to = recipient.getValue();
         return context.getString(com.example.mobilebanking.R.string.transfer_otp_body,
-                com.example.mobilebanking.core.Money.format(amount), to == null ? "" : to.getName());
+                com.example.mobilebanking.domain.model.banking.Money.format(amount), to == null ? "" : to.getName());
     }
 
     @NonNull

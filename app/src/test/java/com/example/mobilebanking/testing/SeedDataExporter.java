@@ -7,7 +7,7 @@ import static org.junit.Assume.assumeTrue;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.rules.identity.FaceMath;
 import com.example.mobilebanking.domain.rules.banking.LoanSchedulers;
 import com.example.mobilebanking.domain.model.banking.Account;

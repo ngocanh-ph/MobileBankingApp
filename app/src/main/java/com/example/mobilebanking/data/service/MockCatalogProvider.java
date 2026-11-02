@@ -3,7 +3,7 @@ package com.example.mobilebanking.data.service;
 import com.example.mobilebanking.domain.model.service.MovieInfo;
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.model.service.CatalogItem;
 import com.example.mobilebanking.domain.model.service.Order;
 import com.example.mobilebanking.domain.model.service.Quote;

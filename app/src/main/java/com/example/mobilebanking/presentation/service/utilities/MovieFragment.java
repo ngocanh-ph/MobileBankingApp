@@ -12,7 +12,7 @@ import androidx.core.content.ContextCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.data.service.MockMovies;
 import com.example.mobilebanking.databinding.FragmentMovieBinding;

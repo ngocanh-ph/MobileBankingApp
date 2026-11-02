@@ -2,7 +2,7 @@ package com.example.mobilebanking.presentation.service.utilities;
 
 import com.example.mobilebanking.domain.model.banking.Account;
 import com.example.mobilebanking.domain.rules.banking.AccountNumberRule;
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.model.service.ProviderException;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,7 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.presentation.common.util.FormUtils;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.FragmentBillPaymentBinding;
@@ -166,7 +166,7 @@ public class BillPaymentFragment extends UtilityFragment {
         if (iso == null) {
             return "";
         }
-        return com.example.mobilebanking.core.DateUtils.formatDate(LocalDate.parse(iso));
+        return com.example.mobilebanking.domain.model.banking.DateUtils.formatDate(LocalDate.parse(iso));
     }
 
     @NonNull

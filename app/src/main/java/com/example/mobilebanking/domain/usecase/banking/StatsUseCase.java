@@ -6,7 +6,7 @@ import com.example.mobilebanking.domain.model.banking.StatsReport;
 import com.example.mobilebanking.domain.model.banking.Transaction;
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 
 import java.time.Clock;
 import java.time.LocalDate;

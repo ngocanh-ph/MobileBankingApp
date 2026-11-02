@@ -7,7 +7,6 @@ import android.util.Base64;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.security.DeviceId;
 import com.example.mobilebanking.domain.rules.identity.LockoutPolicy;
 import com.example.mobilebanking.domain.repository.identity.SecretStore;
 import com.example.mobilebanking.domain.repository.identity.SecretVault;

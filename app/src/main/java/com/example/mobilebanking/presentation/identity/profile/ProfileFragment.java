@@ -21,10 +21,10 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.presentation.common.util.FormUtils;
-import com.example.mobilebanking.core.security.LoginGate;
+import com.example.mobilebanking.presentation.identity.auth.LoginGate;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.DialogAvatarOptionsBinding;
 import com.example.mobilebanking.databinding.FragmentProfileBinding;

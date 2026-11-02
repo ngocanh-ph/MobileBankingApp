@@ -1,4 +1,4 @@
-package com.example.mobilebanking.core.security;
+package com.example.mobilebanking.data.identity;
 
 import android.content.Context;
 import android.content.SharedPreferences;

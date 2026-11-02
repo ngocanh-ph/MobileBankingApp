@@ -1,11 +1,11 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.rules.banking.LoanSchedulers;
 import com.example.mobilebanking.domain.model.banking.Account;
 import com.example.mobilebanking.domain.model.banking.AccountStatus;
@@ -141,7 +141,7 @@ public class MockBankStore extends InMemoryTransferLedger {
                 at(today.minusDays(3), 8, 0), true, "account/5566001122"));
         seedNotification(customer, new Notification("n5", Notification.Type.LOAN_DUE_SOON, "Nhắc kỳ trả nợ vay",
                 "Kỳ thanh toán tiếp theo vào " + DateUtils.formatDate(loanSchedule.get(0).getDueDate())
-                        + ", số tiền " + com.example.mobilebanking.core.Money.format(loanSchedule.get(0).getTotal())
+                        + ", số tiền " + com.example.mobilebanking.domain.model.banking.Money.format(loanSchedule.get(0).getTotal())
                         + ".", at(today.minusDays(4), 8, 0), true, "account/9900112233"));
 
         accountsLive = new MutableLiveData<>(getAccounts());

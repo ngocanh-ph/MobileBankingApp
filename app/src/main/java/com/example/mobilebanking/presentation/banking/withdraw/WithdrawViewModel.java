@@ -10,9 +10,9 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.rules.identity.FaceAttempts;
 import com.example.mobilebanking.domain.model.banking.Account;

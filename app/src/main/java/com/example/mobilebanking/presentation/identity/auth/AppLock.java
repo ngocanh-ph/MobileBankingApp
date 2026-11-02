@@ -12,7 +12,6 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.MavLock;
 import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.security.SmartOtpBiometrics;
 import com.example.mobilebanking.presentation.common.util.SecureWindow;
 import com.example.mobilebanking.databinding.DialogUnlockPinBinding;
 import com.example.mobilebanking.domain.model.identity.User;

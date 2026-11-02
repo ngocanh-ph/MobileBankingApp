@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.domain.model.officer.Customer;
 import com.example.mobilebanking.domain.rules.banking.SavingInterestRule;

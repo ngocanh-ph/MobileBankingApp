@@ -8,8 +8,8 @@ import com.example.mobilebanking.domain.rules.banking.DemandRate;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.domain.model.identity.AuthMethod;
 import com.example.mobilebanking.domain.model.banking.Notification;
 import com.example.mobilebanking.domain.model.banking.Policy;

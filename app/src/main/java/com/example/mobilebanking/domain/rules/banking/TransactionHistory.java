@@ -3,7 +3,7 @@ package com.example.mobilebanking.domain.rules.banking;
 import com.example.mobilebanking.domain.model.banking.Transaction;
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.rules.identity.TextNormalizer;
 
 import java.time.LocalDate;

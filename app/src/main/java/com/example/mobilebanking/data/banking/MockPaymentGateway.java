@@ -2,7 +2,7 @@ package com.example.mobilebanking.data.banking;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 import com.example.mobilebanking.domain.model.banking.GatewayResult;
 import com.example.mobilebanking.domain.repository.banking.PaymentGateway;
 

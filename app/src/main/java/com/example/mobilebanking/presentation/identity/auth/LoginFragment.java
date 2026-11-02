@@ -24,7 +24,6 @@ import com.example.mobilebanking.presentation.common.util.ButtonLoading;
 import com.example.mobilebanking.data.identity.LoginPreferences;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
-import com.example.mobilebanking.core.security.LoginGate;
 import com.example.mobilebanking.domain.model.identity.LoginResult;
 import com.example.mobilebanking.domain.model.identity.Role;
 

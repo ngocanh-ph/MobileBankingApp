@@ -7,9 +7,9 @@ import com.example.mobilebanking.domain.repository.service.ChatDataProvider;
 import com.example.mobilebanking.domain.repository.service.LlmIntentClient;
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.Percent;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
+import com.example.mobilebanking.domain.model.banking.Money;
+import com.example.mobilebanking.domain.model.banking.Percent;
 import com.example.mobilebanking.domain.rules.service.BranchDistance;
 import com.example.mobilebanking.domain.rules.service.RouteFormat;
 import com.example.mobilebanking.domain.model.banking.Account;

@@ -14,8 +14,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.core.security.SmartOtpBiometrics;
+import com.example.mobilebanking.presentation.identity.auth.SmartOtpBiometrics;
 import com.example.mobilebanking.domain.model.officer.AuditAction;
 import com.example.mobilebanking.domain.repository.officer.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.identity.DeviceRepository;

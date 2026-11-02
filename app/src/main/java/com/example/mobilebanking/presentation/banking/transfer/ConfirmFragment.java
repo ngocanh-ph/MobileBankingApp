@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.presentation.identity.auth.AuthMessages;
 import com.example.mobilebanking.presentation.identity.auth.AuthRequirement;
 import com.example.mobilebanking.presentation.common.util.SystemBars;

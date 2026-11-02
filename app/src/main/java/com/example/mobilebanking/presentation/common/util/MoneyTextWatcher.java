@@ -6,7 +6,7 @@ import android.text.TextWatcher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.model.banking.Money;
 
 /**
  * Định dạng số tiền khi gõ: chỉ giữ chữ số, bỏ số 0 đầu, chèn dấu chấm hàng nghìn ("12000000" thành "12.000.000")

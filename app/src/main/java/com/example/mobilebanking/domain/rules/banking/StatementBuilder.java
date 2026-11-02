@@ -5,7 +5,7 @@ import com.example.mobilebanking.domain.model.banking.Transaction;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.domain.model.banking.DateUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

@@ -12,7 +12,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.security.DeviceId;
+import com.example.mobilebanking.data.identity.DeviceId;
 import com.example.mobilebanking.domain.model.officer.Customer;
 import com.example.mobilebanking.domain.model.identity.LoginResult;
 import com.example.mobilebanking.domain.model.identity.Role;
