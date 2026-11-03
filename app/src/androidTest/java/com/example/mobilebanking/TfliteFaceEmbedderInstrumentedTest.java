@@ -11,9 +11,9 @@ import android.graphics.Color;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.example.mobilebanking.data.face.TfliteFaceEmbedder;
-import com.example.mobilebanking.domain.face.FaceMath;
-import com.example.mobilebanking.domain.face.ImageNormalization;
+import com.example.mobilebanking.data.identity.TfliteFaceEmbedder;
+import com.example.mobilebanking.domain.rules.identity.FaceMath;
+import com.example.mobilebanking.domain.rules.identity.ImageNormalization;
 
 import org.junit.After;
 import org.junit.Before;

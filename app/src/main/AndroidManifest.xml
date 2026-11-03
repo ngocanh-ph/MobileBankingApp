@@ -45,10 +45,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-        <!-- Màn xem trước component (dev only), không phải launcher -->
-        <activity
-            android:name=".presentation.main.GalleryActivity"
-            android:exported="false" />
     </application>
 
 </manifest>
