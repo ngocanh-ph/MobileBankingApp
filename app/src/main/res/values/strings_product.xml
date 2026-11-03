@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tiết kiệm -->
-    <string name="saving_principal_label">Số tiền gốc</string>
-    <string name="saving_rate_line">Lãi suất %1$s/năm · lãi cuối kỳ</string>
-    <string name="saving_days_left">Còn %1$d ngày đến hạn · %2$s</string>
-    <string name="saving_due_today">Đến hạn hôm nay · %1$s</string>
-    <string name="saving_matured_line">Đã đến hạn · %1$s</string>
-    <string name="saving_settled_line">Đã tất toán</string>
     <string name="saving_start_date">Ngày gửi</string>
     <string name="saving_maturity_date">Đáo hạn</string>
     <string name="saving_monthly_interest">Lợi nhuận mỗi tháng</string>
@@ -15,15 +9,10 @@
     <string name="saving_rate_label">Lãi suất</string>
     <string name="saving_term_label">Kỳ hạn</string>
     <string name="saving_term_value">%1$d tháng</string>
-    <string name="saving_total_interest">Lãi dự kiến</string>
-    <string name="saving_total_receive">Tổng nhận khi đáo hạn</string>
     <string name="saving_months_title">Lợi nhuận theo tháng</string>
     <string name="saving_months_col_month">Tháng</string>
     <string name="saving_months_col_interest">Lãi trong tháng</string>
     <string name="saving_months_col_cumulative">Lãi tích lũy</string>
-    <string name="saving_month_row">%1$s</string>
-    <string name="saving_note">Đến hạn, tiền gốc và lãi tự động chuyển về tài khoản thanh toán chính.</string>
-    <string name="saving_note_settled">Sổ đã tất toán: tiền gốc và lãi đã chuyển về tài khoản thanh toán.</string>
     <string name="saving_early">Tất toán trước hạn</string>
     <string name="saving_early_title">Tất toán trước hạn?</string>
     <string name="saving_early_body">Bạn sẽ nhận %1$s (gốc %2$s và lãi %3$s). Rút trước hạn tính lãi không kỳ hạn %4$s/năm trên %5$d ngày đã gửi.</string>
@@ -32,8 +21,6 @@
     <string name="saving_not_found">Không tìm thấy sổ tiết kiệm</string>
 
     <!-- Khoản vay -->
-    <string name="loan_method_reducing">Dư nợ giảm dần</string>
-    <string name="loan_method_annuity">Niên kim</string>
     <string name="loan_title">Khoản vay thế chấp</string>
     <string name="loan_next_title">Số tiền phải trả kỳ tới</string>
     <string name="loan_due_date">Đến hạn ngày %1$s</string>

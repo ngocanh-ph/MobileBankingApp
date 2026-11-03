@@ -9,7 +9,6 @@
     <string name="pw_current">Mật khẩu hiện tại</string>
     <string name="pw_forced_current">Mật khẩu tạm</string>
     <string name="pw_new">Mật khẩu mới</string>
-    <string name="pw_new_hint">Tối thiểu 8 ký tự</string>
     <string name="pw_confirm">Nhập lại mật khẩu mới</string>
     <string name="pw_mismatch">Mật khẩu nhập lại chưa khớp</string>
     <string name="pw_empty">Vui lòng nhập mật khẩu</string>

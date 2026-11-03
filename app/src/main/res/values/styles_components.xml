@@ -39,12 +39,6 @@
         <item name="android:paddingEnd">@dimen/mav_space_xl</item>
         <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
     </style>
-    <style name="MAV.Button.Dark.Small" parent="MAV.Button.Dark">
-        <item name="android:minHeight">@dimen/mav_size_button_small</item>
-        <item name="android:paddingStart">@dimen/mav_space_md</item>
-        <item name="android:paddingEnd">@dimen/mav_space_md</item>
-        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
-    </style>
     <style name="MAV.Button.Soft" parent="MAV.Button">
         <item name="backgroundTint">@color/mav_button_bg_tint</item>
         <item name="android:textColor">@color/mav_button_text_brand</item>
@@ -75,12 +69,6 @@
         <item name="android:paddingStart">@dimen/mav_space_xl</item>
         <item name="android:paddingEnd">@dimen/mav_space_xl</item>
         <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
-    </style>
-    <style name="MAV.Button.Outline.Small" parent="MAV.Button.Outline">
-        <item name="android:minHeight">@dimen/mav_size_button_small</item>
-        <item name="android:paddingStart">@dimen/mav_space_md</item>
-        <item name="android:paddingEnd">@dimen/mav_space_md</item>
-        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
     </style>
 
     <!-- ===== Input: nhãn trên (MAV.Input.Label), field (TextInputLayout), gợi ý/lỗi dưới (helperText/errorText) ===== -->
@@ -151,11 +139,6 @@
     </style>
 
     <!-- ===== Checkbox (Ghi nhớ đăng nhập) ===== -->
-    <style name="MAV.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
-        <item name="buttonTint">@color/mav_checkbox_tint</item>
-        <item name="android:textColor">@color/mav_text_secondary</item>
-        <item name="android:textAppearance">@style/MAV.TextAppearance.BodyDefault</item>
-    </style>
 
     <!-- ===== Tiến trình nhỏ trong nút (loading) ===== -->
     <style name="MAV.ProgressIndicator.OnBrand" parent="Widget.Material3.CircularProgressIndicator.ExtraSmall">

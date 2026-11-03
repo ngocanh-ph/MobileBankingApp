@@ -92,8 +92,6 @@
 
     <!-- Chuyển tiền -->
     <dimen name="mav_size_search">48dp</dimen>
-    <dimen name="mav_size_avatar_xl">52dp</dimen>
-    <dimen name="mav_size_bank_tile">36dp</dimen>
     <dimen name="mav_size_icon_search">20dp</dimen>
     <dimen name="mav_size_icon_xs">16dp</dimen>
 
@@ -129,7 +127,6 @@
     <dimen name="mav_size_shutter">72dp</dimen>
     <dimen name="mav_size_slot_icon">36dp</dimen>
     <dimen name="mav_size_radio">22dp</dimen>
-    <dimen name="mav_size_step_badge">26dp</dimen>
     <dimen name="mav_size_avatar_sm">40dp</dimen>
     <dimen name="mav_radius_frame">20dp</dimen>
     <dimen name="mav_stroke_dash_width">6dp</dimen>
