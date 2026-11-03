@@ -8,8 +8,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.mobilebanking.testing.InMemoryTransferLedger;
-import com.example.mobilebanking.data.banking.MockPaymentGateway;
-import com.example.mobilebanking.data.banking.MockVnPayServer;
+import com.example.mobilebanking.data.simulation.SimulatedPaymentGateway;
+import com.example.mobilebanking.data.simulation.SimulatedVnPayServer;
 import com.example.mobilebanking.domain.model.banking.Account;
 import com.example.mobilebanking.domain.model.identity.AuthMethod;
 import com.example.mobilebanking.domain.model.banking.Policy;
@@ -35,17 +35,17 @@ public class GatewayDepositUseCaseTest {
     private static final String ACCOUNT = "3344345334";
 
     private InMemoryTransferLedger ledger;
-    private MockVnPayServer server;
+    private SimulatedVnPayServer server;
     private GatewayDepositUseCase useCase;
 
     @Before
     public void setUp() {
         ledger = new InMemoryTransferLedger();
         ledger.saveAccount(Account.checking(ACCOUNT, OWNER, "Thanh toán chính", 4_055_000L));
-        server = new MockVnPayServer(TMN, SECRET);
+        server = new SimulatedVnPayServer(TMN, SECRET);
         TransactionService service = new TransactionService(ledger, CLOCK,
                 new TransferLimitRule(Policy.simulatedDefault()));
-        useCase = new GatewayDepositUseCase(new MockPaymentGateway(TMN, SECRET, CLOCK), service, ledger);
+        useCase = new GatewayDepositUseCase(new SimulatedPaymentGateway(TMN, SECRET, CLOCK), service, ledger);
     }
 
     private static Map<String, String> raw(String txnRef, long amountVnd, String code) {
@@ -208,7 +208,7 @@ public class GatewayDepositUseCaseTest {
     public void missingKeys_reportNotConfiguredAndNeverCredit() {
         TransactionService service = new TransactionService(ledger, CLOCK,
                 new TransferLimitRule(Policy.simulatedDefault()));
-        GatewayDepositUseCase unconfigured = new GatewayDepositUseCase(new MockPaymentGateway("", "", CLOCK),
+        GatewayDepositUseCase unconfigured = new GatewayDepositUseCase(new SimulatedPaymentGateway("", "", CLOCK),
                 service, ledger);
         assertEquals(GatewayDepositUseCase.Error.NOT_CONFIGURED,
                 unconfigured.start(OWNER, ACCOUNT, 100_000L).getError());

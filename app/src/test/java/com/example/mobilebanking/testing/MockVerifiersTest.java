@@ -1,6 +1,6 @@
 package com.example.mobilebanking.testing;
 
-import com.example.mobilebanking.data.identity.MockOtpVerifier;
+import com.example.mobilebanking.data.simulation.DebugFixedOtp;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -10,10 +10,10 @@ public class MockVerifiersTest {
 
     @Test
     public void otp_acceptsOnlyTheFixedCode() {
-        MockOtpVerifier verifier = new MockOtpVerifier();
-        assertTrue(verifier.verify("u1", MockOtpVerifier.ACCEPTED_CODE));
+        DebugFixedOtp verifier = new DebugFixedOtp();
+        assertTrue(verifier.verify("u1", DebugFixedOtp.ACCEPTED_CODE));
         assertFalse(verifier.verify("u1", "000000"));
         assertFalse(verifier.verify("u1", ""));
-        assertFalse(verifier.verify("u1", MockOtpVerifier.ACCEPTED_CODE + "0"));
+        assertFalse(verifier.verify("u1", DebugFixedOtp.ACCEPTED_CODE + "0"));
     }
 }

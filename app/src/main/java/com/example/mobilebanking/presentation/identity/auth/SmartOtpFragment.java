@@ -21,7 +21,7 @@ import com.example.mobilebanking.domain.usecase.identity.SmartOtpManager;
 import com.example.mobilebanking.presentation.common.util.SecureWindow;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSmartOtpBinding;
-import com.example.mobilebanking.data.identity.MockOtpVerifier;
+import com.example.mobilebanking.data.simulation.DebugFixedOtp;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
@@ -104,7 +104,7 @@ public class SmartOtpFragment extends AuthStepFragment {
 
         if (BuildConfig.DEBUG && savedInstanceState == null && ServiceLocator.debugSettings().isAllowFixedOtp()) {
             Snackbar.make(binding.getRoot(),
-                    getString(R.string.transfer_otp_debug_hint, MockOtpVerifier.ACCEPTED_CODE),
+                    getString(R.string.transfer_otp_debug_hint, DebugFixedOtp.ACCEPTED_CODE),
                     Snackbar.LENGTH_INDEFINITE).setAction(android.R.string.ok, v -> { }).show();
         }
     }

@@ -87,7 +87,7 @@ public class MockBankStore extends InMemoryTransferLedger {
         seedAccount(Account.checking(MAI_ACCOUNT_NUMBER, MockCustomerRepository.MAI_UID, "Thanh toán", 0L));
 
         // Giao dịch của tài khoản thanh toán chính: tháng này khớp danh sách Figma (Lịch sử giao dịch) và các tháng trước
-        // để biểu đồ 6 tháng có dữ liệu. Số dư hiện tại 4.055.000 luôn khớp (xem StatementBuilder suy ngược số dư).
+        // để biểu đồ 6 tháng có dữ liệu. Số dư hiện tại 4.055.000 luôn khớp.
         String primary = primaryNumber;
         YearMonth thisMonth = YearMonth.from(today);
         seedTx("txn-m0-salary", primary, Transaction.Type.DEPOSIT, Transaction.Direction.IN, "Lương tháng",

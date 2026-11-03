@@ -1,5 +1,7 @@
 package com.example.mobilebanking.data.banking;
 
+import com.example.mobilebanking.data.simulation.SimulatedVnPayServer;
+import com.example.mobilebanking.data.simulation.SimulatedPaymentGateway;
 import com.example.mobilebanking.domain.model.identity.AuthMethod;
 import com.example.mobilebanking.testing.InMemoryTransferLedger;
 import static org.junit.Assert.assertEquals;
@@ -158,23 +160,23 @@ public class VnPaySandboxGatewayTest {
 
     @Test
     public void fallbackGateway_usesSandboxOnlyWhenEnabledConfiguredAndOnline() {
-        MockPaymentGateway mock = new MockPaymentGateway(TMN, SECRET, CLOCK);
-        MockVnPayServer server = new MockVnPayServer(TMN, SECRET);
+        SimulatedPaymentGateway mock = new SimulatedPaymentGateway(TMN, SECRET, CLOCK);
+        SimulatedVnPayServer server = new SimulatedVnPayServer(TMN, SECRET);
         assertTrue(new FallbackPaymentGateway(gateway, mock, server, true, () -> true)
                 .createPaymentUrl(10_000L, "a").startsWith(VnPaySandboxGateway.PAYMENT_ENDPOINT));
         assertTrue(new FallbackPaymentGateway(gateway, mock, server, true, () -> false)
-                .createPaymentUrl(10_000L, "a").startsWith(MockPaymentGateway.PAYMENT_PAGE));
+                .createPaymentUrl(10_000L, "a").startsWith(SimulatedPaymentGateway.PAYMENT_PAGE));
         assertTrue(new FallbackPaymentGateway(gateway, mock, server, false, () -> true)
-                .createPaymentUrl(10_000L, "a").startsWith(MockPaymentGateway.PAYMENT_PAGE));
+                .createPaymentUrl(10_000L, "a").startsWith(SimulatedPaymentGateway.PAYMENT_PAGE));
         VnPaySandboxGateway noKeys = new VnPaySandboxGateway("", "", CLOCK);
         assertTrue(new FallbackPaymentGateway(noKeys, mock, server, true, () -> true)
-                .createPaymentUrl(10_000L, "a").startsWith(MockPaymentGateway.PAYMENT_PAGE));
+                .createPaymentUrl(10_000L, "a").startsWith(SimulatedPaymentGateway.PAYMENT_PAGE));
     }
 
     @Test
     public void fallbackGateway_neverSignsSandboxReturnsForTheApp() {
         FallbackPaymentGateway fallback = new FallbackPaymentGateway(gateway,
-                new MockPaymentGateway(TMN, SECRET, CLOCK), new MockVnPayServer(TMN, SECRET), true, () -> true);
+                new SimulatedPaymentGateway(TMN, SECRET, CLOCK), new SimulatedVnPayServer(TMN, SECRET), true, () -> true);
         fallback.createPaymentUrl(10_000L, "txn-1");
         Map<String, String> unsigned = new HashMap<>();
         unsigned.put("vnp_TxnRef", "txn-1");
@@ -192,7 +194,7 @@ public class VnPaySandboxGatewayTest {
         TransactionService service = new TransactionService(ledger, CLOCK,
                 new TransferLimitRule(Policy.simulatedDefault()));
         FallbackPaymentGateway fallback = new FallbackPaymentGateway(gateway,
-                new MockPaymentGateway(TMN, SECRET, CLOCK), new MockVnPayServer(TMN, SECRET), true, () -> true);
+                new SimulatedPaymentGateway(TMN, SECRET, CLOCK), new SimulatedVnPayServer(TMN, SECRET), true, () -> true);
         GatewayDepositUseCase useCase = new GatewayDepositUseCase(fallback, service, ledger);
 
         GatewayDepositUseCase.Pending pending = useCase.start("cus-1", "3344345334", 2_000_000L).getPending();

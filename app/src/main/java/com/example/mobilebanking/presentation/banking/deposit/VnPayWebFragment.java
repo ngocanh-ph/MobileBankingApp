@@ -24,7 +24,7 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.domain.model.banking.Money;
 import com.example.mobilebanking.presentation.common.util.SecureWindow;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
-import com.example.mobilebanking.data.banking.MockPaymentGateway;
+import com.example.mobilebanking.data.simulation.SimulatedPaymentGateway;
 import com.example.mobilebanking.data.banking.VnPaySandboxGateway;
 import com.example.mobilebanking.databinding.FragmentVnpayWebBinding;
 import com.example.mobilebanking.domain.model.banking.DeclineReason;
@@ -44,7 +44,7 @@ import java.util.Map;
  */
 public class VnPayWebFragment extends UtilityFragment {
 
-    private static final String PAGE_PREFIX = MockPaymentGateway.PAYMENT_PAGE;
+    private static final String PAGE_PREFIX = SimulatedPaymentGateway.PAYMENT_PAGE;
     private static final String SANDBOX_HOST_SUFFIX = "vnpayment.vn";
     private static final String RETURN_SCHEME = "mavbank";
     private static final String RETURN_HOST = "vnpay";

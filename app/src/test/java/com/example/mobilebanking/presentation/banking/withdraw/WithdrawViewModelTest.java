@@ -15,7 +15,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.testing.InMemoryTransferLedger;
-import com.example.mobilebanking.data.identity.MockOtpVerifier;
+import com.example.mobilebanking.data.simulation.DebugFixedOtp;
 import com.example.mobilebanking.domain.model.banking.Account;
 import com.example.mobilebanking.domain.model.identity.AuthMethod;
 import com.example.mobilebanking.domain.model.banking.Installment;
@@ -90,7 +90,7 @@ public class WithdrawViewModelTest {
         OtpVerifier verifier = new OtpVerifier() {
             @Override
             public boolean verify(@NonNull String userId, @NonNull String code) {
-                return MockOtpVerifier.ACCEPTED_CODE.equals(code);
+                return DebugFixedOtp.ACCEPTED_CODE.equals(code);
             }
 
             @NonNull
@@ -296,7 +296,7 @@ public class WithdrawViewModelTest {
         CountDownLatch done = new CountDownLatch(1);
         Boolean[] seen = new Boolean[1];
         observeResult(done, seen);
-        AuthStepHost.OtpOutcome outcome = viewModel.onOtpEntered(MockOtpVerifier.ACCEPTED_CODE);
+        AuthStepHost.OtpOutcome outcome = viewModel.onOtpEntered(DebugFixedOtp.ACCEPTED_CODE);
         assertEquals(AuthStepHost.OtpOutcome.ACCEPTED, outcome);
         assertTrue("Hết thời gian chờ kết quả rút tiền", done.await(5, TimeUnit.SECONDS));
         return seen[0];

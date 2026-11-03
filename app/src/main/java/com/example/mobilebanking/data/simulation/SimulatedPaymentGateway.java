@@ -1,4 +1,6 @@
-package com.example.mobilebanking.data.banking;
+package com.example.mobilebanking.data.simulation;
+
+import com.example.mobilebanking.data.banking.VnPaySigner;
 
 import androidx.annotation.NonNull;
 
@@ -18,7 +20,7 @@ import java.util.TreeMap;
  * Khóa (tmnCode, hashSecret) đọc từ local.properties qua BuildConfig, không hardcode trong mã; thiếu khóa thì ném
  * {@link IllegalStateException}. Số tiền theo đơn vị x100 như VNPay (vnp_Amount).
  */
-public class MockPaymentGateway implements PaymentGateway {
+public class SimulatedPaymentGateway implements PaymentGateway {
 
     public static final String RETURN_URL = "mavbank://vnpay/return";
     public static final String PAYMENT_PAGE = "file:///android_asset/mock_vnpay/pay.html";
@@ -29,7 +31,7 @@ public class MockPaymentGateway implements PaymentGateway {
     private final String hashSecret;
     private final Clock clock;
 
-    public MockPaymentGateway(@NonNull String tmnCode, @NonNull String hashSecret, @NonNull Clock clock) {
+    public SimulatedPaymentGateway(@NonNull String tmnCode, @NonNull String hashSecret, @NonNull Clock clock) {
         this.tmnCode = tmnCode;
         this.hashSecret = hashSecret;
         this.clock = clock;

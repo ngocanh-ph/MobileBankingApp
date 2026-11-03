@@ -20,17 +20,17 @@ import javax.crypto.spec.SecretKeySpec;
  * tham số theo tên, nối "tên=giá trị" (giá trị URL-encode ASCII) bằng "&amp;", rồi HMAC SHA512 bằng hashSecret, in hex
  * chữ thường. Thuần Java.
  */
-final class VnPaySigner {
+public final class VnPaySigner {
 
-    static final String SECURE_HASH = "vnp_SecureHash";
-    static final String SECURE_HASH_TYPE = "vnp_SecureHashType";
+    public static final String SECURE_HASH = "vnp_SecureHash";
+    public static final String SECURE_HASH_TYPE = "vnp_SecureHashType";
 
     private VnPaySigner() {
     }
 
     /** Chuỗi dữ liệu đem ký: các tham số vnp_ đã lọc, sắp xếp và mã hóa. */
     @NonNull
-    static String hashData(@NonNull Map<String, String> params) {
+    public static String hashData(@NonNull Map<String, String> params) {
         List<String> names = new ArrayList<>();
         for (Map.Entry<String, String> entry : params.entrySet()) {
             String name = entry.getKey();
@@ -52,12 +52,12 @@ final class VnPaySigner {
     }
 
     @NonNull
-    static String sign(@NonNull String secret, @NonNull Map<String, String> params) {
+    public static String sign(@NonNull String secret, @NonNull Map<String, String> params) {
         return hmacSha512(secret, hashData(params));
     }
 
     @NonNull
-    static String hmacSha512(@NonNull String secret, @NonNull String data) {
+    public static String hmacSha512(@NonNull String secret, @NonNull String data) {
         try {
             Mac mac = Mac.getInstance("HmacSHA512");
             mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA512"));
@@ -73,7 +73,7 @@ final class VnPaySigner {
     }
 
     @NonNull
-    static String encode(@NonNull String value) {
+    public static String encode(@NonNull String value) {
         try {
             return URLEncoder.encode(value, StandardCharsets.US_ASCII.name());
         } catch (UnsupportedEncodingException e) {
@@ -82,7 +82,7 @@ final class VnPaySigner {
     }
 
     /** So sánh chữ ký không phân biệt hoa thường, thời gian không phụ thuộc vị trí khác biệt. */
-    static boolean matches(@NonNull String expected, @NonNull String actual) {
+    public static boolean matches(@NonNull String expected, @NonNull String actual) {
         return java.security.MessageDigest.isEqual(
                 expected.toLowerCase(java.util.Locale.ROOT).getBytes(StandardCharsets.UTF_8),
                 actual.toLowerCase(java.util.Locale.ROOT).getBytes(StandardCharsets.UTF_8));

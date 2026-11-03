@@ -1,4 +1,6 @@
-package com.example.mobilebanking.data.banking;
+package com.example.mobilebanking.data.simulation;
+
+import com.example.mobilebanking.data.banking.VnPaySigner;
 
 import androidx.annotation.NonNull;
 
@@ -10,14 +12,14 @@ import java.util.TreeMap;
 /**
  * Phần "máy chủ VNPay" của mock: trang thanh toán giả chạy ngoài app nên không giữ được khóa; khi khách bấm Thanh toán
  * ở trang giả, app chuyển các tham số kết quả (chưa ký) cho lớp này để ký bằng hashSecret như máy chủ VNPay thật làm
- * rồi mới đưa vào {@link MockPaymentGateway#verifyReturn}. Lớp này CHỈ tồn tại cho mock, bản VNPay thật không có.
+ * rồi mới đưa vào {@link SimulatedPaymentGateway#verifyReturn}. Lớp này CHỈ tồn tại cho mock, bản VNPay thật không có.
  */
-public class MockVnPayServer implements GatewayReturnSimulator {
+public class SimulatedVnPayServer implements GatewayReturnSimulator {
 
     private final String tmnCode;
     private final String hashSecret;
 
-    public MockVnPayServer(@NonNull String tmnCode, @NonNull String hashSecret) {
+    public SimulatedVnPayServer(@NonNull String tmnCode, @NonNull String hashSecret) {
         this.tmnCode = tmnCode;
         this.hashSecret = hashSecret;
     }

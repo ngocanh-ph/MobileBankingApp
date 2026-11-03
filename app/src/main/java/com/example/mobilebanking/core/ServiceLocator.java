@@ -89,11 +89,11 @@ import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.data.service.MockBillProvider;
 import com.example.mobilebanking.data.service.MockCatalogProvider;
 import com.example.mobilebanking.data.banking.FallbackPaymentGateway;
-import com.example.mobilebanking.data.banking.MockPaymentGateway;
+import com.example.mobilebanking.data.simulation.SimulatedPaymentGateway;
 import com.example.mobilebanking.data.service.MockTopupProvider;
-import com.example.mobilebanking.data.banking.MockVnPayServer;
+import com.example.mobilebanking.data.simulation.SimulatedVnPayServer;
 import com.example.mobilebanking.data.banking.VnPaySandboxGateway;
-import com.example.mobilebanking.data.banking.MockTransferFaultInjector;
+import com.example.mobilebanking.data.simulation.DebugFaultInjector;
 import com.example.mobilebanking.domain.repository.banking.AccountDirectoryRepository;
 import com.example.mobilebanking.domain.repository.service.UtilityProviders;
 import com.example.mobilebanking.domain.repository.officer.AuditLogRepository;
@@ -633,9 +633,9 @@ public final class ServiceLocator {
             paymentGateway = new FallbackPaymentGateway(
                     new VnPaySandboxGateway(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET,
                             Clock.systemUTC()),
-                    new MockPaymentGateway(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET,
+                    new SimulatedPaymentGateway(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET,
                             Clock.systemUTC()),
-                    new MockVnPayServer(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET),
+                    new SimulatedVnPayServer(BuildConfig.VNPAY_TMN_CODE, BuildConfig.VNPAY_HASH_SECRET),
                     BuildConfig.USE_VNPAY_SANDBOX, ServiceLocator::isOnline);
         }
         return paymentGateway;
@@ -672,7 +672,7 @@ public final class ServiceLocator {
     public static synchronized TransferUseCase transferUseCase() {
         if (transferUseCase == null) {
             transferUseCase = new TransferUseCase(ledger(), transactionService(), Clock.systemUTC(),
-                    new MockTransferFaultInjector(debugSettings()));
+                    new DebugFaultInjector(debugSettings()));
         }
         return transferUseCase;
     }

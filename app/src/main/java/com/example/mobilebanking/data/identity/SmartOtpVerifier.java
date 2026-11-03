@@ -1,5 +1,6 @@
 package com.example.mobilebanking.data.identity;
 
+import com.example.mobilebanking.data.simulation.DebugFixedOtp;
 import androidx.annotation.NonNull;
 
 import com.example.mobilebanking.core.MavLock;
@@ -31,7 +32,7 @@ public final class SmartOtpVerifier implements OtpVerifier {
     @NonNull
     @Override
     public OtpCheck check(@NonNull String userId, @NonNull String code) {
-        if (fixedCodeAllowed.getAsBoolean() && MockOtpVerifier.ACCEPTED_CODE.equals(code)) {
+        if (fixedCodeAllowed.getAsBoolean() && DebugFixedOtp.ACCEPTED_CODE.equals(code)) {
             // Mã cố định chỉ thay PIN đúng, không được vượt khóa: đang khóa tạm/khóa tài khoản thì vẫn bị chặn
             OtpCheck lock = manager.lockStatus(userId);
             MavLock.d("[verify] màn=" + MavLock.currentScreen() + " hàm=SmartOtpVerifier.check mã cố định 123456 -> "

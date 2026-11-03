@@ -1,4 +1,4 @@
-package com.example.mobilebanking.data.banking;
+package com.example.mobilebanking.data.simulation;
 
 import com.example.mobilebanking.data.identity.DebugSettings;
 import androidx.annotation.NonNull;
@@ -7,11 +7,11 @@ import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.domain.repository.banking.TransferFaultInjector;
 
 /** Chỉ bản debug: bật "Giả lập lỗi giao dịch" (màn Cá nhân) thì giao dịch thất bại với lỗi hệ thống. Release luôn false. */
-public class MockTransferFaultInjector implements TransferFaultInjector {
+public class DebugFaultInjector implements TransferFaultInjector {
 
     private final DebugSettings debugSettings;
 
-    public MockTransferFaultInjector(@NonNull DebugSettings debugSettings) {
+    public DebugFaultInjector(@NonNull DebugSettings debugSettings) {
         this.debugSettings = debugSettings;
     }
 

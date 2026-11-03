@@ -4,12 +4,12 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// google-services.json không được commit (xem google-services.json.example): thiếu file thì vẫn build được bản mock
+// google-services.json không được commit (xem google-services.json.example): thiếu file thì build được nhưng app không chạy (cần Firebase)
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-// Khóa dịch vụ ngoài (VNPay mock, OpenRouteService) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
+// Khóa dịch vụ ngoài (VNPay, OpenRouteService) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) {
@@ -44,9 +44,8 @@ android {
                 "\"${localProperty("ORS_BASE_URL").ifEmpty { "https://api.heigit.org" }}\"")
         buildConfigField("String", "ORS_LEGACY_BASE_URL",
                 "\"${localProperty("ORS_LEGACY_BASE_URL").ifEmpty { "https://api.openrouteservice.org" }}\"")
-        // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mock
+        // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mô phỏng
         buildConfigField("boolean", "USE_VNPAY_SANDBOX", localProperty("USE_VNPAY_SANDBOX").equals("true").toString())
-        // true: dùng Firebase Spark (Auth + Firestore); false hoặc thiếu: dùng dữ liệu mock trong bộ nhớ (demo offline)
     }
 
     buildTypes {

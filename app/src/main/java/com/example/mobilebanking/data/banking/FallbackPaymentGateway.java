@@ -1,5 +1,7 @@
 package com.example.mobilebanking.data.banking;
 
+import com.example.mobilebanking.data.simulation.SimulatedVnPayServer;
+import com.example.mobilebanking.data.simulation.SimulatedPaymentGateway;
 import androidx.annotation.NonNull;
 
 import com.example.mobilebanking.domain.model.banking.GatewayResult;
@@ -13,21 +15,21 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Chọn cổng cho từng khoản nạp: VNPay sandbox thật khi cờ USE_VNPAY_SANDBOX bật, có khóa và đang có mạng; ngược lại
- * dùng {@link MockPaymentGateway}. Mỗi txnId nhớ cổng đã tạo URL để kiểm tra kết quả đúng cổng đó. Cũng đóng vai
+ * dùng {@link SimulatedPaymentGateway}. Mỗi txnId nhớ cổng đã tạo URL để kiểm tra kết quả đúng cổng đó. Cũng đóng vai
  * {@link GatewayReturnSimulator}: khoản nạp qua sandbox KHÔNG bao giờ được ký giùm (kết quả phải do VNPay ký), chỉ khoản
- * mock mới được ký lại bằng {@link MockVnPayServer}.
+ * mock mới được ký lại bằng {@link SimulatedVnPayServer}.
  */
 public class FallbackPaymentGateway implements PaymentGateway, GatewayReturnSimulator {
 
     private final VnPaySandboxGateway sandbox;
-    private final MockPaymentGateway mock;
-    private final MockVnPayServer mockServer;
+    private final SimulatedPaymentGateway mock;
+    private final SimulatedVnPayServer mockServer;
     private final boolean sandboxEnabled;
     private final BooleanSupplier online;
     private final Set<String> sandboxTxns = ConcurrentHashMap.newKeySet();
 
-    public FallbackPaymentGateway(@NonNull VnPaySandboxGateway sandbox, @NonNull MockPaymentGateway mock,
-                                  @NonNull MockVnPayServer mockServer, boolean sandboxEnabled,
+    public FallbackPaymentGateway(@NonNull VnPaySandboxGateway sandbox, @NonNull SimulatedPaymentGateway mock,
+                                  @NonNull SimulatedVnPayServer mockServer, boolean sandboxEnabled,
                                   @NonNull BooleanSupplier online) {
         this.sandbox = sandbox;
         this.mock = mock;

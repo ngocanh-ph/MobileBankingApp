@@ -1,4 +1,6 @@
-package com.example.mobilebanking.data.banking;
+package com.example.mobilebanking.data.simulation;
+
+import com.example.mobilebanking.data.banking.VnPaySigner;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -23,15 +25,15 @@ import java.util.TreeMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-public class MockPaymentGatewayTest {
+public class SimulatedPaymentGatewayTest {
 
     // Khóa chỉ dùng trong test; app đọc khóa thật từ local.properties qua BuildConfig
     private static final String TMN = "TESTTMN1";
     private static final String SECRET = "unit-test-secret-not-used-in-app";
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-17T03:00:00Z"), ZoneOffset.UTC);
 
-    private final MockPaymentGateway gateway = new MockPaymentGateway(TMN, SECRET, CLOCK);
-    private final MockVnPayServer server = new MockVnPayServer(TMN, SECRET);
+    private final SimulatedPaymentGateway gateway = new SimulatedPaymentGateway(TMN, SECRET, CLOCK);
+    private final SimulatedVnPayServer server = new SimulatedVnPayServer(TMN, SECRET);
 
     private static Map<String, String> rawReturn(String txnRef, long amountVnd, String responseCode) {
         Map<String, String> params = new HashMap<>();
@@ -117,14 +119,14 @@ public class MockPaymentGatewayTest {
 
     @Test
     public void signedWithAnotherSecret_isRejected() {
-        MockVnPayServer attacker = new MockVnPayServer(TMN, "attacker-guess");
+        SimulatedVnPayServer attacker = new SimulatedVnPayServer(TMN, "attacker-guess");
         Map<String, String> forged = attacker.signReturn(rawReturn("txn-1", 2_000_000L, "00"));
         assertFalse(gateway.verifyReturn(forged).isSignatureValid());
     }
 
     @Test
     public void differentTmnCode_isRejectedEvenWithValidSignatureForThatCode() {
-        MockVnPayServer otherMerchant = new MockVnPayServer("OTHERTMN", SECRET);
+        SimulatedVnPayServer otherMerchant = new SimulatedVnPayServer("OTHERTMN", SECRET);
         assertFalse(gateway.verifyReturn(otherMerchant.signReturn(rawReturn("txn-1", 10_000L, "00")))
                 .isSignatureValid());
     }
@@ -140,7 +142,7 @@ public class MockPaymentGatewayTest {
     @Test
     public void createPaymentUrl_carriesAmountTimesHundredTxnRefAndSignature() throws Exception {
         String url = gateway.createPaymentUrl(2_000_000L, "txn-1");
-        assertTrue(url.startsWith(MockPaymentGateway.PAYMENT_PAGE + "?"));
+        assertTrue(url.startsWith(SimulatedPaymentGateway.PAYMENT_PAGE + "?"));
         Map<String, String> query = new TreeMap<>();
         for (String pair : url.substring(url.indexOf('?') + 1).split("&")) {
             String[] kv = pair.split("=", 2);
@@ -149,7 +151,7 @@ public class MockPaymentGatewayTest {
         assertEquals("200000000", query.get("vnp_Amount"));
         assertEquals("txn-1", query.get("vnp_TxnRef"));
         assertEquals(TMN, query.get("vnp_TmnCode"));
-        assertEquals(MockPaymentGateway.RETURN_URL, query.get("vnp_ReturnUrl"));
+        assertEquals(SimulatedPaymentGateway.RETURN_URL, query.get("vnp_ReturnUrl"));
         assertEquals("20261017100000", query.get("vnp_CreateDate"));
         assertEquals(VnPaySigner.sign(SECRET, query), query.get("vnp_SecureHash"));
         // URL không chứa khóa bí mật
@@ -158,7 +160,7 @@ public class MockPaymentGatewayTest {
 
     @Test
     public void unconfiguredKeys_failClearly() {
-        MockPaymentGateway blank = new MockPaymentGateway("", "", CLOCK);
+        SimulatedPaymentGateway blank = new SimulatedPaymentGateway("", "", CLOCK);
         try {
             blank.createPaymentUrl(10_000L, "txn-1");
             fail("Thiếu khóa phải báo lỗi cấu hình");
@@ -172,7 +174,7 @@ public class MockPaymentGatewayTest {
             // đúng
         }
         try {
-            new MockVnPayServer("", "").signReturn(new HashMap<String, String>());
+            new SimulatedVnPayServer("", "").signReturn(new HashMap<String, String>());
             fail("Thiếu khóa phải báo lỗi cấu hình");
         } catch (IllegalStateException expected) {
             // đúng
