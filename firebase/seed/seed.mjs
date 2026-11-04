@@ -8,7 +8,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dataFile = join(here, 'seed-data.json');
+const dataFile = join(here, process.argv.includes('--rebuild') ? 'rebuild-seed-data.json' : 'seed-data.json');
 if (!existsSync(dataFile)) {
   console.error('Thiếu seed-data.json. Chạy: npm run seed (tự xuất dữ liệu rồi nạp).');
   process.exit(1);

@@ -5,7 +5,9 @@
   "scripts": {
     "export": "node export.mjs",
     "seed": "npm run export && node seed.mjs",
-    "seed:emulator": "firebase emulators:exec --config ../../firebase.json --only firestore,auth --project mav-bank \"node seed.mjs\""
+    "seed:emulator": "firebase emulators:exec --config ../../firebase.json --only firestore,auth --project mav-bank \"node seed.mjs\"",
+    "seed:rebuild:dry": "node seed.mjs --rebuild --dry",
+    "seed:rebuild:emulator": "firebase emulators:exec --config ../../firebase.json --only firestore,auth --project demo-mav \"node seed.mjs --rebuild\""
   },
   "dependencies": {
     "firebase-admin": "^13.0.0"

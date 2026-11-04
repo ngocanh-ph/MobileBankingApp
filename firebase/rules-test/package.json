@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --config ../../firebase.json --only firestore --project demo-mav \"node --test rules.test.mjs ledger.rules.test.mjs\""
+    "test": "firebase emulators:exec --config ../../firebase.json --only firestore --project demo-mav \"node --test rebuild.rules.test.mjs\"",
+    "test:legacy": "firebase emulators:exec --config ../../firebase.json --only firestore --project demo-mav \"node --test rules.test.mjs ledger.rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

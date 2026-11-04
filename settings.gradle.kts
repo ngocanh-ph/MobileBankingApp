@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "MobileBankingApp"
 include(":app")
+include(":core:common", ":core:model", ":core:ui", ":core:navigation", ":core:testing")
+include(":domain", ":data", ":platform", ":feature")
