@@ -23,7 +23,7 @@ interface UtilityCatalog {
 class PrepareUtilityPayment(private val catalog: UtilityCatalog) {
     suspend fun prepare(customerId: UserId, category: UtilityCategory, reference: String): AppResult<UtilityQuote> {
         val normalized = reference.trim()
-        if (normalized.isEmpty() || normalized.length > 80) return AppResult.Failure(AppError.Unknown("Mã thanh toán không hợp lệ"))
+        if (normalized.isEmpty() || normalized.length > 160) return AppResult.Failure(AppError.Unknown("Mã thanh toán không hợp lệ"))
         return catalog.quote(customerId, category, normalized)
     }
 }

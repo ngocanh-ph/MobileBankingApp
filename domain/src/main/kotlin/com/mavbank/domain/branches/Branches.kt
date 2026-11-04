@@ -10,6 +10,7 @@ interface BranchDirectory {
 
 interface BranchGateway {
     suspend fun nearest(): AppResult<List<Branch>>
+    fun requestLocationAccess(): AppResult<Unit>
     fun openMap(branch: Branch): AppResult<Unit>
     fun openWalkingDirections(branch: Branch): AppResult<Unit>
 }

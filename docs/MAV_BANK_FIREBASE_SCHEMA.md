@@ -11,6 +11,7 @@ All money is stored as integer VND minor units (`*Minor`), never floating point.
 | `biometricStatuses/{uid}` | `ownerUid`, `status` (`NOT_ENROLLED/PENDING/ENROLLED/RE_ENROLL_REQUIRED`), `requestedAt`, `enrolledAt` | Owner/officer read summary only. Officer can request or require re-enrollment; trusted server records successful enrollment |
 | `enrollmentRequests/{id}` | `ownerUid`, `officerUid`, `status` (`OPEN/COMPLETED/CANCELLED`), `createdAt` | Owner/officer read; officer create OPEN |
 | `interestRates/{termMonths}` | `termMonths`, `annualPercent`, `updatedAt` | Signed-in read; officer update within 0–30% |
+| `branches/{id}` | `name`, `address`, `latitude`, `longitude` | Signed-in read; trusted backend write |
 | `biometricPrivate/{uid}` | Private material metadata/storage reference | No mobile-client read or write. Trusted backend only. Never place face data in a summary |
 | `accounts/{id}` | `ownerUid`, `number`, `balanceMinor`, `status` | Owner/officer read; trusted backend write |
 | `savings/{id}` | `ownerUid`, `principalMinor`, `status`, `termMonths`, `maturesAt` | Owner/officer read; trusted backend write |

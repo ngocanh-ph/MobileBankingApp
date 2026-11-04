@@ -5,6 +5,8 @@
     {"path":"users/demo-officer","data":{"role":"OFFICER","fullName":"Trần Thu Hà","email":"ha@example.test","address":"TP.HCM"}},
     {"path":"identityProfiles/demo-customer","data":{"ownerUid":"demo-customer","status":"VERIFIED","verifiedAt":{"__ts":"2026-10-01T08:00:00Z"}}},
     {"path":"biometricStatuses/demo-customer","data":{"ownerUid":"demo-customer","status":"NOT_ENROLLED","requestedAt":null,"enrolledAt":null}},
+    {"path":"branches/demo-hcm-1","data":{"name":"MAV Bank · Quận 1","address":"Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh","latitude":10.7731,"longitude":106.7033}},
+    {"path":"branches/demo-hcm-2","data":{"name":"MAV Bank · Quận 7","address":"Nguyễn Hữu Thọ, Quận 7, TP. Hồ Chí Minh","latitude":10.7325,"longitude":106.6992}},
     {"path":"accounts/checking-1","data":{"ownerUid":"demo-customer","number":"1000000001","balanceMinor":2450000000,"status":"ACTIVE"}},
     {"path":"accounts/checking-2","data":{"ownerUid":"demo-customer","number":"1000000002","balanceMinor":820000000,"status":"ACTIVE"}},
     {"path":"savings/saving-1","data":{"ownerUid":"demo-customer","principalMinor":5000000000,"status":"ACTIVE","termMonths":6,"maturesAt":{"__ts":"2027-04-01T00:00:00Z"}}},

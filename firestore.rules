@@ -104,6 +104,11 @@ service cloud.firestore {
         && request.resource.data.annualPercent <= 30;
       allow delete: if false;
     }
+    match /branches/{id} {
+      allow read: if signedIn()
+        && resource.data.keys().hasOnly(['name', 'address', 'latitude', 'longitude']);
+      allow write: if false;
+    }
     match /biometricPrivate/{uid} {
       allow read, write: if false;
     }

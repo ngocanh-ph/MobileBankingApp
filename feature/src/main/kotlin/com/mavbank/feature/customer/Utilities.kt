@@ -1,11 +1,16 @@
 package com.mavbank.feature.customer
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.mavbank.core.common.AppError
 import com.mavbank.core.common.AppResult
@@ -18,6 +23,7 @@ import java.util.UUID
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import com.mavbank.feature.R
 
 @Composable
 fun Utilities(
@@ -47,11 +53,58 @@ fun Utilities(
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Tiện ích", style = MaterialTheme.typography.headlineSmall)
         if (category == null) {
-            UtilityCategory.entries.forEach { item ->
-                OutlinedButton(onClick = { category = item }, modifier = Modifier.fillMaxWidth()) { Text(item.title) }
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFEFE8FF))) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Hóa đơn sắp đến hạn", style = MaterialTheme.typography.titleMedium)
+                    Text("Xem và thanh toán hóa đơn của bạn")
+                    TextButton(onClick = { category = UtilityCategory.ELECTRICITY }) { Text("Thanh toán ngay  ›") }
+                }
             }
-            OutlinedButton(onClick = onBranches, modifier = Modifier.fillMaxWidth()) { Text("Chi nhánh gần nhất · Bản đồ") }
-            OutlinedButton(onClick = onChatbot, modifier = Modifier.fillMaxWidth()) { Text("Trợ lý AI") }
+            Text("Thanh toán", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    UtilityCategory.ELECTRICITY to Color(0xFFFFB020),
+                    UtilityCategory.WATER to Color(0xFF3B6FF0),
+                    UtilityCategory.MOBILE_TOPUP to Color(0xFF7C3AED),
+                    UtilityCategory.ORDER to Color(0xFFFF6B4A)
+                ).forEach { (item, tint) ->
+                    Card(onClick = { category = item }, modifier = Modifier.weight(1f).height(96.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+                        Column(Modifier.padding(7.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Surface(shape = RoundedCornerShape(10.dp), color = tint.copy(alpha = 0.16f)) {
+                                Text(when (item) {
+                                    UtilityCategory.ELECTRICITY -> "⚡"; UtilityCategory.WATER -> "◉"
+                                    UtilityCategory.MOBILE_TOPUP -> "▣"; else -> "▢"
+                                }, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = tint)
+                            }
+                            Text(when (item) {
+                                UtilityCategory.ELECTRICITY -> "Điện"; UtilityCategory.WATER -> "Nước"
+                                UtilityCategory.MOBILE_TOPUP -> "Điện thoại"; else -> "Đơn hàng"
+                            }, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+            Text("Khám phá", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(UtilityCategory.MOVIE to R.drawable.img_util_movie, UtilityCategory.HOTEL to R.drawable.img_util_hotel).forEach { (item, art) ->
+                    Card(onClick = { category = item }, modifier = Modifier.weight(1f).height(180.dp), shape = RoundedCornerShape(16.dp)) {
+                        Box {
+                            Image(painterResource(art), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            Text(item.title, Modifier.padding(12.dp), color = Color.White, style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+            }
+            Card(onClick = { category = UtilityCategory.FLIGHT }, modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F8FC))) {
+                Text("Vé máy bay  ·  Một chiều / Khứ hồi  ›", Modifier.padding(18.dp))
+            }
+            Card(onClick = onBranches, modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFEFE8FF))) {
+                Text("Bản đồ  ·  Chi nhánh gần nhất  ›", Modifier.padding(18.dp))
+            }
+            TextButton(onClick = onChatbot) { Text("Trợ lý MAV  ›") }
             return@Column
         }
         val selected = category!!

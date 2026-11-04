@@ -1,19 +1,44 @@
 package com.mavbank.platform.branches
 
 import android.Manifest
+import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.net.Uri
+import android.os.Bundle
 import com.mavbank.core.common.AppError
 import com.mavbank.core.common.AppResult
 import com.mavbank.domain.branches.Branch
 import com.mavbank.domain.branches.BranchDirectory
 import com.mavbank.domain.branches.BranchGateway
 import kotlin.math.*
+import java.lang.ref.WeakReference
 
 class AndroidBranchGateway(private val context: Context, private val directory: BranchDirectory) : BranchGateway {
+    private var resumedActivity: WeakReference<Activity>? = null
+    init {
+        (context.applicationContext as Application).registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+            override fun onActivityStarted(activity: Activity) = Unit
+            override fun onActivityResumed(activity: Activity) { resumedActivity = WeakReference(activity) }
+            override fun onActivityPaused(activity: Activity) { if (resumedActivity?.get() == activity) resumedActivity = null }
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
+    }
+
+    override fun requestLocationAccess(): AppResult<Unit> {
+        if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
+            return AppResult.Success(Unit)
+        val activity = resumedActivity?.get() ?: return AppResult.Failure(AppError.Unavailable)
+        activity.requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), 31415)
+        return AppResult.Success(Unit)
+    }
 
     override suspend fun nearest(): AppResult<List<Branch>> {
         val location = try {

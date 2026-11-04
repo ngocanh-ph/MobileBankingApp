@@ -17,6 +17,7 @@ before(async () => {
     await setDoc(doc(db, 'identityProfiles/a'), { ownerUid: 'a', status: 'VERIFIED' });
     await setDoc(doc(db, 'biometricStatuses/a'), { ownerUid: 'a', status: 'NOT_ENROLLED', requestedAt: null, enrolledAt: null });
     await setDoc(doc(db, 'biometricPrivate/a'), { embedding: [0.1, 0.2], imageUri: 'private' });
+    await setDoc(doc(db, 'branches/hcm-1'), { name: 'MAV Bank Q1', address: 'Quận 1, TP.HCM', latitude: 10.7731, longitude: 106.7033 });
     for (const path of ['accounts/one', 'accounts/two', 'savings/s1', 'loans/l1', 'transactions/t1', 'notifications/n1']) {
       await setDoc(doc(db, path), { ownerUid: 'a', balanceMinor: 100, principalMinor: 100, outstandingMinor: 100, read: false });
     }
@@ -69,4 +70,11 @@ test('officer can edit public customer fields and rates but customer cannot', as
   await assertSucceeds(setDoc(doc(as('off'), 'interestRates/12'), { termMonths: 12, annualPercent: 5.2 }));
   await assertFails(setDoc(doc(as('a'), 'interestRates/6'), { termMonths: 6, annualPercent: 7 }));
   await assertFails(setDoc(doc(as('off'), 'interestRates/1'), { termMonths: 1, annualPercent: 99 }));
+});
+
+test('signed-in users can read branches but cannot change locations', async () => {
+  await assertSucceeds(getDocs(collection(as('a'), 'branches')));
+  await assertSucceeds(getDoc(doc(as('off'), 'branches/hcm-1')));
+  await assertFails(setDoc(doc(as('a'), 'branches/forged'), { name: 'Fake', address: 'X', latitude: 0, longitude: 0 }));
+  await assertFails(updateDoc(doc(as('off'), 'branches/hcm-1'), { latitude: 0 }));
 });
