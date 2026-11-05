@@ -23,9 +23,9 @@ Cách ghi kết quả: mỗi dòng ghi **Đạt**, **Lỗi** (kèm ảnh chụp 
 | # | Thao tác | Kết quả đúng |
 |---|---|---|
 | 1.1 | Đăng nhập sai mật khẩu | Báo lỗi, không vào Trang chủ |
-| 1.2 | Đăng nhập Khách 1 trên máy mới (tài khoản mẫu, không phải mật khẩu tạm) | Màn "Thiết bị mới": bấm "Nhận mã SMS", popup tin nhắn hiện mã 6 số, nhập đúng thì sang tạo PIN 6 số, tạo xong hiện popup "Thiết lập thành công" rồi vào Trang chủ. Không còn vân tay |
+| 1.2 | Đăng nhập Khách 1 lần đầu (mật khẩu tạm `Mav@12345`) | Đi đúng luồng ở dòng 1.4. Đăng nhập lại sau khi đã đổi mật khẩu trên máy mới (hoặc xóa dữ liệu app): màn "Thiết bị mới", bấm "Nhận mã SMS", nhập mã, tạo PIN 6 số, popup rồi Trang chủ. Không còn vân tay |
 | 1.3 | Tạo PIN yếu (111111, 123456) | Bị từ chối |
-| 1.4 | Đăng nhập Khách 3 (lần đầu) | Đăng nhập bằng mật khẩu tạm, bắt buộc đổi mật khẩu; nút Back không thoát được. Nhập mật khẩu mới rồi bấm đổi: hiện popup "Nhập mã SMS" có mã 6 số (mã hiện trong tin nhắn mô phỏng). Nhập sai báo "còn N lần thử", sai 3 lần thì khóa. Mã đúng thì sang thiết lập PIN (không có bước vân tay), tạo PIN xong hiện popup "Thiết lập thành công" rồi vào Trang chủ |
+| 1.4 | Đăng nhập khách lần đầu (Khách 1, 2, 3 và khách mới do cán bộ tạo đều là mật khẩu tạm) | Đăng nhập bằng mật khẩu tạm, bắt buộc đổi mật khẩu; nút Back không thoát được. Nhập mật khẩu mới rồi bấm đổi: hiện popup "Nhập mã SMS" có mã 6 số (mã hiện trong tin nhắn mô phỏng). Nhập sai báo "còn N lần thử", sai 3 lần thì khóa. Mã đúng thì sang thiết lập PIN (không có bước vân tay), tạo PIN xong hiện popup "Thiết lập thành công" rồi vào Trang chủ |
 | 1.5 | Đổi mật khẩu | Sai mật khẩu cũ báo lỗi; mật khẩu yếu báo thiếu điều kiện; thanh độ mạnh đổi màu |
 | 1.6 | Đăng nhập bằng sinh trắc học (công tắc trong Cá nhân) | Máy chưa có vân tay: báo chưa đăng ký; đã bật thì vào thẳng Trang chủ |
 | 1.7 | Màn mật khẩu, Smart OTP | Không chụp được màn hình (FLAG_SECURE) |

@@ -4,7 +4,7 @@ Cập nhật: 27/10/2026. Làm theo thứ tự. Mỗi màn hình phải đạt t
 
 ## Tài khoản demo trên Firebase (Firebase)
 
-Nạp bằng script `firebase/seed` (`npm run seed`, xem `firebase/seed/README.md`), không có nút nạp trong app. Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Đăng nhập Firebase chỉ bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ), KHÔNG dùng CCCD. Thiết bị mới xác thực bằng vân tay (không có mã OTP).
+Nạp bằng script `firebase/seed` (`npm run seed`, xem `firebase/seed/README.md`), không có nút nạp trong app. Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. **Mọi khách mẫu đều là mật khẩu tạm** (`mustChangePassword=true`): lần đăng nhập đầu đi Đăng nhập, Đổi mật khẩu kèm mã SMS giả lập (mã hiện trong tin nhắn trên màn hình), Tạo PIN, popup thành công, Trang chủ. Sau khi đổi, mật khẩu `Mav@12345` không còn dùng được cho khách đó cho tới khi nạp lại dữ liệu mẫu (`npm run seed`). Đăng nhập Firebase chỉ bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ), KHÔNG dùng CCCD. Thiết bị mới xác thực bằng vân tay (không có mã OTP).
 
 | Vai trò | Đăng nhập | Họ tên | Ghi chú |
 |---|---|---|---|

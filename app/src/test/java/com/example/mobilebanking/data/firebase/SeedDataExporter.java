@@ -124,12 +124,13 @@ public class SeedDataExporter {
                 CustomerStatus.ACTIVE, KycStatus.ENROLLED, at(today, 10, 15), OFFICER_UID);
         set(FirestoreMappers.USERS + "/" + OFFICER_UID,
                 FirestoreMappers.officerDoc("Trần Minh Quân", OFFICER_LOGIN, now));
+        // Mọi khách mẫu đều dùng "mật khẩu tạm" như khách mới của ngân hàng: lần đăng nhập đầu phải đổi mật khẩu kèm mã SMS
         for (Customer customer : new Customer[]{anh, khoa}) {
-            set(FirestoreMappers.USERS + "/" + customer.getUid(), FirestoreMappers.customerDoc(customer, false));
+            set(FirestoreMappers.USERS + "/" + customer.getUid(), FirestoreMappers.customerDoc(customer, true));
             set(FirestoreMappers.KYC + "/" + customer.getUid(), FirestoreMappers.kycDoc(syntheticKyc(
                     customer.getUid(), customer.getCif(), customer.getCreatedAt())));
         }
-        // Mai dùng "mật khẩu tạm": lần đăng nhập đầu bắt buộc đổi mật khẩu
+        // Mai: giống hai khách trên, thêm chưa có khuôn mặt (kyc giữ chỗ)
         set(FirestoreMappers.USERS + "/" + MAI_UID, FirestoreMappers.customerDoc(mai, true));
         set(FirestoreMappers.KYC + "/" + MAI_UID, FirestoreMappers.kycStubDoc(OFFICER_UID, mai.getCreatedAt()));
 
