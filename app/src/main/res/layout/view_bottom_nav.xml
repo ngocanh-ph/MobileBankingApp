@@ -100,13 +100,14 @@
                 android:background="@drawable/bg_nav_fab"
                 android:importantForAccessibility="no">
 
+                <!-- Logo VNPay nhiều màu: không tô màu, nằm trên nền trắng -->
                 <ImageView
-                    android:layout_width="@dimen/mav_size_icon"
-                    android:layout_height="@dimen/mav_size_icon"
-                    android:layout_gravity="center"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_credit_card"
-                    app:tint="@color/mav_text_on_brand" />
+                    android:padding="@dimen/mav_space_2xs"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/logo_vnpay" />
             </FrameLayout>
 
             <TextView

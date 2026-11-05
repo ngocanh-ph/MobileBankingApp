@@ -56,7 +56,7 @@ Gợi ý: nếu không có camera thật, dùng camera ảo của emulator. Khu�
 | 3.3 | Bấm mũi tên cạnh số tài khoản | Mở danh sách tài khoản |
 | 3.4 | Lưới tiện ích | Có đủ 8 ô, gồm ô Bản đồ |
 | 3.5 | Nút Hỗ trợ 24/7 | Mở chatbot |
-| 3.6 | Nav dưới | Đủ 5 mục; nút tròn tím ở giữa là **VNPay** (mở thẳng màn nạp tiền qua VNPay: nhập số tiền, xác thực, sang cổng VNPay); không có lối vào khu cán bộ |
+| 3.6 | Nav dưới | Đủ 5 mục; nút tròn trắng ở giữa có logo **VNPay** (mở thẳng màn nạp tiền qua VNPay: nhập số tiền, xác thực, sang cổng VNPay); không có lối vào khu cán bộ |
 
 ## 4. Danh sách và chi tiết tài khoản (yêu cầu: quản lý tài khoản)
 
