@@ -3,8 +3,6 @@ package com.example.mobilebanking.feature.account;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -25,31 +23,21 @@ import com.example.mobilebanking.databinding.FragmentReceiveMoneyBinding;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.domain.qr.QrBankDirectory;
-import com.example.mobilebanking.domain.qr.VietQrBuilder;
 import com.example.mobilebanking.ui.dialog.ListPickerDialog;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.zxing.BarcodeFormat;
-import com.google.zxing.EncodeHintType;
-import com.google.zxing.WriterException;
-import com.google.zxing.common.BitMatrix;
-import com.google.zxing.qrcode.QRCodeWriter;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
- * Nhận tiền (Nạp tiền, Figma V3: Nhận tiền · VietQR): mã VietQR của tài khoản thanh toán để người khác quét và chuyển vào
- * (nạp từ tài khoản của mình hoặc của người khác), sao chép số tài khoản, hoặc nạp từ một tài khoản thanh toán khác của
- * chính khách (mở Chuyển tiền chế độ Cùng chủ) và nạp qua VNPay sandbox.
+ * Nhận tiền (Nạp tiền): hiện tài khoản thanh toán nhận tiền và số tài khoản để người khác chuyển vào, sao chép số
+ * tài khoản, nạp từ một tài khoản thanh toán khác của chính khách (mở Chuyển tiền chế độ Cùng chủ) hoặc nạp qua
+ * VNPay sandbox.
  */
 public class ReceiveMoneyFragment extends Fragment {
 
     public static final String ARG_ACCOUNT_NUMBER = "accountNumber";
-    private static final int QR_PIXELS = 640;
 
     private FragmentReceiveMoneyBinding binding;
     private List<Account> checking = new ArrayList<>();
@@ -118,7 +106,6 @@ public class ReceiveMoneyFragment extends Fragment {
         binding.tvNumber.setText(selected.getFormattedNumber());
         binding.ivAccountChevron.setVisibility(checking.size() > 1 ? View.VISIBLE : View.GONE);
         binding.btnFromOwn.setVisibility(checking.size() > 1 ? View.VISIBLE : View.GONE);
-        binding.ivQr.setImageBitmap(qr(VietQrBuilder.build(QrBankDirectory.MAV_BIN, selected.getNumber(), 0, "")));
     }
 
     private void pickAccount() {
@@ -155,27 +142,6 @@ public class ReceiveMoneyFragment extends Fragment {
         Bundle args = new Bundle();
         args.putString("ownTarget", selected.getNumber());
         NavHostFragment.findNavController(this).navigate(R.id.transfer_graph, args);
-    }
-
-    /** Mã QR tím trên nền trắng (mã vuông, lề 1 ô) từ chuỗi VietQR. */
-    @NonNull
-    private Bitmap qr(@NonNull String content) {
-        Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
-        hints.put(EncodeHintType.MARGIN, 1);
-        hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
-        try {
-            BitMatrix matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, QR_PIXELS, QR_PIXELS, hints);
-            int ink = requireContext().getColor(R.color.mav_bg_brand);
-            int[] pixels = new int[QR_PIXELS * QR_PIXELS];
-            for (int y = 0; y < QR_PIXELS; y++) {
-                for (int x = 0; x < QR_PIXELS; x++) {
-                    pixels[y * QR_PIXELS + x] = matrix.get(x, y) ? ink : Color.WHITE;
-                }
-            }
-            return Bitmap.createBitmap(pixels, QR_PIXELS, QR_PIXELS, Bitmap.Config.ARGB_8888);
-        } catch (WriterException e) {
-            throw new IllegalStateException("Không dựng được mã QR", e);
-        }
     }
 
     @Override

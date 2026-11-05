@@ -1,5 +1,6 @@
 package com.example.mobilebanking;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
 
@@ -54,7 +55,8 @@ public class MainActivity extends AppCompatActivity {
 
         appLock = new AppLock(this, binding.getRoot(), () -> navController.navigate(R.id.action_global_logout));
         binding.bottomNav.setOnTabSelectedListener(this::onTabSelected);
-        binding.bottomNav.setOnTransferClickListener(v -> navController.navigate(R.id.transfer_graph));
+        // Nút giữa: nạp tiền qua VNPay (deep link nội bộ vì màn nằm trong utilities_graph)
+        binding.bottomNav.setOnVnPayClickListener(v -> navController.navigate(Uri.parse("mavbank://utilities/vnpay")));
     }
 
     @Override

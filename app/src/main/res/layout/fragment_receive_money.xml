@@ -82,37 +82,12 @@
                     app:tint="@color/mav_icon_muted" />
             </LinearLayout>
 
-            <FrameLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:background="@drawable/bg_card_surface_xl"
-                android:elevation="@dimen/mav_elevation_card"
-                android:padding="@dimen/mav_space_md">
-
-                <ImageView
-                    android:id="@+id/ivQr"
-                    android:layout_width="@dimen/mav_size_qr_code"
-                    android:layout_height="@dimen/mav_size_qr_code"
-                    android:contentDescription="@string/recv_qr_cd"
-                    android:scaleType="fitCenter" />
-            </FrameLayout>
-
-            <TextView
-                style="@style/MAV.TextAppearance.H3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:text="@string/recv_qr_title"
-                android:textColor="@color/mav_text_primary" />
-
             <TextView
                 style="@style/MAV.TextAppearance.BodyRegular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_2xs"
-                android:text="@string/recv_qr_body"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:text="@string/recv_note"
                 android:textColor="@color/mav_text_secondary" />
 
             <LinearLayout

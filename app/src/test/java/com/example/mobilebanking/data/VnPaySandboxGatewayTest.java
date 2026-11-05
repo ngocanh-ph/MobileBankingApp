@@ -116,7 +116,7 @@ public class VnPaySandboxGatewayTest {
             query.put(kv[0], URLDecoder.decode(kv[1], "US-ASCII"));
         }
         assertEquals("200000000", query.get("vnp_Amount"));
-        assertEquals("VNPAYQR", query.get("vnp_BankCode")); // chỉ hình thức VNPAY QR
+        assertEquals("NCB", query.get("vnp_BankCode")); // vào thẳng form thẻ test NCB
         assertEquals("txn-1", query.get("vnp_TxnRef"));
         assertEquals(TMN, query.get("vnp_TmnCode"));
         assertEquals("pay", query.get("vnp_Command"));

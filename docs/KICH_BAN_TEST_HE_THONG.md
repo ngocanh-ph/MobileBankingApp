@@ -83,7 +83,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | ID | Bước | Kết quả | Điểm |
 |---|---|---|---|
 | OT-01 | Lần đầu vào app: thiết lập PIN Smart OTP 6 số | PIN yếu (111111, 123456) bị cảnh báo; nhập lại phải khớp | Security |
-| OT-02 | Mọi giao dịch trừ tiền (chuyển tiền, rút, thanh toán tiện ích, QR, nạp qua cổng) | **Luôn** hỏi OTP trước khi ghi giao dịch | Security, Transaction |
+| OT-02 | Mọi giao dịch trừ tiền (chuyển tiền, thanh toán tiện ích, nạp qua cổng) | **Luôn** hỏi OTP trước khi ghi giao dịch | Security, Transaction |
 | OT-03 | Nhập đúng PIN | Giao dịch thành công, PIN hiện dấu chấm khi nhập | Security |
 | OT-04 | Nhập sai | Dòng đỏ "Sai mã, còn N lần thử", ô viền đỏ | Security |
 | OT-05 | Sai quá số lần | Khóa Smart OTP tạm, giao dịch hủy; cán bộ mở khóa nếu có chức năng | Security |
@@ -153,7 +153,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | TR-19 | Lịch sử và chi tiết giao dịch | Mã, thời gian, trạng thái, người nhận đúng | Transaction |
 
 ### 4.2 Quét QR
-Đã bỏ tính năng này (đề bài không yêu cầu). Nút giữa thanh nav là Chuyển tiền. Màn Nhận tiền vẫn hiện mã VietQR của tài khoản để app ngân hàng khác quét và chuyển vào.
+Đã bỏ tính năng này (đề bài không yêu cầu), kể cả mã QR ở màn Nhận tiền. Nút giữa thanh nav là VNPay.
 
 ### 4.3 Tích hợp VNPay (cổng thanh toán)
 | ID | Bước | Kết quả | Điểm |
@@ -230,7 +230,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | UI-01 | Chạy cả 46 màn trên **3 cỡ máy** | Không cắt chữ, không chồng, không cuộn ngang |
 | UI-02 | Cỡ chữ hệ thống 130% và 150% | Layout vẫn dùng được, nội dung dài cuộn được |
 | UI-03 | Bàn phím hiện ở Đăng nhập, Chuyển tiền, Đổi mật khẩu | Ô đang nhập không bị che, có cuộn |
-| UI-04 | Nhất quán: nền gradient, header, thẻ bo, nav tím 5 mục ngang hàng, nút giữa Chuyển tiền | Giống Figma V3 |
+| UI-04 | Nhất quán: nền gradient, header, thẻ bo, nav tím 5 mục ngang hàng, nút giữa VNPay | Giống Figma V3 |
 | UI-05 | Trạng thái: đang tải, rỗng, lỗi mạng ở từng danh sách | Có hiển thị, không trắng màn |
 | UI-06 | Tiếng Việt, định dạng tiền `1.000.000 ₫`, ngày `dd/MM/yyyy` | Nhất quán toàn app |
 | UI-07 | Chữ trên ảnh hero, Splash, banner | Đọc rõ (độ tương phản) |
@@ -281,7 +281,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 7. **Chuyển tiền cùng ngân hàng** dưới 10 triệu: chỉ OTP (Transaction, Security).
 8. **Chuyển tiền liên ngân hàng trên 10 triệu**: quét khuôn mặt (liveness), rồi OTP; xem phí và mã giao dịch (Transaction, Security).
 9. **Rút tiền**, rồi **Lịch sử** có biểu đồ thu chi (Account).
-10. **Nhận tiền (mã VietQR)** để người khác chuyển vào (Transaction).
+10. **Nhận tiền**: số tài khoản để người khác chuyển vào, hoặc nạp từ tài khoản khác của mình (Transaction).
 11. **Tiện ích**: trả tiền điện, nạp điện thoại, vé phim chọn ghế, vé máy bay khứ hồi, đơn hàng Shopee (Utilities).
 12. **Chi nhánh gần nhất và đường đi bộ** (Navigation).
 13. **Chatbot**: "tháng này tôi tiêu bao nhiêu" bấm link, "nạp điện thoại", "lãi suất tiết kiệm" (Chatbot).
@@ -295,7 +295,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | User profiles (1) | PF-01 đến PF-21 đạt, đặc biệt cán bộ tạo, sửa, khách xem và sửa email, địa chỉ |
 | Security (1) | SC, KY, OT và bảng BI đạt hết; không có đường tắt vượt 2FA |
 | Account (0.5) | AC-01 đến AC-18 đạt, nạp và rút chạy, lãi theo tháng, kỳ trả mỗi tháng và 2 tuần |
-| Transaction (1) | TR, QR, VN đạt; cùng ngân hàng, khác ngân hàng, VNPay, xác thực trước ghi, không lệch số dư |
+| Transaction (1) | TR, VN đạt; cùng ngân hàng, khác ngân hàng, VNPay, xác thực trước ghi, không lệch số dư |
 | Utilities (0.5) | UT-01 đến UT-15 đạt, đủ 7 dịch vụ |
 | Navigation (0.5) | NV-01 đến NV-08 đạt, có tuyến đi bộ ngắn nhất |
 | Chatbot (0.5) | CB-01 đến CB-16 đạt, link đúng chức năng |

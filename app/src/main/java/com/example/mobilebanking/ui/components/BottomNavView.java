@@ -18,7 +18,7 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ViewBottomNavBinding;
 
 /**
- * Thanh điều hướng tím đậm (Figma V3: Bottom Nav): 5 mục ngang hàng, nhãn dưới icon, nút Chuyển tiền
+ * Thanh điều hướng tím đậm (Figma V3: Bottom Nav): 5 mục ngang hàng, nhãn dưới icon, nút VNPay (nạp tiền)
  * ở giữa là vòng tròn tím đặc. Tab đang chọn tô trắng, các tab còn lại tô tím nhạt.
  */
 public class BottomNavView extends FrameLayout {
@@ -79,8 +79,8 @@ public class BottomNavView extends FrameLayout {
         tabListener = listener;
     }
 
-    public void setOnTransferClickListener(@Nullable OnClickListener listener) {
-        binding.tabTransfer.setOnClickListener(listener);
+    public void setOnVnPayClickListener(@Nullable OnClickListener listener) {
+        binding.tabVnPay.setOnClickListener(listener);
     }
 
     private void select(Tab tab) {

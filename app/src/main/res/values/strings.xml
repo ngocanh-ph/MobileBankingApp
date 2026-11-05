@@ -10,7 +10,7 @@
     <string name="mav_nav_home">Trang chủ</string>
     <string name="mav_nav_accounts">Tài khoản</string>
     <string name="mav_nav_utilities">Tiện ích</string>
-    <string name="mav_nav_transfer">Quét QR</string>
+    <string name="mav_nav_vnpay">VNPay</string>
     <string name="mav_nav_profile">Cá nhân</string>
     <string name="mav_tile_electric">Điện</string>
     <string name="mav_tile_water">Nước</string>

@@ -11,7 +11,7 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 - Nền màn hình dùng gradient tím nhạt sang trắng (bg_screen_gradient). Nút hành động chính của form nằm trong footer cố định (bg_footer_sheet), không cuộn theo nội dung.
 
 ## Điều hướng
-- Single Activity, thanh nav 5 mục ngang hàng: Trang chủ, Tài khoản, Chuyển tiền (nút tròn tím ở giữa), Tiện ích, Cá nhân.
+- Single Activity, thanh nav 5 mục ngang hàng: Trang chủ, Tài khoản, VNPay (nút tròn tím ở giữa, mở nạp tiền qua VNPay), Tiện ích, Cá nhân.
 - Chuyển tiền vào từ hero của Home (nút "Chuyển tiền") và từ Chi tiết tài khoản.
 - Nút Đăng xuất (vòng tròn kính mờ, góc phải hero) có ở Home khách và Tổng quan cán bộ, bấm hiện hộp xác nhận. Tab Cá nhân vẫn có nút Đăng xuất riêng.
 
@@ -22,7 +22,7 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 | Trang chủ và tài khoản | Home, Danh sách tài khoản, Chi tiết tài khoản, Thông báo |
 | Cá nhân | Thông tin cá nhân (gộp một màn, có ảnh đại diện và đổi ảnh bằng bottom sheet), thẻ bảo mật (bật/tắt sinh trắc học), Đổi mật khẩu |
 | Giao dịch | Chuyển tiền (tab Cùng ngân hàng, Liên ngân hàng; không có danh bạ), Nạp tiền (VNPay), Rút tiền, Xác thực khuôn mặt, Smart OTP, Thành công, Thất bại |
-| Nhận tiền | Mã VietQR của tài khoản (ZXing), sao chép số tài khoản, nạp từ tài khoản khác của mình, nạp qua VNPay sandbox |
+| Nhận tiền | Tài khoản nhận và số tài khoản, sao chép số tài khoản, nạp từ tài khoản khác của mình, nạp qua VNPay sandbox |
 | Tiện ích | Danh sách, Hóa đơn (điện, nước), Nạp điện thoại, Vé phim (chọn ghế), Khách sạn, Vé máy bay (một chiều, khứ hồi), Đơn hàng, Xác nhận thanh toán |
 | Bản đồ và Trợ lý | Chi nhánh gần nhất, Đường đi bộ, Trợ lý MAV (chatbot) |
 | Thống kê, tiết kiệm, vay | Thống kê, Chi tiết tiết kiệm, Chi tiết khoản vay, Lịch sử giao dịch, Xuất sao kê, Sao kê sẵn sàng |
@@ -51,5 +51,5 @@ Hạn mức giao dịch (màn và chip chatbot), Thiết bị đã đăng nhập
 - Thống kê: số thu chi tính từ giao dịch mẫu, không khớp số trong Figma.
 
 ## Chưa làm
-- Màn lỗi mạng và trạng thái rỗng riêng, dark mode, QR nhận tiền (xem docs/BACKLOG.md).
+- Màn lỗi mạng và trạng thái rỗng riêng, dark mode (xem docs/BACKLOG.md).
 - Kiểm tra từng màn trên 3 cỡ máy: Pixel 4a, Medium Phone, Pixel 8 Pro.

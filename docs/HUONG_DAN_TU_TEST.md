@@ -56,7 +56,7 @@ Gợi ý: nếu không có camera thật, dùng camera ảo của emulator. Khu�
 | 3.3 | Bấm mũi tên cạnh số tài khoản | Mở danh sách tài khoản |
 | 3.4 | Lưới tiện ích | Có đủ 8 ô, gồm ô Bản đồ |
 | 3.5 | Nút Hỗ trợ 24/7 | Mở chatbot |
-| 3.6 | Nav dưới | Đủ 5 mục; nút tròn tím ở giữa là Chuyển tiền (biểu tượng gửi), mở màn chọn người nhận; không có lối vào khu cán bộ |
+| 3.6 | Nav dưới | Đủ 5 mục; nút tròn tím ở giữa là **VNPay** (mở thẳng màn nạp tiền qua VNPay: nhập số tiền, xác thực, sang cổng VNPay); không có lối vào khu cán bộ |
 
 ## 4. Danh sách và chi tiết tài khoản (yêu cầu: quản lý tài khoản)
 
@@ -89,12 +89,12 @@ Gợi ý: nếu không có camera thật, dùng camera ảo của emulator. Khu�
 
 | # | Thao tác | Kết quả đúng |
 |---|---|---|
-| 6.1 | Trang chủ: bấm nút "Tài khoản"; chọn một tài khoản thanh toán; bấm "Nạp tiền" | Nút Trang chủ mở danh sách tài khoản. Nạp tiền ở chi tiết tài khoản mở màn "Nhận tiền" với mã VietQR và số tài khoản |
-| 6.2 | Quét mã QR bằng app ngân hàng khác (hoặc app quét bất kỳ, xem chuỗi) | Mã đọc được, có số tài khoản đúng |
+| 6.1 | Trang chủ: bấm nút "Tài khoản"; chọn một tài khoản thanh toán; bấm "Nạp tiền" | Nút Trang chủ mở danh sách tài khoản. Nạp tiền ở chi tiết tài khoản mở màn "Nhận tiền": tài khoản nhận, số tài khoản, các nút nạp |
+| 6.2 | Màn Nhận tiền: không có mã QR; có ghi chú, thẻ tài khoản nhận, số tài khoản | Hiển thị đủ, số tài khoản đúng với tài khoản đang chọn |
 | 6.3 | Bấm "Sao chép số tài khoản" | Có thông báo đã sao chép; dán ra chỗ khác thấy đúng số |
-| 6.4 | Khách có 2 tài khoản thanh toán: đổi tài khoản nhận | QR và số đổi theo |
+| 6.4 | Khách có 2 tài khoản thanh toán: đổi tài khoản nhận | Tên tài khoản và số tài khoản đổi theo |
 | 6.5 | Bấm "Nạp từ tài khoản của tôi" | Mở Chuyển tiền, người nhận là tài khoản đang xem, chọn tài khoản nguồn khác |
-| 6.6 | Bấm "Nạp qua VNPAY-QR" | Mở VNPay sandbox **thẳng trang "Quét mã qua App Ngân hàng/Ví điện tử"** (VNPAY QR), không còn chọn thẻ hay ngân hàng; thanh toán xong về app và số dư tăng đúng số tiền |
+| 6.6 | Bấm "Nạp qua VNPay" (hoặc nút VNPay ở giữa thanh nav) | Nhập số tiền (10.000 đến 50 triệu), xác thực Smart OTP (thêm khuôn mặt nếu trên 10 triệu), mở VNPay sandbox **thẳng form thẻ ngân hàng NCB**. Dùng thẻ test của VNPay: số `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Thanh toán xong về app, số dư tăng đúng số tiền; giao dịch cũng hiện trong trang quản trị VNPay (Danh sách giao dịch) |
 
 ## 7. Tiết kiệm (yêu cầu: sản phẩm tiết kiệm)
 

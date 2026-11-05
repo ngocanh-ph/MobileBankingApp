@@ -83,7 +83,6 @@
     <dimen name="mav_size_avatar_md">44dp</dimen>
     <dimen name="mav_size_avatar_lg">48dp</dimen>
     <dimen name="mav_size_list_icon">44dp</dimen>
-    <dimen name="mav_size_qr_code">200dp</dimen>
     <dimen name="mav_size_icon_md">22dp</dimen>
     <dimen name="mav_size_icon_sm">18dp</dimen>
     <dimen name="mav_size_row_tile">34dp</dimen>

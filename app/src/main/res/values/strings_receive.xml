@@ -1,20 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nhận tiền (Nạp tiền): mã VietQR của tài khoản, nạp từ tài khoản khác của mình hoặc VNPAY-QR -->
+    <!-- Nhận tiền (Nạp tiền): mã VietQR của tài khoản, nạp từ tài khoản khác của mình hoặc VNPay -->
     <string name="recv_title">Nhận tiền</string>
     <string name="recv_into">Nhận vào tài khoản</string>
     <string name="recv_account_title">%1$s · %2$s</string>
     <string name="recv_account_owner">%1$s · MAV Bank</string>
-    <string name="recv_qr_cd">Mã VietQR của tài khoản nhận tiền</string>
-    <string name="recv_qr_title">MAV VietQR</string>
-    <string name="recv_qr_body">Quét mã hoặc chuyển khoản từ ngân hàng khác vào tài khoản này.</string>
+    <string name="recv_note">Người khác chuyển khoản vào số tài khoản bên dưới, hoặc bạn nạp từ tài khoản khác của mình.</string>
     <string name="recv_number_label">Số tài khoản</string>
     <string name="recv_bank_label">Ngân hàng MAV</string>
     <string name="recv_bank_value">MAV Bank</string>
     <string name="recv_copy">Sao chép số tài khoản</string>
     <string name="recv_copied">Đã sao chép số tài khoản.</string>
     <string name="recv_from_own">Nạp từ tài khoản của tôi</string>
-    <string name="recv_vnpay">Nạp qua VNPAY-QR</string>
+    <string name="recv_vnpay">Nạp qua VNPay</string>
     <string name="recv_pick_account">Chọn tài khoản nhận</string>
     <string name="recv_no_account">Bạn chưa có tài khoản thanh toán để nhận tiền.</string>
 </resources>

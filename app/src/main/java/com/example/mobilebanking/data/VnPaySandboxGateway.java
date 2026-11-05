@@ -50,8 +50,8 @@ public class VnPaySandboxGateway implements PaymentGateway {
         }
     }
 
-    /** Hình thức thanh toán duy nhất của app: VNPAY QR (vnp_BankCode theo tài liệu VNPay) nên khách vào thẳng trang quét mã. */
-    static final String BANK_CODE_VNPAY_QR = "VNPAYQR";
+    /** Ngân hàng thử NCB (vnp_BankCode theo tài liệu VNPay): khách vào thẳng form thẻ, dùng thẻ test của VNPay để demo. */
+    static final String BANK_CODE_NCB = "NCB";
 
     /** vnp_TxnRef chính là txnId của use case nên cũng là khóa idempotent khi cộng tiền. */
     @NonNull
@@ -64,7 +64,7 @@ public class VnPaySandboxGateway implements PaymentGateway {
         params.put("vnp_Command", "pay");
         params.put("vnp_TmnCode", tmnCode);
         params.put("vnp_Amount", Long.toString(Math.multiplyExact(amount, 100L)));
-        params.put("vnp_BankCode", BANK_CODE_VNPAY_QR);
+        params.put("vnp_BankCode", BANK_CODE_NCB);
         params.put("vnp_CurrCode", "VND");
         params.put("vnp_TxnRef", txnId);
         params.put("vnp_OrderInfo", "Nap tien vao tai khoan MAV Bank");

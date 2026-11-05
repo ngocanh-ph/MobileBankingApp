@@ -15,7 +15,6 @@ firebaseBom = "35.1.0"
 googleServices = "4.5.0"
 camerax = "1.6.2"
 mlkitFaceDetection = "16.1.7"
-zxing = "3.5.3"
 tensorflowLite = "2.16.1"
 
 [libraries]
@@ -39,7 +38,6 @@ camera-core = { group = "androidx.camera", name = "camera-core", version.ref = "
 camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
-zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 mlkit-face-detection = { group = "com.google.mlkit", name = "face-detection", version.ref = "mlkitFaceDetection" }
 tensorflow-lite = { group = "org.tensorflow", name = "tensorflow-lite", version.ref = "tensorflowLite" }
 

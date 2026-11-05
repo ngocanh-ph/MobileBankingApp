@@ -83,7 +83,7 @@
                 android:textColor="@color/mav_text_on_brand_muted" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/tabTransfer"
+            android:id="@+id/tabVnPay"
             android:layout_width="0dp"
             android:layout_height="@dimen/mav_size_nav_tab"
             android:layout_weight="1"
@@ -94,7 +94,7 @@
             android:orientation="vertical">
 
             <FrameLayout
-                android:id="@+id/fabTransfer"
+                android:id="@+id/fabVnPay"
                 android:layout_width="@dimen/mav_size_nav_fab"
                 android:layout_height="@dimen/mav_size_nav_fab"
                 android:background="@drawable/bg_nav_fab"
@@ -105,18 +105,18 @@
                     android:layout_height="@dimen/mav_size_icon"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_send"
+                    android:src="@drawable/ic_credit_card"
                     app:tint="@color/mav_text_on_brand" />
             </FrameLayout>
 
             <TextView
-                android:id="@+id/tabTransferLabel"
+                android:id="@+id/tabVnPayLabel"
                 style="@style/MAV.TextAppearance.CaptionSmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_nav_tab_gap"
                 android:maxLines="1"
-                android:text="@string/mav_nav_transfer"
+                android:text="@string/mav_nav_vnpay"
                 android:textColor="@color/mav_text_on_brand" />
         </LinearLayout>
         <LinearLayout
