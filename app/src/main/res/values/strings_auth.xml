@@ -45,7 +45,7 @@
     <string name="sms_locked">Nhập sai quá số lần. Đóng và bấm lại để nhận mã mới.</string>
     <string name="sms_confirm">Xác nhận</string>
     <string name="sms_cancel">Hủy</string>
-    <string name="pin_done_title">Thiết lập thành công</string>
-    <string name="pin_done_body">Mã PIN Smart OTP đã được tạo. Bạn dùng mã này để xác nhận các giao dịch chuyển tiền.</string>
-    <string name="pin_done_home">Vào trang chủ</string>
+    <string name="pin_done_toast">Thiết lập mã PIN thành công</string>
+    <string name="sms_resend">Nhận lại mã</string>
+    <string name="sms_inline_expired">Mã đã hết hạn hoặc bị khóa. Bấm "Nhận lại mã" để lấy mã mới.</string>
 </resources>

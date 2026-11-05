@@ -63,6 +63,32 @@ public final class ChangePasswordUseCase {
         return credentials.mustChangePassword(userId);
     }
 
+    /**
+     * Đổi mật khẩu bắt buộc lần đầu: khách vừa đăng nhập bằng mật khẩu tạm (và đã nhập đúng mã SMS) nên KHÔNG hỏi lại mật
+     * khẩu cũ. Chỉ chạy khi tài khoản còn cờ "phải đổi" và là người đang đăng nhập; mật khẩu mới không được trùng mật khẩu
+     * tạm (kiểm bằng cách xác thực thử mật khẩu mới với mật khẩu hiện tại). Ghi audit như {@link #execute}.
+     */
+    @NonNull
+    public Result executeForced(@NonNull String userId, @NonNull String newPassword) {
+        if (!credentials.hasCredentials(userId) || !credentials.mustChangePassword(userId)) {
+            return new Result(Error.UNKNOWN_USER, Collections.<PasswordPolicy.Rule>emptySet());
+        }
+        Set<PasswordPolicy.Rule> unmet = PasswordPolicy.unmet(newPassword, null);
+        if (!unmet.isEmpty()) {
+            return new Result(Error.WEAK_PASSWORD, unmet);
+        }
+        if (credentials.verify(userId, newPassword)) {
+            return new Result(Error.SAME_AS_OLD, EnumSet.of(PasswordPolicy.Rule.DIFFERENT_FROM_OLD));
+        }
+        credentials.setPassword(userId, newPassword);
+        Map<String, String> before = new LinkedHashMap<>();
+        before.put("mustChangePassword", "true");
+        Map<String, String> after = new LinkedHashMap<>();
+        after.put("mustChangePassword", "false");
+        audit.record(userId, AuditAction.CHANGE_PASSWORD, userId, before, after);
+        return new Result(null, Collections.<PasswordPolicy.Rule>emptySet());
+    }
+
     @NonNull
     public Result execute(@NonNull String userId, @NonNull String oldPassword, @NonNull String newPassword) {
         if (!credentials.hasCredentials(userId)) {

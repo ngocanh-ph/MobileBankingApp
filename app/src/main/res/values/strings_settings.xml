@@ -5,9 +5,10 @@
     <!-- Đổi mật khẩu -->
     <string name="pw_title">Đổi mật khẩu</string>
     <string name="pw_forced_title">Đổi mật khẩu lần đầu</string>
-    <string name="pw_forced_note">Bạn đang dùng mật khẩu tạm do cán bộ cấp. Hãy đặt mật khẩu mới để tiếp tục.</string>
+    <string name="pw_forced_note">Quý khách vui lòng đổi mật khẩu mới để đăng nhập những lần sau.</string>
     <string name="pw_current">Mật khẩu hiện tại</string>
-    <string name="pw_forced_current">Mật khẩu tạm</string>
+    <string name="pw_forced_submit">Hoàn tất</string>
+    <string name="pw_same_temp">Mật khẩu mới không được trùng mật khẩu tạm</string>
     <string name="pw_new">Mật khẩu mới</string>
     <string name="pw_new_hint">Từ 8 đến 20 ký tự</string>
     <string name="pw_confirm">Nhập lại mật khẩu mới</string>

@@ -147,6 +147,32 @@ public class SettingsUseCasesTest {
     }
 
     @Test
+    public void forcedChange_doesNotAskOldPassword_butRejectsWeakAndTempPassword() {
+        InMemoryCredentialStore store = new InMemoryCredentialStore();
+        store.register("cus-new", "Tmp#Pass1234", true);
+        ChangePasswordUseCase useCase = changePassword(store);
+
+        assertEquals(ChangePasswordUseCase.Error.WEAK_PASSWORD, useCase.executeForced("cus-new", "yeu").getError());
+        assertEquals(ChangePasswordUseCase.Error.SAME_AS_OLD,
+                useCase.executeForced("cus-new", "Tmp#Pass1234").getError());
+        assertTrue(useCase.mustChange("cus-new"));
+
+        assertTrue(useCase.executeForced("cus-new", "Rieng@2026xy").isSuccess());
+        assertFalse(useCase.mustChange("cus-new"));
+        assertTrue(store.verify("cus-new", "Rieng@2026xy"));
+        assertFalse(store.verify("cus-new", "Tmp#Pass1234"));
+    }
+
+    @Test
+    public void forcedChange_isRefusedWhenAccountIsNotFlagged() {
+        InMemoryCredentialStore store = new InMemoryCredentialStore();
+        store.register(UID, "Mav@12345", false);
+        assertEquals(ChangePasswordUseCase.Error.UNKNOWN_USER,
+                changePassword(store).executeForced(UID, "Moi@2026abc").getError());
+        assertTrue(store.verify(UID, "Mav@12345"));
+    }
+
+    @Test
     public void seededCustomer_doesNotHaveToChangePassword() {
         InMemoryCredentialStore store = new InMemoryCredentialStore();
         store.register(UID, "Mav@12345", false);
