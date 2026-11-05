@@ -82,7 +82,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     }
 
     private static final int RECENT_LIMIT = 4;
-    public static final int NOTE_MAX_LENGTH = 120;
+    public static final int NOTE_MAX_LENGTH = 150;
     /** Độ trễ giả lập xử lý của hệ thống để thấy trạng thái loading. */
     private static final long PROCESSING_DELAY_MS = 700;
 
@@ -109,6 +109,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private final MutableLiveData<Bank> selectedBank = new MutableLiveData<>();
     private final MediatorLiveData<LookupState> lookup = new MediatorLiveData<>();
     private final MediatorLiveData<Event<Resource<Beneficiary>>> saveEvents = new MediatorLiveData<>();
+    private boolean qrFlow;
     private String accountNumberInput = "";
     private int lookupRequestId = 0;
     private LiveData<Resource<AccountLookup>> activeLookup;
@@ -219,15 +220,41 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
         banksSource.removeObserver(banksObserver);
     }
 
-    /** Figma mặc định chọn Vietcombank; nếu không có thì ngân hàng liên ngân hàng đầu tiên. */
+    /** Figma V3 mặc định chọn MAV Bank (chuyển nội bộ); nếu không có thì ngân hàng đầu tiên của danh sách. */
     @Nullable
     private static Bank defaultBank(@NonNull List<Bank> list) {
         for (Bank bank : list) {
-            if ("VCB".equals(bank.getCode())) {
+            if (bank.isInternal()) {
                 return bank;
             }
         }
         return list.isEmpty() ? null : list.get(0);
+    }
+
+    /** Mở từ mã QR (một màn gộp): màn xác thực quay về màn đó khi mất trạng thái, thay vì màn chọn người nhận. */
+    public void markQrFlow() {
+        qrFlow = true;
+    }
+
+    /**
+     * Tài khoản của chính khách làm người nhận (công tắc "Cùng chủ"): cùng ngân hàng MAV, tên là tên chủ tài khoản
+     * viết hoa.
+     */
+    @NonNull
+    public Recipient ownRecipient(@NonNull Account account) {
+        String name = user == null ? "" : user.getDisplayName().toUpperCase(Locale.ROOT);
+        Bank internal = null;
+        List<Bank> list = banks.getValue();
+        if (list != null) {
+            for (Bank bank : list) {
+                if (bank.isInternal()) {
+                    internal = bank;
+                    break;
+                }
+            }
+        }
+        return new Recipient(internal == null ? "MAV" : internal.getCode(), internal == null ? "MAV Bank"
+                : internal.getName(), account.getNumber(), name);
     }
 
     // ---- dữ liệu nền ----
@@ -667,7 +694,8 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int fallbackDestination() {
-        return com.example.mobilebanking.R.id.transferFormFragment;
+        return qrFlow ? com.example.mobilebanking.R.id.transferFormFragment
+                : com.example.mobilebanking.R.id.transferRecipientFragment;
     }
 
     @NonNull

@@ -70,6 +70,9 @@ public class TransferFormFragment extends TransferFragment {
 
         Bundle args = getArguments();
         qrMode = args != null && args.getString(QrScanFragment.ARG_ACCOUNT) != null;
+        if (qrMode) {
+            viewModel.markQrFlow();
+        }
         qrFilled = !viewModel.getAccountNumberInput().isEmpty();
         if (qrMode) {
             binding.bannerQr.setVisibility(View.VISIBLE);

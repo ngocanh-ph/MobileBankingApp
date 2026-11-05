@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Xác nhận giao dịch (Figma V3): thông báo kiểm tra thông tin, thẻ "Thông tin chuyển tiền", tổng tiền trừ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/confirmRoot"
@@ -30,27 +31,46 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_md">
 
-            <TextView
-                style="@style/MAV.TextAppearance.CaptionDefault"
+            <!-- Nhắc kiểm tra thông tin, giao dịch có thể không hoàn lại -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:gravity="center"
-                android:text="@string/confirm_amount_label"
-                android:textColor="@color/mav_text_secondary" />
+                android:background="@drawable/bg_card_brand_tint"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/mav_space_md">
 
-            <TextView
-                android:id="@+id/tvAmount"
-                style="@style/MAV.TextAppearance.DisplayBalance"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:gravity="center"
-                android:maxLines="1"
-                android:textColor="@color/mav_text_brand"
-                app:autoSizeMaxTextSize="@dimen/text_size_36"
-                app:autoSizeMinTextSize="@dimen/text_size_24"
-                app:autoSizeTextType="uniform" />
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="@dimen/mav_size_icon_md"
+                    android:layout_height="@dimen/mav_size_icon_md"
+                    android:background="@drawable/bg_circle_brand"
+                    android:gravity="center"
+                    android:text="@string/confirm_info_mark"
+                    android:textColor="@color/mav_text_on_brand" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/confirm_banner_title"
+                        android:textColor="@color/mav_text_primary" />
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.CaptionDefault"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/confirm_banner_sub"
+                        android:textColor="@color/mav_text_secondary" />
+                </LinearLayout>
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -60,15 +80,22 @@
                 android:elevation="@dimen/mav_elevation_card"
                 android:orientation="vertical"
                 android:paddingStart="@dimen/mav_space_md"
-                android:paddingTop="@dimen/mav_space_2xs"
+                android:paddingTop="@dimen/mav_space_md"
                 android:paddingEnd="@dimen/mav_space_md"
-                android:paddingBottom="@dimen/mav_space_2xs">
+                android:paddingBottom="@dimen/mav_space_md">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.H3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/confirm_card_title"
+                    android:textColor="@color/mav_text_primary" />
 
                 <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowSource"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:mavInfoLabel="@string/confirm_source" />
+                    app:mavInfoLabel="@string/transfer_source_label" />
 
                 <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowRecipient"
@@ -77,16 +104,34 @@
                     app:mavInfoLabel="@string/confirm_recipient" />
 
                 <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowAccountNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavInfoLabel="@string/confirm_account_number" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowBank"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_bank" />
 
                 <com.example.mobilebanking.ui.components.InfoRowView
-                    android:id="@+id/rowAccountNumber"
+                    android:id="@+id/rowMethod"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:mavInfoLabel="@string/confirm_account_number" />
+                    app:mavInfoLabel="@string/confirm_method" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowFee"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavInfoLabel="@string/confirm_fee_label" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavInfoLabel="@string/confirm_amount_row" />
 
                 <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowNote"
@@ -94,21 +139,34 @@
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_note" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
-                    android:id="@+id/rowFee"
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/mav_stroke_hairline"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:background="@color/mav_border_default" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:mavInfoLabel="@string/confirm_fee" />
+                    android:layout_marginTop="@dimen/mav_space_sm"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.example.mobilebanking.ui.components.InfoRowView
-                    android:id="@+id/rowTotal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:mavInfoLabel="@string/confirm_total" />
+                    <TextView
+                        style="@style/MAV.TextAppearance.H3"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/confirm_total_label"
+                        android:textColor="@color/mav_text_primary" />
 
-
-
-
+                    <TextView
+                        android:id="@+id/tvTotal"
+                        style="@style/MAV.TextAppearance.H1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/mav_text_brand" />
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
@@ -137,6 +195,7 @@
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

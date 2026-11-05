@@ -261,7 +261,8 @@ Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới san
 | Bước 2: khách tự đăng ký khuôn mặt + quyền của cán bộ | Xong phần lõi. `testDebugUnitTest` (681 test), `lintDebug` và 49 test Firestore rules đều qua. Chưa chạy trên máy/emulator, chưa test 3 cỡ màn hình. Chi tiết bên dưới |
 | Bước 3: hồ sơ khách, Cài đặt bảo mật | Xong phần giao diện và luồng PIN. `testDebugUnitTest` và `lintDebug` qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 3b: nối FaceID vào giao dịch | Xong. Unit test, lint và 50 test Firestore rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
-| Bước 4 trở đi | Chưa làm |
+| Bước 4: chuyển tiền thiết kế lại | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
+| Bước 5 trở đi | Chưa làm |
 
 Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
 
@@ -316,4 +317,23 @@ Quy tắc mới (khớp `Role Khách.docx` và memory mô hình khuôn mặt): k
 - Chưa chạy thử trên máy: luồng "quét mặt rồi tự xác nhận" cần kiểm tay ở cả 5 luồng (chuyển tiền, thanh toán, rút, nạp VNPay, trả nợ).
 - Nút "Dùng Smart OTP" dùng lại `btnCancel` của màn khuôn mặt; hiện hiển thị dạng nút phụ kiểu cũ, cần chỉnh theo Figma khi dựng lại màn quét.
 - Test use case riêng cho FACE mới có ở chuyển tiền và `AuthDecision`; rút tiền, tiện ích, trả nợ chỉ được test gián tiếp qua `AuthDecision`.
+
+### Bước 4: đã làm gì
+
+Chuyển tiền tách thành hai màn theo Figma V3, bỏ thanh chip Cùng/Khác ngân hàng:
+
+- **Chọn người nhận** (`TransferRecipientFragment`, điểm vào của luồng): thẻ ngân hàng thụ hưởng mặc định **MAV Bank** (mô tả "Ngân hàng MAV", mũi tên xuống mở danh sách ngân hàng, MAV nằm đầu danh sách), công tắc **Cùng chủ** (mặc định tắt; bật thì hiện sheet "Chọn tài khoản nhận" với các tài khoản thanh toán của chính khách), ô số tài khoản (tự tra tên người nhận), **Danh bạ thụ hưởng** (chữ cái đầu, tên, ngân hàng · số TK). Chọn từ danh bạ hoặc từ sheet thì **sang thẳng** màn thông tin; nhập số TK thì bấm Tiếp tục.
+- **Lỗi nhập số TK chỉ hiện khi bấm Tiếp tục** (đúng 10 số với MAV, 8 đến 16 số với ngân hàng khác). Đã bỏ dòng nhắc cố định, "Miễn phí nội bộ", "Ngân hàng của bạn" và dòng "Phí từ ... tối đa ...".
+- **Thông tin chuyển tiền** (`TransferInfoFragment`): thẻ tài khoản nguồn (đổi được khi có nhiều TK thanh toán), thẻ người nhận, số tiền có dấu chấm ngăn cách (5.000.000) kèm dòng **Bằng chữ** (`MoneyWords`, có test), nội dung có bộ đếm n/150, dòng "Chuyển nhanh 24/7 · Miễn phí" (khác ngân hàng thì hiện phí cụ thể sau khi nhập số tiền). Lỗi hạn mức/số dư báo ngay khi gõ.
+- **Xác nhận giao dịch**: thông báo "Kiểm tra kỹ thông tin...", thẻ "Thông tin chuyển tiền" gồm Hình thức và Phí giao dịch, tổng tiền trừ nổi bật. Giữ khối giải thích cách xác thực (Smart OTP, mặt, FaceID).
+- **Mã QR**: vẫn dùng màn gộp (`TransferFormFragment`) khóa ngân hàng và số TK, khớp Figma Chuyển tiền từ mã QR (có hoặc không có số tiền); màn chọn người nhận tự chuyển sang màn này.
+- Mục xử lý: 3.8.1 đến 3.8.7, 3.8.9.
+
+### Bước 4: còn lại, chưa làm
+
+- Màn "Chọn ngân hàng thụ hưởng" vẫn là một màn riêng (fragment) chứ chưa là bottom sheet như Figma, nhưng nội dung đã đúng (có MAV, tên đầy đủ, ô tìm kiếm).
+- Mã QR: màn gộp vẫn còn khung giao diện cũ (banner QR), chưa khớp pixel Figma 270:1781 và 275:1833.
+- Chưa chạy thử trên máy: cần kiểm tay luồng Cùng chủ, danh bạ, đổi nguồn khi chọn trùng tài khoản nguồn (code tự đổi nguồn sang TK khác nếu có), QR.
+- Hình thức luôn ghi "Chuyển nhanh 24/7" cho cả MAV và liên ngân hàng (theo Figma); chưa phân biệt "chuyển nội bộ".
+- Một số chuỗi cũ của màn chuyển tiền (tab, gợi ý phí) không còn dùng, cần dọn bằng Remove Unused Resources.
 

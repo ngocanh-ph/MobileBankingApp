@@ -46,7 +46,12 @@ public class ConfirmFragment extends TransferFragment {
         Account source = viewModel.getSourceAccount().getValue();
         long amount = viewModel.getAmount();
         if (recipient == null || source == null || amount <= 0) {
-            view.post(() -> NavHostFragment.findNavController(this).popBackStack(R.id.transferFormFragment, false));
+            view.post(() -> {
+                androidx.navigation.NavController nav = NavHostFragment.findNavController(this);
+                if (!nav.popBackStack(R.id.transferRecipientFragment, false)) {
+                    nav.popBackStack(R.id.transferFormFragment, false);
+                }
+            });
             return;
         }
         // Kiểm tra lại lần cuối: trạng thái có thể đã đổi từ lúc nhập số tiền
@@ -59,14 +64,15 @@ public class ConfirmFragment extends TransferFragment {
         }
 
         long fee = viewModel.feeFor(amount);
-        binding.tvAmount.setText(Money.format(amount));
-        binding.rowRecipient.setValue(recipient.getName());
-        binding.rowAccountNumber.setValue(recipient.getFormattedNumber());
-        binding.rowBank.setValue(recipient.getBankName());
         binding.rowSource.setValue(com.example.mobilebanking.domain.rules.AccountNumberRule.format(source.getNumber()));
+        binding.rowRecipient.setValue(recipient.getName());
+        binding.rowAccountNumber.setValue(recipient.getAccountNumber());
+        binding.rowBank.setValue(recipient.getBankName());
+        binding.rowMethod.setValue(getString(R.string.transfer_method_fast));
         binding.rowFee.setValue(fee == 0 ? getString(R.string.new_account_fee_free) : Money.format(fee));
-        binding.rowTotal.setValue(Money.format(Money.sum(amount, fee)));
+        binding.rowAmount.setValue(Money.format(amount));
         binding.rowNote.setValue(viewModel.getNote());
+        binding.tvTotal.setText(Money.format(Money.sum(amount, fee)));
 
         AuthRequirement auth = viewModel.authRequirement(amount);
         boolean biometric = auth != null && auth.startsWithFace();

@@ -59,8 +59,10 @@
                     android:textColor="@color/mav_text_primary" />
             </LinearLayout>
 
-            <!-- Cùng ngân hàng / Ngân hàng khác -->
+            <!-- Cùng ngân hàng / Ngân hàng khác (không còn dùng: chuyển tiền thường đã tách sang 2 màn riêng) -->
             <LinearLayout
+                android:id="@+id/segmentTabs"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_segment_track"

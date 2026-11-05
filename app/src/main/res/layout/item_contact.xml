@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một dòng trong "Danh bạ thụ hưởng" (Figma V3): chữ cái đầu trong vòng tròn, tên, ngân hàng và số tài khoản -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/mav_space_xs"
+    android:paddingBottom="@dimen/mav_space_xs">
+
+    <TextView
+        android:id="@+id/tvContactInitial"
+        style="@style/MAV.TextAppearance.H3"
+        android:layout_width="@dimen/mav_size_avatar_md"
+        android:layout_height="@dimen/mav_size_avatar_md"
+        android:background="@drawable/bg_circle_brand_tint"
+        android:gravity="center"
+        android:textColor="@color/mav_text_brand" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvContactName"
+            style="@style/MAV.TextAppearance.BodyDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mav_text_primary" />
+
+        <TextView
+            android:id="@+id/tvContactSub"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mav_text_secondary" />
+    </LinearLayout>
+</LinearLayout>
