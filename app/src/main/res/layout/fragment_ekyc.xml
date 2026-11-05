@@ -84,52 +84,6 @@
                         style="@style/MAV.EkycTile.Badge" />
                 </LinearLayout>
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/tileFace"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:background="@drawable/bg_card_surface_xl"
-                android:elevation="@dimen/mav_elevation_card"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="@dimen/mav_space_lg">
-
-                <FrameLayout
-                    android:layout_width="@dimen/mav_size_ekyc_face"
-                    android:layout_height="@dimen/mav_size_ekyc_face"
-                    android:background="@drawable/bg_ekyc_face_ring">
-
-                    <ImageView
-                        android:id="@+id/ivFace"
-                        android:layout_width="@dimen/mav_size_ekyc_face_icon"
-                        android:layout_height="@dimen/mav_size_ekyc_face_icon"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_scan_face"
-                        app:tint="@color/mav_icon_brand" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/tvFaceTitle"
-                    style="@style/MAV.TextAppearance.H3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_md"
-                    android:gravity="center"
-                    android:text="@string/ekyc_face_title"
-                    android:textColor="@color/mav_text_primary" />
-
-                <TextView
-                    style="@style/MAV.TextAppearance.CaptionDefault"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_2xs"
-                    android:gravity="center"
-                    android:text="@string/ekyc_face_sub"
-                    android:textColor="@color/mav_text_secondary" />
-            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -142,18 +96,10 @@
         android:padding="@dimen/mav_space_lg">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCaptureFace"
+            android:id="@+id/btnFinish"
             style="@style/MAV.Button.Primary.Large"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/ekyc_capture_face" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnFinish"
-            style="@style/MAV.Button.Dark.Large"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/mav_space_sm"
             android:text="@string/ekyc_finish" />
     </LinearLayout>
 </LinearLayout>

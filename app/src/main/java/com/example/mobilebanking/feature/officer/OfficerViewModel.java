@@ -20,7 +20,6 @@ import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.FaceCapture;
 import com.example.mobilebanking.domain.model.IdPhotos;
 import com.example.mobilebanking.domain.model.CustomerDraft;
 import com.example.mobilebanking.domain.model.Installment;
@@ -41,6 +40,7 @@ import com.example.mobilebanking.domain.rules.ValidationError;
 import com.example.mobilebanking.domain.usecase.CreateCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateInterestRateUseCase;
 import com.example.mobilebanking.domain.usecase.LockCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.FaceEnrollmentPermissionUseCase;
 import com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.domain.usecase.CreateLoanUseCase;
@@ -219,6 +219,10 @@ public class OfficerViewModel extends ViewModel {
     private final UpdateInterestRateUseCase updateInterestRateUseCase;
     private final UnlockCustomerUseCase unlockCustomerUseCase;
     private final LockCustomerUseCase lockCustomerUseCase;
+    private final FaceEnrollmentPermissionUseCase faceEnrollmentPermissionUseCase;
+    /** Trạng thái khuôn mặt của khách đang chọn: null khi chưa tải xong. */
+    private final MutableLiveData<FaceState> faceState = new MutableLiveData<>();
+    private final MutableLiveData<Event<OfficerError>> faceErrors = new MutableLiveData<>();
     private final MutableLiveData<Event<LockCustomerUseCase.Result>> lockEvents = new MutableLiveData<>();
     private final MutableLiveData<Event<UnlockCustomerUseCase.Result>> unlockEvents = new MutableLiveData<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -261,7 +265,9 @@ public class OfficerViewModel extends ViewModel {
                             @NonNull UpdateProfileUseCase updateProfileUseCase,
                             @NonNull UpdateInterestRateUseCase updateInterestRateUseCase,
                             @NonNull UnlockCustomerUseCase unlockCustomerUseCase,
-                            @NonNull LockCustomerUseCase lockCustomerUseCase) {
+                            @NonNull LockCustomerUseCase lockCustomerUseCase,
+                            @NonNull FaceEnrollmentPermissionUseCase faceEnrollmentPermissionUseCase) {
+        this.faceEnrollmentPermissionUseCase = faceEnrollmentPermissionUseCase;
         this.auth = auth;
         this.customers = customers;
         this.accounts = accounts;
@@ -399,7 +405,7 @@ public class OfficerViewModel extends ViewModel {
     // ---- Tạo khách hàng: thông tin ----
 
     /**
-     * Kiểm tra form; nếu hợp lệ thì giữ thông tin làm nháp để đi tiếp bước CCCD và khuôn mặt. Trả về lỗi từng ô.
+     * Kiểm tra form; nếu hợp lệ thì giữ thông tin làm nháp để đi tiếp bước CCCD. Trả về lỗi từng ô.
      */
     @NonNull
     public CustomerFormErrors submitCustomerForm(@Nullable String fullName, @Nullable String nationalId,
@@ -420,8 +426,6 @@ public class OfficerViewModel extends ViewModel {
                     CustomerValidator.normalizeDigits(email));
             idFront = null;
             idBack = null;
-            pendingFace = null;
-            faceCaptured.setValue(false);
             frontCaptured.setValue(false);
             backCaptured.setValue(false);
         }
@@ -487,10 +491,9 @@ public class OfficerViewModel extends ViewModel {
     // ---- Tạo khách hàng: khuôn mặt xong thì lưu hồ sơ ----
 
     /**
-     * Hoàn tất bước khuôn mặt: lưu khách (kèm kyc đầy đủ nếu có {@code face}), ghi audit log và phát kết quả.
-     * {@code face} null nghĩa là cán bộ chọn "Bỏ qua, đăng ký sau": khách vẫn được tạo nhưng chưa có khuôn mặt.
+     * Hoàn tất bước CCCD: lưu khách cùng ảnh CCCD, mở quyền để khách tự quét khuôn mặt, ghi audit log và phát kết quả.
      */
-    public void finishFaceEnrollment(@Nullable FaceCapture face) {
+    public void finishCreateCustomer() {
         CustomerDraft current = draft;
         User officer = auth.getCurrentUser();
         if (current == null || officer == null || !isCccdComplete()) {
@@ -499,7 +502,7 @@ public class OfficerViewModel extends ViewModel {
         }
         final IdPhotos photos = new IdPhotos(idFront, idBack);
         runSubmit(() -> {
-            OfficerResult<CreateCustomerUseCase.Created> result = createCustomerUseCase.execute(officer, current, face,
+            OfficerResult<CreateCustomerUseCase.Created> result = createCustomerUseCase.execute(officer, current, null,
                     photos);
             if (!result.isSuccess()) {
                 return new SubmitResult(null, result.getError());
@@ -510,31 +513,11 @@ public class OfficerViewModel extends ViewModel {
         });
     }
 
-    private FaceCapture pendingFace;
-    private final MutableLiveData<Boolean> faceCaptured = new MutableLiveData<>(false);
-
-    /** Khuôn mặt vừa quét ở bước eKYC, giữ tạm tới khi cán bộ bấm Hoàn tất eKYC. */
-    public void setPendingFace(@Nullable FaceCapture face) {
-        pendingFace = face;
-        faceCaptured.setValue(face != null);
-    }
-
-    @Nullable
-    public FaceCapture getPendingFace() {
-        return pendingFace;
-    }
-
-    public LiveData<Boolean> getFaceCaptured() {
-        return faceCaptured;
-    }
-
     /** Bỏ nháp và ảnh CCCD đã chụp (hủy giữa chừng hoặc đã xong). */
     public void resetCustomerFlow() {
         draft = null;
         idFront = null;
         idBack = null;
-        pendingFace = null;
-        faceCaptured.setValue(false);
         frontCaptured.setValue(false);
         backCaptured.setValue(false);
     }
@@ -601,6 +584,57 @@ public class OfficerViewModel extends ViewModel {
     @NonNull
     public LiveData<Event<UnlockCustomerUseCase.Result>> getUnlockEvents() {
         return unlockEvents;
+    }
+
+    /** Khuôn mặt của khách đang chọn: đã đăng ký chưa và cán bộ đang mở quyền cho khách tự quét hay không. */
+    public static final class FaceState {
+        public final boolean enrolled;
+        public final boolean permissionOpen;
+
+        FaceState(boolean enrolled, boolean permissionOpen) {
+            this.enrolled = enrolled;
+            this.permissionOpen = permissionOpen;
+        }
+    }
+
+    @NonNull
+    public LiveData<FaceState> getFaceState() {
+        return faceState;
+    }
+
+    @NonNull
+    public LiveData<Event<OfficerError>> getFaceErrors() {
+        return faceErrors;
+    }
+
+    /** Tải trạng thái khuôn mặt của khách đang chọn (đọc kyc/{uid}). */
+    public void loadFaceState() {
+        Customer customer = selectedCustomer.getValue();
+        if (customer == null) {
+            return;
+        }
+        String uid = customer.getUid();
+        executor.execute(() -> faceState.postValue(new FaceState(faceEnrollmentPermissionUseCase.isEnrolled(uid),
+                faceEnrollmentPermissionUseCase.isOpen(uid))));
+    }
+
+    /** Mở hoặc đóng quyền để khách đang chọn tự đăng ký khuôn mặt; use case ghi audit. */
+    public void setFaceEnrollmentOpen(boolean open) {
+        Customer customer = selectedCustomer.getValue();
+        User officer = auth.getCurrentUser();
+        if (customer == null || officer == null) {
+            faceErrors.setValue(new Event<>(OfficerError.CUSTOMER_NOT_FOUND));
+            return;
+        }
+        runAsync(() -> {
+            OfficerResult<Boolean> result = faceEnrollmentPermissionUseCase.setOpen(officer, customer.getUid(), open);
+            if (result.isSuccess()) {
+                faceState.postValue(new FaceState(faceEnrollmentPermissionUseCase.isEnrolled(customer.getUid()),
+                        open));
+            } else {
+                faceErrors.postValue(new Event<>(result.getError()));
+            }
+        }, () -> faceErrors.postValue(new Event<>(OfficerError.SERVICE_UNAVAILABLE)));
     }
 
     /** Mở khóa khách đang chọn (bị khóa vì sai PIN/OTP) kèm lý do; use case ghi audit UNLOCK_CUSTOMER. */

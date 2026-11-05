@@ -139,11 +139,12 @@ public class CreateCustomerUseCase {
                 faceEnrolled = false;
             }
         }
-        if (!faceEnrolled && idPhotos != null) {
-            // Không có khuôn mặt (đăng ký sau, hoặc ghi mặt lỗi): vẫn giữ ảnh CCCD trên bản ghi giữ chỗ (không vector)
+        if (!faceEnrolled) {
+            // Khách tự quét khuôn mặt sau (Figma V3): bản ghi giữ chỗ không vector, mang ảnh CCCD (nếu có) và cờ mở quyền
+            // để khách đăng ký ở lần đăng nhập đầu.
             try {
-                kyc.save(new KycRecord(uid, null, null, "mock", actor.getId(), enrolledAt, idFront, idBack));
-                idStored = true;
+                kyc.save(new KycRecord(uid, null, null, "mock", actor.getId(), enrolledAt, idFront, idBack, true));
+                idStored = idPhotos != null;
             } catch (RuntimeException e) {
                 idStored = false;
             }

@@ -14,16 +14,11 @@
     <string name="officer_badge">Officer</string>
     <string name="officer_hero_greeting">Chào buổi tối!</string>
     <string name="ekyc_title">eKYC khách hàng</string>
-    <string name="ekyc_step">Bước 2/2 · CCCD và khuôn mặt</string>
+    <string name="ekyc_step">Bước 2/2 · Giấy tờ định danh (CCCD)</string>
     <string name="ekyc_front">CCCD mặt trước</string>
     <string name="ekyc_back">CCCD mặt sau</string>
     <string name="ekyc_captured">Đã chụp</string>
     <string name="ekyc_not_captured">Chưa chụp</string>
-    <string name="ekyc_face_title">Quét khuôn mặt khách hàng</string>
-    <string name="ekyc_face_sub">Lưu cùng hồ sơ khách</string>
-    <string name="ekyc_face_done">Đã quét khuôn mặt</string>
-    <string name="ekyc_capture_face">Chụp khuôn mặt</string>
-    <string name="ekyc_finish">Hoàn tất eKYC</string>
+    <string name="ekyc_finish">Hoàn tất</string>
     <string name="ekyc_need_cccd">Hãy chụp đủ hai mặt CCCD trước.</string>
-    <string name="ekyc_need_face">Hãy quét khuôn mặt khách hàng trước khi hoàn tất.</string>
 </resources>

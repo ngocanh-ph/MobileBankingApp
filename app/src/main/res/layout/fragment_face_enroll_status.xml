@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/faceEnrollStatusRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mav_bg_app"
+    android:orientation="vertical">
+
+    <com.example.mobilebanking.ui.components.PageHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavHeaderStyle="light"
+        app:mavHeaderTitle="@string/face_enroll_scan_title" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/mav_space_xl"
+            android:paddingTop="@dimen/mav_space_xl"
+            android:paddingEnd="@dimen/mav_space_xl"
+            android:paddingBottom="@dimen/mav_space_2xl">
+
+            <FrameLayout
+                android:id="@+id/iconWrap"
+                android:layout_width="@dimen/mav_size_hero_tile"
+                android:layout_height="@dimen/mav_size_hero_tile"
+                android:background="@drawable/bg_icon_hero">
+
+                <ImageView
+                    android:id="@+id/ivStatus"
+                    android:layout_width="@dimen/mav_size_icon_lg"
+                    android:layout_height="@dimen/mav_size_icon_lg"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/mav_icon_brand" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvStatusTitle"
+                style="@style/MAV.TextAppearance.H1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_lg"
+                android:gravity="center"
+                android:textColor="@color/mav_text_primary" />
+
+            <TextView
+                android:id="@+id/tvStatusBody"
+                style="@style/MAV.TextAppearance.BodyRegular"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_lg"
+                android:gravity="center"
+                android:textColor="@color/mav_text_secondary" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPrimary"
+                style="@style/MAV.Button.Primary.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xl" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSecondary"
+                style="@style/MAV.Button.Outline.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

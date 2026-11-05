@@ -248,7 +248,8 @@ service cloud.firestore {
 
     function validKyc(data) {
       return data.keys().hasOnly(['embedding', 'faceJpegBase64', 'idFrontBase64', 'idBackBase64', 'modelVersion',
-                                  'enrolledBy', 'enrolledAt'])
+                                  'enrolledBy', 'enrolledAt', 'enrollOpen'])
+          && (!('enrollOpen' in data) || data.enrollOpen is bool)
           && data.modelVersion is string && data.modelVersion.size() > 0 && data.modelVersion.size() <= 64
           && data.enrolledBy == request.auth.uid
           && data.enrolledAt is timestamp
@@ -261,9 +262,26 @@ service cloud.firestore {
           && (!('idBackBase64' in data) || (data.idBackBase64 is string && data.idBackBase64.size() <= 350000));
     }
 
+    // Khách tự đăng ký khuôn mặt (Figma V3): CHỈ khi cán bộ đã mở quyền (enrollOpen == true) và chỉ ghi đúng các field khuôn
+    // mặt của chính mình (ảnh CCCD không đổi được), đồng thời đóng quyền (enrollOpen về false). Mỗi lần mở quyền cho một lần quét.
+    function selfEnrollOk(userId) {
+      let after = request.resource.data;
+      return isOwner(userId)
+          && resource.data.get('enrollOpen', false) == true
+          && after.get('enrollOpen', false) == false
+          && changedKeys().hasOnly(['embedding', 'faceJpegBase64', 'modelVersion', 'enrolledBy', 'enrolledAt',
+                                    'enrollOpen'])
+          && 'embedding' in after
+          && validKyc(after);
+    }
+
     match /kyc/{userId} {
       allow read: if isOwner(userId) || isOfficer();
-      allow create, update: if isOfficer() && validKyc(request.resource.data);
+      allow create: if isOfficer() && validKyc(request.resource.data);
+      // Cán bộ ghi hồ sơ (CCCD, mở quyền) hoặc chỉ bật/tắt cờ enrollOpen mà không động vào vector của khách
+      allow update: if (isOfficer() && validKyc(request.resource.data))
+          || (isOfficer() && changedKeys().hasOnly(['enrollOpen']) && request.resource.data.enrollOpen is bool)
+          || selfEnrollOk(userId);
       allow delete: if false;
     }
 
@@ -660,7 +678,19 @@ service cloud.firestore {
                                               'UPDATE_LIMITS', 'EDIT_CUSTOMER', 'CHANGE_SMART_OTP_PIN',
                                               'DEACTIVATE_SMART_OTP', 'ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER',
                                               'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION',
-                                              'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED', 'CUSTOMER_SELF_EDIT']
+                                              'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED', 'CUSTOMER_SELF_EDIT',
+                                              'FACE_ENROLLMENT_PERMISSION', 'SELF_ENROLL_FACE']
+          // Mở/đóng quyền đăng ký mặt: chỉ cán bộ, log chỉ có cờ open. Khách tự đăng ký: chỉ khách, về chính mình,
+          // log chỉ có modelVersion và enrolledAt (không vector, không ảnh)
+          && (request.resource.data.action != 'FACE_ENROLLMENT_PERMISSION'
+              || (isOfficer()
+                  && request.resource.data.before.keys().hasOnly(['open'])
+                  && request.resource.data.after.keys().hasOnly(['open'])))
+          && (request.resource.data.action != 'SELF_ENROLL_FACE'
+              || (!isOfficer()
+                  && request.resource.data.targetId == request.auth.uid
+                  && request.resource.data.before.keys().size() == 0
+                  && request.resource.data.after.keys().hasOnly(['modelVersion', 'enrolledAt'])))
           // Mở khóa chỉ cán bộ ghi; các hành động bảo mật còn lại là của chính khách
           && (request.resource.data.action != 'UNLOCK_CUSTOMER' || isOfficer())
           // Đăng ký lại khuôn mặt: chỉ cán bộ, log chỉ có modelVersion, enrolledAt và lý do (không vector, không ảnh)

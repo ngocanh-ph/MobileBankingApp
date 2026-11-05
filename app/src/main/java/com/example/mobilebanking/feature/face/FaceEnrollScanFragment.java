@@ -1,4 +1,4 @@
-package com.example.mobilebanking.feature.officer;
+package com.example.mobilebanking.feature.face;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -15,22 +16,24 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentReEnrollScanBinding;
+import com.example.mobilebanking.databinding.FragmentFaceEnrollScanBinding;
 import com.example.mobilebanking.domain.face.LivenessAction;
 import com.example.mobilebanking.domain.model.FaceCapture;
 import com.example.mobilebanking.feature.ekyc.CameraBinder;
 import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
 import com.example.mobilebanking.feature.ekyc.FaceCameraController;
+import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Quét khuôn mặt thật của khách ở bước eKYC: camera trước trong khung tròn, liveness hai thử thách ngẫu
- * nhiên, chụp nhiều khung rồi lưu qua trong bộ nhớ cho bước eKYC. Có FLAG_SECURE vì màn chứa khuôn mặt khách.
+ * Khách tự quét khuôn mặt của mình (Figma V3, Đăng ký khuôn mặt): camera trước trong khung tròn, liveness hai thử thách
+ * ngẫu nhiên, chụp nhiều khung rồi lưu qua {@link FaceEnrollViewModel}. Chỉ vào được khi cán bộ đã mở quyền. Có FLAG_SECURE
+ * vì màn chứa khuôn mặt.
  */
-public class ReEnrollScanFragment extends OfficerFragment {
+public class FaceEnrollScanFragment extends Fragment {
 
-    private FragmentReEnrollScanBinding binding;
-    private ReEnrollScanViewModel scan;
-    private OfficerViewModel officer;
+    private FragmentFaceEnrollScanBinding binding;
+    private FaceEnrollScanViewModel scan;
+    private FaceEnrollViewModel enroll;
     private CameraPermissionHelper permission;
     private FaceCameraController camera;
     private boolean cameraRequested;
@@ -46,7 +49,7 @@ public class ReEnrollScanFragment extends OfficerFragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        binding = FragmentReEnrollScanBinding.inflate(inflater, container, false);
+        binding = FragmentFaceEnrollScanBinding.inflate(inflater, container, false);
         SystemBars.applyInsetsPadding(binding.getRoot());
         return binding.getRoot();
     }
@@ -54,15 +57,26 @@ public class ReEnrollScanFragment extends OfficerFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        officer = officerViewModel();
-        if (!officer.hasCustomerDraft() || !officer.isCccdComplete()) {
-            NavHostFragment.findNavController(this).popBackStack();
-            return;
-        }
-        scan = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(ReEnrollScanViewModel.class);
-        binding.btnCancel.setOnClickListener(v -> cancel());
-        officer.getBusy().observe(getViewLifecycleOwner(),
-                busy -> binding.btnCancel.setEnabled(!Boolean.TRUE.equals(busy)));
+        ViewModelProvider provider = new ViewModelProvider(this, ServiceLocator.viewModelFactory());
+        scan = provider.get(FaceEnrollScanViewModel.class);
+        enroll = provider.get(FaceEnrollViewModel.class);
+        binding.btnCancel.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        enroll.getSaving().observe(getViewLifecycleOwner(),
+                saving -> binding.btnCancel.setEnabled(!Boolean.TRUE.equals(saving)));
+        enroll.getEnrollEvents().observe(getViewLifecycleOwner(), event -> {
+            Boolean ok = event.getContentIfNotHandled();
+            if (ok == null || binding == null) {
+                return;
+            }
+            if (ok) {
+                NavHostFragment.findNavController(this).navigate(R.id.action_face_scan_to_status);
+            } else {
+                // Lưu lỗi (mất mạng hoặc quyền vừa bị đóng): cho quét lại
+                Snackbar.make(binding.getRoot(), R.string.face_enroll_save_failed, Snackbar.LENGTH_LONG).show();
+                saving = false;
+                scan.restart();
+            }
+        });
         binding.btnRetry.setOnClickListener(v -> {
             saving = false;
             scan.restart();
@@ -126,18 +140,12 @@ public class ReEnrollScanFragment extends OfficerFragment {
         cameraRequested = false;
     }
 
-    /** Hủy: bỏ nháp tạo khách và về Tổng quan. */
-    private void cancel() {
-        officer.resetCustomerFlow();
-        NavHostFragment.findNavController(this).popBackStack(R.id.officerHomeFragment, false);
-    }
-
-    private void render(@NonNull ReEnrollScanViewModel.State s) {
+    private void render(@NonNull FaceEnrollScanViewModel.State s) {
         if (binding == null || saving) {
             return;
         }
-        boolean running = s.phase == ReEnrollScanViewModel.Phase.LIVENESS
-                || s.phase == ReEnrollScanViewModel.Phase.CAPTURING;
+        boolean running = s.phase == FaceEnrollScanViewModel.Phase.LIVENESS
+                || s.phase == FaceEnrollScanViewModel.Phase.CAPTURING;
         binding.previewView.setVisibility(running ? View.VISIBLE : View.GONE);
         binding.ivScanIcon.setVisibility(running ? View.GONE : View.VISIBLE);
         if (running) {
@@ -146,7 +154,7 @@ public class ReEnrollScanFragment extends OfficerFragment {
             stopCamera();
         }
         binding.btnRetry.setVisibility(View.GONE);
-        binding.tvBody.setText(R.string.re_enroll_scan_body);
+        binding.tvBody.setText(R.string.face_enroll_scan_body);
         binding.tvStep.setVisibility(View.VISIBLE);
 
         switch (s.phase) {
@@ -154,14 +162,14 @@ public class ReEnrollScanFragment extends OfficerFragment {
                 renderLiveness(s);
                 break;
             case CAPTURING:
-                binding.tvHeadline.setText(R.string.re_enroll_scan_headline_hold);
-                binding.tvStep.setText(getString(R.string.re_enroll_scan_progress, s.framesCaptured,
-                        ReEnrollScanViewModel.FRAMES_TO_AVERAGE));
-                binding.scanProgress.setProgressCompat(66 + s.framesCaptured * 34 / ReEnrollScanViewModel.FRAMES_TO_AVERAGE,
+                binding.tvHeadline.setText(R.string.face_enroll_scan_headline_hold);
+                binding.tvStep.setText(getString(R.string.face_enroll_scan_progress, s.framesCaptured,
+                        FaceEnrollScanViewModel.FRAMES_TO_AVERAGE));
+                binding.scanProgress.setProgressCompat(66 + s.framesCaptured * 34 / FaceEnrollScanViewModel.FRAMES_TO_AVERAGE,
                         true);
                 break;
             case DONE:
-                binding.tvHeadline.setText(R.string.re_enroll_scan_headline_saving);
+                binding.tvHeadline.setText(R.string.face_enroll_scan_headline_saving);
                 binding.tvStep.setVisibility(View.GONE);
                 binding.scanProgress.setProgressCompat(100, true);
                 save();
@@ -172,8 +180,8 @@ public class ReEnrollScanFragment extends OfficerFragment {
         }
     }
 
-    private void renderLiveness(@NonNull ReEnrollScanViewModel.State s) {
-        int title = R.string.re_enroll_scan_headline_look;
+    private void renderLiveness(@NonNull FaceEnrollScanViewModel.State s) {
+        int title = R.string.face_enroll_scan_headline_look;
         int step = R.string.face_step_look;
         if (s.rowsDone >= 1 && s.challenges.size() >= s.rowsDone && s.rowsDone <= s.challenges.size()) {
             LivenessAction action = s.challenges.get(s.rowsDone - 1);
@@ -185,7 +193,7 @@ public class ReEnrollScanFragment extends OfficerFragment {
         binding.scanProgress.setProgressCompat(s.rowsDone * 66 / 3, true);
     }
 
-    private void renderProblem(@NonNull ReEnrollScanViewModel.State s) {
+    private void renderProblem(@NonNull FaceEnrollScanViewModel.State s) {
         binding.tvHeadline.setText(R.string.face_problem_title);
         int body;
         switch (s.problem) {
@@ -196,7 +204,7 @@ public class ReEnrollScanFragment extends OfficerFragment {
                 body = R.string.face_problem_no_face;
                 break;
             case MODEL_UNAVAILABLE:
-                body = R.string.re_enroll_problem_model;
+                body = R.string.face_enroll_problem_model;
                 break;
             default:
                 body = R.string.face_problem_timeout;
@@ -215,9 +223,8 @@ public class ReEnrollScanFragment extends OfficerFragment {
             return;
         }
         saving = true;
-        officer.setPendingFace(captured);
         stopCamera();
-        NavHostFragment.findNavController(this).popBackStack();
+        enroll.enroll(captured);
     }
 
     @StringRes

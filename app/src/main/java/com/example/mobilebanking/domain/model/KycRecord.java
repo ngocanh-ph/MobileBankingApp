@@ -24,6 +24,8 @@ public final class KycRecord {
     private final String idFrontBase64;
     @Nullable
     private final String idBackBase64;
+    /** Cán bộ đã mở quyền để khách tự quét khuôn mặt trên điện thoại của mình (đóng lại ngay sau khi khách đăng ký). */
+    private final boolean enrollmentOpen;
 
     public KycRecord(@NonNull String uid, @Nullable float[] embedding, @Nullable String faceJpegBase64,
                      @NonNull String modelVersion, @NonNull String enrolledBy, @NonNull Instant enrolledAt) {
@@ -33,6 +35,13 @@ public final class KycRecord {
     public KycRecord(@NonNull String uid, @Nullable float[] embedding, @Nullable String faceJpegBase64,
                      @NonNull String modelVersion, @NonNull String enrolledBy, @NonNull Instant enrolledAt,
                      @Nullable String idFrontBase64, @Nullable String idBackBase64) {
+        this(uid, embedding, faceJpegBase64, modelVersion, enrolledBy, enrolledAt, idFrontBase64, idBackBase64, false);
+    }
+
+    public KycRecord(@NonNull String uid, @Nullable float[] embedding, @Nullable String faceJpegBase64,
+                     @NonNull String modelVersion, @NonNull String enrolledBy, @NonNull Instant enrolledAt,
+                     @Nullable String idFrontBase64, @Nullable String idBackBase64, boolean enrollmentOpen) {
+        this.enrollmentOpen = enrollmentOpen;
         this.uid = uid;
         this.embedding = embedding == null ? null : embedding.clone();
         this.faceJpegBase64 = faceJpegBase64;
@@ -93,5 +102,28 @@ public final class KycRecord {
 
     public boolean hasIdPhotos() {
         return idFrontBase64 != null && idBackBase64 != null;
+    }
+
+    /** true khi cán bộ đang mở quyền đăng ký khuôn mặt cho khách này. */
+    public boolean isEnrollmentOpen() {
+        return enrollmentOpen;
+    }
+
+    /** Bản sao với cờ quyền đăng ký đổi; mọi dữ liệu khác giữ nguyên. */
+    @NonNull
+    public KycRecord withEnrollmentOpen(boolean open) {
+        return new KycRecord(uid, embedding, faceJpegBase64, modelVersion, enrolledBy, enrolledAt, idFrontBase64,
+                idBackBase64, open);
+    }
+
+    /**
+     * Bản ghi sau khi khách tự quét: thay vector, ảnh mặt và người đăng ký bằng chính khách, đóng quyền đăng ký;
+     * ảnh CCCD do cán bộ chụp giữ nguyên.
+     */
+    @NonNull
+    public KycRecord withSelfEnrolledFace(@NonNull float[] newEmbedding, @Nullable String newFaceJpegBase64,
+                                          @NonNull String newModelVersion, @NonNull Instant at) {
+        return new KycRecord(uid, newEmbedding, newFaceJpegBase64, newModelVersion, uid, at, idFrontBase64,
+                idBackBase64, false);
     }
 }

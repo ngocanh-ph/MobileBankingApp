@@ -33,5 +33,9 @@ public enum AuditAction {
     /** Khách hết lượt quét mặt cho một giao dịch lớn (giao dịch bị hủy); không ghi ảnh hay vector. */
     FACE_VERIFY_FAILED,
     /** Khách tự sửa email và địa chỉ của chính mình (sau Smart OTP); before/after chỉ có hai trường đó. */
-    CUSTOMER_SELF_EDIT
+    CUSTOMER_SELF_EDIT,
+    /** Cán bộ mở hoặc đóng quyền để khách tự đăng ký khuôn mặt; log chỉ có cờ open, không có vector hay ảnh. */
+    FACE_ENROLLMENT_PERMISSION,
+    /** Khách tự quét và lưu khuôn mặt của mình; log chỉ có modelVersion và enrolledAt, không có vector hay ảnh. */
+    SELF_ENROLL_FACE
 }

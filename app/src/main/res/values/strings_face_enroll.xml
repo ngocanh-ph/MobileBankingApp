@@ -1,14 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Khối 12 pha B: Officer đăng ký lại khuôn mặt (Figma Section 09) -->
+    <!-- Khách tự đăng ký khuôn mặt (Figma V3 · 07): màn quét và màn trạng thái -->
 
-    <string name="re_enroll_scan_title">Đăng ký khuôn mặt</string>
-    <string name="re_enroll_scan_headline_look">Khách nhìn thẳng vào camera</string>
-    <string name="re_enroll_scan_headline_hold">Giữ yên mặt để chụp</string>
-    <string name="re_enroll_scan_headline_saving">Đang lưu hồ sơ khuôn mặt…</string>
-    <string name="re_enroll_scan_body">Khách hàng làm theo hướng dẫn trên màn hình. Ảnh chỉ được xử lý trên máy; hồ sơ lưu gồm vector đặc trưng và một ảnh mặt nén nhỏ.</string>
-    <string name="re_enroll_scan_progress">Đã chụp %1$d/%2$d khung</string>
-    <string name="re_enroll_scan_cd_camera">Khung camera đăng ký khuôn mặt</string>
-    <string name="re_enroll_problem_model">Chưa dùng được tính năng nhận diện khuôn mặt trên máy này.</string>
+    <string name="face_enroll_scan_title">Đăng ký khuôn mặt</string>
+    <string name="face_enroll_scan_headline_look">Nhìn thẳng vào camera</string>
+    <string name="face_enroll_scan_headline_hold">Giữ yên mặt để chụp</string>
+    <string name="face_enroll_scan_headline_saving">Đang lưu hồ sơ khuôn mặt…</string>
+    <string name="face_enroll_scan_body">Nhìn thẳng vào camera, làm theo hướng dẫn</string>
+    <string name="face_enroll_scan_progress">Đã chụp %1$d/%2$d khung</string>
+    <string name="face_enroll_scan_cd_camera">Khung camera đăng ký khuôn mặt</string>
+    <string name="face_enroll_problem_model">Chưa dùng được tính năng nhận diện khuôn mặt trên máy này.</string>
+    <string name="face_enroll_save_failed">Chưa lưu được khuôn mặt. Hãy kiểm tra mạng và quét lại.</string>
 
+    <!-- Màn trạng thái đăng ký khuôn mặt -->
+    <string name="face_enroll_status_not_allowed_title">Chưa thể đăng ký khuôn mặt</string>
+    <string name="face_enroll_status_not_allowed_body">Để bảo vệ tài khoản, cán bộ cần xác minh CCCD của bạn tại quầy và mở quyền đăng ký khuôn mặt. Sau đó bạn tự quét trên điện thoại của mình.</string>
+    <string name="face_enroll_status_find_branch">Tìm chi nhánh gần nhất</string>
+    <string name="face_enroll_status_understood">Đã hiểu</string>
+    <string name="face_enroll_status_open_title">Đang chờ bạn đăng ký khuôn mặt</string>
+    <string name="face_enroll_status_open_body">Cán bộ đã xác minh CCCD và mở quyền đăng ký. Hãy tự quét khuôn mặt trên điện thoại của bạn để hoàn tất.</string>
+    <string name="face_enroll_status_start">Bắt đầu quét khuôn mặt</string>
+    <string name="face_enroll_status_later">Để sau</string>
+    <string name="face_enroll_status_done_title">Đã đăng ký khuôn mặt</string>
+    <string name="face_enroll_status_done">Hoàn tất</string>
+    <string name="face_enroll_status_back_settings">Về Cài đặt</string>
+    <string name="face_enroll_status_error_title">Không tải được hồ sơ khuôn mặt</string>
+    <string name="face_enroll_status_error_body">Hãy kiểm tra kết nối mạng rồi thử lại.</string>
+    <string name="face_enroll_status_retry">Thử lại</string>
+
+    <!-- Cán bộ: quyền đăng ký khuôn mặt của khách (Sửa thông tin khách) -->
+    <string name="edit_customer_face_title">Khuôn mặt</string>
+    <string name="edit_customer_face_permission">Quyền đăng ký khuôn mặt</string>
+    <string name="edit_customer_face_note">Khách tự quét khuôn mặt trên điện thoại của mình. Cán bộ chỉ mở quyền sau khi đã đối chiếu CCCD tại quầy.</string>
+    <string name="edit_customer_face_enrolled">Đã đăng ký</string>
+    <string name="edit_customer_face_not_enrolled">Chưa đăng ký</string>
+    <string name="edit_customer_face_open">Đang mở</string>
+    <string name="edit_customer_face_closed">Đang đóng</string>
+    <string name="edit_customer_face_open_button">Mở quyền đăng ký khuôn mặt</string>
+    <string name="edit_customer_face_close_button">Đóng quyền đăng ký</string>
 </resources>

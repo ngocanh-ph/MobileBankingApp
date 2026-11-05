@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/reEnrollScanRoot"
+    android:id="@+id/faceEnrollScanRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_face_screen"
@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="glass"
-        app:mavHeaderTitle="@string/re_enroll_scan_title" />
+        app:mavHeaderTitle="@string/face_enroll_scan_title" />
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -33,7 +33,7 @@
             <FrameLayout
                 android:layout_width="@dimen/mav_size_face_ring"
                 android:layout_height="@dimen/mav_size_face_ring"
-                android:contentDescription="@string/re_enroll_scan_cd_camera">
+                android:contentDescription="@string/face_enroll_scan_cd_camera">
 
                 <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/scanProgress"
@@ -76,7 +76,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_lg"
                 android:gravity="center"
-                android:text="@string/re_enroll_scan_headline_look"
+                android:text="@string/face_enroll_scan_headline_look"
                 android:textColor="@color/mav_text_on_brand" />
 
             <TextView
@@ -86,7 +86,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_lg"
                 android:gravity="center"
-                android:text="@string/re_enroll_scan_body"
+                android:text="@string/face_enroll_scan_body"
                 android:textColor="@color/mav_text_on_brand_muted" />
 
             <TextView

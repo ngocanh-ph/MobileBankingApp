@@ -232,6 +232,13 @@
                     app:mavRowTrailing="switcher" />
 
                 <com.example.mobilebanking.ui.components.SettingsRowView
+                    android:id="@+id/rowFaceEnroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavRowIcon="@drawable/ic_scan_face"
+                    app:mavRowTitle="@string/profile_face_enroll" />
+
+                <com.example.mobilebanking.ui.components.SettingsRowView
                     android:id="@+id/rowChangePassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

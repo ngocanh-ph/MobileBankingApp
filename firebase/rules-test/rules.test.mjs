@@ -356,6 +356,51 @@ test('kyc: ảnh CCCD hai mặt chỉ cán bộ ghi, mỗi ảnh tối đa 35000
   await assertFails(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idSelfieBase64: 'x' })));     // tên trường lạ
 });
 
+test('kyc: khách tự đăng ký khuôn mặt chỉ khi cán bộ mở quyền, một lần, không đụng ảnh CCCD', async () => {
+  const photos = { idFrontBase64: 'f', idBackBase64: 'b' };
+  // Chưa có hồ sơ hoặc quyền đóng: khách không ghi được
+  await assertFails(setDoc(doc(as('a'), 'kyc/a'), kycFull('a')));
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/a'), { ...kycStub(), ...photos }));
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...kycFull('a'), enrollOpen: false }));
+  // Cán bộ mở quyền
+  await assertSucceeds(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: true }));
+  await assertFails(updateDoc(doc(as('b'), 'kyc/a'), { ...kycFull('b'), enrollOpen: false }));       // khách khác
+  const mine = (extra = {}) => ({ ...kycFull('a'), enrollOpen: false, ...extra });
+  const { idFrontBase64, idBackBase64, ...faceOnly } = mine();
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, enrollOpen: true }));            // phải đóng quyền
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, enrolledBy: 'off' }));           // phải là chính khách
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, idFrontBase64: 'hacked' }));     // không đổi ảnh CCCD
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, embedding: [0.1, 0.2] }));       // vector quá ngắn
+  await assertSucceeds(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
+  // Quyền đã đóng: không quét thêm được; cán bộ mở lại thì khách quét lại được
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
+  await assertSucceeds(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: true }));
+  await assertSucceeds(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
+  // Cán bộ chỉ bật/tắt cờ, khách không tự bật quyền
+  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { enrollOpen: true }));
+  await assertFails(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: 'yes' }));
+  await assertFails(updateDoc(doc(as('off'), 'kyc/a'), { embedding: [0.1] }));
+});
+
+test('auditLogs: FACE_ENROLLMENT_PERMISSION chỉ cán bộ, SELF_ENROLL_FACE chỉ khách về chính mình', async () => {
+  const perm = (extra = {}) => auditDoc('off', 'OFFICER', 'FACE_ENROLLMENT_PERMISSION', {
+    targetId: 'a', before: { open: 'false' }, after: { open: 'true' }, ...extra,
+  });
+  await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/fp1'), perm()));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/fp2'), perm({ after: { open: 'true', embedding: '1' } })));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/fp3'), auditDoc('a', 'CUSTOMER', 'FACE_ENROLLMENT_PERMISSION', {
+    before: { open: 'false' }, after: { open: 'true' } })));
+  const self = (extra = {}) => auditDoc('a', 'CUSTOMER', 'SELF_ENROLL_FACE', {
+    after: { modelVersion: 'tflite-112-128-nchw-x2', enrolledAt: '2026-11-05T00:00:00Z' }, ...extra,
+  });
+  await assertSucceeds(setDoc(doc(as('a'), 'auditLogs/se1'), self()));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/se2'), auditDoc('off', 'OFFICER', 'SELF_ENROLL_FACE', {
+    targetId: 'a', after: { modelVersion: 'm', enrolledAt: 'x' } })));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/se3'), self({ targetId: 'b' })));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/se4'), self({ after: { modelVersion: 'm', enrolledAt: 'x', embedding: '1' } })));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/se5'), self({ before: { x: '1' } })));
+});
+
 test('auditLogs: RE_ENROLL_FACE officer only and without biometrics; FACE_VERIFY_FAILED customer only', async () => {
   const reEnroll = (extra = {}) => auditDoc('off', 'OFFICER', 'RE_ENROLL_FACE', {
     targetId: 'a', before: { modelVersion: 'old', enrolledAt: '2026-10-12T00:00:00Z' },

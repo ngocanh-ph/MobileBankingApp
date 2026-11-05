@@ -106,6 +106,8 @@ public class ProfileFragment extends Fragment {
         binding.btnChangeAvatar.setOnClickListener(v -> showAvatarSheet());
         binding.rowChangePassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.changePasswordFragment));
+        binding.rowFaceEnroll.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.faceEnrollStatusFragment));
         setupBiometricLogin(user);
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             profileViewModel.logout();

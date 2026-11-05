@@ -117,6 +117,11 @@
     <color name="mav_overlay_on_brand_fill">@color/prim_white_a12</color>
     <color name="mav_overlay_on_brand_border">@color/prim_white_a24</color>
     <color name="mav_overlay_decor">@color/prim_white_a10</color>
+    <!-- Lớp phủ tím trên banner khách sạn: đậm ở trên, mờ dần xuống dưới -->
+    <color name="prim_violet_800_a55">#8C3D0CA6</color>
+    <color name="prim_violet_800_a15">#263D0CA6</color>
+    <color name="mav_overlay_banner_start">@color/prim_violet_800_a55</color>
+    <color name="mav_overlay_banner_end">@color/prim_violet_800_a15</color>
     <!-- gradient -->
     <color name="mav_gradient_glass_start">@color/prim_violet_400</color>
     <color name="mav_gradient_glass_mid">@color/prim_violet_600</color>

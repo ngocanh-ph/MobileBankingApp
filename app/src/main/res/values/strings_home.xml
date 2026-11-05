@@ -41,6 +41,7 @@
     <string name="account_detail_history">Lịch sử giao dịch</string>
     <string name="account_detail_filter">Xem tất cả</string>
     <string name="account_detail_not_found">Không tìm thấy tài khoản.</string>
+    <string name="profile_face_enroll">Đăng ký khuôn mặt</string>
     <string name="profile_change_password">Đổi mật khẩu</string>
     <string name="profile_biometric_login">Đăng nhập sinh trắc học</string>
     <!-- trạng thái giao dịch -->

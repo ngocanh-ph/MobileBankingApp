@@ -388,6 +388,30 @@ public final class ServiceLocator {
         return kycRepository;
     }
 
+    private static com.example.mobilebanking.domain.usecase.FaceEnrollmentPermissionUseCase faceEnrollmentPermissionUseCase;
+    private static com.example.mobilebanking.domain.usecase.SelfEnrollFaceUseCase selfEnrollFaceUseCase;
+
+    /** Cán bộ mở/đóng quyền để khách tự đăng ký khuôn mặt. */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.FaceEnrollmentPermissionUseCase
+            faceEnrollmentPermissionUseCase() {
+        if (faceEnrollmentPermissionUseCase == null) {
+            faceEnrollmentPermissionUseCase = new com.example.mobilebanking.domain.usecase.FaceEnrollmentPermissionUseCase(
+                    customerRepository(), kycRepository(), auditLogRepository(), Clock.systemUTC());
+        }
+        return faceEnrollmentPermissionUseCase;
+    }
+
+    /** Khách tự quét và lưu khuôn mặt của mình khi cán bộ đã mở quyền. */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.SelfEnrollFaceUseCase selfEnrollFaceUseCase() {
+        if (selfEnrollFaceUseCase == null) {
+            selfEnrollFaceUseCase = new com.example.mobilebanking.domain.usecase.SelfEnrollFaceUseCase(kycRepository(),
+                    auditLogRepository(), Clock.systemUTC());
+        }
+        return selfEnrollFaceUseCase;
+    }
+
     @NonNull
     public static synchronized com.example.mobilebanking.domain.usecase.FaceVerifyUseCase faceVerifyUseCase() {
         if (faceVerifyUseCase == null) {
@@ -543,7 +567,7 @@ public final class ServiceLocator {
     public static synchronized TransferDeviceRepository transferDeviceRepository() {
         if (transferDeviceRepository == null) {
             transferDeviceRepository = new com.example.mobilebanking.data.DeviceBackedTransferDeviceRepository(deviceRepository(),
-                            DeviceId.get(application), () -> debugSettings().isSimulateNewDevice());
+                            DeviceId.get(application), () -> BuildConfig.DEBUG && debugSettings().isSimulateNewDevice());
         }
         return transferDeviceRepository;
     }
@@ -794,7 +818,10 @@ public final class ServiceLocator {
         suppliers.put(OfficerViewModel.class, () -> new OfficerViewModel(authRepository(), customerRepository(),
                 accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
                 openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase(),
-                unlockCustomerUseCase(), lockCustomerUseCase()));
+                unlockCustomerUseCase(), lockCustomerUseCase(), faceEnrollmentPermissionUseCase()));
+        suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollViewModel.class,
+                () -> new com.example.mobilebanking.feature.face.FaceEnrollViewModel(authRepository(),
+                        selfEnrollFaceUseCase()));
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
                 catalogRepository(), topupProvider(), otpVerifier(), paymentGateway()));
@@ -826,8 +853,8 @@ public final class ServiceLocator {
                 policyRepository(), transferDeviceRepository(), withdrawUseCase(), otpVerifier()));
         suppliers.put(SelfEditViewModel.class, () -> new SelfEditViewModel(authRepository(), customerRepository(),
                 otpVerifier(), selfEditProfileUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.officer.ReEnrollScanViewModel.class,
-                () -> new com.example.mobilebanking.feature.officer.ReEnrollScanViewModel(facePipeline(),
+        suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollScanViewModel.class,
+                () -> new com.example.mobilebanking.feature.face.FaceEnrollScanViewModel(facePipeline(),
                         new com.example.mobilebanking.data.face.MlKitFaceDetector(false)));
         suppliers.put(com.example.mobilebanking.feature.authstep.FaceVerifyViewModel.class,
                 () -> new com.example.mobilebanking.feature.authstep.FaceVerifyViewModel(facePipeline(),

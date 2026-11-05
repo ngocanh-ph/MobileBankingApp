@@ -91,16 +91,6 @@
             tools:layout="@layout/fragment_edit_customer">
         </fragment>
         <fragment
-            android:id="@+id/reEnrollScanFragment"
-            android:name="com.example.mobilebanking.feature.officer.ReEnrollScanFragment"
-            android:label="ReEnrollScanFragment"
-            tools:layout="@layout/fragment_re_enroll_scan">
-            <action
-                android:id="@+id/action_face_scan_to_success"
-                app:destination="@id/officerSuccessFragment"
-                app:popUpTo="@id/officerHomeFragment" />
-        </fragment>
-        <fragment
             android:id="@+id/interestRatesFragment"
             android:name="com.example.mobilebanking.feature.officer.InterestRatesFragment"
             android:label="InterestRatesFragment"
@@ -128,9 +118,6 @@
             <action
                 android:id="@+id/action_ekyc_to_cccd"
                 app:destination="@id/cccdCaptureFragment" />
-            <action
-                android:id="@+id/action_ekyc_to_face_scan"
-                app:destination="@id/reEnrollScanFragment" />
             <action
                 android:id="@+id/action_ekyc_to_success"
                 app:destination="@id/officerSuccessFragment"
@@ -791,6 +778,27 @@
             android:id="@+id/action_forced_pw_to_home"
             app:destination="@id/tab_home"
             app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+    <!-- Khách tự đăng ký khuôn mặt (Figma V3 · 07): trạng thái (đến quầy / bắt đầu quét / đã đăng ký) và màn quét -->
+    <fragment
+        android:id="@+id/faceEnrollStatusFragment"
+        android:name="com.example.mobilebanking.feature.face.FaceEnrollStatusFragment"
+        android:label="FaceEnrollStatusFragment"
+        tools:layout="@layout/fragment_face_enroll_status">
+        <action
+            android:id="@+id/action_face_status_to_scan"
+            app:destination="@id/faceEnrollScanFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/faceEnrollScanFragment"
+        android:name="com.example.mobilebanking.feature.face.FaceEnrollScanFragment"
+        android:label="FaceEnrollScanFragment"
+        tools:layout="@layout/fragment_face_enroll_scan">
+        <action
+            android:id="@+id/action_face_scan_to_status"
+            app:destination="@id/faceEnrollStatusFragment"
+            app:popUpTo="@id/faceEnrollStatusFragment"
             app:popUpToInclusive="true" />
     </fragment>
     <fragment

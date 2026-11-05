@@ -1,4 +1,4 @@
-package com.example.mobilebanking.feature.officer;
+package com.example.mobilebanking.feature.face;
 
 import android.graphics.Bitmap;
 import android.util.Base64;
@@ -29,7 +29,7 @@ import java.util.Random;
  * {@link #FRAMES_TO_AVERAGE} khung thẳng mặt cách nhau, gộp vector bằng trung bình rồi chuẩn hóa (ổn định hơn một khung).
  * Chỉ ảnh mặt đầu tiên được nén JPEG để lưu; mọi bitmap khác bị hủy ngay. Kết quả giao cho màn quét đúng một lần.
  */
-public class ReEnrollScanViewModel extends ViewModel {
+public class FaceEnrollScanViewModel extends ViewModel {
 
     public enum Phase { LIVENESS, CAPTURING, DONE, PROBLEM }
 
@@ -74,7 +74,7 @@ public class ReEnrollScanViewModel extends ViewModel {
     private FaceCapture captured;
     private boolean consumed;
 
-    public ReEnrollScanViewModel(@NonNull FacePipeline pipeline, @NonNull MlKitFaceDetector frameDetector) {
+    public FaceEnrollScanViewModel(@NonNull FacePipeline pipeline, @NonNull MlKitFaceDetector frameDetector) {
         this.pipeline = pipeline;
         this.frameDetector = frameDetector;
         restart();

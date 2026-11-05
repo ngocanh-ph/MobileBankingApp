@@ -43,21 +43,14 @@ public class EkycFragment extends OfficerFragment {
         }
         binding.tileFront.setOnClickListener(v -> openCccd());
         binding.tileBack.setOnClickListener(v -> openCccd());
-        binding.tileFace.setOnClickListener(v -> captureFace());
-        binding.btnCaptureFace.setOnClickListener(v -> captureFace());
         binding.btnFinish.setOnClickListener(v -> finish());
 
         officer.getFrontCaptured().observe(getViewLifecycleOwner(),
                 done -> showBadge(binding.badgeFront, Boolean.TRUE.equals(done)));
         officer.getBackCaptured().observe(getViewLifecycleOwner(),
                 done -> showBadge(binding.badgeBack, Boolean.TRUE.equals(done)));
-        officer.getFaceCaptured().observe(getViewLifecycleOwner(), done -> {
-            boolean has = Boolean.TRUE.equals(done);
-            binding.tvFaceTitle.setText(has ? R.string.ekyc_face_done : R.string.ekyc_face_title);
-        });
         officer.getBusy().observe(getViewLifecycleOwner(), busy -> {
             boolean working = Boolean.TRUE.equals(busy);
-            binding.btnCaptureFace.setEnabled(!working);
             binding.btnFinish.setEnabled(!working);
         });
         officer.getSubmitEvents().observe(getViewLifecycleOwner(), event -> {
@@ -87,25 +80,12 @@ public class EkycFragment extends OfficerFragment {
         NavHostFragment.findNavController(this).navigate(R.id.action_ekyc_to_cccd);
     }
 
-    private void captureFace() {
-        if (!officer.isCccdComplete()) {
-            Snackbar.make(binding.getRoot(), R.string.ekyc_need_cccd, Snackbar.LENGTH_SHORT).show();
-            openCccd();
-            return;
-        }
-        NavHostFragment.findNavController(this).navigate(R.id.action_ekyc_to_face_scan);
-    }
-
     private void finish() {
         if (!officer.isCccdComplete()) {
             Snackbar.make(binding.getRoot(), R.string.ekyc_need_cccd, Snackbar.LENGTH_SHORT).show();
             return;
         }
-        if (officer.getPendingFace() == null) {
-            Snackbar.make(binding.getRoot(), R.string.ekyc_need_face, Snackbar.LENGTH_SHORT).show();
-            return;
-        }
-        officer.finishFaceEnrollment(officer.getPendingFace());
+        officer.finishCreateCustomer();
     }
 
     @Override

@@ -67,7 +67,7 @@ public final class FirestoreMappers {
     private static final Set<AuditAction> OFFICER_ACTIONS = EnumSet.of(AuditAction.CREATE_CUSTOMER,
             AuditAction.ENROLL_KYC, AuditAction.CREATE_ACCOUNT, AuditAction.CREATE_LOAN, AuditAction.DEPOSIT,
             AuditAction.UPDATE_INTEREST_RATE, AuditAction.EDIT_CUSTOMER, AuditAction.UNLOCK_CUSTOMER,
-            AuditAction.RE_ENROLL_FACE);
+            AuditAction.RE_ENROLL_FACE, AuditAction.FACE_ENROLLMENT_PERMISSION);
     // TRANSFER và TRANSACTION do cả khách lẫn cán bộ ghi: vai trò thật do sổ cái điền (FirestoreTransferLedger).
 
     private FirestoreMappers() {
@@ -245,6 +245,7 @@ public final class FirestoreMappers {
         data.put("modelVersion", record.getModelVersion());
         data.put("enrolledBy", record.getEnrolledBy());
         data.put("enrolledAt", timestamp(record.getEnrolledAt()));
+        data.put("enrollOpen", record.isEnrollmentOpen());
         return data;
     }
 
@@ -274,7 +275,7 @@ public final class FirestoreMappers {
         String idBack = str(data, "idBackBase64");
         return new KycRecord(uid, embedding, jpeg.isEmpty() ? null : jpeg, str(data, "modelVersion"),
                 str(data, "enrolledBy"), enrolledAt, idFront.isEmpty() ? null : idFront,
-                idBack.isEmpty() ? null : idBack);
+                idBack.isEmpty() ? null : idBack, Boolean.TRUE.equals(data.get("enrollOpen")));
     }
 
     // ---- accounts (B3) ----

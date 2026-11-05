@@ -197,6 +197,18 @@ final class Fakes {
             }
             records.put(record.getUid(), record);
         }
+
+        @Override
+        public void setEnrollmentOpen(@NonNull String uid, boolean open) {
+            if (failOnSave) {
+                throw new IllegalStateException("offline");
+            }
+            KycRecord current = records.get(uid);
+            if (current == null) {
+                throw new IllegalStateException("no kyc record");
+            }
+            records.put(uid, current.withEnrollmentOpen(open));
+        }
     }
 
     static final class FakeAudit implements AuditLogRepository {

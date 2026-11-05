@@ -106,12 +106,14 @@ public class CreateCustomerFaceTest {
     }
 
     @Test
-    public void skippedLater_createsCustomerWithoutKycVector() {
+    public void skippedLater_createsCustomerWithoutKycVectorButOpensSelfEnrollment() {
         OfficerResult<CreateCustomerUseCase.Created> result = useCase.execute(Fakes.OFFICER,
                 Fakes.draft("0922222222", "079300000002"), null);
         assertTrue(result.isSuccess());
         assertFalse(result.getValue().isFaceEnrolled());
-        assertNull(kyc.records.get(result.getValue().getCustomer().getUid()));
+        KycRecord placeholder = kyc.records.get(result.getValue().getCustomer().getUid());
+        assertFalse(placeholder.hasEmbedding());
+        assertTrue(placeholder.isEnrollmentOpen());
         assertEquals("NOT_ENROLLED", enrollLog().getAfter().get("face"));
         assertFalse(enrollLog().getAfter().containsKey("modelVersion"));
     }
@@ -143,9 +145,11 @@ public class CreateCustomerFaceTest {
     @Test
     public void duplicatePhone_writesNoKyc() {
         useCase.execute(Fakes.OFFICER, Fakes.draft("0955555555", "079300000005"), null);
+        // Khách đầu tiên giờ có bản ghi giữ chỗ mở quyền tự quét; lần trùng SĐT không được ghi thêm gì
+        assertEquals(1, kyc.records.size());
         OfficerResult<CreateCustomerUseCase.Created> second = useCase.execute(Fakes.OFFICER,
                 Fakes.draft("0955555555", "079300000006"), new FaceCapture(new float[]{1f}, null, MODEL));
         assertFalse(second.isSuccess());
-        assertTrue(kyc.records.isEmpty());
+        assertEquals(1, kyc.records.size());
     }
 }

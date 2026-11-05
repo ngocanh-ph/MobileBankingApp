@@ -35,4 +35,9 @@ public class FirebaseKycRepository implements KycRepository {
         FirebaseEnv.await(db.collection(FirestoreMappers.KYC).document(record.getUid())
                 .set(FirestoreMappers.kycDoc(record)));
     }
+
+    @Override
+    public void setEnrollmentOpen(@NonNull String uid, boolean open) {
+        FirebaseEnv.await(db.collection(FirestoreMappers.KYC).document(uid).update("enrollOpen", open));
+    }
 }

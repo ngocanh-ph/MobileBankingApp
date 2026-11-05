@@ -20,6 +20,7 @@ import com.example.mobilebanking.databinding.FragmentEditCustomerBinding;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerStatus;
 import com.example.mobilebanking.domain.usecase.LockCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.OfficerError;
 import com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
@@ -85,6 +86,14 @@ public class EditCustomerFragment extends OfficerFragment {
                 onUnlockResult(result);
             }
         });
+        viewModel.getFaceState().observe(getViewLifecycleOwner(), this::showFaceState);
+        viewModel.getFaceErrors().observe(getViewLifecycleOwner(), event -> {
+            OfficerError error = event.getContentIfNotHandled();
+            if (error != null) {
+                Toast.makeText(requireContext(), messageFor(error), Toast.LENGTH_LONG).show();
+            }
+        });
+        viewModel.loadFaceState();
         binding.btnSave.setOnClickListener(v -> save());
         binding.etReason.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -100,6 +109,21 @@ public class EditCustomerFragment extends OfficerFragment {
                 onResult(result);
             }
         });
+    }
+
+    /** Trạng thái khuôn mặt: đã đăng ký chưa, quyền tự quét đang mở hay đóng, và nút đổi quyền. */
+    private void showFaceState(@Nullable OfficerViewModel.FaceState state) {
+        if (state == null || binding == null) {
+            return;
+        }
+        binding.tvFaceStatus.setText(state.enrolled ? R.string.edit_customer_face_enrolled
+                : R.string.edit_customer_face_not_enrolled);
+        binding.tvFacePermission.setText(state.permissionOpen ? R.string.edit_customer_face_open
+                : R.string.edit_customer_face_closed);
+        binding.btnFacePermission.setText(state.permissionOpen ? R.string.edit_customer_face_close_button
+                : R.string.edit_customer_face_open_button);
+        binding.btnFacePermission.setEnabled(true);
+        binding.btnFacePermission.setOnClickListener(v -> viewModel.setFaceEnrollmentOpen(!state.permissionOpen));
     }
 
     /** Khách đang khóa thì hiện khối Mở khóa, đang hoạt động thì hiện nút Khóa tài khoản. */

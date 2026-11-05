@@ -17,4 +17,10 @@ public interface KycRepository {
 
     /** Ghi đè toàn bộ hồ sơ của {@code record.getUid()}. */
     void save(@NonNull KycRecord record);
+
+    /**
+     * Chỉ bật hoặc tắt cờ quyền đăng ký khuôn mặt của hồ sơ đã có, không động vào vector hay ảnh. Cán bộ gọi; hồ sơ chưa
+     * có thì lỗi (dùng {@link #save} để tạo bản ghi mới).
+     */
+    void setEnrollmentOpen(@NonNull String uid, boolean open);
 }

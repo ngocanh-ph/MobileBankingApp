@@ -161,8 +161,6 @@
     <dimen name="mav_size_avatar_badge">32dp</dimen>
     <dimen name="mav_size_otp_circle">72dp</dimen>
     <dimen name="mav_size_photo_card">112dp</dimen>
-    <dimen name="mav_size_ekyc_face">150dp</dimen>
-    <dimen name="mav_size_ekyc_face_icon">64dp</dimen>
     <dimen name="mav_size_ekyc_slot">76dp</dimen>
     <dimen name="mav_size_officer_hero">250dp</dimen>
     <dimen name="mav_size_avatar_officer">56dp</dimen>
