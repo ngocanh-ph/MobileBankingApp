@@ -49,6 +49,12 @@ public final class LoginResult {
         return new LoginResult(user, requiresDeviceVerification, requiresSmartOtpSetup, false);
     }
 
+    /** Khách đã nhập đúng mã SMS giả lập thay cho vân tay thiết bị mới: thiết bị được coi là đã xác minh. */
+    @NonNull
+    public LoginResult afterSmsVerified() {
+        return new LoginResult(user, false, requiresSmartOtpSetup, requiresPasswordChange);
+    }
+
     /** Đăng nhập xong hoàn toàn, có thể vào Home. */
     public boolean isComplete() {
         return !requiresDeviceVerification && !requiresSmartOtpSetup && !requiresPasswordChange;

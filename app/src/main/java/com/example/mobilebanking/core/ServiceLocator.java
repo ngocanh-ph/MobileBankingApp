@@ -321,6 +321,17 @@ public final class ServiceLocator {
         return securityPreferences;
     }
 
+    private static com.example.mobilebanking.domain.security.SimulatedSms simulatedSms;
+
+    /** Mã SMS giả lập cho đổi mật khẩu lần đầu (xem SimulatedSms). */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.security.SimulatedSms simulatedSms() {
+        if (simulatedSms == null) {
+            simulatedSms = new com.example.mobilebanking.domain.security.SimulatedSms(Clock.systemUTC(), SECURE_RANDOM);
+        }
+        return simulatedSms;
+    }
+
     @NonNull
     public static synchronized ChangePasswordUseCase changePasswordUseCase() {
         if (changePasswordUseCase == null) {

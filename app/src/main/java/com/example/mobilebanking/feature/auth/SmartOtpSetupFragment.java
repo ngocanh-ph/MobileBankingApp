@@ -16,6 +16,7 @@ import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentSmartOtpSetupBinding;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
@@ -109,7 +110,13 @@ public class SmartOtpSetupFragment extends AuthFragment {
             return;
         }
         if (resource.status == Resource.Status.SUCCESS) {
-            NavHostFragment.findNavController(this).navigate(R.id.action_smart_otp_setup_to_home);
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.pin_done_title)
+                    .setMessage(R.string.pin_done_body)
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.pin_done_home, (d, w) ->
+                            NavHostFragment.findNavController(this).navigate(R.id.action_smart_otp_setup_to_home))
+                    .show();
         } else if (resource.status == Resource.Status.ERROR && resource.message != null) {
             Snackbar.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
         }

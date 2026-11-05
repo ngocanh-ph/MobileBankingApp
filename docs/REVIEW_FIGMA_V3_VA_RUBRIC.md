@@ -386,3 +386,14 @@ Quyết định của chủ dự án: **bỏ rút tiền mô phỏng ATM**; khô
 - Thêm thư viện `com.google.zxing:core:3.5.3` (Apache 2.0, chỉ mã hóa, không cần mạng).
 
 Còn lại sau bước 7: chưa chạy thử trên máy/emulator; các mục ở phần 5 (tài liệu kiến trúc, class diagram, test 3 cỡ màn hình, dọn tài nguyên cũ, đổi tên `Mock*`, rà dp cố định).
+
+### Bước 7b: đăng nhập lần đầu của khách (mã SMS giả lập)
+
+Luồng theo mô tả của chủ dự án: đăng nhập bằng số điện thoại và mật khẩu ngân hàng cấp, rồi đặt mật khẩu mới kèm mã SMS, rồi tạo PIN Smart OTP, popup thành công, vào Trang chủ. Đã làm:
+
+- Mã SMS giả lập (`domain/security/SimulatedSms`): 6 số ngẫu nhiên, hiệu lực 5 phút, nhập sai 3 lần thì khóa tới khi phát mã mới. Mã hiện như một tin nhắn trong popup (`SmsCodeSheet`). Đây là giới hạn đã ghi: mã tạo trên máy nên không chứng minh được số điện thoại thuộc về người dùng. Không dùng SMS thật vì gói miễn phí không có và Blaze cần thẻ.
+- Mã SMS thay thế vân tay ở nhánh đổi mật khẩu lần đầu. Đăng nhập trên thiết bị lạ bình thường vẫn dùng vân tay. Khi đăng nhập thiết bị lạ, repository đánh dấu thiết bị mới để bước tạo PIN ghi audit TRUST_DEVICE và gửi thông báo cho khách như trước.
+- Popup "Thiết lập thành công" sau khi tạo PIN trước khi vào Trang chủ.
+- Test: SimulatedSmsTest (4 ca: mã 6 số dùng một lần, khóa sau 3 lần sai, hết hạn, tách theo người dùng). Unit test và lint qua.
+
+Chưa làm: chưa chạy trên máy/emulator; chưa kiểm popup và luồng khi xoay màn hình; chưa có nút "gửi lại mã" (đóng và bấm lại để nhận mã mới).

@@ -29,6 +29,7 @@ import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.rules.PasswordPolicy;
 import com.example.mobilebanking.domain.usecase.ChangePasswordUseCase;
 import com.example.mobilebanking.feature.auth.AuthViewModel;
+import com.example.mobilebanking.feature.auth.SmsCodeSheet;
 
 import java.util.Set;
 
@@ -44,6 +45,8 @@ public class ChangePasswordFragment extends Fragment {
 
     private FragmentChangePasswordBinding binding;
     private boolean forced;
+    /** Đã nhập đúng mã SMS (chỉ luồng đổi mật khẩu lần đầu). */
+    private boolean smsVerified;
 
     @Nullable
     @Override
@@ -172,6 +175,22 @@ public class ChangePasswordFragment extends Fragment {
             binding.tilConfirm.setError(getString(R.string.pw_mismatch));
             return;
         }
+        if (forced) {
+            // Lần đầu: mật khẩu mới chỉ có hiệu lực sau khi nhập đúng mã SMS gửi tới số đã đăng ký
+            LoginResult pending = authViewModel(nav).getPendingLogin();
+            String phone = pending == null ? "" : pending.getUser().getPhone();
+            SmsCodeSheet.show(requireContext(), ServiceLocator.simulatedSms(), userId,
+                    SmsCodeSheet.mask(phone), () -> {
+                        smsVerified = true;
+                        execute(nav, userId, useCase, old, newPassword);
+                    });
+            return;
+        }
+        execute(nav, userId, useCase, old, newPassword);
+    }
+
+    private void execute(@NonNull NavController nav, @NonNull String userId,
+                         @NonNull ChangePasswordUseCase useCase, @NonNull String old, @NonNull String newPassword) {
         binding.btnSubmit.setEnabled(false);
         Background.run(() -> useCase.execute(userId, old, newPassword), result -> {
             if (binding == null) {
@@ -216,6 +235,9 @@ public class ChangePasswordFragment extends Fragment {
                     R.string.pw_done, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
             nav.popBackStack();
             return;
+        }
+        if (smsVerified) {
+            authViewModel(nav).onSmsVerified();
         }
         LoginResult next = authViewModel(nav).onPasswordChanged();
         if (next == null) {

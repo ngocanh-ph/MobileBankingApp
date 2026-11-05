@@ -136,8 +136,12 @@ public class FirebaseAuthRepository implements AuthRepository {
             if (user.getRole() == Role.OFFICER) {
                 result = new LoginResult(user, false, false);
             } else {
-                result = new LoginResult(user, !devices.isTrusted(user.getId(), DeviceId.get(context)),
-                        !smartOtp.isActive(user.getId()),
+                boolean trusted = devices.isTrusted(user.getId(), DeviceId.get(context));
+                if (!trusted) {
+                    // Thiết bị lạ: đánh dấu để bước tạo PIN ghi nhận thiết bị mới (audit, thông báo cho khách)
+                    pendingNewDevice.add(user.getId());
+                }
+                result = new LoginResult(user, !trusted, !smartOtp.isActive(user.getId()),
                         credentials.mustChangePassword(user.getId()));
             }
             if (result.isComplete()) {

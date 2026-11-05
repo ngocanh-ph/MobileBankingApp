@@ -138,6 +138,13 @@ public class AuthViewModel extends ViewModel {
         return pendingLogin;
     }
 
+    /** Khách đã nhập đúng mã SMS ở bước đổi mật khẩu lần đầu: thay cho xác thực vân tay thiết bị mới. */
+    public void onSmsVerified() {
+        if (pendingLogin != null) {
+            pendingLogin = pendingLogin.afterSmsVerified();
+        }
+    }
+
     /** Kết quả đăng nhập đang chờ hoàn tất các bước xác thực tiếp theo. */
     @Nullable
     public LoginResult getPendingLogin() {

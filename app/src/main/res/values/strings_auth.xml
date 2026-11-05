@@ -34,4 +34,19 @@
     <string name="mav_cd_otp_input">Nhập mã OTP</string>
     <string name="mav_cd_pin_delete">Xóa số cuối</string>
     <string name="mav_cd_pin_fingerprint">Mở khóa bằng vân tay</string>
+    <!-- Mã SMS giả lập cho đổi mật khẩu lần đầu và popup thiết lập PIN -->
+    <string name="sms_title">Nhập mã SMS</string>
+    <string name="sms_sender">Tin nhắn đến số %1$s</string>
+    <string name="sms_body">MAV: Mã xác nhận đổi mật khẩu của bạn là %1$s. Mã có hiệu lực %2$d phút, không chia sẻ cho ai.</string>
+    <string name="sms_demo_note">Đây là tin nhắn mô phỏng: trong bản demo, mã hiện ngay trên màn hình.</string>
+    <string name="sms_code_label">Mã SMS (6 số)</string>
+    <string name="sms_code_length">Mã gồm 6 chữ số</string>
+    <string name="sms_wrong">Mã chưa đúng, còn %1$d lần thử</string>
+    <string name="sms_expired">Mã đã hết hạn. Đóng và bấm lại để nhận mã mới.</string>
+    <string name="sms_locked">Nhập sai quá số lần. Đóng và bấm lại để nhận mã mới.</string>
+    <string name="sms_confirm">Xác nhận</string>
+    <string name="sms_cancel">Hủy</string>
+    <string name="pin_done_title">Thiết lập thành công</string>
+    <string name="pin_done_body">Mã PIN Smart OTP đã được tạo. Bạn dùng mã này để xác nhận các giao dịch chuyển tiền.</string>
+    <string name="pin_done_home">Vào trang chủ</string>
 </resources>
