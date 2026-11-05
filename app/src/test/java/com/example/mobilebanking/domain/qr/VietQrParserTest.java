@@ -54,6 +54,23 @@ public class VietQrParserTest {
     }
 
     @Test
+    public void diagnose_tellsWhyACodeIsRejected() {
+        assertNull(VietQrParser.diagnose(qr("970436", "007100123456", "85000", null)));
+        assertEquals(VietQrParser.Problem.NOT_EMV, VietQrParser.diagnose("https://example.com"));
+        assertEquals(VietQrParser.Problem.NOT_EMV, VietQrParser.diagnose(null));
+        String good = qr("970436", "007100123456", "85000", null);
+        String bad = good.substring(0, good.length() - 1) + (good.endsWith("0") ? "1" : "0");
+        assertEquals(VietQrParser.Problem.BAD_CRC, VietQrParser.diagnose(bad));
+        // QR thương nhân hợp lệ (CRC đúng) nhưng không có tag 38 của NAPAS
+        StringBuilder merchantOnly = new StringBuilder();
+        merchantOnly.append(tlv("00", "01")).append(tlv("01", "11"))
+                .append(tlv("26", tlv("00", "A000000775") + tlv("01", "MERCHANT1")))
+                .append(tlv("53", "704")).append(tlv("58", "VN")).append("6304");
+        String vnpayLike = merchantOnly + VietQrParser.crc16(merchantOnly.toString());
+        assertEquals(VietQrParser.Problem.NO_BANK_ACCOUNT, VietQrParser.diagnose(vnpayLike));
+    }
+
+    @Test
     public void rejectsNonVietQr() {
         assertNull(VietQrParser.parse("https://example.com"));
         assertNull(VietQrParser.parse(null));

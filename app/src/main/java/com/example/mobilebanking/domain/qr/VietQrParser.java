@@ -20,6 +20,34 @@ public final class VietQrParser {
     private VietQrParser() {
     }
 
+    /** Vì sao một chuỗi QR không phải VietQR hợp lệ (để báo đúng cho khách thay vì một câu chung). */
+    public enum Problem {
+        /** Không phải mã EMVCo (ví dụ đường dẫn, văn bản thường). */
+        NOT_EMV,
+        /** Là mã EMVCo nhưng sai mã kiểm tra CRC: thường do quét mờ hoặc mã bị sửa. */
+        BAD_CRC,
+        /** Mã EMVCo hợp lệ nhưng không có tài khoản ngân hàng nhận tiền (ví dụ QR thương nhân VNPAY-QR). */
+        NO_BANK_ACCOUNT
+    }
+
+    /** null nếu {@code raw} là VietQR hợp lệ; ngược lại là lý do không hợp lệ. */
+    @Nullable
+    public static Problem diagnose(@Nullable String raw) {
+        if (parse(raw) != null) {
+            return null;
+        }
+        String text = raw == null ? "" : raw.trim();
+        if (!text.startsWith("000201") || text.length() < 8
+                || !text.substring(text.length() - 8).startsWith("6304")) {
+            return Problem.NOT_EMV;
+        }
+        String body = text.substring(0, text.length() - 4);
+        if (!crc16(body).equalsIgnoreCase(text.substring(text.length() - 4))) {
+            return Problem.BAD_CRC;
+        }
+        return Problem.NO_BANK_ACCOUNT;
+    }
+
     @Nullable
     public static QrPayload parse(@Nullable String raw) {
         if (raw == null) {

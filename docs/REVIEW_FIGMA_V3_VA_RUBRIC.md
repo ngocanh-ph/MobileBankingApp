@@ -396,3 +396,9 @@ Còn lại sau bước 7: chưa chạy thử trên máy/emulator; các mục ở
 - Đăng nhập lại trên thiết bị lạ sau khi khách đã hoàn tất lần đầu: vẫn xác thực bằng vân tay rồi tạo PIN như trước.
 - Dữ liệu mẫu: cả ba khách mẫu đều là mật khẩu tạm (`SeedDataExporter`), cần chạy `npm run seed` để áp lên Firebase.
 - Chưa làm: ô CMND/CCCD điền sẵn như màn mẫu; chưa chạy trên máy/emulator.
+
+### Bước 7c: nạp qua VNPAY QR, nút Trang chủ, quét QR
+
+- VNPay sandbox chỉ còn hình thức **VNPAY QR**: URL thanh toán có `vnp_BankCode=VNPAYQR` (khách vào thẳng trang quét mã, không chọn thẻ/ngân hàng). Có test. Nút ở màn Nhận tiền đổi tên "Nạp qua VNPAY-QR".
+- Trang chủ khách: nút "Nạp tiền" đổi thành **"Tài khoản"**, mở danh sách tài khoản (nạp tiền nằm ở chi tiết tài khoản thanh toán, màn Nhận tiền).
+- Quét QR: trước đây mọi mã không đọc được đều báo chung "Không đọc được mã VietQR". Nay `VietQrParser.diagnose` cho biết lý do (không phải EMVCo, sai CRC, không có tài khoản ngân hàng như mã thương nhân VNPAY-QR) và ảnh không có QR báo riêng; log `MavQr` ghi lý do và độ dài (không ghi nội dung mã). Màn quét vẫn CHỈ hỗ trợ VietQR; hai nhãn "VietQR / VNPAY-QR" trên màn là trang trí theo Figma, mã VNPAY-QR của thương nhân chưa thanh toán được.

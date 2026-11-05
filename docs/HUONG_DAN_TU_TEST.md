@@ -89,12 +89,15 @@ Gợi ý: nếu không có camera thật, dùng camera ảo của emulator. Khu�
 
 | # | Thao tác | Kết quả đúng |
 |---|---|---|
-| 6.1 | Bấm Nạp tiền ở Trang chủ | Mở màn "Nhận tiền" với mã VietQR và số tài khoản |
+| 6.1 | Trang chủ: bấm nút "Tài khoản"; chọn một tài khoản thanh toán; bấm "Nạp tiền" | Nút Trang chủ mở danh sách tài khoản. Nạp tiền ở chi tiết tài khoản mở màn "Nhận tiền" với mã VietQR và số tài khoản |
 | 6.2 | Quét mã QR bằng app ngân hàng khác (hoặc app quét bất kỳ, xem chuỗi) | Mã đọc được, có số tài khoản đúng |
 | 6.3 | Bấm "Sao chép số tài khoản" | Có thông báo đã sao chép; dán ra chỗ khác thấy đúng số |
 | 6.4 | Khách có 2 tài khoản thanh toán: đổi tài khoản nhận | QR và số đổi theo |
 | 6.5 | Bấm "Nạp từ tài khoản của tôi" | Mở Chuyển tiền, người nhận là tài khoản đang xem, chọn tài khoản nguồn khác |
-| 6.6 | Bấm "Nạp qua VNPay" | Mở luồng VNPay sandbox (thẻ thử theo tài liệu VNPay) |
+| 6.6 | Bấm "Nạp qua VNPAY-QR" | Mở VNPay sandbox **thẳng trang "Quét mã qua App Ngân hàng/Ví điện tử"** (VNPAY QR), không còn chọn thẻ hay ngân hàng; thanh toán xong về app và số dư tăng đúng số tiền |
+| 6.7 | Quét QR (nút giữa thanh nav) bằng mã VietQR hợp lệ (camera hoặc "Chọn QR từ ảnh") | Mở Chuyển tiền với tài khoản, số tiền, nội dung điền sẵn |
+| 6.8 | Quét mã không phải VietQR | Báo đúng lý do: "không phải VietQR", "bị lỗi hoặc quét chưa rõ", "không có tài khoản ngân hàng (ví dụ mã thương nhân VNPAY-QR)", hoặc "Không tìm thấy mã QR trong ảnh" |
+| 6.9 | Trên emulator quét bằng camera ảo | Camera ảo mờ, thường không đọc được. Dùng "Chọn QR từ ảnh" (đưa ảnh QR vào thư viện của máy ảo) để test chắc chắn |
 
 ## 7. Tiết kiệm (yêu cầu: sản phẩm tiết kiệm)
 

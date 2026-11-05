@@ -28,7 +28,7 @@ import java.util.Locale;
 
 /**
  * Trang chủ (Figma V3): ảnh hero có lời chào theo giờ, chuông thông báo (chấm đỏ khi còn thông báo chưa đọc), tài khoản
- * thanh toán chính (số dư được ẩn; bấm mũi tên để xem danh sách tài khoản) cùng nút Nạp tiền và Chuyển tiền, lưới 8 tiện
+ * thanh toán chính (số dư được ẩn; bấm mũi tên để xem danh sách tài khoản) cùng nút Tài khoản (mở danh sách tài khoản, nạp tiền ở chi tiết tài khoản) và Chuyển tiền, lưới 8 tiện
  * ích (có ô Bản đồ) và khối Hỗ trợ 24/7.
  */
 public class HomeFragment extends Fragment {
@@ -64,8 +64,8 @@ public class HomeFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_home_to_notifications));
         binding.rowPrimaryAccount.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.tab_accounts));
-        binding.btnDeposit.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.receiveMoneyFragment));
+        binding.btnAccounts.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.tab_accounts));
         binding.btnTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
         binding.sectionUtilities.setOnActionClickListener(v ->

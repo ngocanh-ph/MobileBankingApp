@@ -2,6 +2,7 @@ package com.example.mobilebanking.feature.qr;
 
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
@@ -44,6 +46,7 @@ public class QrScanFragment extends Fragment {
     public static final String ARG_AMOUNT = "qr_amount";
     public static final String ARG_NOTE = "qr_note";
 
+    private static final String TAG = "MavQr";
     private static final long ERROR_COOLDOWN_MS = 2500;
 
     private FragmentQrScanBinding binding;
@@ -139,15 +142,15 @@ public class QrScanFragment extends Fragment {
                     .addOnSuccessListener(barcodes -> {
                         String value = barcodes.isEmpty() ? null : barcodes.get(0).getRawValue();
                         if (value == null) {
-                            showInvalid(true);
+                            showInvalid(true, R.string.qr_image_no_qr);
                         } else {
                             onRawValue(value, true);
                         }
                     })
-                    .addOnFailureListener(e -> showInvalid(true))
+                    .addOnFailureListener(e -> showInvalid(true, R.string.qr_invalid))
                     .addOnCompleteListener(task -> scanner.close());
         } catch (IOException e) {
-            showInvalid(true);
+            showInvalid(true, R.string.qr_invalid);
         }
     }
 
@@ -161,7 +164,10 @@ public class QrScanFragment extends Fragment {
         }
         QrPayload payload = VietQrParser.parse(raw);
         if (payload == null) {
-            showInvalid(fromImage);
+            VietQrParser.Problem problem = VietQrParser.diagnose(raw);
+            // Chỉ ghi lý do và độ dài, không ghi nội dung mã (có thể chứa số tài khoản)
+            Log.d(TAG, "QR không phải VietQR hợp lệ: " + problem + ", dài " + raw.length());
+            showInvalid(fromImage, messageFor(problem));
             return;
         }
         handled = true;
@@ -175,13 +181,30 @@ public class QrScanFragment extends Fragment {
         nav.navigate(R.id.transfer_graph, args, new NavOptions.Builder().setPopUpTo(R.id.qrScanFragment, true).build());
     }
 
+    @StringRes
+    private static int messageFor(@Nullable VietQrParser.Problem problem) {
+        if (problem == null) {
+            return R.string.qr_invalid;
+        }
+        switch (problem) {
+            case NOT_EMV:
+                return R.string.qr_not_emv;
+            case BAD_CRC:
+                return R.string.qr_bad_crc;
+            case NO_BANK_ACCOUNT:
+                return R.string.qr_no_account;
+            default:
+                return R.string.qr_invalid;
+        }
+    }
+
     /** Báo mã không đọc được; khi quét camera liên tục thì cách nhau vài giây để không nhấp nháy. */
-    private void showInvalid(boolean force) {
+    private void showInvalid(boolean force, @StringRes int message) {
         long now = System.currentTimeMillis();
         if (binding == null || (!force && now - lastErrorAt < ERROR_COOLDOWN_MS)) {
             return;
         }
         lastErrorAt = now;
-        Snackbar.make(binding.getRoot(), R.string.qr_invalid, Snackbar.LENGTH_SHORT).show();
+        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
     }
 }

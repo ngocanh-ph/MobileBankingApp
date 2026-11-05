@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nhận tiền (Nạp tiền): mã VietQR của tài khoản, nạp từ tài khoản khác của mình hoặc VNPay -->
+    <!-- Nhận tiền (Nạp tiền): mã VietQR của tài khoản, nạp từ tài khoản khác của mình hoặc VNPAY-QR -->
     <string name="recv_title">Nhận tiền</string>
     <string name="recv_into">Nhận vào tài khoản</string>
     <string name="recv_account_title">%1$s · %2$s</string>
@@ -14,7 +14,7 @@
     <string name="recv_copy">Sao chép số tài khoản</string>
     <string name="recv_copied">Đã sao chép số tài khoản.</string>
     <string name="recv_from_own">Nạp từ tài khoản của tôi</string>
-    <string name="recv_vnpay">Nạp qua VNPay</string>
+    <string name="recv_vnpay">Nạp qua VNPAY-QR</string>
     <string name="recv_pick_account">Chọn tài khoản nhận</string>
     <string name="recv_no_account">Bạn chưa có tài khoản thanh toán để nhận tiền.</string>
 </resources>
