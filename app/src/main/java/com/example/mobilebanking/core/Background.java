@@ -10,10 +10,6 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Chạy việc chờ mạng (use case gọi Firebase đồng bộ) ở luồng nền rồi trả kết quả về luồng chính. Dùng cho màn hình chưa
- * có ViewModel riêng mà vẫn gọi use case trực tiếp; ngoại lệ không được nuốt mà chuyển cho {@code onError}.
- */
 public final class Background {
 
     private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
