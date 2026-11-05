@@ -1,5 +1,7 @@
 package com.example.mobilebanking.data.firebase;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -65,7 +67,21 @@ public final class FirestoreDocRunner implements DocRunner {
         }
     }
 
+    private static final String TAG = "MavLedger";
+
     private final FirebaseFirestore db;
+
+    /**
+     * Gói lỗi Firestore thành "sổ cái không khả dụng" nhưng GHI LOG nguyên nhân (mã lỗi Firestore như PERMISSION_DENIED,
+     * UNAVAILABLE, FAILED_PRECONDITION) để chẩn đoán; màn hình chỉ báo chung "Lỗi hệ thống". Không ghi dữ liệu người dùng.
+     */
+    private static LedgerUnavailableException unavailable(@NonNull String operation, @NonNull FirebaseDataException e) {
+        Throwable cause = e.getCause() == null ? e : e.getCause();
+        String code = cause instanceof FirebaseFirestoreException
+                ? ((FirebaseFirestoreException) cause).getCode().name() : cause.getClass().getSimpleName();
+        Log.w(TAG, "Sổ cái không khả dụng khi " + operation + ": " + code + " - " + cause.getMessage());
+        return new LedgerUnavailableException(e);
+    }
 
     public FirestoreDocRunner(@NonNull FirebaseFirestore db) {
         this.db = db;
@@ -88,7 +104,7 @@ public final class FirestoreDocRunner implements DocRunner {
             if (business != null) {
                 throw business;
             }
-            throw new LedgerUnavailableException(e);
+            throw unavailable("chạy giao dịch", e);
         }
     }
 
@@ -110,7 +126,7 @@ public final class FirestoreDocRunner implements DocRunner {
             DocumentSnapshot snapshot = FirebaseEnv.await(db.document(path).get());
             return snapshot.exists() ? snapshot.getData() : null;
         } catch (FirebaseDataException e) {
-            throw new LedgerUnavailableException(e);
+            throw unavailable("đọc " + path, e);
         }
     }
 
@@ -128,7 +144,7 @@ public final class FirestoreDocRunner implements DocRunner {
             }
             return entries;
         } catch (FirebaseDataException e) {
-            throw new LedgerUnavailableException(e);
+            throw unavailable("liệt kê " + collectionPath, e);
         }
     }
 }
