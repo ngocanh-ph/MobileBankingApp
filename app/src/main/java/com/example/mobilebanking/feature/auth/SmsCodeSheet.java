@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.DialogSmsCodeBinding;
@@ -25,15 +26,18 @@ public final class SmsCodeSheet {
     private SmsCodeSheet() {
     }
 
-    /** Hiện sheet và phát mã cho {@code userId}; {@code maskedPhone} chỉ dùng để hiển thị người nhận tin. */
+    /**
+     * Hiện sheet và phát mã cho {@code userId}; {@code maskedPhone} chỉ dùng để hiển thị người nhận tin,
+     * {@code bodyRes} là nội dung tin nhắn (tham số 1: mã, tham số 2: số phút hiệu lực).
+     */
     public static void show(@NonNull Context context, @NonNull SimulatedSms sms, @NonNull String userId,
-                            @NonNull String maskedPhone, @NonNull Listener listener) {
+                            @NonNull String maskedPhone, @StringRes int bodyRes, @NonNull Listener listener) {
         String code = sms.issue(userId);
         BottomSheetDialog dialog = new BottomSheetDialog(context);
         DialogSmsCodeBinding binding = DialogSmsCodeBinding.inflate(LayoutInflater.from(context));
         dialog.setContentView(binding.getRoot());
         binding.tvSmsSender.setText(context.getString(R.string.sms_sender, maskedPhone));
-        binding.tvSmsBody.setText(context.getString(R.string.sms_body, code,
+        binding.tvSmsBody.setText(context.getString(bodyRes, code,
                 SimulatedSms.VALIDITY_SECONDS / 60));
         binding.btnSmsCancel.setOnClickListener(v -> dialog.dismiss());
         binding.btnSmsConfirm.setOnClickListener(v -> {

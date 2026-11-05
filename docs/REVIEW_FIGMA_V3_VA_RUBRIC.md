@@ -397,3 +397,5 @@ Luồng theo mô tả của chủ dự án: đăng nhập bằng số điện th
 - Test: SimulatedSmsTest (4 ca: mã 6 số dùng một lần, khóa sau 3 lần sai, hết hạn, tách theo người dùng). Unit test và lint qua.
 
 Chưa làm: chưa chạy trên máy/emulator; chưa kiểm popup và luồng khi xoay màn hình; chưa có nút "gửi lại mã" (đóng và bấm lại để nhận mã mới).
+
+Bổ sung bước 7b: nhánh "thiết bị mới" của khách không phải mật khẩu tạm (tài khoản mẫu như Khách 1) cũng dùng mã SMS giả lập thay cho vân tay: Đăng nhập, Nhận mã SMS, tạo PIN, popup thành công, Trang chủ. Nhánh mật khẩu tạm vẫn đi: Đăng nhập, Đổi mật khẩu kèm mã SMS, tạo PIN. Không còn đường nào dùng vân tay để xác thực thiết bị mới (vân tay vẫn dùng để mở khóa Smart OTP và đăng nhập sinh trắc học nếu khách bật).

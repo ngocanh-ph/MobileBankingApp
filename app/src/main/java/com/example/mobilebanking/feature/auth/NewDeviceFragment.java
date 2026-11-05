@@ -10,7 +10,6 @@ import androidx.annotation.Nullable;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
@@ -20,13 +19,12 @@ import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentNewDeviceBinding;
 import com.example.mobilebanking.domain.model.LoginResult;
-import com.example.mobilebanking.feature.settings.BiometricHelper;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Xác thực thiết bị mới bằng vân tay (BIOMETRIC_STRONG qua BiometricPrompt), không còn OTP 6 số vì không có dịch vụ
- * SMS miễn phí. Sau đó khách tạo PIN Smart OTP mới; thiết bị chỉ được tin cậy khi PIN đã tạo. Màn bảo mật nên bật
- * FLAG_SECURE.
+ * Xác thực thiết bị mới bằng mã SMS giả lập (xem {@link SmsCodeSheet}): hệ thống "gửi" mã 6 số về số điện thoại
+ * đã đăng ký, khách nhập đúng thì sang tạo PIN Smart OTP mới; thiết bị chỉ được tin cậy khi PIN đã tạo. Không có dịch
+ * vụ SMS miễn phí nên mã hiện ngay trong app. Màn bảo mật nên bật FLAG_SECURE.
  */
 public class NewDeviceFragment extends AuthFragment {
 
@@ -52,7 +50,7 @@ public class NewDeviceFragment extends AuthFragment {
             return;
         }
 
-        binding.btnConfirm.setOnClickListener(v -> startFingerprint());
+        binding.btnConfirm.setOnClickListener(v -> requestSmsCode());
         binding.btnCancel.setOnClickListener(v -> {
             viewModel.cancelLogin();
             NavHostFragment.findNavController(this).popBackStack(R.id.loginFragment, false);
@@ -82,24 +80,20 @@ public class NewDeviceFragment extends AuthFragment {
         binding = null;
     }
 
-    private void startFingerprint() {
-        boolean available = BiometricHelper.isFingerprintAvailable(requireContext());
-        // Máy ảo chưa có vân tay: chỉ bản debug có công tắc "cho phép OTP cố định" mới được giả lập
-        if (!available && BuildConfig.DEBUG && ServiceLocator.debugSettings().isAllowFixedOtp()) {
-            viewModel.verifyDeviceBiometric();
+    /** Gửi mã SMS giả lập; nhập đúng thì xác nhận thiết bị (repository đánh dấu thiết bị mới) rồi sang tạo PIN. */
+    private void requestSmsCode() {
+        LoginResult pending = viewModel.getPendingLogin();
+        if (pending == null) {
             return;
         }
-        if (!available) {
-            showError(getString(R.string.new_device_no_fingerprint));
-            return;
-        }
-        BiometricHelper.authenticateFingerprint(requireActivity(), R.string.bio_prompt_new_device,
-                () -> {
+        String userId = pending.getUser().getId();
+        SmsCodeSheet.show(requireContext(), ServiceLocator.simulatedSms(), userId,
+                SmsCodeSheet.mask(pending.getUser().getPhone()), R.string.sms_body_device, () -> {
                     if (binding != null) {
                         showError(null);
                         viewModel.verifyDeviceBiometric();
                     }
-                }, () -> showError(getString(R.string.bio_failed)));
+                });
     }
 
     private void onVerifyEvent(Event<Resource<LoginResult>> event) {

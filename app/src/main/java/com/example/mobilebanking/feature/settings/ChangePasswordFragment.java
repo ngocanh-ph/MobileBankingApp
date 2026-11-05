@@ -180,7 +180,7 @@ public class ChangePasswordFragment extends Fragment {
             LoginResult pending = authViewModel(nav).getPendingLogin();
             String phone = pending == null ? "" : pending.getUser().getPhone();
             SmsCodeSheet.show(requireContext(), ServiceLocator.simulatedSms(), userId,
-                    SmsCodeSheet.mask(phone), () -> {
+                    SmsCodeSheet.mask(phone), R.string.sms_body, () -> {
                         smsVerified = true;
                         execute(nav, userId, useCase, old, newPassword);
                     });
