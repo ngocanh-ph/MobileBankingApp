@@ -56,7 +56,7 @@ Gợi ý: nếu không có camera thật, dùng camera ảo của emulator. Khu�
 | 3.3 | Bấm mũi tên cạnh số tài khoản | Mở danh sách tài khoản |
 | 3.4 | Lưới tiện ích | Có đủ 8 ô, gồm ô Bản đồ |
 | 3.5 | Nút Hỗ trợ 24/7 | Mở chatbot |
-| 3.6 | Nav dưới | Đủ 5 mục, không có lối vào khu cán bộ |
+| 3.6 | Nav dưới | Đủ 5 mục; nút tròn tím ở giữa là Chuyển tiền (biểu tượng gửi), mở màn chọn người nhận; không có lối vào khu cán bộ |
 
 ## 4. Danh sách và chi tiết tài khoản (yêu cầu: quản lý tài khoản)
 
@@ -95,9 +95,6 @@ Gợi ý: nếu không có camera thật, dùng camera ảo của emulator. Khu�
 | 6.4 | Khách có 2 tài khoản thanh toán: đổi tài khoản nhận | QR và số đổi theo |
 | 6.5 | Bấm "Nạp từ tài khoản của tôi" | Mở Chuyển tiền, người nhận là tài khoản đang xem, chọn tài khoản nguồn khác |
 | 6.6 | Bấm "Nạp qua VNPAY-QR" | Mở VNPay sandbox **thẳng trang "Quét mã qua App Ngân hàng/Ví điện tử"** (VNPAY QR), không còn chọn thẻ hay ngân hàng; thanh toán xong về app và số dư tăng đúng số tiền |
-| 6.7 | Quét QR (nút giữa thanh nav) bằng mã VietQR hợp lệ (camera hoặc "Chọn QR từ ảnh") | Mở Chuyển tiền với tài khoản, số tiền, nội dung điền sẵn |
-| 6.8 | Quét mã không phải VietQR | Báo đúng lý do: "không phải VietQR", "bị lỗi hoặc quét chưa rõ", "không có tài khoản ngân hàng (ví dụ mã thương nhân VNPAY-QR)", hoặc "Không tìm thấy mã QR trong ảnh" |
-| 6.9 | Trên emulator quét bằng camera ảo | Camera ảo mờ, thường không đọc được. Dùng "Chọn QR từ ảnh" (đưa ảnh QR vào thư viện của máy ảo) để test chắc chắn |
 
 ## 7. Tiết kiệm (yêu cầu: sản phẩm tiết kiệm)
 

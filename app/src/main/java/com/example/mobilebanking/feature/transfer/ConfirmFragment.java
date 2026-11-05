@@ -47,10 +47,7 @@ public class ConfirmFragment extends TransferFragment {
         long amount = viewModel.getAmount();
         if (recipient == null || source == null || amount <= 0) {
             view.post(() -> {
-                androidx.navigation.NavController nav = NavHostFragment.findNavController(this);
-                if (!nav.popBackStack(R.id.transferRecipientFragment, false)) {
-                    nav.popBackStack(R.id.transferFormFragment, false);
-                }
+                NavHostFragment.findNavController(this).popBackStack(R.id.transferRecipientFragment, false);
             });
             return;
         }

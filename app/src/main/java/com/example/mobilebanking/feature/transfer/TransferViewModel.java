@@ -109,7 +109,6 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     private final MutableLiveData<Bank> selectedBank = new MutableLiveData<>();
     private final MediatorLiveData<LookupState> lookup = new MediatorLiveData<>();
     private final MediatorLiveData<Event<Resource<Beneficiary>>> saveEvents = new MediatorLiveData<>();
-    private boolean qrFlow;
     private String accountNumberInput = "";
     private int lookupRequestId = 0;
     private LiveData<Resource<AccountLookup>> activeLookup;
@@ -229,11 +228,6 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
             }
         }
         return list.isEmpty() ? null : list.get(0);
-    }
-
-    /** Mở từ mã QR (một màn gộp): màn xác thực quay về màn đó khi mất trạng thái, thay vì màn chọn người nhận. */
-    public void markQrFlow() {
-        qrFlow = true;
     }
 
     /**
@@ -694,8 +688,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int fallbackDestination() {
-        return qrFlow ? com.example.mobilebanking.R.id.transferFormFragment
-                : com.example.mobilebanking.R.id.transferRecipientFragment;
+        return com.example.mobilebanking.R.id.transferRecipientFragment;
     }
 
     @NonNull

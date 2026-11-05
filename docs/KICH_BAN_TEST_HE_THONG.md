@@ -153,13 +153,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | TR-19 | Lịch sử và chi tiết giao dịch | Mã, thời gian, trạng thái, người nhận đúng | Transaction |
 
 ### 4.2 Quét QR
-| ID | Bước | Kết quả | Điểm |
-|---|---|---|---|
-| QR-01 | Nav Quét QR, quét VietQR có số tiền | Điền sẵn ngân hàng, số tài khoản, tên, số tiền, nội dung (chỉ đọc) | Transaction |
-| QR-02 | QR không có số tiền | Ô số tiền nhập được | Transaction |
-| QR-03 | Hoàn tất qua OTP | Thành công như chuyển liên ngân hàng | Transaction |
-| QR-04 | Quét mã lạ (không phải VietQR, hết hạn, hỏng) | "Chưa hỗ trợ mã này" | Transaction |
-| QR-05 | Từ chối quyền camera, chọn QR từ ảnh | Có đường thay thế | Transaction |
+Đã bỏ tính năng này (đề bài không yêu cầu). Nút giữa thanh nav là Chuyển tiền. Màn Nhận tiền vẫn hiện mã VietQR của tài khoản để app ngân hàng khác quét và chuyển vào.
 
 ### 4.3 Tích hợp VNPay (cổng thanh toán)
 | ID | Bước | Kết quả | Điểm |
@@ -236,7 +230,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | UI-01 | Chạy cả 46 màn trên **3 cỡ máy** | Không cắt chữ, không chồng, không cuộn ngang |
 | UI-02 | Cỡ chữ hệ thống 130% và 150% | Layout vẫn dùng được, nội dung dài cuộn được |
 | UI-03 | Bàn phím hiện ở Đăng nhập, Chuyển tiền, Đổi mật khẩu | Ô đang nhập không bị che, có cuộn |
-| UI-04 | Nhất quán: nền gradient, header, thẻ bo, nav tím 5 mục ngang hàng, nút giữa Quét QR | Giống Figma V3 |
+| UI-04 | Nhất quán: nền gradient, header, thẻ bo, nav tím 5 mục ngang hàng, nút giữa Chuyển tiền | Giống Figma V3 |
 | UI-05 | Trạng thái: đang tải, rỗng, lỗi mạng ở từng danh sách | Có hiển thị, không trắng màn |
 | UI-06 | Tiếng Việt, định dạng tiền `1.000.000 ₫`, ngày `dd/MM/yyyy` | Nhất quán toàn app |
 | UI-07 | Chữ trên ảnh hero, Splash, banner | Đọc rõ (độ tương phản) |
@@ -287,7 +281,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 7. **Chuyển tiền cùng ngân hàng** dưới 10 triệu: chỉ OTP (Transaction, Security).
 8. **Chuyển tiền liên ngân hàng trên 10 triệu**: quét khuôn mặt (liveness), rồi OTP; xem phí và mã giao dịch (Transaction, Security).
 9. **Rút tiền**, rồi **Lịch sử** có biểu đồ thu chi (Account).
-10. **Quét QR** thanh toán (Transaction).
+10. **Nhận tiền (mã VietQR)** để người khác chuyển vào (Transaction).
 11. **Tiện ích**: trả tiền điện, nạp điện thoại, vé phim chọn ghế, vé máy bay khứ hồi, đơn hàng Shopee (Utilities).
 12. **Chi nhánh gần nhất và đường đi bộ** (Navigation).
 13. **Chatbot**: "tháng này tôi tiêu bao nhiêu" bấm link, "nạp điện thoại", "lãi suất tiết kiệm" (Chatbot).

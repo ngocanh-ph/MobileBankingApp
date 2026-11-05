@@ -22,7 +22,6 @@ import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.Bank;
 import com.example.mobilebanking.domain.model.Recipient;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
-import com.example.mobilebanking.feature.qr.QrScanFragment;
 import com.example.mobilebanking.ui.adapter.ContactAdapter;
 import com.example.mobilebanking.ui.util.BankLogos;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -63,12 +62,6 @@ public class TransferRecipientFragment extends TransferFragment {
         viewModel = transferViewModel();
 
         Bundle args = getArguments();
-        if (args != null && args.getString(QrScanFragment.ARG_ACCOUNT) != null) {
-            // Mở từ mã QR: người nhận đã có sẵn, dùng màn gộp có số tiền và nội dung của QR
-            view.post(() -> NavHostFragment.findNavController(this).navigate(R.id.action_recipient_to_qr_form, args));
-            return;
-        }
-
         String ownTarget = args == null ? null : args.getString("ownTarget");
         if (ownTarget != null && savedInstanceState == null) {
             openOwnTarget(ownTarget);

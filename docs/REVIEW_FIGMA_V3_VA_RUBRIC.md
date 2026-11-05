@@ -402,3 +402,7 @@ Còn lại sau bước 7: chưa chạy thử trên máy/emulator; các mục ở
 - VNPay sandbox chỉ còn hình thức **VNPAY QR**: URL thanh toán có `vnp_BankCode=VNPAYQR` (khách vào thẳng trang quét mã, không chọn thẻ/ngân hàng). Có test. Nút ở màn Nhận tiền đổi tên "Nạp qua VNPAY-QR".
 - Trang chủ khách: nút "Nạp tiền" đổi thành **"Tài khoản"**, mở danh sách tài khoản (nạp tiền nằm ở chi tiết tài khoản thanh toán, màn Nhận tiền).
 - Quét QR: trước đây mọi mã không đọc được đều báo chung "Không đọc được mã VietQR". Nay `VietQrParser.diagnose` cho biết lý do (không phải EMVCo, sai CRC, không có tài khoản ngân hàng như mã thương nhân VNPAY-QR) và ảnh không có QR báo riêng; log `MavQr` ghi lý do và độ dài (không ghi nội dung mã). Màn quét vẫn CHỈ hỗ trợ VietQR; hai nhãn "VietQR / VNPAY-QR" trên màn là trang trí theo Figma, mã VNPAY-QR của thương nhân chưa thanh toán được.
+
+### Bước 7d: bỏ tính năng quét QR (đã chốt: đề không yêu cầu)
+
+Đã gỡ toàn bộ quét QR: màn quét (`QrScanFragment`, camera QR, layout, chuỗi, nền), bộ đọc `VietQrParser` và `QrPayload`, màn chuyển tiền gộp dành riêng cho QR (`TransferFormFragment`, các hành động điều hướng, cờ `qrFlow`), thư viện ML Kit barcode. Các ghi chú ở mục 3.8.8, mục "Mã QR" của bước 4 và đoạn "Quét QR" của bước 7c ở trên không còn đúng. Nút giữa thanh nav nay là **Chuyển tiền** (mở màn chọn người nhận) thay vì quét QR. Giữ lại: màn **Nhận tiền** vẫn hiện mã VietQR (ZXing, chỉ mã hóa) để app ngân hàng khác quét và chuyển vào tài khoản; `VietQrBuilder` có test độc lập. Chưa chạy trên máy/emulator.

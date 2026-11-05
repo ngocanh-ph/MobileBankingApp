@@ -400,13 +400,6 @@
         </fragment>
     </navigation>
 
-    <!-- Quét mã QR (mục giữa thanh nav): đọc VietQR rồi mở transfer_graph với thông tin điền sẵn -->
-    <fragment
-        android:id="@+id/qrScanFragment"
-        android:name="com.example.mobilebanking.feature.qr.QrScanFragment"
-        android:label="QrScanFragment"
-        tools:layout="@layout/fragment_qr_scan" />
-
     <!--
         Luồng Chuyển tiền: form một màn (tab Cùng ngân hàng / Ngân hàng khác, chọn ngân hàng, số tài khoản, số tiền) -> xác nhận.
         Mở từ FAB của BottomNav, nút "Chuyển tiền" ở Home và Chi tiết tài khoản. TransferViewModel gắn với graph này.
@@ -414,7 +407,7 @@
     <navigation
         android:id="@+id/transfer_graph"
         app:startDestination="@id/transferRecipientFragment">
-        <!-- Bước 1: chọn người nhận (Figma V3); mở từ mã QR thì chuyển thẳng sang transferFormFragment -->
+        <!-- Bước 1: chọn người nhận (Figma V3) -->
         <fragment
             android:id="@+id/transferRecipientFragment"
             android:name="com.example.mobilebanking.feature.transfer.TransferRecipientFragment"
@@ -426,11 +419,6 @@
             <action
                 android:id="@+id/action_recipient_to_info"
                 app:destination="@id/transferInfoFragment" />
-            <action
-                android:id="@+id/action_recipient_to_qr_form"
-                app:destination="@id/transferFormFragment"
-                app:popUpTo="@id/transferRecipientFragment"
-                app:popUpToInclusive="true" />
         </fragment>
         <!-- Bước 2: tài khoản nguồn, số tiền, nội dung -->
         <fragment
@@ -440,19 +428,6 @@
             tools:layout="@layout/fragment_transfer_info">
             <action
                 android:id="@+id/action_info_to_confirm"
-                app:destination="@id/confirmFragment" />
-        </fragment>
-        <!-- Màn gộp (người nhận, số tiền, nội dung): chỉ dùng khi mở từ mã QR -->
-        <fragment
-            android:id="@+id/transferFormFragment"
-            android:name="com.example.mobilebanking.feature.transfer.TransferFormFragment"
-            android:label="TransferFormFragment"
-            tools:layout="@layout/fragment_transfer_form">
-            <action
-                android:id="@+id/action_form_to_bank_picker"
-                app:destination="@id/bankPickerFragment" />
-            <action
-                android:id="@+id/action_form_to_confirm"
                 app:destination="@id/confirmFragment" />
         </fragment>
         <fragment

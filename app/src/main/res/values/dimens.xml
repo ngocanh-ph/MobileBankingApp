@@ -172,7 +172,5 @@
     <dimen name="mav_size_hotel_card_top">150dp</dimen>
     <dimen name="mav_size_hotel_thumb">64dp</dimen>
     <dimen name="mav_size_hotel_photo">140dp</dimen>
-    <dimen name="mav_size_qr_frame">264dp</dimen>
-    <dimen name="mav_size_qr_icon">48dp</dimen>
     <dimen name="mav_size_option_icon">40dp</dimen>
 </resources>
