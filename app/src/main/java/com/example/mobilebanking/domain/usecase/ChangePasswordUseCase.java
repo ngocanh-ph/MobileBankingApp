@@ -64,7 +64,7 @@ public final class ChangePasswordUseCase {
     }
 
     /**
-     * Đổi mật khẩu bắt buộc lần đầu: khách vừa đăng nhập bằng mật khẩu tạm (và đã nhập đúng mã SMS) nên KHÔNG hỏi lại mật
+     * Đổi mật khẩu bắt buộc lần đầu: khách vừa đăng nhập bằng mật khẩu tạm nên KHÔNG hỏi lại mật
      * khẩu cũ. Chỉ chạy khi tài khoản còn cờ "phải đổi" và là người đang đăng nhập; mật khẩu mới không được trùng mật khẩu
      * tạm (kiểm bằng cách xác thực thử mật khẩu mới với mật khẩu hiện tại). Ghi audit như {@link #execute}.
      */

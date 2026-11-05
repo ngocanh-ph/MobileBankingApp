@@ -129,20 +129,13 @@ public class AuthViewModel extends ViewModel {
         });
     }
 
-    /** Đã đổi mật khẩu bắt buộc xong: bước kế tiếp của đăng nhập đang chờ (thiết bị mới, Smart OTP, hoặc vào Home). */
+    /** Đã đổi mật khẩu bắt buộc xong: bước kế tiếp của đăng nhập đang chờ (tạo PIN Smart OTP, hoặc vào Home). */
     @Nullable
     public LoginResult onPasswordChanged() {
         if (pendingLogin != null) {
             pendingLogin = pendingLogin.afterPasswordChanged();
         }
         return pendingLogin;
-    }
-
-    /** Khách đã nhập đúng mã SMS ở bước đổi mật khẩu lần đầu: thay cho xác thực vân tay thiết bị mới. */
-    public void onSmsVerified() {
-        if (pendingLogin != null) {
-            pendingLogin = pendingLogin.afterSmsVerified();
-        }
     }
 
     /** Kết quả đăng nhập đang chờ hoàn tất các bước xác thực tiếp theo. */

@@ -27,10 +27,8 @@ import com.example.mobilebanking.databinding.FragmentChangePasswordBinding;
 import com.example.mobilebanking.domain.model.LoginResult;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.rules.PasswordPolicy;
-import com.example.mobilebanking.domain.security.SimulatedSms;
 import com.example.mobilebanking.domain.usecase.ChangePasswordUseCase;
 import com.example.mobilebanking.feature.auth.AuthViewModel;
-import com.example.mobilebanking.feature.auth.SmsCodeSheet;
 
 import java.util.Set;
 
@@ -46,8 +44,6 @@ public class ChangePasswordFragment extends Fragment {
 
     private FragmentChangePasswordBinding binding;
     private boolean forced;
-    /** Đã nhập đúng mã SMS (chỉ luồng đổi mật khẩu lần đầu). */
-    private boolean smsVerified;
 
     @Nullable
     @Override
@@ -74,14 +70,11 @@ public class ChangePasswordFragment extends Fragment {
             binding.header.setTitle(getString(R.string.pw_forced_title));
             binding.header.setBackVisible(false);
             binding.forcedNote.setVisibility(View.VISIBLE);
-            // Vừa đăng nhập bằng mật khẩu tạm nên không hỏi lại; thay bằng mã SMS ngay trên màn này
+            // Vừa đăng nhập bằng mật khẩu tạm nên không hỏi lại mật khẩu cũ
             binding.tvOldLabel.setVisibility(View.GONE);
             binding.tilOld.setVisibility(View.GONE);
             binding.ruleDifferent.setVisibility(View.GONE);
-            binding.groupSms.setVisibility(View.VISIBLE);
             binding.btnSubmit.setText(R.string.pw_forced_submit);
-            binding.btnResend.setOnClickListener(v -> sendSmsCode(userId));
-            sendSmsCode(userId);
             requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                     new OnBackPressedCallback(true) {
                         @Override
@@ -104,14 +97,12 @@ public class ChangePasswordFragment extends Fragment {
                 binding.tilOld.setError(null);
                 binding.tilNew.setError(null);
                 binding.tilConfirm.setError(null);
-                binding.tilSms.setError(null);
                 renderRules();
             }
         };
         binding.etOld.addTextChangedListener(watcher);
         binding.etNew.addTextChangedListener(watcher);
         binding.etConfirm.addTextChangedListener(watcher);
-        binding.etSms.addTextChangedListener(watcher);
         renderRules();
         binding.btnSubmit.setOnClickListener(v -> submit(nav, userId, useCase));
     }
@@ -210,20 +201,9 @@ public class ChangePasswordFragment extends Fragment {
         });
     }
 
-    /** "Gửi" mã SMS giả lập tới số đã đăng ký: phát mã mới và hiện tin nhắn ngay trên màn hình. */
-    private void sendSmsCode(@NonNull String userId) {
-        String code = ServiceLocator.simulatedSms().issue(userId);
-        LoginResult pending = authViewModel(NavHostFragment.findNavController(this)).getPendingLogin();
-        String phone = pending == null ? "" : pending.getUser().getPhone();
-        binding.etSms.setText("");
-        binding.tilSms.setError(null);
-        binding.tvSmsSender.setText(getString(R.string.sms_sender, SmsCodeSheet.mask(phone)));
-        binding.tvSmsBody.setText(getString(R.string.sms_body, code, SimulatedSms.VALIDITY_SECONDS / 60));
-    }
-
     /**
-     * Hoàn tất đổi mật khẩu lần đầu: mật khẩu mới hợp lệ, nhập lại khớp, mã SMS đúng thì mới đổi (không hỏi mật khẩu
-     * cũ). Đổi thất bại sau khi mã đã dùng thì tự phát mã mới để khách thử lại ngay.
+     * Hoàn tất đổi mật khẩu lần đầu: mật khẩu mới hợp lệ và nhập lại khớp thì đổi, không hỏi mật khẩu cũ (khách vừa đăng
+     * nhập bằng mật khẩu tạm). Mật khẩu mới trùng mật khẩu tạm bị use case từ chối.
      */
     private void submitForced(@NonNull NavController nav, @NonNull String userId, @NonNull String newPassword,
                               @NonNull String confirm) {
@@ -235,22 +215,6 @@ public class ChangePasswordFragment extends Fragment {
             binding.tilConfirm.setError(getString(R.string.pw_mismatch));
             return;
         }
-        String input = text(binding.etSms).trim();
-        if (input.length() != 6) {
-            binding.tilSms.setError(getString(R.string.sms_code_length));
-            return;
-        }
-        SimulatedSms sms = ServiceLocator.simulatedSms();
-        SimulatedSms.Result check = sms.verify(userId, input);
-        if (check == SimulatedSms.Result.WRONG) {
-            binding.tilSms.setError(getString(R.string.sms_wrong, sms.remainingAttempts(userId)));
-            return;
-        }
-        if (check != SimulatedSms.Result.OK) {
-            binding.tilSms.setError(getString(R.string.sms_inline_expired));
-            return;
-        }
-        smsVerified = true;
         binding.btnSubmit.setEnabled(false);
         ChangePasswordUseCase useCase = ServiceLocator.changePasswordUseCase();
         Background.run(() -> useCase.executeForced(userId, newPassword), result -> {
@@ -258,16 +222,12 @@ public class ChangePasswordFragment extends Fragment {
                 return;
             }
             binding.btnSubmit.setEnabled(true);
-            if (!result.isSuccess()) {
-                sendSmsCode(userId);
-            }
             handleResult(nav, userId, result);
         }, error -> {
             if (binding == null) {
                 return;
             }
             binding.btnSubmit.setEnabled(true);
-            sendSmsCode(userId);
             binding.tilNew.setError(getString(R.string.pw_service_error));
         });
     }
@@ -300,9 +260,6 @@ public class ChangePasswordFragment extends Fragment {
                     R.string.pw_done, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
             nav.popBackStack();
             return;
-        }
-        if (smsVerified) {
-            authViewModel(nav).onSmsVerified();
         }
         LoginResult next = authViewModel(nav).onPasswordChanged();
         if (next == null) {

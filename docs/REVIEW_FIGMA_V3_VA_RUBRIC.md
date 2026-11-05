@@ -387,17 +387,12 @@ Quyết định của chủ dự án: **bỏ rút tiền mô phỏng ATM**; khô
 
 Còn lại sau bước 7: chưa chạy thử trên máy/emulator; các mục ở phần 5 (tài liệu kiến trúc, class diagram, test 3 cỡ màn hình, dọn tài nguyên cũ, đổi tên `Mock*`, rà dp cố định).
 
-### Bước 7b: đăng nhập lần đầu của khách (mã SMS giả lập)
+### Bước 7b: đăng nhập lần đầu của khách (đã chốt: không dùng SMS)
 
-Luồng theo mô tả của chủ dự án: đăng nhập bằng số điện thoại và mật khẩu ngân hàng cấp, rồi đặt mật khẩu mới kèm mã SMS, rồi tạo PIN Smart OTP, popup thành công, vào Trang chủ. Đã làm:
+Đề bài không yêu cầu SMS và không có dịch vụ SMS miễn phí, nên **không làm SMS** (đã làm thử bằng mã giả lập rồi gỡ). Luồng chốt cho khách lần đầu (mật khẩu tạm do ngân hàng/cán bộ cấp): Đăng nhập, Đổi mật khẩu (một màn: mật khẩu mới, nhập lại, Hoàn tất; không hỏi mật khẩu cũ), Thiết lập PIN Smart OTP, vào Trang chủ kèm thông báo "Thiết lập mã PIN thành công" tự tắt, không chờ khách bấm.
 
-- Mã SMS giả lập (`domain/security/SimulatedSms`): 6 số ngẫu nhiên, hiệu lực 5 phút, nhập sai 3 lần thì khóa tới khi phát mã mới. Mã hiện như một tin nhắn trong popup (`SmsCodeSheet`). Đây là giới hạn đã ghi: mã tạo trên máy nên không chứng minh được số điện thoại thuộc về người dùng. Không dùng SMS thật vì gói miễn phí không có và Blaze cần thẻ.
-- Mã SMS thay thế vân tay ở nhánh đổi mật khẩu lần đầu. Đăng nhập trên thiết bị lạ bình thường vẫn dùng vân tay. Khi đăng nhập thiết bị lạ, repository đánh dấu thiết bị mới để bước tạo PIN ghi audit TRUST_DEVICE và gửi thông báo cho khách như trước.
-- Popup "Thiết lập thành công" sau khi tạo PIN trước khi vào Trang chủ.
-- Test: SimulatedSmsTest (4 ca: mã 6 số dùng một lần, khóa sau 3 lần sai, hết hạn, tách theo người dùng). Unit test và lint qua.
-
-Chưa làm: chưa chạy trên máy/emulator; chưa kiểm popup và luồng khi xoay màn hình; chưa có nút "gửi lại mã" (đóng và bấm lại để nhận mã mới).
-
-Bổ sung bước 7b: nhánh "thiết bị mới" của khách không phải mật khẩu tạm (tài khoản mẫu như Khách 1) cũng dùng mã SMS giả lập thay cho vân tay: Đăng nhập, Nhận mã SMS, tạo PIN, popup thành công, Trang chủ. Nhánh mật khẩu tạm vẫn đi: Đăng nhập, Đổi mật khẩu kèm mã SMS, tạo PIN. Không còn đường nào dùng vân tay để xác thực thiết bị mới (vân tay vẫn dùng để mở khóa Smart OTP và đăng nhập sinh trắc học nếu khách bật).
-
-Chỉnh bước 7b theo màn mẫu của ngân hàng thật: đổi mật khẩu lần đầu là MỘT màn gồm Mật khẩu mới, Nhập lại, ô mã SMS với "Nhận lại mã" và nút "Hoàn tất", không hỏi mật khẩu cũ (khách vừa đăng nhập bằng mật khẩu tạm). Use case mới `ChangePasswordUseCase.executeForced` chỉ chạy khi tài khoản còn cờ "phải đổi", từ chối mật khẩu yếu và mật khẩu trùng mật khẩu tạm (kiểm bằng xác thực thử), có test. Tạo PIN xong không còn popup chờ bấm: vào Trang chủ ngay và hiện thông báo tự tắt "Thiết lập mã PIN thành công". Chưa làm: ô CMND/CCCD điền sẵn như màn mẫu; chưa chạy trên máy/emulator.
+- `ChangePasswordUseCase.executeForced`: chỉ chạy khi tài khoản còn cờ "phải đổi"; từ chối mật khẩu yếu và mật khẩu trùng mật khẩu tạm (kiểm bằng xác thực thử); ghi audit CHANGE_PASSWORD. Có test (2 ca).
+- Đổi mật khẩu bắt buộc coi là lần đăng nhập đầu trên thiết bị đầu tiên: mật khẩu tạm vừa nhập đã xác thực thiết bị nên bỏ bước vân tay thiết bị mới (`LoginResult.afterPasswordChanged`). Khi đăng nhập trên thiết bị lạ, repository đánh dấu thiết bị mới để bước tạo PIN ghi audit TRUST_DEVICE và thông báo cho khách.
+- Đăng nhập lại trên thiết bị lạ sau khi khách đã hoàn tất lần đầu: vẫn xác thực bằng vân tay rồi tạo PIN như trước.
+- Dữ liệu mẫu: cả ba khách mẫu đều là mật khẩu tạm (`SeedDataExporter`), cần chạy `npm run seed` để áp lên Firebase.
+- Chưa làm: ô CMND/CCCD điền sẵn như màn mẫu; chưa chạy trên máy/emulator.

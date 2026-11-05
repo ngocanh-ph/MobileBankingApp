@@ -15,8 +15,10 @@
     <string name="login_hide_password">Ẩn mật khẩu</string>
     <string name="new_device_header">Xác thực thiết bị</string>
     <string name="new_device_title">Thiết bị mới</string>
-    <string name="new_device_body">Bạn đang đăng nhập trên một thiết bị lạ. Hệ thống sẽ gửi mã SMS về số điện thoại đã đăng ký để xác thực, sau đó bạn tạo mã PIN Smart OTP mới cho thiết bị này.</string>
-    <string name="new_device_confirm">Nhận mã SMS</string>
+    <string name="new_device_body">Bạn đang đăng nhập trên một thiết bị lạ. Hãy xác thực bằng vân tay, sau đó tạo mã PIN Smart OTP mới cho thiết bị này.</string>
+    <string name="new_device_confirm">Xác thực bằng vân tay</string>
+    <string name="new_device_no_fingerprint">Máy chưa đăng ký vân tay. Hãy thêm vân tay trong Cài đặt của máy rồi thử lại.</string>
+    <string name="bio_prompt_new_device">Xác thực thiết bị mới</string>
     <string name="new_device_cancel">Không phải tôi, hủy đăng nhập</string>
     <string name="smart_otp_header">Thiết lập Smart OTP</string>
     <string name="smart_otp_title_enter">Tạo mã PIN Smart OTP</string>
@@ -32,20 +34,5 @@
     <string name="mav_cd_otp_input">Nhập mã OTP</string>
     <string name="mav_cd_pin_delete">Xóa số cuối</string>
     <string name="mav_cd_pin_fingerprint">Mở khóa bằng vân tay</string>
-    <!-- Mã SMS giả lập cho đổi mật khẩu lần đầu và popup thiết lập PIN -->
-    <string name="sms_title">Nhập mã SMS</string>
-    <string name="sms_sender">Tin nhắn đến số %1$s</string>
-    <string name="sms_body">MAV: Mã xác nhận đổi mật khẩu của bạn là %1$s. Mã có hiệu lực %2$d phút, không chia sẻ cho ai.</string>
-    <string name="sms_body_device">MAV: Mã xác thực thiết bị mới của bạn là %1$s. Mã có hiệu lực %2$d phút, không chia sẻ cho ai.</string>
-    <string name="sms_demo_note">Đây là tin nhắn mô phỏng: trong bản demo, mã hiện ngay trên màn hình.</string>
-    <string name="sms_code_label">Mã SMS (6 số)</string>
-    <string name="sms_code_length">Mã gồm 6 chữ số</string>
-    <string name="sms_wrong">Mã chưa đúng, còn %1$d lần thử</string>
-    <string name="sms_expired">Mã đã hết hạn. Đóng và bấm lại để nhận mã mới.</string>
-    <string name="sms_locked">Nhập sai quá số lần. Đóng và bấm lại để nhận mã mới.</string>
-    <string name="sms_confirm">Xác nhận</string>
-    <string name="sms_cancel">Hủy</string>
     <string name="pin_done_toast">Thiết lập mã PIN thành công</string>
-    <string name="sms_resend">Nhận lại mã</string>
-    <string name="sms_inline_expired">Mã đã hết hạn hoặc bị khóa. Bấm "Nhận lại mã" để lấy mã mới.</string>
 </resources>

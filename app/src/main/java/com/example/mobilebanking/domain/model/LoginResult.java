@@ -43,16 +43,13 @@ public final class LoginResult {
         return requiresPasswordChange;
     }
 
-    /** Bản sao đã đổi mật khẩu xong (các bước còn lại giữ nguyên). */
+    /**
+     * Bản sao đã đổi mật khẩu xong. Đổi mật khẩu bắt buộc chỉ xảy ra ở lần đăng nhập ĐẦU của khách (thiết bị đầu tiên),
+     * mật khẩu tạm vừa nhập đã xác thực thiết bị này nên không cần xác thực thiết bị mới; còn lại là tạo PIN Smart OTP.
+     */
     @NonNull
     public LoginResult afterPasswordChanged() {
-        return new LoginResult(user, requiresDeviceVerification, requiresSmartOtpSetup, false);
-    }
-
-    /** Khách đã nhập đúng mã SMS giả lập thay cho vân tay thiết bị mới: thiết bị được coi là đã xác minh. */
-    @NonNull
-    public LoginResult afterSmsVerified() {
-        return new LoginResult(user, false, requiresSmartOtpSetup, requiresPasswordChange);
+        return new LoginResult(user, false, requiresSmartOtpSetup, false);
     }
 
     /** Đăng nhập xong hoàn toàn, có thể vào Home. */
