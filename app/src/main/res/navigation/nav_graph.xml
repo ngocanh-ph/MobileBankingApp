@@ -200,7 +200,17 @@
             android:id="@+id/homeFragment"
             android:name="com.example.mobilebanking.feature.home.HomeFragment"
             android:label="HomeFragment"
-            tools:layout="@layout/fragment_home" />
+            tools:layout="@layout/fragment_home">
+            <action
+                android:id="@+id/action_home_to_notifications"
+                app:destination="@id/notificationsFragment" />
+        </fragment>
+        <!-- Thông báo của khách: mở từ chuông ở Trang chủ (màn tự thiết kế, Figma V3 chưa có) -->
+        <fragment
+            android:id="@+id/notificationsFragment"
+            android:name="com.example.mobilebanking.feature.notification.NotificationsFragment"
+            android:label="NotificationsFragment"
+            tools:layout="@layout/fragment_notifications" />
     </navigation>
 
     <navigation

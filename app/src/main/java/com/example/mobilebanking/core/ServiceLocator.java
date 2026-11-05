@@ -844,6 +844,9 @@ public final class ServiceLocator {
         suppliers.put(com.example.mobilebanking.feature.settings.PinSettingsViewModel.class,
                 () -> new com.example.mobilebanking.feature.settings.PinSettingsViewModel(authRepository(),
                         customerRepository(), smartOtpManager()));
+        suppliers.put(com.example.mobilebanking.feature.notification.NotificationsViewModel.class,
+                () -> new com.example.mobilebanking.feature.notification.NotificationsViewModel(authRepository(),
+                        notificationRepository()));
         suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollViewModel.class,
                 () -> new com.example.mobilebanking.feature.face.FaceEnrollViewModel(authRepository(),
                         selfEnrollFaceUseCase()));

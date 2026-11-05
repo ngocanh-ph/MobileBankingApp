@@ -5,10 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
 
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -16,18 +13,13 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentHomeBinding;
-import com.example.mobilebanking.databinding.ItemHomeRowBinding;
 import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountType;
 import com.example.mobilebanking.domain.model.ServiceType;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.feature.account.AccountNavigator;
-import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.time.LocalTime;
@@ -35,15 +27,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Trang chủ (Figma V3): ảnh hero có lời chào theo giờ, tài khoản chính cùng nút Nạp tiền và Chuyển tiền,
- * danh sách tài khoản của tôi, lưới 7 tiện ích, khối Hỗ trợ 24/7 và lối vào Chi nhánh gần nhất.
+ * Trang chủ (Figma V3): ảnh hero có lời chào theo giờ, chuông thông báo (chấm đỏ khi còn thông báo chưa đọc), tài khoản
+ * thanh toán chính (số dư được ẩn; bấm mũi tên để xem danh sách tài khoản) cùng nút Nạp tiền và Chuyển tiền, lưới 8 tiện
+ * ích (có ô Bản đồ) và khối Hỗ trợ 24/7.
  */
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
     private HomeViewModel viewModel;
-    private boolean balanceHidden;
-    private long primaryBalance;
 
     @Nullable
     @Override
@@ -66,29 +57,21 @@ public class HomeFragment extends Fragment {
             NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
             return;
         }
-        balanceHidden = savedInstanceState != null && savedInstanceState.getBoolean("balanceHidden");
         binding.tvGreeting.setText(greeting());
         binding.tvName.setText(user.getDisplayName().toUpperCase(Locale.ROOT));
 
-        binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
-            ServiceLocator.authRepository().logout();
-            NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
-        }));
-        binding.btnToggleBalance.setOnClickListener(v -> {
-            balanceHidden = !balanceHidden;
-            renderBalance();
-        });
+        binding.btnNotifications.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_notifications));
+        binding.rowPrimaryAccount.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.tab_accounts));
         binding.btnDeposit.setOnClickListener(v ->
                 openUtility("vnpay"));
         binding.btnTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
-        binding.sectionAccounts.setOnActionClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.tab_accounts));
         binding.sectionUtilities.setOnActionClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.utilities_graph));
         binding.btnChat.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.chatFragment));
-        bindBranchRow();
         bindUtilityTiles();
 
         viewModel.getAccounts().observe(getViewLifecycleOwner(), resource -> {
@@ -99,22 +82,15 @@ public class HomeFragment extends Fragment {
                 boolean empty = data == null || data.isEmpty();
                 binding.tvNoAccount.setVisibility(empty ? View.VISIBLE : View.GONE);
                 binding.groupPrimary.setVisibility(empty ? View.GONE : View.VISIBLE);
-                renderAccountRows(data);
             }
         });
         viewModel.getPrimaryAccount().observe(getViewLifecycleOwner(), account -> {
             if (account != null) {
                 binding.tvPrimaryNumber.setText(account.getFormattedNumber());
-                primaryBalance = account.getBalance();
-                renderBalance();
             }
         });
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putBoolean("balanceHidden", balanceHidden);
+        viewModel.getUnreadCount().observe(getViewLifecycleOwner(), count ->
+                binding.dotUnread.setVisibility(count != null && count > 0 ? View.VISIBLE : View.GONE));
     }
 
     @Override
@@ -144,79 +120,6 @@ public class HomeFragment extends Fragment {
         return getString(hour < 18 ? R.string.home_greeting_afternoon : R.string.home_greeting_evening);
     }
 
-    private void renderBalance() {
-        binding.tvBalance.setText(balanceHidden ? "••••••••" : Money.format(primaryBalance));
-        binding.btnToggleBalance.setImageResource(balanceHidden ? R.drawable.ic_eye_off : R.drawable.ic_eye);
-    }
-
-    /** Mỗi tài khoản một hàng: thanh toán, tiết kiệm, khoản vay; bấm mở màn chi tiết đúng loại. */
-    private void renderAccountRows(@Nullable List<Account> accounts) {
-        binding.accountsContainer.removeAllViews();
-        if (accounts == null) {
-            return;
-        }
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (AccountType type : new AccountType[] {AccountType.CHECKING, AccountType.SAVING, AccountType.MORTGAGE}) {
-            for (Account account : accounts) {
-                if (account.getType() != type) {
-                    continue;
-                }
-                ItemHomeRowBinding row = ItemHomeRowBinding.inflate(inflater, binding.accountsContainer, false);
-                bindAccountRow(row, account);
-                ((ViewGroup.MarginLayoutParams) row.getRoot().getLayoutParams()).bottomMargin =
-                        getResources().getDimensionPixelSize(R.dimen.mav_space_sm);
-                row.getRoot().setOnClickListener(v -> AccountNavigator.open(this, account));
-                binding.accountsContainer.addView(row.getRoot());
-            }
-        }
-    }
-
-    private void bindAccountRow(@NonNull ItemHomeRowBinding row, @NonNull Account account) {
-        @DrawableRes int icon;
-        String title;
-        String subtitle;
-        switch (account.getType()) {
-            case SAVING:
-                icon = R.drawable.ic_trending_up;
-                title = getString(R.string.home_row_saving);
-                Double rate = account.getAnnualRatePercent();
-                subtitle = rate == null ? account.getFormattedNumber()
-                        : getString(R.string.account_row_saving_rate, trimRate(rate));
-                break;
-            case MORTGAGE:
-                icon = R.drawable.ic_building;
-                title = getString(R.string.home_row_loan);
-                Long due = account.getNextDueAmount();
-                subtitle = due == null ? account.getFormattedNumber()
-                        : getString(R.string.account_row_mortgage_next_due, Money.format(due));
-                break;
-            default:
-                icon = R.drawable.ic_wallet;
-                title = getString(R.string.home_row_checking);
-                subtitle = account.getFormattedNumber();
-                break;
-        }
-        ((ImageView) row.ivIcon).setImageResource(icon);
-        ((TextView) row.tvTitle).setText(title);
-        ((TextView) row.tvSubtitle).setText(subtitle);
-        row.tvRight.setText(Money.format(account.getBalance()));
-        row.tvRight.setVisibility(View.VISIBLE);
-        row.ivChevron.setVisibility(View.GONE);
-    }
-
-    private static String trimRate(double rate) {
-        return rate == Math.floor(rate) ? String.valueOf((long) rate) : String.format(Locale.US, "%.1f", rate);
-    }
-
-    private void bindBranchRow() {
-        ItemHomeRowBinding row = ItemHomeRowBinding.bind(binding.rowBranch.getRoot());
-        row.ivIcon.setImageResource(R.drawable.ic_map_pin);
-        row.tvTitle.setText(R.string.home_branch_title);
-        row.tvSubtitle.setText(R.string.home_branch_sub);
-        row.getRoot().setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.branchMapFragment));
-    }
-
     private void bindUtilityTiles() {
         binding.tileElectric.setOnClickListener(v -> openBill(ServiceType.ELECTRICITY));
         binding.tileWater.setOnClickListener(v -> openBill(ServiceType.WATER));
@@ -225,6 +128,8 @@ public class HomeFragment extends Fragment {
         binding.tileMovie.setOnClickListener(v -> openUtility("movie"));
         binding.tileHotel.setOnClickListener(v -> openUtility("hotel"));
         binding.tileShop.setOnClickListener(v -> openUtility("order"));
+        binding.tileMap.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.branchMapFragment));
     }
 
     /**

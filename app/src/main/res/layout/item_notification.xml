@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một thông báo: icon theo loại, tiêu đề, nội dung, thời gian; chấm tím khi chưa đọc -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/mav_space_sm"
+    android:background="@drawable/bg_card_surface_xl"
+    android:clickable="true"
+    android:elevation="@dimen/mav_elevation_card"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="horizontal"
+    android:padding="@dimen/mav_space_md">
+
+    <FrameLayout
+        android:id="@+id/flNotifIcon"
+        android:layout_width="@dimen/mav_size_list_icon"
+        android:layout_height="@dimen/mav_size_list_icon"
+        android:background="@drawable/bg_icon_tile_brand">
+
+        <ImageView
+            android:id="@+id/ivNotifIcon"
+            android:layout_width="@dimen/mav_size_icon_md"
+            android:layout_height="@dimen/mav_size_icon_md"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/mav_icon_brand" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvNotifTitle"
+            style="@style/MAV.TextAppearance.BodyDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mav_text_primary" />
+
+        <TextView
+            android:id="@+id/tvNotifBody"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_3xs"
+            android:textColor="@color/mav_text_secondary" />
+
+        <TextView
+            android:id="@+id/tvNotifTime"
+            style="@style/MAV.TextAppearance.CaptionSmall"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:textColor="@color/mav_text_secondary" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/dotNotifUnread"
+        android:layout_width="@dimen/mav_size_dot_legend"
+        android:layout_height="@dimen/mav_size_dot_legend"
+        android:layout_marginStart="@dimen/mav_space_xs"
+        android:layout_marginTop="@dimen/mav_space_xs"
+        android:background="@drawable/bg_dot_unread"
+        android:visibility="gone" />
+</LinearLayout>

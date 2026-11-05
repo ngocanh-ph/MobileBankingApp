@@ -87,6 +87,7 @@
     <color name="mav_tile_flight">@color/prim_tile_flight</color>
     <color name="mav_tile_movie">@color/prim_tile_movie</color>
     <color name="mav_tile_hotel">@color/prim_tile_hotel</color>
+    <color name="mav_tile_map">@color/mav_tile_movie</color>
     <color name="mav_tile_shop">@color/prim_tile_shop</color>
 
     <!-- Primitives bổ sung cho gradient / overlay / glow (Figma: gradient không bind biến) -->

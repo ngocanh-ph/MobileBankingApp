@@ -71,13 +71,13 @@
                     </LinearLayout>
 
                     <FrameLayout
-                        android:id="@+id/btnLogout"
+                        android:id="@+id/btnNotifications"
                         android:layout_width="@dimen/mav_size_icon_button"
                         android:layout_height="@dimen/mav_size_icon_button"
                         android:layout_marginStart="@dimen/mav_space_xs"
                         android:background="@drawable/bg_circle_glass"
                         android:clickable="true"
-                        android:contentDescription="@string/officer_cd_logout"
+                        android:contentDescription="@string/home_cd_notifications"
                         android:focusable="true">
 
                         <ImageView
@@ -85,8 +85,18 @@
                             android:layout_height="@dimen/mav_size_icon"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
-                            android:src="@drawable/ic_logout"
+                            android:src="@drawable/ic_bell"
                             app:tint="@color/mav_text_on_brand" />
+
+                        <View
+                            android:id="@+id/dotUnread"
+                            android:layout_width="@dimen/mav_size_dot_legend"
+                            android:layout_height="@dimen/mav_size_dot_legend"
+                            android:layout_gravity="top|end"
+                            android:layout_marginTop="@dimen/mav_space_xs"
+                            android:layout_marginEnd="@dimen/mav_space_xs"
+                            android:background="@drawable/bg_dot_unread"
+                            android:visibility="gone" />
                     </FrameLayout>
                 </LinearLayout>
 
@@ -103,8 +113,13 @@
                     android:orientation="vertical">
 
                     <LinearLayout
+                        android:id="@+id/rowPrimaryAccount"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:contentDescription="@string/home_cd_account_list"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
@@ -126,7 +141,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/account_type_checking"
-                            android:textColor="@color/mav_text_on_brand_muted" />
+                                android:textColor="@color/mav_text_on_brand_muted" />
 
                             <TextView
                                 android:id="@+id/tvPrimaryNumber"
@@ -135,31 +150,13 @@
                                 android:layout_height="wrap_content"
                                 android:textColor="@color/mav_text_on_brand" />
                         </LinearLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/mav_space_md"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tvBalance"
-                            style="@style/MAV.TextAppearance.DisplayBalance"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/mav_text_on_brand" />
 
                         <ImageView
-                            android:id="@+id/btnToggleBalance"
-                            android:layout_width="@dimen/mav_size_icon_button"
-                            android:layout_height="@dimen/mav_size_icon_button"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/home_cd_toggle_balance"
-                            android:padding="@dimen/mav_space_sm"
-                            android:src="@drawable/ic_eye"
-                            app:tint="@color/mav_text_on_brand_muted" />
+                            android:layout_width="@dimen/mav_size_icon"
+                            android:layout_height="@dimen/mav_size_icon"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/mav_text_on_brand" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -209,25 +206,10 @@
             android:paddingBottom="@dimen/mav_size_nav_clearance">
 
             <com.example.mobilebanking.ui.components.SectionHeaderView
-                android:id="@+id/sectionAccounts"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                app:mavSectionAction="@string/home_see_all"
-                app:mavSectionTitle="@string/home_accounts_title" />
-
-            <LinearLayout
-                android:id="@+id/accountsContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:orientation="vertical" />
-
-            <com.example.mobilebanking.ui.components.SectionHeaderView
                 android:id="@+id/sectionUtilities"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_lg"
+                android:layout_marginTop="@dimen/mav_space_md"
                 app:mavSectionAction="@string/home_see_all"
                 app:mavSectionTitle="@string/home_utilities_title" />
 
@@ -301,10 +283,12 @@
                         android:layout_weight="1"
                         app:mavTileCategory="shop" />
 
-                    <Space
+                    <com.example.mobilebanking.ui.components.IconTileView
+                        android:id="@+id/tileMap"
                         android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_weight="1" />
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        app:mavTileCategory="map" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -363,12 +347,6 @@
                     android:src="@drawable/img_mascot" />
             </LinearLayout>
 
-            <include
-                android:id="@+id/rowBranch"
-                layout="@layout/item_home_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

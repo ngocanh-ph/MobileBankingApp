@@ -262,7 +262,8 @@ Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới san
 | Bước 3: hồ sơ khách, Cài đặt bảo mật | Xong phần giao diện và luồng PIN. `testDebugUnitTest` và `lintDebug` qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 3b: nối FaceID vào giao dịch | Xong. Unit test, lint và 50 test Firestore rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 4: chuyển tiền thiết kế lại | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
-| Bước 5 trở đi | Chưa làm |
+| Bước 5: trang chủ, danh sách tài khoản, thông báo | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
+| Bước 6 trở đi | Chưa làm |
 
 Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
 
@@ -336,4 +337,18 @@ Chuyển tiền tách thành hai màn theo Figma V3, bỏ thanh chip Cùng/Khác
 - Chưa chạy thử trên máy: cần kiểm tay luồng Cùng chủ, danh bạ, đổi nguồn khi chọn trùng tài khoản nguồn (code tự đổi nguồn sang TK khác nếu có), QR.
 - Hình thức luôn ghi "Chuyển nhanh 24/7" cho cả MAV và liên ngân hàng (theo Figma); chưa phân biệt "chuyển nội bộ".
 - Một số chuỗi cũ của màn chuyển tiền (tab, gợi ý phí) không còn dùng, cần dọn bằng Remove Unused Resources.
+
+### Bước 5: đã làm gì
+
+- **Trang chủ** (`HomeFragment`): hero có **chuông thông báo** với chấm đỏ khi còn thông báo chưa đọc; hàng tài khoản thanh toán **không còn hiện số dư**, chỉ số tài khoản kèm mũi tên mở danh sách tài khoản; hai nút Nạp tiền / Chuyển tiền giữ nguyên. Lưới tiện ích thành **8 ô**, thêm ô **Bản đồ** (thay dòng Chi nhánh riêng). Bỏ khối "Tài khoản của tôi" và nút đăng xuất ở hero (đăng xuất nằm ở màn Cá nhân như Figma).
+- **Danh sách tài khoản**: ba chip **Thanh toán / Tiết kiệm / Tiền vay** (mặc định Thanh toán), mỗi tài khoản một thẻ theo Figma: tên, nhãn loại, số tài khoản, số dư lớn, dòng phụ theo loại (số dư khả dụng; "Lãi 5,5%/năm · ≈ 458.333 ₫/tháng"; "Phải trả ... mỗi kỳ"). Hỗ trợ nhiều tài khoản thanh toán.
+- **Màn Thông báo** (`NotificationsFragment`, mở từ chuông): danh sách mới nhất trước, icon và màu theo loại (tiền ra, tiền vào, nhắc nợ/bảo mật, lãi suất), chấm khi chưa đọc, bấm thì đánh dấu đã đọc và mở tài khoản liên quan. **Màn này tự thiết kế theo design system** vì Figma V3 chỉ có chuông; cần vẽ lại vào Figma sau.
+- Mục xử lý: 3.2.1 đến 3.2.6, 3.3.1 đến 3.3.3.
+
+### Bước 5: còn lại, chưa làm
+
+- Chuông chỉ báo thông báo của khách; cán bộ chưa có chuông (Figma officer cũng chưa có).
+- Chưa chạy thử trên máy: cần kiểm tra mũi tên ở Danh sách tài khoản, chuyển chip, mở thông báo từ chuông, ô Bản đồ.
+- Thông báo chỉ mở màn đích khi `deepLink` là `account/<số>`; các loại khác (ví dụ nhắc nợ) hiện chỉ đánh dấu đã đọc.
+- Còn một số chuỗi và layout cũ của Trang chủ không dùng (ẩn số dư, dòng chi nhánh, "Tài khoản của tôi"); dọn bằng Remove Unused Resources.
 

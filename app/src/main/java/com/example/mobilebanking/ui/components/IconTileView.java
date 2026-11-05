@@ -18,7 +18,7 @@ import androidx.core.widget.ImageViewCompat;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ViewIconTileBinding;
 
-/** Ô dịch vụ tiện ích: icon trong ô bo góc + nhãn bên dưới (Figma: Icon Tile, 7 loại). */
+/** Ô dịch vụ tiện ích: icon trong ô bo góc + nhãn bên dưới (Figma: Icon Tile, 8 loại). */
 public class IconTileView extends LinearLayout {
 
     public enum Category {
@@ -28,7 +28,8 @@ public class IconTileView extends LinearLayout {
         FLIGHT(R.drawable.ic_plane, R.color.mav_tile_flight, R.string.mav_tile_flight),
         MOVIE(R.drawable.ic_film, R.color.mav_tile_movie, R.string.mav_tile_movie),
         HOTEL(R.drawable.ic_building, R.color.mav_tile_hotel, R.string.mav_tile_hotel),
-        SHOP(R.drawable.ic_bag, R.color.mav_tile_shop, R.string.mav_tile_shop);
+        SHOP(R.drawable.ic_bag, R.color.mav_tile_shop, R.string.mav_tile_shop),
+        MAP(R.drawable.ic_map_pin, R.color.mav_tile_map, R.string.mav_tile_map);
 
         @DrawableRes final int icon;
         @ColorRes final int tint;

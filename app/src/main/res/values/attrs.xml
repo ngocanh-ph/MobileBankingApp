@@ -29,6 +29,7 @@
             <enum name="movie" value="4" />
             <enum name="hotel" value="5" />
             <enum name="shop" value="6" />
+            <enum name="map" value="7" />
         </attr>
         <attr name="mavTileLabel" format="string" />
     </declare-styleable>

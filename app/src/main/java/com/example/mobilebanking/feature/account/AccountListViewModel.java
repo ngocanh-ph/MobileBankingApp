@@ -23,7 +23,7 @@ public class AccountListViewModel extends ViewModel {
     public enum Filter { ALL, CHECKING, SAVING, MORTGAGE }
 
     private final LiveData<Resource<List<Account>>> accounts;
-    private final MutableLiveData<Filter> filter = new MutableLiveData<>(Filter.ALL);
+    private final MutableLiveData<Filter> filter = new MutableLiveData<>(Filter.CHECKING);
     private final MediatorLiveData<List<Account>> visibleAccounts = new MediatorLiveData<>();
     private final LiveData<Long> totalAssets;
 
@@ -57,7 +57,7 @@ public class AccountListViewModel extends ViewModel {
         if (resource == null || resource.status != Resource.Status.SUCCESS || resource.data == null) {
             return;
         }
-        Filter current = filter.getValue() == null ? Filter.ALL : filter.getValue();
+        Filter current = filter.getValue() == null ? Filter.CHECKING : filter.getValue();
         List<Account> result = new ArrayList<>();
         for (Account account : resource.data) {
             if (matches(current, account.getType())) {
@@ -100,6 +100,6 @@ public class AccountListViewModel extends ViewModel {
     @NonNull
     public Filter getFilter() {
         Filter current = filter.getValue();
-        return current == null ? Filter.ALL : current;
+        return current == null ? Filter.CHECKING : current;
     }
 }

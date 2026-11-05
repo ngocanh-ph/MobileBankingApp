@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chấm đỏ báo có thông báo chưa đọc trên chuông -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/mav_state_danger" />
+    <stroke
+        android:width="@dimen/mav_stroke_default"
+        android:color="@color/mav_text_on_brand" />
+</shape>

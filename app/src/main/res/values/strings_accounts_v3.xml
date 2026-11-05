@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Danh sách tài khoản 3 nhóm (Figma V3) -->
+    <string name="accounts_tab_checking">Thanh toán</string>
+    <string name="accounts_tab_saving">Tiết kiệm</string>
+    <string name="accounts_tab_loan">Tiền vay</string>
+    <string name="accounts_pill_mortgage">Thế chấp</string>
+    <string name="accounts_saving_rate_monthly">%1$s · ≈ %2$s/tháng</string>
+    <string name="accounts_loan_due_each_period">Phải trả %1$s mỗi kỳ</string>
+    <string name="accounts_empty_checking">Bạn chưa có tài khoản thanh toán nào.</string>
+    <string name="accounts_empty_saving">Bạn chưa có sổ tiết kiệm nào.</string>
+    <string name="accounts_empty_loan">Bạn chưa có khoản vay nào.</string>
+
+    <!-- Trang chủ -->
+    <string name="home_cd_notifications">Thông báo</string>
+    <string name="home_cd_account_list">Xem danh sách tài khoản</string>
+    <string name="mav_tile_map">Bản đồ</string>
+
+    <!-- Thông báo (màn tự thiết kế theo design system, Figma V3 chưa có) -->
+    <string name="notif_title">Thông báo</string>
+    <string name="notif_empty">Chưa có thông báo nào.</string>
+    <string name="notif_error">Không tải được thông báo. Vui lòng thử lại.</string>
+</resources>
