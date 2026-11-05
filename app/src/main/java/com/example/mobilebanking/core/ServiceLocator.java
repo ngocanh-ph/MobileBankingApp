@@ -811,6 +811,28 @@ public final class ServiceLocator {
         return userLocationHolder;
     }
 
+    private static com.example.mobilebanking.domain.address.VnAddressBook addressBook;
+
+    /** Danh bạ tỉnh/thành và phường/xã đọc offline từ assets/vn_address.json (đọc một lần). */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.address.VnAddressBook addressBook() {
+        if (addressBook == null) {
+            try (java.io.InputStream in = application.getAssets().open("vn_address.json");
+                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                }
+                addressBook = com.example.mobilebanking.domain.address.VnAddressBook.parse(
+                        out.toString("UTF-8"));
+            } catch (java.io.IOException | org.json.JSONException e) {
+                throw new IllegalStateException("Không đọc được vn_address.json", e);
+            }
+        }
+        return addressBook;
+    }
+
     /** Factory dùng chung cho mọi ViewModel. */
     @NonNull
     public static ViewModelProvider.Factory viewModelFactory() {
@@ -819,6 +841,9 @@ public final class ServiceLocator {
                 accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
                 openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase(),
                 unlockCustomerUseCase(), lockCustomerUseCase(), faceEnrollmentPermissionUseCase()));
+        suppliers.put(com.example.mobilebanking.feature.settings.PinSettingsViewModel.class,
+                () -> new com.example.mobilebanking.feature.settings.PinSettingsViewModel(authRepository(),
+                        customerRepository(), smartOtpManager()));
         suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollViewModel.class,
                 () -> new com.example.mobilebanking.feature.face.FaceEnrollViewModel(authRepository(),
                         selfEnrollFaceUseCase()));

@@ -259,7 +259,9 @@ Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới san
 | Khôi phục `docs/` từ git | Xong |
 | Bước 1: Q1, Q2, Q3, Q5 | Xong. `assembleDebug` và `lintDebug` chạy qua, chưa chạy test unit, chưa chạy trên máy |
 | Bước 2: khách tự đăng ký khuôn mặt + quyền của cán bộ | Xong phần lõi. `testDebugUnitTest` (681 test), `lintDebug` và 49 test Firestore rules đều qua. Chưa chạy trên máy/emulator, chưa test 3 cỡ màn hình. Chi tiết bên dưới |
-| Bước 3 trở đi | Chưa làm |
+| Bước 3: hồ sơ khách, Cài đặt bảo mật | Xong phần giao diện và luồng PIN. `testDebugUnitTest` và `lintDebug` qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
+| Bước 3b: nối FaceID vào giao dịch | Chưa làm (xem bên dưới) |
+| Bước 4 trở đi | Chưa làm |
 
 Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
 
@@ -281,3 +283,22 @@ Mô hình mới: **cán bộ không quét mặt hộ khách nữa**. Cán bộ c
 - eKYC vẫn ghi "Bước 2/2": Figma là 2/3, đợi bước 3/3 tự mở TK thanh toán ở bước 6.
 - Khách cũ đã có `kyc` nhưng chưa có vector: cán bộ phải bấm "Mở quyền" ở Sửa thông tin khách (không migrate tự động).
 - `users.kycStatus` vẫn ghi `ENROLLED` ngay khi tạo khách (code cũ). Nguồn sự thật cho "đã có khuôn mặt" là `kyc.embedding`; nên bỏ hẳn field này ở một đợt dọn riêng.
+
+### Bước 3: đã làm gì
+
+- **Dữ liệu địa chỉ**: `assets/vn_address.json` (60 KB, 34 tỉnh/thành, 3.321 phường/xã, nguồn provinces.open-api.vn v2, đã rút gọn tên theo Figma: "TP. Hồ Chí Minh", "P. Tân Hưng"). `VnAddressBook` đọc offline, tìm không dấu. Có test, gồm kiểm tra file asset thật.
+- **Hồ sơ khách** (`ProfileFragment`): thẻ "Thông tin định danh" chỉ đọc (họ tên, CCCD đủ số theo Figma, ngày sinh, SĐT), thẻ "Thông tin liên hệ" với bút sửa email và địa chỉ mở popup, nhóm "Cài đặt An toàn – Bảo mật" (Đổi mật khẩu, Cài đặt xác thực giao dịch, Cài đặt đăng nhập). Sửa vẫn bắt buộc Smart OTP như cũ (`SelfEditViewModel`). Popup địa chỉ: Tỉnh/Thành phố, Phường/Xã (khóa đến khi chọn tỉnh), số nhà, ghép thành một chuỗi.
+- **Cài đặt xác thực giao dịch**: công tắc FaceID chỉ bật được khi đã có khuôn mặt, chưa có thì sang màn "Bạn chưa đăng ký khuôn mặt" (mời đăng ký). Dòng Smart OTP.
+- **Smart OTP**: trạng thái, Đổi mã PIN (nhập PIN cũ, rồi PIN mới hai lần), Quên PIN (kiểm tra có khuôn mặt, quét mặt khớp, rồi đặt PIN mới; chưa có khuôn mặt thì hướng dẫn đến quầy). Đặt lại PIN chỉ chạy được sau khi quét mặt khớp trong cùng phiên. PIN không được trùng ngày sinh (thêm vào `PinPolicy`).
+- **Cài đặt đăng nhập**: sinh trắc học thiết bị (chuyển từ màn Cá nhân) và ghi nhớ số điện thoại.
+- **Đổi mật khẩu**: quy tắc "Từ 8 đến 20 ký tự" (thêm `PasswordPolicy.MAX_LENGTH`). Thanh độ mạnh và nhãn "Mật khẩu khá mạnh" đã có sẵn.
+- Mục xử lý: 3.5.1 đến 3.5.6, 3.6.1, 3.6.5 đến 3.6.8.
+
+### Bước 3b: còn lại, chưa làm
+
+- **FaceID chưa tác động đến giao dịch** (3.6.2): công tắc mới lưu lựa chọn (`SecurityPreferences.isFaceIdEnabled`). Để khuôn mặt thay Smart OTP cho giao dịch nhỏ cần thêm phương thức xác thực "chỉ mặt" ở domain (`AuthMethod`), sửa `TransferUseCase`, `PayUtilityUseCase`, `WithdrawUseCase`, `ProductActionViewModel` và `firestore.rules` (hiện bắt buộc OTP). Đây là thay đổi mô hình 2FA nên cần chốt trước khi làm.
+- Màn quét mặt quên PIN dùng chung màn xác thực giao dịch, còn chữ "Hủy giao dịch" và tiêu đề của giao dịch; Figma ghi "Quên PIN Smart OTP / Khớp với khuôn mặt bạn đã đăng ký để đặt lại PIN".
+- Picker Tỉnh/Phường chưa dùng ở màn Tạo khách hàng của cán bộ (bước 6).
+- Ghi chú Figma không thống nhất: popup Figma ghi "Do ngân hàng quản lý" và "Số điện thoại (tên đăng nhập)", màn chính ghi "Thông tin định danh" và "Số điện thoại". Code theo màn chính.
+- Đổi mã PIN: Figma không có màn nhập PIN cũ, code dùng hộp thoại nhập PIN hiện tại.
+

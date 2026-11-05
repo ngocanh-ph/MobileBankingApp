@@ -57,6 +57,7 @@ public class SettingsRowView extends LinearLayout {
                     binding.ivRowIcon.setImageResource(icon);
                 }
                 binding.tvRowTitle.setText(a.getString(R.styleable.MavSettingsRowView_mavRowTitle));
+                setSubtitle(a.getString(R.styleable.MavSettingsRowView_mavRowSubtitle));
             } finally {
                 a.recycle();
             }
@@ -80,6 +81,12 @@ public class SettingsRowView extends LinearLayout {
 
     public void setTitle(@Nullable CharSequence title) {
         binding.tvRowTitle.setText(title);
+    }
+
+    /** Dòng mô tả nhỏ dưới tiêu đề; null hoặc rỗng thì ẩn. */
+    public void setSubtitle(@Nullable CharSequence subtitle) {
+        binding.tvRowSubtitle.setText(subtitle);
+        binding.tvRowSubtitle.setVisibility(subtitle == null || subtitle.length() == 0 ? GONE : VISIBLE);
     }
 
     /** Công tắc ở phía phải (chỉ hiện khi trailing = SWITCH). */

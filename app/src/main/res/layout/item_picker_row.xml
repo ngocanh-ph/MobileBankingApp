@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/pickerRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/mav_space_xs"
+    android:background="@drawable/bg_option_row"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/mav_size_icon_button"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/mav_space_md"
+    android:paddingTop="@dimen/mav_space_sm"
+    android:paddingEnd="@dimen/mav_space_md"
+    android:paddingBottom="@dimen/mav_space_sm">
+
+    <TextView
+        android:id="@+id/tvPickerName"
+        style="@style/MAV.TextAppearance.BodyDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/mav_text_primary" />
+
+    <ImageView
+        android:id="@+id/ivPickerCheck"
+        android:layout_width="@dimen/mav_size_icon_md"
+        android:layout_height="@dimen/mav_size_icon_md"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_check"
+        android:visibility="gone"
+        app:tint="@color/mav_icon_default" />
+</LinearLayout>

@@ -107,4 +107,15 @@ public class PinPolicyAndHasherTest {
     public void rejectsNonsenseIterationCounts() {
         new PinHasher(0);
     }
+
+    @Test
+    public void birthDatePin_isRejectedInCommonLayouts() {
+        java.time.LocalDate dob = java.time.LocalDate.of(1999, 5, 12);
+        assertTrue(PinPolicy.matchesBirthDate("120599", dob));
+        assertTrue(PinPolicy.matchesBirthDate("990512", dob));
+        assertTrue(PinPolicy.matchesBirthDate("051299", dob));
+        assertFalse(PinPolicy.matchesBirthDate("482915", dob));
+        assertFalse(PinPolicy.matchesBirthDate("120599", null));
+        assertFalse(PinPolicy.matchesBirthDate(null, dob));
+    }
 }

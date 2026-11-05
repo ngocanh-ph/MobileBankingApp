@@ -24,26 +24,28 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.FormUtils;
-import com.example.mobilebanking.core.security.LoginGate;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.DialogAvatarOptionsBinding;
+import com.example.mobilebanking.databinding.DialogEditAddressBinding;
+import com.example.mobilebanking.databinding.DialogEditEmailBinding;
 import com.example.mobilebanking.databinding.FragmentProfileBinding;
+import com.example.mobilebanking.domain.address.VnAddressBook;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.rules.CustomerValidator;
 import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
 import com.example.mobilebanking.ui.components.InfoRowView;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
+import com.example.mobilebanking.ui.dialog.SearchPickerSheet;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.io.File;
 
 /**
- * Thông tin cá nhân (Figma V3, tab Cá nhân): ảnh đại diện và Đổi ảnh, thẻ "Do ngân hàng quản lý" (họ tên, CCCD che giữa,
- * ngày sinh), form email và địa chỉ, Lưu thay đổi (qua Smart OTP), Đăng xuất. Số điện thoại là tên đăng nhập nên chỉ đọc.
- * Việc lưu nằm ở {@link SelfEditProfileUseCase}; form chỉ kiểm tra định dạng rồi sang Smart OTP.
+ * Thông tin cá nhân (Figma V3, tab Cá nhân): ảnh đại diện, thẻ "Thông tin định danh" chỉ đọc (họ tên, CCCD, ngày sinh,
+ * số điện thoại là tên đăng nhập), thẻ "Thông tin liên hệ" chỉ email và địa chỉ có bút sửa (mở popup), nhóm "Cài đặt An
+ * toàn – Bảo mật" và Đăng xuất. Sửa email/địa chỉ phải qua Smart OTP; việc lưu nằm ở {@link SelfEditProfileUseCase}.
  */
 public class ProfileFragment extends Fragment {
 
@@ -55,7 +57,6 @@ public class ProfileFragment extends Fragment {
     private ActivityResultLauncher<Uri> cameraLauncher;
     private ActivityResultLauncher<String> cameraPermission;
     private Uri cameraUri;
-    private boolean updatingBiometric;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -106,9 +107,10 @@ public class ProfileFragment extends Fragment {
         binding.btnChangeAvatar.setOnClickListener(v -> showAvatarSheet());
         binding.rowChangePassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.changePasswordFragment));
-        binding.rowFaceEnroll.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.faceEnrollStatusFragment));
-        setupBiometricLogin(user);
+        binding.rowTxnAuth.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.action_profile_to_security));
+        binding.rowLoginSettings.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.action_profile_to_login_settings));
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             profileViewModel.logout();
             logoutToLogin();
@@ -118,24 +120,19 @@ public class ProfileFragment extends Fragment {
         Customer customer = editViewModel.currentCustomer();
         if (customer == null) {
             // Cán bộ không có hồ sơ khách: chỉ còn tên, ảnh và Đăng xuất
-            binding.rowCccd.setVisibility(View.GONE);
-            binding.rowDob.setVisibility(View.GONE);
+            binding.cardManaged.setVisibility(View.GONE);
             binding.groupEditable.setVisibility(View.GONE);
-            binding.btnSubmit.setVisibility(View.GONE);
+            binding.rowTxnAuth.setVisibility(View.GONE);
+            binding.rowLoginSettings.setVisibility(View.GONE);
             return;
         }
-        row(binding.rowCccd, R.string.pe_cccd_label, maskNationalId(customer.getNationalId()));
+        row(binding.rowCccd, R.string.pe_cccd_label, formatNationalId(customer.getNationalId()));
         row(binding.rowDob, R.string.pe_dob_label, DateUtils.formatDate(customer.getDateOfBirth()));
-        binding.etPhone.setText(formatPhone(customer.getPhone()));
-        if (savedInstanceState == null) {
-            // Quay về sau khi Smart OTP thất bại thì giữ giá trị khách đã nhập
-            String pendingEmail = editViewModel.pendingEmail();
-            String pendingAddress = editViewModel.pendingAddress();
-            boolean edited = getArguments() != null && getArguments().getBoolean("edited", false);
-            binding.etEmail.setText(!edited && pendingEmail != null ? pendingEmail : customer.getEmail());
-            binding.etAddress.setText(!edited && pendingAddress != null ? pendingAddress : customer.getAddress());
-        }
-        binding.btnSubmit.setOnClickListener(v -> submit(customer));
+        row(binding.rowPhone, R.string.pe_phone_label, formatPhone(customer.getPhone()));
+        row(binding.rowEmail, R.string.pe_email_label, customer.getEmail());
+        row(binding.rowAddress, R.string.pe_address_label, customer.getAddress());
+        binding.btnEditEmail.setOnClickListener(v -> showEmailSheet(customer));
+        binding.btnEditAddress.setOnClickListener(v -> showAddressSheet(customer));
         editViewModel.getFailures().observe(getViewLifecycleOwner(), event -> {
             SelfEditProfileUseCase.Error error = event.getContentIfNotHandled();
             if (error != null) {
@@ -146,6 +143,94 @@ public class ProfileFragment extends Fragment {
             getArguments().putBoolean("edited", false);
             Snackbar.make(binding.getRoot(), R.string.pe_done, Snackbar.LENGTH_LONG).show();
         }
+    }
+
+    /** Popup "Sửa email": kiểm định dạng rồi sang Smart OTP; địa chỉ giữ nguyên. */
+    private void showEmailSheet(@NonNull Customer customer) {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        DialogEditEmailBinding sheet = DialogEditEmailBinding.inflate(getLayoutInflater());
+        dialog.setContentView(sheet.getRoot());
+        sheet.etSheetEmail.setText(customer.getEmail());
+        sheet.btnSheetCancel.setOnClickListener(v -> dialog.dismiss());
+        sheet.btnSheetSave.setOnClickListener(v -> {
+            String email = CustomerValidator.normalizeDigits(textOf(sheet.etSheetEmail.getText()));
+            sheet.tilSheetEmail.setError(null);
+            if (email.isEmpty()) {
+                sheet.tilSheetEmail.setError(getString(R.string.pe_err_email_empty));
+            } else if (CustomerValidator.validateEmail(email) != null) {
+                sheet.tilSheetEmail.setError(getString(R.string.pe_err_email_format));
+            } else if (email.equals(customer.getEmail())) {
+                sheet.tilSheetEmail.setError(getString(R.string.pe_err_no_change));
+            } else {
+                dialog.dismiss();
+                startOtp(email, customer.getAddress());
+            }
+        });
+        dialog.show();
+    }
+
+    /** Popup "Sửa địa chỉ": chọn Tỉnh/Thành phố, Phường/Xã theo tỉnh, nhập số nhà; ghép lại thành một địa chỉ. */
+    private void showAddressSheet(@NonNull Customer customer) {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        DialogEditAddressBinding sheet = DialogEditAddressBinding.inflate(getLayoutInflater());
+        dialog.setContentView(sheet.getRoot());
+        VnAddressBook book = ServiceLocator.addressBook();
+        String[] picked = new String[2]; // [0] tỉnh, [1] phường/xã
+        sheet.etSheetProvince.setOnClickListener(v -> SearchPickerSheet.show(requireContext(),
+                R.string.picker_province_title, R.string.picker_province_hint, book.provinces(), picked[0], province -> {
+                    if (!province.equals(picked[0])) {
+                        picked[1] = null; // đổi tỉnh thì phải chọn lại phường/xã
+                        sheet.etSheetWard.setText("");
+                    }
+                    picked[0] = province;
+                    sheet.etSheetProvince.setText(province);
+                    sheet.tilSheetProvince.setError(null);
+                }));
+        sheet.tilSheetProvince.setEndIconOnClickListener(v -> sheet.etSheetProvince.performClick());
+        sheet.etSheetWard.setOnClickListener(v -> {
+            if (picked[0] == null) {
+                sheet.tilSheetProvince.setError(getString(R.string.pe_err_province));
+                return;
+            }
+            SearchPickerSheet.show(requireContext(), R.string.picker_ward_title, R.string.picker_ward_hint,
+                    book.wardsOf(picked[0]), picked[1], ward -> {
+                        picked[1] = ward;
+                        sheet.etSheetWard.setText(ward);
+                        sheet.tilSheetWard.setError(null);
+                    });
+        });
+        sheet.tilSheetWard.setEndIconOnClickListener(v -> sheet.etSheetWard.performClick());
+        sheet.btnSheetCancel.setOnClickListener(v -> dialog.dismiss());
+        sheet.btnSheetSave.setOnClickListener(v -> {
+            sheet.tilSheetProvince.setError(null);
+            sheet.tilSheetWard.setError(null);
+            if (picked[0] == null) {
+                sheet.tilSheetProvince.setError(getString(R.string.pe_err_province));
+                return;
+            }
+            if (picked[1] == null) {
+                sheet.tilSheetWard.setError(getString(R.string.pe_err_ward));
+                return;
+            }
+            String address = CustomerValidator.normalizeName(
+                    VnAddressBook.compose(textOf(sheet.etSheetStreet.getText()), picked[1], picked[0]));
+            if (CustomerValidator.validateAddress(address) != null) {
+                sheet.tilSheetStreet.setError(getString(R.string.pe_err_address_long,
+                        CustomerValidator.MAX_ADDRESS_LENGTH));
+            } else if (address.equals(customer.getAddress())) {
+                sheet.tilSheetStreet.setError(getString(R.string.pe_err_no_change));
+            } else {
+                dialog.dismiss();
+                startOtp(customer.getEmail(), address);
+            }
+        });
+        dialog.show();
+    }
+
+    private void startOtp(@NonNull String email, @NonNull String address) {
+        FormUtils.hideKeyboard(requireActivity());
+        editViewModel.prepare(email, address);
+        NavHostFragment.findNavController(this).navigate(R.id.action_profile_to_smart_otp);
     }
 
     /** Bottom sheet "Ảnh đại diện": chụp ảnh mới, chọn từ thư viện, xóa ảnh hiện tại. */
@@ -191,50 +276,6 @@ public class ProfileFragment extends Fragment {
         cameraLauncher.launch(cameraUri);
     }
 
-    /**
-     * "Đăng nhập sinh trắc học": bật thì phải qua BiometricPrompt thật; trạng thái lưu trong SharedPreferences theo số
-     * điện thoại. Màn Login chỉ cho đăng nhập sinh trắc khi đã bật ở đây và thiết bị còn tin cậy.
-     */
-    private void setupBiometricLogin(@NonNull User user) {
-        String phone = user.getPhone();
-        if (phone == null) {
-            binding.rowBiometric.setVisibility(View.GONE);
-            return;
-        }
-        MaterialSwitch toggle = binding.rowBiometric.getSwitch();
-        toggle.setChecked(ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
-                && LoginGate.isEnrolled(requireContext(), phone));
-        toggle.setOnCheckedChangeListener((button, checked) -> {
-            if (updatingBiometric) {
-                return;
-            }
-            if (!checked) {
-                // Tắt: xóa khóa Keystore; token Firebase bị hủy ở lần đăng xuất kế tiếp
-                LoginGate.disable(requireContext(), phone);
-                ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, false);
-                return;
-            }
-            LoginGate.enable(requireActivity(), phone, new LoginGate.EnableCallback() {
-                @Override
-                public void onEnabled() {
-                    ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, true);
-                }
-
-                @Override
-                public void onFailure() {
-                    if (binding == null) {
-                        return;
-                    }
-                    Snackbar.make(binding.getRoot(), R.string.login_bio_enable_failed, Snackbar.LENGTH_LONG).show();
-                    updatingBiometric = true;
-                    toggle.setChecked(false);
-                    updatingBiometric = false;
-                }
-            });
-        });
-        binding.rowBiometric.setOnClickListener(v -> toggle.toggle());
-    }
-
     private void onAvatarSaved(@Nullable Bitmap bitmap) {
         if (binding == null) {
             return;
@@ -244,38 +285,6 @@ public class ProfileFragment extends Fragment {
         } else if (binding.ivAvatar.getDrawable() == null) {
             binding.ivAvatar.setImageResource(R.drawable.ic_avatar_default);
         }
-    }
-
-    private void submit(@NonNull Customer customer) {
-        FormUtils.hideKeyboard(requireActivity());
-        String email = CustomerValidator.normalizeDigits(textOf(binding.etEmail.getText()));
-        String address = CustomerValidator.normalizeName(textOf(binding.etAddress.getText()));
-        binding.tilEmail.setError(null);
-        binding.tilAddress.setError(null);
-        boolean ok = true;
-        if (email.isEmpty()) {
-            binding.tilEmail.setError(getString(R.string.pe_err_email_empty));
-            ok = false;
-        } else if (CustomerValidator.validateEmail(email) != null) {
-            binding.tilEmail.setError(getString(R.string.pe_err_email_format));
-            ok = false;
-        }
-        if (address.isEmpty()) {
-            binding.tilAddress.setError(getString(R.string.pe_err_address_empty));
-            ok = false;
-        } else if (CustomerValidator.validateAddress(address) != null) {
-            binding.tilAddress.setError(getString(R.string.pe_err_address_long, CustomerValidator.MAX_ADDRESS_LENGTH));
-            ok = false;
-        }
-        if (!ok) {
-            return;
-        }
-        if (email.equals(customer.getEmail()) && address.equals(customer.getAddress())) {
-            Snackbar.make(binding.getRoot(), R.string.pe_err_no_change, Snackbar.LENGTH_LONG).show();
-            return;
-        }
-        editViewModel.prepare(email, address);
-        NavHostFragment.findNavController(this).navigate(R.id.action_profile_to_smart_otp);
     }
 
     private void row(@NonNull InfoRowView row, int label, @NonNull String value) {
@@ -302,13 +311,13 @@ public class ProfileFragment extends Fragment {
         }
     }
 
-    /** "079201001234" thành "079 201 ••• 234": chỉ lộ 6 số đầu và 3 số cuối. */
+    /** "079099012345" thành "079 099 012 345" (Figma hiển thị đủ số CCCD cho chính chủ). */
     @NonNull
-    static String maskNationalId(@NonNull String id) {
-        if (id.length() < 9) {
+    static String formatNationalId(@NonNull String id) {
+        if (id.length() != 12) {
             return id;
         }
-        return id.substring(0, 3) + " " + id.substring(3, 6) + " ••• " + id.substring(id.length() - 3);
+        return id.substring(0, 3) + " " + id.substring(3, 6) + " " + id.substring(6, 9) + " " + id.substring(9);
     }
 
     /** "0901234567" thành "0901 234 567". */

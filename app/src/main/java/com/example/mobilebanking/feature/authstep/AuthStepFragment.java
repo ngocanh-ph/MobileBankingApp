@@ -34,6 +34,10 @@ public abstract class AuthStepFragment extends Fragment {
         if (graphId == R.id.withdraw_graph) {
             return new ViewModelProvider(nav.getViewModelStoreOwner(graphId), factory).get(WithdrawViewModel.class);
         }
+        if (graphId == R.id.pin_reset_graph) {
+            return new ViewModelProvider(nav.getViewModelStoreOwner(R.id.tab_profile), factory)
+                    .get(com.example.mobilebanking.feature.settings.PinSettingsViewModel.class);
+        }
         if (graphId == R.id.tab_profile) {
             return new ViewModelProvider(nav.getViewModelStoreOwner(graphId), factory).get(SelfEditViewModel.class);
         }

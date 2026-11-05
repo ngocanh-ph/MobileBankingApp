@@ -1,28 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sửa thông tin cá nhân (Khối 13B): khách chỉ sửa email và địa chỉ, xác nhận bằng Smart OTP -->
+    <!-- Hồ sơ khách theo Figma V3: dòng chỉ-đọc, bút sửa email và địa chỉ (popup), nhóm cài đặt bảo mật -->
     <string name="pe_title">Thông tin cá nhân</string>
     <string name="pe_change_avatar">Đổi ảnh đại diện</string>
-    <string name="pe_managed_label">Do ngân hàng quản lý</string>
+    <string name="pe_managed_label">Thông tin định danh</string>
     <string name="pe_name_label">Họ và tên</string>
     <string name="pe_cccd_label">CCCD</string>
     <string name="pe_dob_label">Ngày sinh</string>
-    <string name="pe_editable_title">Bạn có thể chỉnh sửa</string>
     <string name="pe_phone_label">Số điện thoại</string>
-    <string name="pe_phone_helper">Là tên đăng nhập, đổi tại quầy</string>
     <string name="avatar_sheet_title">Ảnh đại diện</string>
     <string name="avatar_opt_camera">Chụp ảnh mới</string>
     <string name="avatar_opt_gallery">Chọn từ thư viện</string>
     <string name="avatar_opt_remove">Xóa ảnh hiện tại</string>
     <string name="avatar_opt_cancel">Hủy</string>
     <string name="avatar_camera_denied">Cần cho phép camera để chụp ảnh đại diện.</string>
-    <string name="pe_security_title">Bảo mật</string>
+    <string name="pe_security_title">Cài đặt An toàn – Bảo mật</string>
     <string name="pe_logout">Đăng xuất</string>
-    <string name="pe_done">Đã cập nhật email và địa chỉ.</string>
+    <string name="pe_done">Đã cập nhật thông tin liên hệ.</string>
     <string name="pe_email_label">Email</string>
-    <string name="pe_email_helper">Thông báo và sao kê gửi về email</string>
     <string name="pe_address_label">Địa chỉ</string>
-    <string name="pe_address_helper">Thay đổi cần xác thực OTP</string>
     <string name="pe_submit">Lưu thay đổi</string>
     <string name="pe_otp_prompt">Xác nhận cập nhật email và địa chỉ của bạn.</string>
     <string name="pe_err_email_empty">Vui lòng nhập email.</string>
@@ -33,4 +29,22 @@
     <string name="pe_failed_otp">Chưa xác nhận được Smart OTP nên thông tin chưa được thay đổi.</string>
     <string name="pe_failed_unavailable">Không kết nối được hệ thống. Thông tin chưa được thay đổi, vui lòng thử lại.</string>
     <string name="pe_failed_generic">Không cập nhật được thông tin. Vui lòng thử lại sau.</string>
+
+    <string name="pe_contact_label">Thông tin liên hệ</string>
+    <string name="pe_edit_email">Sửa email</string>
+    <string name="pe_edit_address">Sửa địa chỉ</string>
+    <string name="pe_txn_auth">Cài đặt xác thực giao dịch</string>
+    <string name="pe_login_settings">Cài đặt đăng nhập</string>
+    <string name="pe_sheet_email_title">Sửa email</string>
+    <string name="pe_sheet_email_label">Email mới</string>
+    <string name="pe_sheet_address_title">Sửa địa chỉ</string>
+    <string name="pe_sheet_province_label">Tỉnh/Thành phố</string>
+    <string name="pe_sheet_province_hint">Chọn Tỉnh/Thành phố</string>
+    <string name="pe_sheet_ward_label">Phường/Xã</string>
+    <string name="pe_sheet_ward_hint">Chọn Phường/Xã</string>
+    <string name="pe_sheet_street_label">Số nhà, tên đường</string>
+    <string name="pe_sheet_otp_note">Cần xác thực Smart OTP để lưu thay đổi</string>
+    <string name="pe_sheet_cancel">Hủy</string>
+    <string name="pe_err_province">Vui lòng chọn Tỉnh/Thành phố.</string>
+    <string name="pe_err_ward">Vui lòng chọn Phường/Xã.</string>
 </resources>

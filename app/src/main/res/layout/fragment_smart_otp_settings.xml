@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Smart OTP (Figma V3 · 07, Group 12): trạng thái, Đổi mã PIN, lưu ý, Quên PIN -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/smartOtpSettingsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen_gradient"
+    android:orientation="vertical">
+
+    <com.example.mobilebanking.ui.components.PageHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavHeaderStyle="light"
+        app:mavHeaderTitle="@string/sotp_title" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/mav_space_lg"
+            android:paddingTop="@dimen/mav_space_sm"
+            android:paddingEnd="@dimen/mav_space_lg"
+            android:paddingBottom="@dimen/mav_space_xl">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/mav_space_md">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.BodyDefault"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/sotp_status_label"
+                    android:textColor="@color/mav_text_primary" />
+
+                <TextView
+                    android:id="@+id/tvSotpStatus"
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_badge_success"
+                    android:paddingStart="@dimen/mav_space_sm"
+                    android:paddingTop="@dimen/mav_space_2xs"
+                    android:paddingEnd="@dimen/mav_space_sm"
+                    android:paddingBottom="@dimen/mav_space_2xs"
+                    android:textColor="@color/mav_state_success" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md">
+
+                <com.example.mobilebanking.ui.components.SettingsRowView
+                    android:id="@+id/rowChangePin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavRowIcon="@drawable/ic_lock"
+                    app:mavRowSubtitle="@string/sotp_change_pin_sub"
+                    app:mavRowTitle="@string/sotp_change_pin" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sotp_notes_title"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.BodyRegular"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:text="@string/sotp_note_1"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.BodyRegular"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:text="@string/sotp_note_2"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.BodyRegular"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:text="@string/sotp_note_3"
+                    android:textColor="@color/mav_text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_footer_sheet"
+        android:elevation="@dimen/mav_elevation_float"
+        android:padding="@dimen/mav_space_lg">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnForgotPin"
+            style="@style/MAV.Button.Primary.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sotp_forgot_pin" />
+    </FrameLayout>
+</LinearLayout>

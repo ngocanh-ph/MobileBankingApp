@@ -14,6 +14,7 @@ public class SecurityPreferences {
     private static final String PREFS = "mav_security_prefs";
     private static final String KEY_BIOMETRIC_LOGIN = "biometric_login_";
     private static final String KEY_OTP_BIOMETRIC = "otp_biometric_";
+    private static final String KEY_FACE_ID = "face_id_";
 
     private final SharedPreferences prefs;
 
@@ -35,5 +36,17 @@ public class SecurityPreferences {
 
     public void setOtpBiometricEnabled(@NonNull String userId, boolean enabled) {
         prefs.edit().putBoolean(KEY_OTP_BIOMETRIC + userId, enabled).apply();
+    }
+
+    /**
+     * FaceID: khách bật để xác nhận giao dịch nhỏ bằng khuôn mặt thay cho nhập Smart OTP. Chỉ là lựa chọn của khách; giao
+     * dịch lớn luôn bắt buộc quét mặt rồi Smart OTP theo BiometricRule dù công tắc bật hay tắt.
+     */
+    public boolean isFaceIdEnabled(@NonNull String userId) {
+        return prefs.getBoolean(KEY_FACE_ID + userId, false);
+    }
+
+    public void setFaceIdEnabled(@NonNull String userId, boolean enabled) {
+        prefs.edit().putBoolean(KEY_FACE_ID + userId, enabled).apply();
     }
 }

@@ -73,7 +73,7 @@
                     android:textColor="@color/mav_text_brand" />
             </LinearLayout>
 
-            <!-- Do ngân hàng quản lý (chỉ đọc) -->
+            <!-- Thông tin định danh (chỉ đọc, do ngân hàng quản lý) -->
             <LinearLayout
                 android:id="@+id/cardManaged"
                 android:layout_width="match_parent"
@@ -105,105 +105,79 @@
                     android:id="@+id/rowDob"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
+
+                <com.example.mobilebanking.ui.components.InfoRowView
+                    android:id="@+id/rowPhone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- Bạn có thể chỉnh sửa -->
+            <!-- Thông tin liên hệ: chỉ email và địa chỉ sửa được (bút), sửa cần Smart OTP -->
             <LinearLayout
                 android:id="@+id/groupEditable"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md">
 
                 <TextView
-                    style="@style/MAV.TextAppearance.H3"
+                    style="@style/MAV.TextAppearance.CaptionDefault"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_md"
-                    android:text="@string/pe_editable_title"
-                    android:textColor="@color/mav_text_primary" />
+                    android:text="@string/pe_contact_label"
+                    android:textColor="@color/mav_text_secondary" />
 
-                <TextView
-                    style="@style/MAV.Input.Label"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_sm"
-                    android:labelFor="@+id/etPhone"
-                    android:text="@string/pe_phone_label" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <!-- Số điện thoại là tên đăng nhập Firebase nên chỉ đọc, đổi ở quầy -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilPhone"
-                    style="@style/MAV.TextInputLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:helperText="@string/pe_phone_helper"
-                    app:helperTextEnabled="true">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPhone"
-                        style="@style/MAV.TextInputEditText"
-                        android:layout_width="match_parent"
+                    <com.example.mobilebanking.ui.components.InfoRowView
+                        android:id="@+id/rowEmail"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:focusable="false"
-                        android:importantForAutofill="no"
-                        android:inputType="phone" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_weight="1" />
 
-                <TextView
-                    style="@style/MAV.Input.Label"
+                    <ImageView
+                        android:id="@+id/btnEditEmail"
+                        android:layout_width="@dimen/mav_size_icon_button"
+                        android:layout_height="@dimen/mav_size_icon_button"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/pe_edit_email"
+                        android:padding="@dimen/mav_space_xs"
+                        android:src="@drawable/ic_edit"
+                        app:tint="@color/mav_icon_brand" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_xs"
-                    android:labelFor="@+id/etEmail"
-                    android:text="@string/pe_email_label" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilEmail"
-                    style="@style/MAV.TextInputLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:helperText="@string/pe_email_helper"
-                    app:helperTextEnabled="true">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etEmail"
-                        style="@style/MAV.TextInputEditText"
-                        android:layout_width="match_parent"
+                    <com.example.mobilebanking.ui.components.InfoRowView
+                        android:id="@+id/rowAddress"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:imeOptions="actionNext"
-                        android:importantForAutofill="no"
-                        android:inputType="textEmailAddress"
-                        android:maxLength="100" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:layout_weight="1" />
 
-                <TextView
-                    style="@style/MAV.Input.Label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_xs"
-                    android:labelFor="@+id/etAddress"
-                    android:text="@string/pe_address_label" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilAddress"
-                    style="@style/MAV.TextInputLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:helperText="@string/pe_address_helper"
-                    app:helperTextEnabled="true">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etAddress"
-                        style="@style/MAV.TextInputEditText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:imeOptions="actionDone"
-                        android:importantForAutofill="no"
-                        android:inputType="textPostalAddress|textCapWords" />
-                </com.google.android.material.textfield.TextInputLayout>
+                    <ImageView
+                        android:id="@+id/btnEditAddress"
+                        android:layout_width="@dimen/mav_size_icon_button"
+                        android:layout_height="@dimen/mav_size_icon_button"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/pe_edit_address"
+                        android:padding="@dimen/mav_space_xs"
+                        android:src="@drawable/ic_edit"
+                        app:tint="@color/mav_icon_brand" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Bảo mật: sinh trắc học và Đổi mật khẩu -->
+            <!-- Cài đặt An toàn – Bảo mật -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -211,10 +185,7 @@
                 android:background="@drawable/bg_card_surface_xl"
                 android:elevation="@dimen/mav_elevation_card"
                 android:orientation="vertical"
-                android:paddingStart="@dimen/mav_space_md"
-                android:paddingTop="@dimen/mav_space_md"
-                android:paddingEnd="@dimen/mav_space_md"
-                android:paddingBottom="@dimen/mav_space_2xs">
+                android:padding="@dimen/mav_space_md">
 
                 <TextView
                     style="@style/MAV.TextAppearance.H3"
@@ -224,35 +195,26 @@
                     android:textColor="@color/mav_text_primary" />
 
                 <com.example.mobilebanking.ui.components.SettingsRowView
-                    android:id="@+id/rowBiometric"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:mavRowIcon="@drawable/ic_scan_face"
-                    app:mavRowTitle="@string/profile_biometric_login"
-                    app:mavRowTrailing="switcher" />
-
-                <com.example.mobilebanking.ui.components.SettingsRowView
-                    android:id="@+id/rowFaceEnroll"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:mavRowIcon="@drawable/ic_scan_face"
-                    app:mavRowTitle="@string/profile_face_enroll" />
-
-                <com.example.mobilebanking.ui.components.SettingsRowView
                     android:id="@+id/rowChangePassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavRowIcon="@drawable/ic_lock"
                     app:mavRowTitle="@string/profile_change_password" />
-            </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSubmit"
-                style="@style/MAV.Button.Primary.Large"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:text="@string/pe_submit" />
+                <com.example.mobilebanking.ui.components.SettingsRowView
+                    android:id="@+id/rowTxnAuth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavRowIcon="@drawable/ic_shield"
+                    app:mavRowTitle="@string/pe_txn_auth" />
+
+                <com.example.mobilebanking.ui.components.SettingsRowView
+                    android:id="@+id/rowLoginSettings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:mavRowIcon="@drawable/ic_user"
+                    app:mavRowTitle="@string/pe_login_settings" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLogout"

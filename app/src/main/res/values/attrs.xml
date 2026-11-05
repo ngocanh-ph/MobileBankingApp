@@ -87,6 +87,7 @@
     <declare-styleable name="MavSettingsRowView">
         <attr name="mavRowIcon" format="reference" />
         <attr name="mavRowTitle" format="string" />
+        <attr name="mavRowSubtitle" format="string" />
         <attr name="mavRowStyle" format="enum">
             <enum name="normal" value="0" />
             <enum name="danger" value="1" />

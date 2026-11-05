@@ -67,6 +67,20 @@ public class LoginPreferences {
         return getRememberedPhone() == null ? null : prefs.getString(KEY_NAME, null);
     }
 
+    /**
+     * Công tắc "Ghi nhớ số điện thoại" ở Cài đặt đăng nhập. Tắt thì xóa số đã lưu; bật thì lưu ngay số của người đang
+     * đăng nhập (nếu có) để lần sau điền sẵn.
+     */
+    public void setRememberEnabled(boolean enabled, @Nullable String phone, @Nullable String displayName) {
+        if (enabled && phone != null) {
+            onLoginSucceeded(true, phone, displayName);
+        } else if (enabled) {
+            prefs.edit().putBoolean(KEY_REMEMBER, true).apply();
+        } else {
+            prefs.edit().putBoolean(KEY_REMEMBER, false).remove(KEY_PHONE).remove(KEY_NAME).apply();
+        }
+    }
+
     /** "Đổi tài khoản": quên người dùng đang nhớ, lần sau màn Đăng nhập hiện dạng nhập số điện thoại. */
     public void forgetAccount() {
         prefs.edit().remove(KEY_PHONE).remove(KEY_NAME).apply();

@@ -242,7 +242,104 @@
             <action
                 android:id="@+id/action_profile_to_smart_otp"
                 app:destination="@id/profileSmartOtpFragment" />
+            <action
+                android:id="@+id/action_profile_to_security"
+                app:destination="@id/securitySettingsFragment" />
+            <action
+                android:id="@+id/action_profile_to_login_settings"
+                app:destination="@id/loginSettingsFragment" />
         </fragment>
+        <!-- Cài đặt xác thực giao dịch (FaceID, Smart OTP) và các màn con (Figma V3 · 07) -->
+        <fragment
+            android:id="@+id/securitySettingsFragment"
+            android:name="com.example.mobilebanking.feature.settings.SecuritySettingsFragment"
+            android:label="SecuritySettingsFragment"
+            tools:layout="@layout/fragment_security_settings">
+            <action
+                android:id="@+id/action_security_to_smart_otp"
+                app:destination="@id/smartOtpSettingsFragment" />
+            <action
+                android:id="@+id/action_security_to_face_prompt"
+                app:destination="@id/faceIdPromptFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/faceIdPromptFragment"
+            android:name="com.example.mobilebanking.feature.face.FaceGateFragment"
+            android:label="FaceIdPromptFragment"
+            tools:layout="@layout/fragment_face_enroll_status">
+            <argument
+                android:name="purpose"
+                android:defaultValue="faceid"
+                app:argType="string" />
+        </fragment>
+        <fragment
+            android:id="@+id/smartOtpSettingsFragment"
+            android:name="com.example.mobilebanking.feature.settings.SmartOtpSettingsFragment"
+            android:label="SmartOtpSettingsFragment"
+            tools:layout="@layout/fragment_smart_otp_settings">
+            <action
+                android:id="@+id/action_smart_otp_settings_to_pin_set"
+                app:destination="@id/pinSetFragment" />
+            <action
+                android:id="@+id/action_smart_otp_settings_to_pin_reset"
+                app:destination="@id/pin_reset_graph" />
+        </fragment>
+        <fragment
+            android:id="@+id/pinSetFragment"
+            android:name="com.example.mobilebanking.feature.settings.PinSetFragment"
+            android:label="PinSetFragment"
+            tools:layout="@layout/fragment_pin_set">
+            <argument
+                android:name="reset"
+                android:defaultValue="false"
+                app:argType="boolean" />
+        </fragment>
+        <!-- Quên PIN Smart OTP: kiểm tra đã có khuôn mặt -> quét mặt khớp -> đặt PIN mới. Host xác thực là PinSettingsViewModel (tab_profile). -->
+        <navigation
+            android:id="@+id/pin_reset_graph"
+            app:startDestination="@id/pinResetGateFragment">
+            <fragment
+                android:id="@+id/pinResetGateFragment"
+                android:name="com.example.mobilebanking.feature.face.FaceGateFragment"
+                android:label="PinResetGateFragment"
+                tools:layout="@layout/fragment_face_enroll_status">
+                <argument
+                    android:name="purpose"
+                    android:defaultValue="pin_reset"
+                    app:argType="string" />
+                <action
+                    android:id="@+id/action_gate_to_face"
+                    app:destination="@id/pinResetFaceFragment"
+                    app:popUpTo="@id/pinResetGateFragment"
+                    app:popUpToInclusive="true" />
+            </fragment>
+            <fragment
+                android:id="@+id/pinResetFaceFragment"
+                android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
+                android:label="PinResetFaceFragment"
+                tools:layout="@layout/fragment_face_verify">
+                <action
+                    android:id="@+id/action_face_to_smart_otp"
+                    app:destination="@id/pinSetFragment"
+                    app:popUpTo="@id/pin_reset_graph"
+                    app:popUpToInclusive="true">
+                    <argument
+                        android:name="reset"
+                        android:defaultValue="true"
+                        app:argType="boolean" />
+                </action>
+                <action
+                    android:id="@+id/action_face_to_fail"
+                    app:destination="@id/smartOtpSettingsFragment"
+                    app:popUpTo="@id/smartOtpSettingsFragment"
+                    app:popUpToInclusive="false" />
+            </fragment>
+        </navigation>
+        <fragment
+            android:id="@+id/loginSettingsFragment"
+            android:name="com.example.mobilebanking.feature.settings.LoginSettingsFragment"
+            android:label="LoginSettingsFragment"
+            tools:layout="@layout/fragment_login_settings" />
         <!-- Khách tự sửa email, địa chỉ: Lưu thay đổi -> Smart OTP (dùng chung màn authstep) -> về Cá nhân. SelfEditViewModel gắn với tab_profile. -->
         <fragment
             android:id="@+id/profileSmartOtpFragment"

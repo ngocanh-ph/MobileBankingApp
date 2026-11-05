@@ -3,6 +3,9 @@ package com.example.mobilebanking.domain.rules;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 /**
  * Quy tắc PIN Smart OTP: đúng 6 chữ số, không toàn số giống nhau (000000, 111111...) và không dãy tăng hoặc giảm liên
  * tiếp (123456, 654321, 345678, 567890, 098765...). Thuần Java.
@@ -41,6 +44,22 @@ public final class PinPolicy {
 
     public static boolean isValid(@Nullable String pin) {
         return validate(pin) == null;
+    }
+
+    /**
+     * PIN trùng ngày sinh của chủ tài khoản (ddMMyy, yyMMdd, MMddyy): dễ đoán nên không cho dùng (Figma: "không dùng
+     * ngày sinh"). Kiểm riêng vì {@link #validate} không biết ngày sinh.
+     */
+    public static boolean matchesBirthDate(@Nullable String pin, @Nullable LocalDate birthDate) {
+        if (pin == null || birthDate == null) {
+            return false;
+        }
+        for (String pattern : new String[]{"ddMMyy", "yyMMdd", "MMddyy"}) {
+            if (pin.equals(birthDate.format(DateTimeFormatter.ofPattern(pattern)))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Mọi cặp liền kề cách nhau đúng {@code step} (theo modulo 10, nên 9 sang 0 vẫn là tăng 1). */

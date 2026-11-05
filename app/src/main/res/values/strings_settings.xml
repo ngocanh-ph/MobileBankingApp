@@ -9,7 +9,7 @@
     <string name="pw_current">Mật khẩu hiện tại</string>
     <string name="pw_forced_current">Mật khẩu tạm</string>
     <string name="pw_new">Mật khẩu mới</string>
-    <string name="pw_new_hint">Tối thiểu 8 ký tự</string>
+    <string name="pw_new_hint">Từ 8 đến 20 ký tự</string>
     <string name="pw_confirm">Nhập lại mật khẩu mới</string>
     <string name="pw_mismatch">Mật khẩu nhập lại chưa khớp</string>
     <string name="pw_empty">Vui lòng nhập mật khẩu</string>
@@ -18,7 +18,7 @@
     <string name="pw_weak">Mật khẩu mới chưa đạt đủ các điều kiện bên dưới</string>
     <string name="pw_unknown_user">Phiên đã hết, vui lòng đăng nhập lại</string>
     <string name="pw_service_error">Không kết nối được máy chủ. Vui lòng thử lại.</string>
-    <string name="pw_rule_length">Tối thiểu 8 ký tự</string>
+    <string name="pw_rule_length">Từ 8 đến 20 ký tự</string>
     <string name="pw_rule_case">Có chữ hoa và chữ thường</string>
     <string name="pw_rule_digit">Có chữ số</string>
     <string name="pw_rule_special">Có ký tự đặc biệt</string>

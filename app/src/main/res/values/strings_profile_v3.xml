@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Picker dùng chung -->
+    <string name="picker_close">Đóng</string>
+    <string name="picker_empty">Không tìm thấy kết quả phù hợp.</string>
+    <string name="picker_province_title">Chọn Tỉnh/Thành phố</string>
+    <string name="picker_province_hint">Tìm tỉnh, thành phố</string>
+    <string name="picker_ward_title">Chọn Phường/Xã</string>
+    <string name="picker_ward_hint">Tìm phường, xã</string>
+</resources>

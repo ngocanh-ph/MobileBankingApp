@@ -54,6 +54,9 @@ public class SettingsUseCasesTest {
                 PasswordPolicy.unmet("", "")); // rỗng và trùng mật khẩu cũ (cũng rỗng)
         assertTrue(PasswordPolicy.unmet("Mav@2026x", null).isEmpty());
         assertTrue(PasswordPolicy.unmet("Ab1!", null).contains(PasswordPolicy.Rule.MIN_LENGTH));
+        // Figma V3: từ 8 đến 20 ký tự
+        assertTrue(PasswordPolicy.unmet("Mav@2026" + "x".repeat(12), null).isEmpty());  // đúng 20
+        assertTrue(PasswordPolicy.unmet("Mav@2026" + "x".repeat(13), null).contains(PasswordPolicy.Rule.MIN_LENGTH));
         assertTrue(PasswordPolicy.unmet("mav@2026x", null).contains(PasswordPolicy.Rule.UPPER_AND_LOWER));
         assertTrue(PasswordPolicy.unmet("MAV@2026X", null).contains(PasswordPolicy.Rule.UPPER_AND_LOWER));
         assertTrue(PasswordPolicy.unmet("Mav@abcdx", null).contains(PasswordPolicy.Rule.DIGIT));

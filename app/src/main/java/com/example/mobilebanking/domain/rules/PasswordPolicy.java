@@ -7,12 +7,14 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Chính sách mật khẩu mới (Figma: Đổi mật khẩu): tối thiểu 8 ký tự, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt
+ * Chính sách mật khẩu mới (Figma: Đổi mật khẩu): từ 8 đến 20 ký tự, có chữ hoa, chữ thường, chữ số, ký tự đặc biệt
  * và phải khác mật khẩu hiện tại. Thuần Java; {@link #unmet} cho biết còn thiếu điều kiện nào để màn hình tick từng dòng.
  */
 public final class PasswordPolicy {
 
     public static final int MIN_LENGTH = 8;
+    /** Figma V3: mật khẩu từ 8 đến 20 ký tự. */
+    public static final int MAX_LENGTH = 20;
 
     /** Các điều kiện của một mật khẩu hợp lệ. */
     public enum Rule { MIN_LENGTH, UPPER_AND_LOWER, DIGIT, SPECIAL, DIFFERENT_FROM_OLD }
@@ -25,7 +27,7 @@ public final class PasswordPolicy {
     public static Set<Rule> unmet(@Nullable String password, @Nullable String oldPassword) {
         String p = password == null ? "" : password;
         Set<Rule> missing = EnumSet.noneOf(Rule.class);
-        if (p.length() < MIN_LENGTH) {
+        if (p.length() < MIN_LENGTH || p.length() > MAX_LENGTH) {
             missing.add(Rule.MIN_LENGTH);
         }
         boolean upper = false;

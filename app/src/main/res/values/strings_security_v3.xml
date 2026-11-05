@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cài đặt xác thực giao dịch -->
+    <string name="sec_title">Cài đặt xác thực giao dịch</string>
+    <string name="sec_face_id">FaceID</string>
+    <string name="sec_face_id_sub">Dùng khuôn mặt để xác nhận giao dịch thay cho nhập Smart OTP khi giao dịch nhỏ.</string>
+    <string name="sec_smart_otp">Smart OTP</string>
+    <string name="sec_smart_otp_sub">Quản lý mã PIN, đặt lại khi quên PIN.</string>
+
+    <!-- Chưa đăng ký khuôn mặt / quên PIN không có khuôn mặt -->
+    <string name="gate_faceid_title">Bạn chưa đăng ký khuôn mặt</string>
+    <string name="gate_faceid_body">Hãy đăng ký khuôn mặt để dùng FaceID và xác thực các giao dịch giá trị lớn.</string>
+    <string name="gate_faceid_register">Đăng ký khuôn mặt</string>
+    <string name="gate_later">Để sau</string>
+    <string name="gate_pin_title">Quên PIN Smart OTP</string>
+    <string name="gate_pin_no_face_title">Chưa có khuôn mặt để xác thực</string>
+    <string name="gate_pin_no_face_body">Bạn chưa đăng ký khuôn mặt nên chưa thể tự đặt lại PIN. Vui lòng đến quầy, cán bộ sẽ xác minh danh tính và hỗ trợ bạn.</string>
+    <string name="gate_close">Đóng</string>
+
+    <!-- Smart OTP -->
+    <string name="sotp_title">Smart OTP</string>
+    <string name="sotp_status_label">Trạng thái Smart OTP</string>
+    <string name="sotp_status_active">Đã kích hoạt</string>
+    <string name="sotp_status_inactive">Chưa kích hoạt</string>
+    <string name="sotp_change_pin">Đổi mã PIN</string>
+    <string name="sotp_change_pin_sub">Nhập PIN cũ để đặt PIN mới.</string>
+    <string name="sotp_notes_title">Lưu ý</string>
+    <string name="sotp_note_1">• Smart OTP được tạo trên thiết bị đã đăng ký, là yếu tố sở hữu khi xác nhận giao dịch.</string>
+    <string name="sotp_note_2">• Mật khẩu đăng nhập là yếu tố biết; giao dịch giá trị cao cần thêm xác thực khuôn mặt.</string>
+    <string name="sotp_note_3">• Không chia sẻ số điện thoại đăng nhập, mật khẩu và mã PIN Smart OTP cho bất kỳ ai.</string>
+    <string name="sotp_forgot_pin">Quên PIN Smart OTP</string>
+    <string name="sotp_old_pin_title">Nhập PIN hiện tại</string>
+    <string name="sotp_old_pin_ok">Tiếp tục</string>
+    <string name="sotp_not_active">Smart OTP chưa được kích hoạt trên thiết bị này.</string>
+
+    <!-- Đặt PIN mới -->
+    <string name="pinset_title">Cài đặt PIN Smart OTP</string>
+    <string name="pinset_new">Nhập mã PIN mới</string>
+    <string name="pinset_hint">6 số, không dùng ngày sinh hoặc dãy số liên tiếp</string>
+    <string name="pinset_confirm">Nhập lại mã PIN</string>
+    <string name="pinset_save">Lưu PIN</string>
+    <string name="pinset_done">Đã đổi mã PIN Smart OTP.</string>
+    <string name="pinset_err_weak">PIN phải đủ 6 số, không toàn số giống nhau và không là dãy số liên tiếp.</string>
+    <string name="pinset_err_birth">PIN không được trùng ngày sinh của bạn.</string>
+    <string name="pinset_err_mismatch">Hai lần nhập PIN chưa khớp.</string>
+    <string name="pinset_err_same">PIN mới phải khác PIN cũ.</string>
+    <string name="pinset_err_wrong_old">PIN hiện tại chưa đúng.</string>
+    <string name="pinset_err_locked">Smart OTP đang bị khóa tạm. Hãy thử lại sau hoặc đến quầy để được hỗ trợ.</string>
+    <string name="pinset_err_not_verified">Phiên đổi PIN đã hết hạn. Vui lòng bắt đầu lại.</string>
+    <string name="pinset_err_generic">Chưa lưu được PIN. Vui lòng thử lại.</string>
+
+    <!-- Cài đặt đăng nhập -->
+    <string name="ls_biometric">Đăng nhập bằng sinh trắc học thiết bị</string>
+    <string name="ls_biometric_sub">Dùng vân tay hoặc khuôn mặt của điện thoại để mở ứng dụng.</string>
+    <string name="ls_remember">Ghi nhớ số điện thoại</string>
+    <string name="ls_remember_sub">Điền sẵn số điện thoại ở lần đăng nhập sau. Không lưu mật khẩu.</string>
+</resources>
