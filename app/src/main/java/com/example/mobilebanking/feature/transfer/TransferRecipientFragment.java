@@ -69,6 +69,10 @@ public class TransferRecipientFragment extends TransferFragment {
             return;
         }
 
+        String ownTarget = args == null ? null : args.getString("ownTarget");
+        if (ownTarget != null && savedInstanceState == null) {
+            openOwnTarget(ownTarget);
+        }
         binding.cardBank.setOnClickListener(v -> {
             if (!binding.switchSameOwner.isChecked()) {
                 NavHostFragment.findNavController(this).navigate(R.id.action_recipient_to_bank_picker);
@@ -226,6 +230,29 @@ public class TransferRecipientFragment extends TransferFragment {
         }
         viewModel.selectRecipient(recipient);
         goToInfo();
+    }
+
+    /**
+     * Mở từ màn Nhận tiền ("Nạp từ tài khoản của tôi"): đặt tài khoản đang xem làm người nhận cùng chủ rồi sang thẳng
+     * màn thông tin; tài khoản nguồn tự đổi sang tài khoản thanh toán khác.
+     */
+    private void openOwnTarget(@NonNull String accountNumber) {
+        viewModel.getCheckingAccounts().observe(getViewLifecycleOwner(), new androidx.lifecycle.Observer<List<Account>>() {
+            @Override
+            public void onChanged(List<Account> accounts) {
+                if (accounts == null || accounts.isEmpty() || binding == null) {
+                    return;
+                }
+                viewModel.getCheckingAccounts().removeObserver(this);
+                for (Account account : accounts) {
+                    if (account.getNumber().equals(accountNumber)) {
+                        viewModel.selectRecipient(viewModel.ownRecipient(account));
+                        goToInfo();
+                        return;
+                    }
+                }
+            }
+        });
     }
 
     /** Công tắc "Cùng chủ": chọn một trong các tài khoản thanh toán của chính khách, rồi sang thẳng màn thông tin. */

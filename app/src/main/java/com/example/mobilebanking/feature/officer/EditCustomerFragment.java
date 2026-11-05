@@ -262,6 +262,35 @@ public class EditCustomerFragment extends OfficerFragment {
         }
     }
 
+    /**
+     * Cán bộ đang đứng cạnh khách khi khách tự quét: mở màn thì cứ vài giây đọc lại trạng thái khuôn mặt để thấy ngay
+     * "Đã đăng ký" khi khách quét xong, không phải thoát ra vào lại.
+     */
+    private static final long FACE_REFRESH_MS = 3000;
+    private final android.os.Handler faceHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable faceRefresh = new Runnable() {
+        @Override
+        public void run() {
+            if (binding == null) {
+                return;
+            }
+            viewModel.loadFaceState();
+            faceHandler.postDelayed(this, FACE_REFRESH_MS);
+        }
+    };
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        faceHandler.postDelayed(faceRefresh, FACE_REFRESH_MS);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        faceHandler.removeCallbacks(faceRefresh);
+    }
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();

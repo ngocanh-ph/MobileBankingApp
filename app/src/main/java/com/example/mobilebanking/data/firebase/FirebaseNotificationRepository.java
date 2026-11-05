@@ -44,6 +44,12 @@ public class FirebaseNotificationRepository implements NotificationRepository {
         }));
     }
 
+    @Override
+    public void add(@NonNull String ownerUid, @NonNull Notification notification) {
+        FirebaseEnv.await(collection(ownerUid).document(notification.getId())
+                .set(FirestoreMappers.notificationDoc(notification)));
+    }
+
     @NonNull
     @Override
     public LiveData<Resource<Boolean>> markAsRead(@NonNull String ownerUid, @NonNull String notificationId) {

@@ -25,6 +25,30 @@ public class FaceSelfEnrollTest {
     private Fakes.FakeCustomers customers;
     private Fakes.FakeAudit audit;
     private Fakes.FakeKyc kyc;
+    private final java.util.List<com.example.mobilebanking.domain.model.Notification> sent = new java.util.ArrayList<>();
+    private final com.example.mobilebanking.domain.repository.NotificationRepository notifications =
+            new com.example.mobilebanking.domain.repository.NotificationRepository() {
+                @androidx.annotation.NonNull
+                @Override
+                public androidx.lifecycle.LiveData<com.example.mobilebanking.core.Resource<
+                        java.util.List<com.example.mobilebanking.domain.model.Notification>>> getNotifications(
+                        @androidx.annotation.NonNull String ownerUid) {
+                    throw new UnsupportedOperationException();
+                }
+
+                @Override
+                public void add(@androidx.annotation.NonNull String ownerUid,
+                                @androidx.annotation.NonNull com.example.mobilebanking.domain.model.Notification n) {
+                    sent.add(n);
+                }
+
+                @androidx.annotation.NonNull
+                @Override
+                public androidx.lifecycle.LiveData<com.example.mobilebanking.core.Resource<Boolean>> markAsRead(
+                        @androidx.annotation.NonNull String ownerUid, @androidx.annotation.NonNull String id) {
+                    throw new UnsupportedOperationException();
+                }
+            };
     private FaceEnrollmentPermissionUseCase permission;
     private SelfEnrollFaceUseCase selfEnroll;
 
@@ -34,7 +58,7 @@ public class FaceSelfEnrollTest {
         customers.list.add(Fakes.customer(UID, "0901234567", "079201001234", CustomerStatus.ACTIVE, KycStatus.ENROLLED));
         audit = new Fakes.FakeAudit();
         kyc = new Fakes.FakeKyc();
-        permission = new FaceEnrollmentPermissionUseCase(customers, kyc, audit, Fakes.CLOCK);
+        permission = new FaceEnrollmentPermissionUseCase(customers, kyc, notifications, audit, Fakes.CLOCK);
         selfEnroll = new SelfEnrollFaceUseCase(kyc, audit, Fakes.CLOCK);
     }
 
@@ -59,6 +83,13 @@ public class FaceSelfEnrollTest {
         assertEquals(AuditAction.FACE_ENROLLMENT_PERMISSION, lastLog().getAction());
         assertEquals("true", lastLog().getAfter().get("open"));
         assertEquals("false", lastLog().getBefore().get("open"));
+        // Khách được báo, bấm thông báo mở thẳng màn đăng ký khuôn mặt
+        assertEquals(1, sent.size());
+        assertEquals("face/enroll", sent.get(0).getDeepLink());
+        // Mở lại khi đang mở, hoặc đóng quyền: không báo thêm
+        assertTrue(permission.setOpen(Fakes.OFFICER, UID, true).isSuccess());
+        assertTrue(permission.setOpen(Fakes.OFFICER, UID, false).isSuccess());
+        assertEquals(1, sent.size());
     }
 
     @Test

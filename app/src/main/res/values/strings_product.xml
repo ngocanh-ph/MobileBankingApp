@@ -27,6 +27,14 @@
     <string name="saving_early">Tất toán trước hạn</string>
     <string name="saving_early_title">Tất toán trước hạn?</string>
     <string name="saving_early_body">Bạn sẽ nhận %1$s (gốc %2$s và lãi %3$s). Rút trước hạn tính lãi không kỳ hạn %4$s/năm trên %5$d ngày đã gửi.</string>
+    <string name="saving_partial">Rút một phần</string>
+    <string name="saving_partial_title">Rút từ tiết kiệm</string>
+    <string name="saving_partial_amount_label">Số tiền chuyển về</string>
+    <string name="saving_partial_hint">Tối đa %1$s (nhỏ hơn gốc, muốn rút hết hãy tất toán)</string>
+    <string name="saving_partial_note">Rút trước hạn có thể giảm lãi nhận</string>
+    <string name="saving_partial_invalid">Số tiền phải lớn hơn 0 và nhỏ hơn gốc còn lại %1$s.</string>
+    <string name="saving_partial_confirm_title">Rút một phần?</string>
+    <string name="saving_partial_confirm_body">Bạn rút %1$s gốc, lãi không kỳ hạn %2$s (%3$s/năm, %4$d ngày). Nhận về tài khoản thanh toán: %5$s. Gốc còn lại %6$s giữ nguyên lãi suất và kỳ hạn.</string>
     <string name="saving_early_continue">Tiếp tục</string>
     <string name="saving_early_cancel">Hủy</string>
     <string name="saving_not_found">Không tìm thấy sổ tiết kiệm</string>
@@ -59,6 +67,8 @@
     <string name="product_otp_repay">Xác nhận trả nợ kỳ %1$d, số tiền %2$s.</string>
     <string name="product_otp_early">Xác nhận tất toán trước hạn %1$s, nhận về %2$s.</string>
     <string name="product_result_repay_ok">Trả nợ thành công</string>
+    <string name="product_otp_partial">Xác nhận rút %2$s từ %1$s về tài khoản thanh toán.</string>
+    <string name="product_result_partial_ok">Rút tiền thành công</string>
     <string name="product_result_early_ok">Tất toán thành công</string>
     <string name="product_result_fail">Giao dịch không thành công</string>
     <string name="product_result_ref">Mã tham chiếu</string>

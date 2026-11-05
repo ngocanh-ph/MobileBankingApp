@@ -343,6 +343,31 @@ test('tiết kiệm: lãi chỉ trong khoảng hợp lệ và sổ phải đư�
   await denied('đóng sổ nhưng gốc không về 0', 'savingMaturity', { mutate: (w) => { findWrite(w, `accounts/${SAVING}`).data.principal = 1; } });
 });
 
+test('tiết kiệm: rút một phần chỉ giảm gốc đúng phần rút, sổ vẫn mở', async () => {
+  const name = 'savingPartialWithdrawal';
+  await denied('rút một phần: nhận lãi cao bất thường', name, { mutate: (w) => {
+    txOf(w).data.amount += 5_000_000;
+    txOf(w).data.toBalanceAfter += 5_000_000;
+    findWrite(w, `accounts/${FROM}`).data.balance += 5_000_000;
+  } });
+  await denied('rút một phần: gốc giảm nhiều hơn số nhận', name, { mutate: (w) => {
+    findWrite(w, `accounts/${SAVING}`).data.principal = 1_000_000;
+  } });
+  await denied('rút một phần: gốc giảm ít hơn số nhận (nhận quá lãi)', name, { mutate: (w) => {
+    findWrite(w, `accounts/${SAVING}`).data.principal = 45_000_000;
+  } });
+  await denied('rút một phần: gốc tăng', name, { mutate: (w) => {
+    findWrite(w, `accounts/${SAVING}`).data.principal = 60_000_000;
+  } });
+  await denied('rút một phần: gốc về 0 mà không đóng sổ', name, { mutate: (w) => {
+    findWrite(w, `accounts/${SAVING}`).data.principal = 0;
+  } });
+  await denied('rút một phần: nhận tiền mà gốc sổ không đổi', name, { mutate: (w) => {
+    w.splice(w.findIndex((x) => x.path === `accounts/${SAVING}`), 1);
+  } });
+  await denied('rút một phần sổ của người khác', name, { mutatePre: (pre) => { pre[`accounts/${SAVING}`].ownerUid = 'u2'; } });
+});
+
 // ================= Khoản vay =================
 
 test('khoản vay: dư nợ giảm đúng số đã trả, kỳ chỉ đổi trạng thái kèm giao dịch', async () => {

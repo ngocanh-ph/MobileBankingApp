@@ -65,7 +65,7 @@ public class HomeFragment extends Fragment {
         binding.rowPrimaryAccount.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.tab_accounts));
         binding.btnDeposit.setOnClickListener(v ->
-                openUtility("vnpay"));
+                NavHostFragment.findNavController(this).navigate(R.id.receiveMoneyFragment));
         binding.btnTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
         binding.sectionUtilities.setOnActionClickListener(v ->

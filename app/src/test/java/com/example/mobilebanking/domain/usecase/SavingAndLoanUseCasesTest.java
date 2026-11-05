@@ -220,6 +220,46 @@ public class SavingAndLoanUseCasesTest {
     }
 
     @Test
+    public void partialWithdrawal_creditsPrincipalPlusDemandInterest_keepsRestOpen_andIsIdempotent() {
+        init(LocalDate.of(2026, 7, 14)); // gửi từ 15/04: 90 ngày, lãi không kỳ hạn 0,5%
+        seedSaving(LocalDate.of(2026, 4, 15), 6);
+        SettleMaturedSavingUseCase useCase = savingUseCase();
+
+        SettleMaturedSavingUseCase.EarlyResult result = useCase.withdrawPartial("wd-1", OWNER, SAVING, 20_000_000L,
+                policy, true);
+        assertTrue(result.isSuccess());
+        // 20.000.000 x 0,5% x 90 / 365 = 24.657,5 -> 24.658
+        assertEquals(24_658L, result.getSettlement().getInterest());
+        assertEquals(4_055_000L + 20_024_658L, store.findAccount(CHECKING).getBalance());
+        Account saving = store.findAccount(SAVING);
+        assertEquals(30_000_000L, saving.getBalance());
+        assertFalse(saving.isSettled());
+
+        // Gửi lại cùng mã giao dịch: không trừ gốc hai lần
+        assertTrue(useCase.withdrawPartial("wd-1", OWNER, SAVING, 20_000_000L, policy, true).isSuccess());
+        assertEquals(30_000_000L, store.findAccount(SAVING).getBalance());
+        assertEquals(4_055_000L + 20_024_658L, store.findAccount(CHECKING).getBalance());
+    }
+
+    @Test
+    public void partialWithdrawal_rejectsBadAmountMissingOtpAndStrangers() {
+        init(LocalDate.of(2026, 7, 14));
+        seedSaving(LocalDate.of(2026, 4, 15), 6);
+        SettleMaturedSavingUseCase useCase = savingUseCase();
+
+        assertEquals(SettleMaturedSavingUseCase.Error.OTP_REQUIRED,
+                useCase.withdrawPartial("a", OWNER, SAVING, 1_000_000L, policy, false).getError());
+        assertEquals(SettleMaturedSavingUseCase.Error.INVALID_AMOUNT,
+                useCase.withdrawPartial("b", OWNER, SAVING, 0L, policy, true).getError());
+        assertEquals(SettleMaturedSavingUseCase.Error.INVALID_AMOUNT,
+                useCase.withdrawPartial("c", OWNER, SAVING, 50_000_000L, policy, true).getError());
+        assertEquals(SettleMaturedSavingUseCase.Error.NOT_YOUR_ACCOUNT,
+                useCase.withdrawPartial("d", "someone-else", SAVING, 1_000_000L, policy, true).getError());
+        assertEquals(50_000_000L, store.findAccount(SAVING).getBalance());
+        assertEquals(4_055_000L, store.findAccount(CHECKING).getBalance());
+    }
+
+    @Test
     public void earlySettlement_bigAmountNeedsOnlySmartOtp_notFace() {
         init(LocalDate.of(2026, 7, 14));
         seedSaving(LocalDate.of(2026, 4, 15), 6); // 50 triệu: vượt ngưỡng 10 triệu của BiometricRule

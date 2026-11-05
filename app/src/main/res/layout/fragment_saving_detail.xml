@@ -148,11 +148,19 @@
                 android:layout_weight="1" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPartial"
+                style="@style/MAV.Button.Primary.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xl"
+                android:text="@string/saving_partial" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEarly"
                 style="@style/MAV.Button.Outline.Large"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xl"
+                android:layout_marginTop="@dimen/mav_space_sm"
                 android:text="@string/saving_early" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

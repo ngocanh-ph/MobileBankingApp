@@ -37,7 +37,7 @@
                 android:visibility="invisible"
                 app:mavAccountStyle="dark" />
 
-            <!-- Nạp và Rút: chỉ tài khoản thanh toán -->
+            <!-- Nạp tiền (mở màn Nhận tiền): chỉ tài khoản thanh toán -->
             <LinearLayout
                 android:id="@+id/rowActions"
                 android:layout_width="match_parent"
@@ -51,17 +51,8 @@
                     style="@style/MAV.Button.Primary.Large"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/mav_space_sm"
                     android:layout_weight="1"
                     android:text="@string/home_deposit" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnWithdraw"
-                    style="@style/MAV.Button.Outline.Large"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/account_detail_withdraw" />
             </LinearLayout>
 
             <com.example.mobilebanking.ui.components.SectionHeaderView

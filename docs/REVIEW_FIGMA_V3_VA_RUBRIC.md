@@ -263,8 +263,9 @@ Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới san
 | Bước 3b: nối FaceID vào giao dịch | Xong. Unit test, lint và 50 test Firestore rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 4: chuyển tiền thiết kế lại | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 5: trang chủ, danh sách tài khoản, thông báo | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
-| Bước 6: cán bộ (trừ nạp/rút tại quầy) | Xong phần còn lại. Unit test, lint và 51 test rules qua. Chưa chạy trên máy/emulator. Nạp/rút tại quầy **đang chờ bàn bạc** |
-| Bước 7 trở đi | Chưa làm |
+| Bước 6: cán bộ (trừ nạp/rút tại quầy) | Xong phần còn lại. Unit test, lint và 51 test rules qua. Chưa chạy trên máy/emulator. Nạp/rút tại quầy đã chốt ở bước 7: bỏ |
+| Bước 7: nạp/rút sát nghiệp vụ (Nhận tiền VietQR, rút một phần tiết kiệm, thông báo quyền khuôn mặt) | Xong. Unit test, lint và 52 test rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
+| Bước 8 trở đi | Chưa làm |
 
 Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
 
@@ -365,10 +366,23 @@ Chuyển tiền tách thành hai màn theo Figma V3, bỏ thanh chip Cùng/Khác
 
 ### Bước 6: còn lại, chưa làm
 
-- **Nạp / rút tiền tại quầy (3.9.3)**: chưa làm, đang bàn với chủ dự án. Hiện khách có Nạp tiền (VNPay) và Rút tiền (mô phỏng ATM); cán bộ chỉ nạp tiền ban đầu khi mở tài khoản (ghi `OFFICER`, không qua OTP).
+- **Nạp / rút tiền tại quầy (3.9.3)**: đã chốt ở bước 7, không làm. Hiện khách có Nạp tiền (VNPay) và Rút tiền (mô phỏng ATM); cán bộ chỉ nạp tiền ban đầu khi mở tài khoản (ghi `OFFICER`, không qua OTP).
 - Figma Group 2, 3, 4 của section Cán bộ (quét mặt tại quầy, gửi yêu cầu cho khách) là bản cũ mâu thuẫn mô hình khách tự quét và bước 3/3: **bỏ qua**, nên xóa khỏi Figma.
 - Hồ sơ cán bộ chưa có đổi ảnh đại diện (Figma có biểu tượng máy ảnh).
 - Chưa có thống kê "Khách mới / TK mới mở / Khoản vay mới" ở trang chủ cán bộ (chỉ xuất hiện ở khung Figma có hộp thoại đăng xuất).
 - Màn Tra cứu chưa có nhãn "Hoạt động / Chưa có khuôn mặt" và số điện thoại che giữa như Figma (cần đọc `kyc` từng khách).
 - Chưa chạy thử trên máy: luồng 3 bước, chọn Tỉnh/Phường, mở tài khoản mặc định, màn Chọn khách.
 
+
+### Bước 7: nạp / rút tiền sát nghiệp vụ ngân hàng (đã làm gì)
+
+Quyết định của chủ dự án: **bỏ rút tiền mô phỏng ATM**; không làm màn nạp/rút tại quầy của cán bộ (xóa dòng "Nạp / rút tiền tại quầy" khỏi Figma cán bộ). Tiền vào qua chuyển khoản, tiền ra khỏi tiết kiệm chỉ về tài khoản thanh toán của chính khách.
+
+- **Nạp tiền = màn Nhận tiền (VietQR)** (`ReceiveMoneyFragment`, Figma "Nhận tiền · VietQR"): nút "Nạp tiền" ở Trang chủ và Chi tiết tài khoản mở màn này. Hiện thẻ tài khoản nhận (chọn được nếu khách có nhiều TK thanh toán), mã QR (ZXing `QRCodeWriter`, chuỗi do `VietQrBuilder` dựng, đọc lại được bằng `VietQrParser`), số tài khoản, nút "Sao chép số tài khoản". Cách demo 1: tài khoản B chuyển khoản vào số của A (hoặc quét QR); cách demo 2: nút "Nạp từ tài khoản của tôi" (chỉ hiện khi có từ 2 TK thanh toán) mở Chuyển tiền với tài khoản đang xem làm người nhận cùng chủ. VNPay sandbox giữ lại qua nút "Nạp qua VNPay" (và ở Tiện ích).
+- **Rút một phần từ tiết kiệm về thanh toán** (`SavingDetailFragment` → sheet nhập số tiền → xác nhận → Smart OTP, thêm khuôn mặt khi trên 10 triệu theo `BiometricRule`): `SettleMaturedSavingUseCase.withdrawPartial`. Phần rút nhận gốc cộng lãi không kỳ hạn theo số ngày đã gửi (cùng công thức tất toán trước hạn), phần còn lại giữ nguyên lãi suất và kỳ hạn. Số rút phải lớn hơn 0 và nhỏ hơn gốc (rút hết dùng Tất toán). `txnId` theo từng lượt xác thực nên gửi lại không trừ gốc hai lần. Ghi giao dịch `INTEREST_CREDIT` (chi tiết "Rút một phần …") để dùng chung hạ tầng sổ cái, không thêm loại giao dịch.
+- **Rules**: `interestOk` nhận thêm nhánh rút một phần (số nhận từ phần rút đến phần rút cộng lãi tối đa), thêm `isSavingPartial` (chỉ đổi `principal`/`lastTxnId`, gốc giảm nhưng vẫn dương, sổ còn mở). Fixture sổ cái có thêm kịch bản `savingPartialWithdrawal` và 7 ca bị từ chối (nhận lãi quá cao, gốc giảm sai, gốc tăng, gốc về 0 không đóng sổ, không đổi gốc, sổ người khác). 52 test rules qua.
+- **Khuôn mặt, cán bộ hỗ trợ**: khi cán bộ mở quyền, khách nhận thông báo "Đăng ký khuôn mặt" (bấm mở thẳng `faceEnrollStatusFragment` qua `mavbank://face/enroll`); màn Sửa khách của cán bộ tự đọc lại trạng thái khuôn mặt mỗi 3 giây nên thấy ngay "Đã đăng ký" khi khách quét xong. Gợi ý demo: hai máy ảo cạnh nhau (cán bộ, khách).
+- **Gỡ**: `feature/withdraw/*`, layout/strings rút tiền ATM, `withdraw_graph`, nút "Rút tiền" ở Chi tiết tài khoản và test `WithdrawViewModelTest`. Giữ `WithdrawUseCase` và rule `withdrawOk` vì test sổ cái/rules còn dùng (không có đường vào từ giao diện).
+- Thêm thư viện `com.google.zxing:core:3.5.3` (Apache 2.0, chỉ mã hóa, không cần mạng).
+
+Còn lại sau bước 7: chưa chạy thử trên máy/emulator; các mục ở phần 5 (tài liệu kiến trúc, class diagram, test 3 cỡ màn hình, dọn tài nguyên cũ, đổi tên `Mock*`, rà dp cố định).

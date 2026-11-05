@@ -49,7 +49,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private static final long PROCESSING_DELAY_MS = 700;
 
     /** Việc đang làm. */
-    public enum Kind { REPAY, EARLY_SETTLE }
+    public enum Kind { REPAY, EARLY_SETTLE, PARTIAL_WITHDRAW }
 
     /** Kết quả cuối để màn kết quả hiển thị (giữ qua xoay màn hình). */
     public static final class Result {
@@ -92,6 +92,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private int installmentNo;
     private long amount;
     private long dueAmount;
+    private long withdrawPrincipal;
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
@@ -155,6 +156,25 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         return true;
     }
 
+    /**
+     * Chuẩn bị rút một phần: số rút phải dương và nhỏ hơn gốc. Trả về số tiền sẽ nhận (gốc rút + lãi không kỳ hạn)
+     * qua {@link #getAmount()}; false nếu không hợp lệ.
+     */
+    public boolean preparePartialWithdrawal(@NonNull String savingNumber, long withdrawAmount) {
+        Account saving = accounts.findAccountNow(savingNumber);
+        Policy current = policy.getValue();
+        if (saving == null || saving.getType() != AccountType.SAVING || saving.isSettled() || current == null
+                || withdrawAmount <= 0 || withdrawAmount >= saving.getBalance()) {
+            return false;
+        }
+        kind = Kind.PARTIAL_WITHDRAW;
+        accountNumber = savingNumber;
+        withdrawPrincipal = withdrawAmount;
+        amount = withdrawAmount + savings.previewPartialInterest(saving, withdrawAmount, current);
+        dueAmount = amount;
+        return true;
+    }
+
     public long getAmount() {
         return amount;
     }
@@ -180,6 +200,9 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         Account account = accounts.findAccountNow(accountNumber);
         if (kind == Kind.REPAY && account != null) {
             reasons = loans.authReasons(account, amount, p, newDevice);
+        } else if (kind == Kind.PARTIAL_WITHDRAW) {
+            // Rút một phần: tiền về tài khoản của chính khách; trên ngưỡng mỗi lần thì cần thêm khuôn mặt (Figma V3)
+            reasons = new BiometricRule(p).reasons(withdrawPrincipal, 0, false);
         } else {
             // Tất toán tiết kiệm: tiền về tài khoản của chính khách, chỉ cần Smart OTP
             reasons = java.util.Collections.emptySet();
@@ -206,12 +229,17 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int fallbackDestination() {
-        return kind == Kind.EARLY_SETTLE ? R.id.savingDetailFragment : R.id.loanDetailFragment;
+        return kind == Kind.REPAY ? R.id.loanDetailFragment : R.id.savingDetailFragment;
     }
 
     @NonNull
     @Override
     public CharSequence otpPrompt(@NonNull Context context) {
+        if (kind == Kind.PARTIAL_WITHDRAW) {
+            Account saving = accounts.findAccountNow(accountNumber);
+            return context.getString(R.string.product_otp_partial, saving == null ? "" : saving.getName(),
+                    Money.format(withdrawPrincipal));
+        }
         if (kind == Kind.EARLY_SETTLE) {
             Account saving = accounts.findAccountNow(accountNumber);
             return context.getString(R.string.product_otp_early, saving == null ? "" : saving.getName(),
@@ -323,6 +351,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         final Kind runKind = kind;
         final String number = accountNumber;
         final int no = installmentNo;
+        final long withdrawAmount = withdrawPrincipal;
         final String id = txnIds.current();
         final boolean otp = otpVerified;
         final boolean face = faceVerified;
@@ -340,6 +369,12 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
                 result = new Result(runKind, outcome.getTransaction(), outcome.getFailure());
             } else if (authFailure != null) {
                 result = new Result(runKind, null, authFailure);
+            } else if (runKind == Kind.PARTIAL_WITHDRAW) {
+                SettleMaturedSavingUseCase.EarlyResult partial =
+                        savings.withdrawPartial(id, uid, number, withdrawAmount, p, otp);
+                result = new Result(runKind, partial.isSuccess() ? partial.getSettlement().getTransaction() : null,
+                        partial.isSuccess() ? null : partial.getError() == SettleMaturedSavingUseCase.Error.UNAVAILABLE
+                                ? TransferFailure.UNAVAILABLE : TransferFailure.SYSTEM_ERROR);
             } else {
                 SettleMaturedSavingUseCase.EarlyResult early = savings.settleEarly(uid, number, p, otp);
                 result = new Result(runKind, early.isSuccess() ? early.getSettlement().getTransaction() : null,

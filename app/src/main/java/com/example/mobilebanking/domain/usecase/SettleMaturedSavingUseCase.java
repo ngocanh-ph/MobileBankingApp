@@ -65,6 +65,8 @@ public final class SettleMaturedSavingUseCase {
     /** Lý do không tất toán được. */
     public enum Error {
         NOT_FOUND, ALREADY_SETTLED, NO_PAYOUT_ACCOUNT, NOT_YOUR_ACCOUNT, OTP_REQUIRED,
+        /** Rút một phần: số tiền phải dương và nhỏ hơn gốc còn lại. */
+        INVALID_AMOUNT,
         /** Sổ cái không phản hồi (mất mạng...): chưa có thay đổi nào, thử lại sau. */
         UNAVAILABLE
     }
@@ -146,6 +148,63 @@ public final class SettleMaturedSavingUseCase {
             return new EarlyResult(null, Error.OTP_REQUIRED);
         }
         return settle(ownerUid, savingNumber, true, new EarlyContext(policy, AuthMethod.OTP));
+    }
+
+    /**
+     * Rút một phần sổ tiết kiệm về tài khoản thanh toán của chính khách (Figma V3: Rút từ tiết kiệm). Phần rút tính lãi
+     * không kỳ hạn trên số ngày đã gửi (giống tất toán trước hạn), phần còn lại giữ nguyên lãi suất và kỳ hạn. Số rút
+     * phải dương và nhỏ hơn gốc (rút hết thì dùng tất toán). {@code txnId} do người gọi sinh theo từng lượt xác thực:
+     * gửi lại cùng mã trả đúng giao dịch cũ, không trừ gốc hai lần.
+     */
+    @NonNull
+    public EarlyResult withdrawPartial(@NonNull String txnId, @NonNull String ownerUid, @NonNull String savingNumber,
+                                       long amount, @NonNull Policy policy, boolean otpVerified) {
+        if (!otpVerified) {
+            return new EarlyResult(null, Error.OTP_REQUIRED);
+        }
+        try {
+            return ledger.atomically(() -> {
+                Transaction existing = ledger.findTransaction(txnId + "-in");
+                Account saving = ledger.findAccount(savingNumber);
+                if (saving == null || saving.getType() != AccountType.SAVING) {
+                    return new EarlyResult(null, Error.NOT_FOUND);
+                }
+                if (!saving.getOwnerUid().equals(ownerUid)) {
+                    return new EarlyResult(null, Error.NOT_YOUR_ACCOUNT);
+                }
+                if (existing != null) {
+                    return new EarlyResult(new Settlement(existing, amount, existing.getAmount() - amount), null);
+                }
+                if (saving.isSettled()) {
+                    return new EarlyResult(null, Error.ALREADY_SETTLED);
+                }
+                if (amount <= 0 || amount >= saving.getBalance()) {
+                    return new EarlyResult(null, Error.INVALID_AMOUNT);
+                }
+                Account payout = payoutAccountFor(saving);
+                if (payout == null) {
+                    return new EarlyResult(null, Error.NO_PAYOUT_ACCOUNT);
+                }
+                long interest = partialInterest(saving, amount, policy, DateUtils.toLocalDate(clock.instant()));
+                Transaction credit = service.credit(txnId, payout.getNumber(), amount + interest,
+                        Transaction.Type.INTEREST_CREDIT, "Rút một phần " + saving.getName(), AuthMethod.OTP,
+                        Notification.Type.SAVING_MATURED, "Rút tiền tiết kiệm");
+                ledger.saveAccount(saving.afterWithdrawal(amount));
+                return new EarlyResult(new Settlement(credit, amount, interest), null);
+            });
+        } catch (LedgerUnavailableException e) {
+            return new EarlyResult(null, Error.UNAVAILABLE);
+        }
+    }
+
+    /** Lãi của phần rút nếu rút hôm nay (để hiển thị trước khi xác nhận). */
+    public long previewPartialInterest(@NonNull Account saving, long amount, @NonNull Policy policy) {
+        return partialInterest(saving, amount, policy, DateUtils.toLocalDate(clock.instant()));
+    }
+
+    private long partialInterest(Account saving, long amount, Policy policy, LocalDate today) {
+        return InterestCalculator.earlyWithdrawalInterest(amount, DemandRate.resolve(rates, policy),
+                saving.getAnnualRatePercent(), saving.getSavingStartDate(), saving.getMaturityDate(), today);
     }
 
     /** Số tiền nhận được nếu tất toán trước hạn hôm nay (để hiển thị trước khi xác nhận). */

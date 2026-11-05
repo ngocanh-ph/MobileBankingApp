@@ -18,7 +18,6 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountDetailBinding;
 import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.feature.withdraw.WithdrawFragment;
 import com.example.mobilebanking.ui.adapter.TransactionAdapter;
 
 /**
@@ -54,12 +53,10 @@ public class AccountDetailFragment extends Fragment {
         viewModel.load(accountNumber);
         binding.rvTransactions.setAdapter(adapter);
 
-        binding.btnDeposit.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(android.net.Uri.parse("mavbank://utilities/vnpay")));
-        binding.btnWithdraw.setOnClickListener(v -> {
-            Bundle withdrawArgs = new Bundle();
-            withdrawArgs.putString(WithdrawFragment.ARG_ACCOUNT_NUMBER, accountNumber);
-            NavHostFragment.findNavController(this).navigate(R.id.withdraw_graph, withdrawArgs);
+        binding.btnDeposit.setOnClickListener(v -> {
+            Bundle receiveArgs = new Bundle();
+            receiveArgs.putString("accountNumber", accountNumber);
+            NavHostFragment.findNavController(this).navigate(R.id.receiveMoneyFragment, receiveArgs);
         });
         binding.sectionHistory.setOnActionClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.historyFragment));

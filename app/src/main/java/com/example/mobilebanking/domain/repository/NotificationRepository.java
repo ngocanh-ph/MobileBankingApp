@@ -17,6 +17,9 @@ public interface NotificationRepository {
     @NonNull
     LiveData<Resource<List<Notification>>> getNotifications(@NonNull String ownerUid);
 
+    /** Tạo thông báo cho {@code ownerUid} (ví dụ cán bộ báo khách đã được mở quyền đăng ký khuôn mặt). Có thể ném lỗi mạng. */
+    void add(@NonNull String ownerUid, @NonNull Notification notification);
+
     /** Đánh dấu một thông báo đã đọc. */
     @NonNull
     LiveData<Resource<Boolean>> markAsRead(@NonNull String ownerUid, @NonNull String notificationId);

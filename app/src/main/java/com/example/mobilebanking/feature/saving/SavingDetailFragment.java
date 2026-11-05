@@ -62,6 +62,7 @@ public class SavingDetailFragment extends Fragment {
                 .getViewModelStoreOwner(R.id.saving_graph), factory).get(ProductActionViewModel.class);
         viewModel.load(accountNumber);
         binding.btnEarly.setOnClickListener(v -> confirmEarly());
+        binding.btnPartial.setOnClickListener(v -> showPartialSheet());
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
     }
 
@@ -90,6 +91,70 @@ public class SavingDetailFragment extends Fragment {
         renderMonths(s);
         boolean canEarly = !s.settled && !s.matured && s.earlyInterest != null;
         binding.btnEarly.setVisibility(canEarly ? View.VISIBLE : View.GONE);
+        binding.btnPartial.setVisibility(canEarly ? View.VISIBLE : View.GONE);
+    }
+
+    /** Sheet nhập số tiền rút một phần; kiểm tra 0 < số tiền < gốc rồi hỏi xác nhận kèm lãi dự kiến. */
+    private void showPartialSheet() {
+        SavingDetailViewModel.State s = latest();
+        if (s == null || s.earlyInterest == null) {
+            return;
+        }
+        com.google.android.material.bottomsheet.BottomSheetDialog sheet =
+                new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
+        com.example.mobilebanking.databinding.DialogSavingWithdrawBinding sheetBinding =
+                com.example.mobilebanking.databinding.DialogSavingWithdrawBinding.inflate(getLayoutInflater());
+        sheet.setContentView(sheetBinding.getRoot());
+        sheetBinding.tvWithdrawHint.setText(getString(R.string.saving_partial_hint, Money.format(s.principal - 1)));
+        sheetBinding.btnWithdrawCancel.setOnClickListener(v -> sheet.dismiss());
+        sheetBinding.btnWithdrawContinue.setOnClickListener(v -> {
+            String digits = String.valueOf(sheetBinding.etWithdrawAmount.getText()).replaceAll("\\D", "");
+            long amount;
+            try {
+                amount = digits.isEmpty() ? 0 : Long.parseLong(digits);
+            } catch (NumberFormatException e) {
+                amount = 0;
+            }
+            if (amount <= 0 || amount >= s.principal) {
+                sheetBinding.tilWithdrawAmount.setError(getString(R.string.saving_partial_invalid,
+                        Money.format(s.principal)));
+                return;
+            }
+            sheet.dismiss();
+            confirmPartial(amount);
+        });
+        sheet.show();
+    }
+
+    private void confirmPartial(long amount) {
+        SavingDetailViewModel.State s = latest();
+        if (s == null) {
+            return;
+        }
+        if (!actions.preparePartialWithdrawal(accountNumber, amount)) {
+            Snackbar.make(binding.getRoot(), R.string.saving_not_found, Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        long total = actions.getAmount();
+        long interest = total - amount;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.saving_partial_confirm_title)
+                .setMessage(getString(R.string.saving_partial_confirm_body, Money.format(amount),
+                        Money.format(interest), Percent.format(s.demandRatePercent), s.daysHeld,
+                        Money.format(total), Money.format(s.principal - amount)))
+                .setNegativeButton(R.string.saving_early_cancel, null)
+                .setPositiveButton(R.string.saving_early_continue, (d, w) -> authenticatePrepared())
+                .show();
+    }
+
+    private void authenticatePrepared() {
+        AuthRequirement requirement = actions.authRequirement();
+        if (requirement == null) {
+            return;
+        }
+        actions.beginAuthentication();
+        NavHostFragment.findNavController(this).navigate(requirement.startsWithFace()
+                ? R.id.action_saving_to_face : R.id.action_saving_to_smart_otp);
     }
 
     /** Bảng "Lãi theo tháng": tháng đã qua hiện đậm, tháng chưa tới hiện mờ (đều là số tính từ công thức). */

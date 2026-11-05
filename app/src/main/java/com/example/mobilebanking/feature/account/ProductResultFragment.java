@@ -77,7 +77,9 @@ public class ProductResultFragment extends Fragment {
     private void showSuccess(@NonNull ProductActionViewModel.Result result) {
         Transaction tx = result.transaction;
         boolean repay = result.kind == ProductActionViewModel.Kind.REPAY;
-        binding.tvTitle.setText(repay ? R.string.product_result_repay_ok : R.string.product_result_early_ok);
+        binding.tvTitle.setText(repay ? R.string.product_result_repay_ok
+                : result.kind == ProductActionViewModel.Kind.PARTIAL_WITHDRAW ? R.string.product_result_partial_ok
+                : R.string.product_result_early_ok);
         binding.tvAmount.setText(Money.format(tx.getAmount()));
         binding.tvMessage.setVisibility(View.GONE);
         addRow(R.string.product_result_ref, tx.getRefCode() == null ? "—" : tx.getRefCode());

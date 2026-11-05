@@ -261,6 +261,11 @@ public class RulesFixtureTest {
         scenario("savingEarlySettlement", "u1", Role.CUSTOMER, early, env -> assertTrue(
                 settleUseCase(env).settleEarly("u1", SAVING, POLICY, true).isSuccess()));
 
+        InMemoryDocRunner partial = base();
+        putSaving(partial, LocalDate.of(2026, 7, 14), 50_000_000L);
+        scenario("savingPartialWithdrawal", "u1", Role.CUSTOMER, partial, env -> assertTrue(
+                settleUseCase(env).withdrawPartial("wdp-1", "u1", SAVING, 20_000_000L, POLICY, true).isSuccess()));
+
         InMemoryDocRunner overdue = base();
         putLoan(overdue, LocalDate.of(2026, 9, 14)); // kỳ 1 đã quá hạn một tháng
         scenario("loanOverdueRefresh", "u1", Role.CUSTOMER, overdue, env -> assertTrue(new LoanRepaymentUseCase(

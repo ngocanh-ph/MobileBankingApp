@@ -88,6 +88,8 @@ dependencies {
     implementation(libs.camera.view)
     implementation(libs.mlkit.face.detection)
     implementation(libs.mlkit.barcode)
+    // Sinh mã VietQR để nhận tiền (ML Kit ở trên chỉ đọc mã)
+    implementation(libs.zxing.core)
     implementation(libs.tensorflow.lite)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)

@@ -37,7 +37,6 @@
     <string name="account_row_mortgage_principal">Dư nợ gốc</string>
     <string name="account_row_mortgage_next_due">Kỳ tới %1$s</string>
     <string name="account_detail_title">Chi tiết tài khoản</string>
-    <string name="account_detail_withdraw">Rút tiền</string>
     <string name="account_detail_history">Lịch sử giao dịch</string>
     <string name="account_detail_filter">Xem tất cả</string>
     <string name="account_detail_not_found">Không tìm thấy tài khoản.</string>

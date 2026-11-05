@@ -28,6 +28,11 @@ public class MockNotificationRepository implements NotificationRepository {
         return Transformations.map(store.notificationsLive(ownerUid), Resource::success);
     }
 
+    @Override
+    public void add(@NonNull String ownerUid, @NonNull Notification notification) {
+        store.addNotification(ownerUid, notification);
+    }
+
     @NonNull
     @Override
     public LiveData<Resource<Boolean>> markAsRead(@NonNull String ownerUid, @NonNull String notificationId) {

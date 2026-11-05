@@ -398,9 +398,33 @@ service cloud.firestore {
             && s.type == 'SAVING'
             && s.ownerUid == request.auth.uid
             && s.get('settled', false) == false
-            && getAfter(accPath(t.relatedAccount)).data.settled == true
-            && t.amount >= s.principal
-            && t.amount <= s.principal + s.principal * s.annualRate / 100.0 * (s.termMonths + 1) / 12.0 + 1;
+            && ((getAfter(accPath(t.relatedAccount)).data.get('settled', false) == true
+                    && t.amount >= s.principal
+                    && t.amount <= s.principal + s.principal * s.annualRate / 100.0 * (s.termMonths + 1) / 12.0 + 1)
+                // Rút một phần: gốc giảm đúng phần rút, số nhận nằm trong khoảng phần rút đến phần rút + lãi tối đa
+                || (getAfter(accPath(t.relatedAccount)).data.get('settled', false) == false
+                    && getAfter(accPath(t.relatedAccount)).data.principal is int
+                    && getAfter(accPath(t.relatedAccount)).data.principal > 0
+                    && getAfter(accPath(t.relatedAccount)).data.principal < s.principal
+                    && t.amount >= s.principal - getAfter(accPath(t.relatedAccount)).data.principal
+                    && t.amount <= (s.principal - getAfter(accPath(t.relatedAccount)).data.principal)
+                        * (1 + s.annualRate / 100.0 * (s.termMonths + 1) / 12.0) + 1));
+      }
+
+      // Sổ tiết kiệm được rút một phần: gốc giảm nhưng vẫn dương, sổ vẫn mở, kèm giao dịch INTEREST_CREDIT trỏ tới sổ này
+      function isSavingPartial(id) {
+        let t = getAfter(txPath(id)).data;
+        return resource.data.type == 'SAVING'
+            && t.type == 'INTEREST_CREDIT'
+            && t.relatedAccount == accountNumber
+            && t.status == 'SUCCESS'
+            && isOwner(resource.data.ownerUid)
+            && resource.data.get('settled', false) == false
+            && resource.data.status == 'ACTIVE'
+            && changedKeys().hasOnly(['principal', 'lastTxnId'])
+            && request.resource.data.principal is int
+            && request.resource.data.principal > 0
+            && request.resource.data.principal < resource.data.principal;
       }
 
       // Sổ tiết kiệm được tất toán: gốc về 0, đóng sổ, kèm giao dịch INTEREST_CREDIT trỏ tới sổ này
@@ -443,7 +467,7 @@ service cloud.firestore {
             && id != resource.data.get('lastTxnId', '')
             && txIsNew(id)
             && request.auth.uid in getAfter(txPath(id)).data.participantUids
-            && (isDebit(id) || isCredit(id) || isSavingSettle(id) || isLoanRepay(id));
+            && (isDebit(id) || isCredit(id) || isSavingSettle(id) || isSavingPartial(id) || isLoanRepay(id));
       }
 
       allow get: if isOwner(resource.data.ownerUid) || isOfficer();

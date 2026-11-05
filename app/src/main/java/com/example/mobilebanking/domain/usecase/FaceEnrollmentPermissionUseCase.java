@@ -5,13 +5,16 @@ import androidx.annotation.NonNull;
 import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.KycRecord;
+import com.example.mobilebanking.domain.model.Notification;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 import com.example.mobilebanking.domain.repository.KycRepository;
+import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.rules.RoleGuard;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -24,13 +27,16 @@ public final class FaceEnrollmentPermissionUseCase {
 
     private final CustomerRepository customers;
     private final KycRepository kyc;
+    private final NotificationRepository notifications;
     private final AuditTrail audit;
     private final Clock clock;
 
     public FaceEnrollmentPermissionUseCase(@NonNull CustomerRepository customers, @NonNull KycRepository kyc,
+                                           @NonNull NotificationRepository notifications,
                                            @NonNull AuditLogRepository auditLog, @NonNull Clock clock) {
         this.customers = customers;
         this.kyc = kyc;
+        this.notifications = notifications;
         this.audit = new AuditTrail(auditLog, clock);
         this.clock = clock;
     }
@@ -52,6 +58,19 @@ public final class FaceEnrollmentPermissionUseCase {
             return record != null && record.hasEmbedding();
         } catch (RuntimeException e) {
             return false;
+        }
+    }
+
+    /** Báo khách đã được mở quyền: bấm thông báo mở thẳng màn đăng ký khuôn mặt. Không báo được thì bỏ qua (quyền đã mở). */
+    private void notifyCustomer(@NonNull String customerUid) {
+        try {
+            Instant now = clock.instant();
+            notifications.add(customerUid, new Notification("ntf-face-" + now.toEpochMilli(),
+                    Notification.Type.KYC_ENROLLED, "Đăng ký khuôn mặt",
+                    "Cán bộ đã mở quyền đăng ký khuôn mặt cho bạn. Bấm để quét khuôn mặt ngay.", now, false,
+                    "face/enroll"));
+        } catch (RuntimeException e) {
+            // Thông báo chỉ là tiện ích; khách vẫn thấy quyền ở màn Khuôn mặt
         }
     }
 
@@ -87,6 +106,9 @@ public final class FaceEnrollmentPermissionUseCase {
             Map<String, String> after = new LinkedHashMap<>();
             after.put("open", Boolean.toString(open));
             audit.record(officer.getId(), AuditAction.FACE_ENROLLMENT_PERMISSION, customerUid, before, after);
+            if (open) {
+                notifyCustomer(customerUid);
+            }
         }
         return OfficerResult.ok(open);
     }

@@ -3509,6 +3509,226 @@
     {
       "actor": "u1",
       "baseMillis": 1791946800000,
+      "name": "savingPartialWithdrawal",
+      "pre": {
+        "accounts/1122334455": {
+          "balance": 8000000,
+          "dailyDate": null,
+          "dailyLimit": 1000000000,
+          "dailyUsed": 0,
+          "name": "Thanh toán chính",
+          "openedAt": {"$ts": 1791946800000},
+          "ownerUid": "u2",
+          "perTxnLimit": 500000000,
+          "status": "ACTIVE",
+          "type": "CHECKING"
+        },
+        "accounts/3344345334": {
+          "balance": 150000000,
+          "dailyDate": null,
+          "dailyLimit": 1000000000,
+          "dailyUsed": 0,
+          "name": "Thanh toán chính",
+          "openedAt": {"$ts": 1791946800000},
+          "ownerUid": "u1",
+          "perTxnLimit": 500000000,
+          "status": "ACTIVE",
+          "type": "CHECKING"
+        },
+        "accounts/5566001122": {
+          "annualRate": 5.2,
+          "dailyDate": null,
+          "dailyLimit": 1000000000,
+          "dailyUsed": 0,
+          "maturityDate": "2027-01-14",
+          "name": "Tiết kiệm 6 tháng",
+          "openedAt": {"$ts": 1791946800000},
+          "originalPrincipal": 50000000,
+          "ownerUid": "u1",
+          "payoutAccount": "3344345334",
+          "perTxnLimit": 500000000,
+          "principal": 50000000,
+          "settled": false,
+          "startDate": "2026-07-14",
+          "status": "ACTIVE",
+          "termMonths": 6,
+          "type": "SAVING"
+        },
+        "accounts/7788120944": {
+          "balance": 50000000,
+          "dailyDate": null,
+          "dailyLimit": 10000000,
+          "dailyUsed": 0,
+          "name": "Thanh toán phụ",
+          "openedAt": {"$ts": 1791946800000},
+          "ownerUid": "u1",
+          "perTxnLimit": 10000000,
+          "status": "ACTIVE",
+          "type": "CHECKING"
+        },
+        "policy/main": {
+          "biometricDaily": 20000000,
+          "biometricPerTxn": 10000000,
+          "defaultDailyLimit": 1000000000,
+          "defaultPerTxnLimit": 500000000,
+          "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
+          "feeTable": {
+            "externalTiers": [
+              {
+                "fee": 1100,
+                "minAmount": 0
+              },
+              {
+                "fee": 5500,
+                "minAmount": 10000000
+              }
+            ],
+            "internalFee": 0
+          },
+          "interbankMaxPerTxn": 500000000,
+          "lockMinutes": 15,
+          "otpMaxAttempts": 5
+        },
+        "users/off": {
+          "createdAt": {"$ts": 1791946800000},
+          "createdBy": "bootstrap",
+          "email": "officer01@mavbank.app",
+          "fullName": "Trần Minh Quân",
+          "mustChangePassword": false,
+          "phone": "",
+          "role": "OFFICER",
+          "status": "ACTIVE"
+        },
+        "users/u1": {
+          "address": "",
+          "cif": "0012345",
+          "createdAt": {"$ts": 1791946800000},
+          "createdBy": "off",
+          "dateOfBirth": "2000-01-01",
+          "email": "",
+          "failedAuthCount": 0,
+          "fullName": "Khách u1",
+          "kycStatus": "ENROLLED",
+          "lockedUntil": null,
+          "mustChangePassword": false,
+          "nationalId": "079201004567",
+          "phone": "0901234567",
+          "role": "CUSTOMER",
+          "status": "ACTIVE"
+        },
+        "users/u2": {
+          "address": "",
+          "cif": "0012345",
+          "createdAt": {"$ts": 1791946800000},
+          "createdBy": "off",
+          "dateOfBirth": "2000-01-01",
+          "email": "",
+          "failedAuthCount": 0,
+          "fullName": "Khách u2",
+          "kycStatus": "ENROLLED",
+          "lockedUntil": null,
+          "mustChangePassword": false,
+          "nationalId": "079201005678",
+          "phone": "0912345678",
+          "role": "CUSTOMER",
+          "status": "ACTIVE"
+        }
+      },
+      "writes": [
+        {
+          "data": {
+            "accountIds": [
+              "3344345334"
+            ],
+            "actorUid": "u1",
+            "amount": 20025205,
+            "authMethod": "OTP",
+            "createdAt": {"$ts": 1791946800000},
+            "day": "2026-10-14",
+            "description": "Rút một phần Tiết kiệm 6 tháng",
+            "descriptionIn": null,
+            "deviceId": "device-1",
+            "failure": null,
+            "fee": 0,
+            "fromAccount": null,
+            "fromBalanceAfter": null,
+            "orderId": null,
+            "participantUids": [
+              "u1"
+            ],
+            "refCode": "MAV20261014593863",
+            "relatedAccount": "5566001122",
+            "status": "SUCCESS",
+            "toAccount": "3344345334",
+            "toBalanceAfter": 170025205,
+            "type": "INTEREST_CREDIT"
+          },
+          "op": "set",
+          "path": "transactions/wdp-1"
+        },
+        {
+          "data": {
+            "txnId": "wdp-1"
+          },
+          "op": "set",
+          "path": "refCodes/MAV20261014593863"
+        },
+        {
+          "data": {
+            "action": "TRANSACTION",
+            "actorRole": "CUSTOMER",
+            "actorUid": "u1",
+            "after": {
+              "amount": "20025205",
+              "fee": "0",
+              "fromAccount": "null",
+              "refCode": "MAV20261014593863",
+              "toAccount": "3344345334",
+              "type": "INTEREST_CREDIT"
+            },
+            "at": {"$ts": 1791946800000},
+            "before": {},
+            "deviceId": "device-1",
+            "targetId": "wdp-1",
+            "targetType": "TRANSACTION"
+          },
+          "op": "set",
+          "path": "auditLogs/txn-wdp-1"
+        },
+        {
+          "data": {
+            "body": "Tài khoản 3344 ••• 334 +20.025.205 ₫: Rút một phần Tiết kiệm 6 tháng.",
+            "createdAt": {"$ts": 1791946800000},
+            "deepLink": "account/3344345334",
+            "read": false,
+            "title": "Rút tiền tiết kiệm",
+            "type": "SAVING_MATURED"
+          },
+          "op": "set",
+          "path": "users/u1/notifications/ntf-wdp-1-credit"
+        },
+        {
+          "data": {
+            "balance": 170025205,
+            "lastTxnId": "wdp-1"
+          },
+          "op": "update",
+          "path": "accounts/3344345334"
+        },
+        {
+          "data": {
+            "lastTxnId": "wdp-1",
+            "principal": 30000000
+          },
+          "op": "update",
+          "path": "accounts/5566001122"
+        }
+      ]
+    },
+    {
+      "actor": "u1",
+      "baseMillis": 1791946800000,
       "name": "loanOverdueRefresh",
       "pre": {
         "accounts/1122334455": {

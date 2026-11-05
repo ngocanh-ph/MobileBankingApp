@@ -301,6 +301,8 @@
             android:name="com.example.mobilebanking.feature.face.FaceGateFragment"
             android:label="FaceIdPromptFragment"
             tools:layout="@layout/fragment_face_enroll_status">
+        <!-- Thông báo "cán bộ đã mở quyền đăng ký khuôn mặt" mở thẳng màn này -->
+        <deepLink app:uri="mavbank://face/enroll" />
             <argument
                 android:name="purpose"
                 android:defaultValue="faceid"
@@ -961,6 +963,17 @@
             app:popUpTo="@id/faceEnrollStatusFragment"
             app:popUpToInclusive="true" />
     </fragment>
+    <!-- Nhận tiền (Nạp tiền): mã VietQR của tài khoản thanh toán; mở từ Trang chủ và Chi tiết tài khoản -->
+    <fragment
+        android:id="@+id/receiveMoneyFragment"
+        android:name="com.example.mobilebanking.feature.account.ReceiveMoneyFragment"
+        android:label="ReceiveMoneyFragment"
+        tools:layout="@layout/fragment_receive_money">
+        <argument
+            android:name="accountNumber"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
     <fragment
         android:id="@+id/changePasswordFragment"
         android:name="com.example.mobilebanking.feature.settings.ChangePasswordFragment"
@@ -971,74 +984,6 @@
             android:defaultValue="false"
             app:argType="boolean" />
     </fragment>
-    <!--
-        Rút tiền (Khối 13B): form -> (quét mặt khi BiometricRule yêu cầu) -> Smart OTP -> thành công hoặc thất bại. Dùng
-        chung màn khuôn mặt và Smart OTP với chuyển tiền; WithdrawViewModel (AuthStepHost) gắn với graph này. Mở từ ô
-        "Rút tiền" ở Chi tiết tài khoản.
-    -->
-    <navigation
-        android:id="@+id/withdraw_graph"
-        app:startDestination="@id/withdrawFragment">
-        <fragment
-            android:id="@+id/withdrawFragment"
-            android:name="com.example.mobilebanking.feature.withdraw.WithdrawFragment"
-            android:label="WithdrawFragment"
-            tools:layout="@layout/fragment_withdraw">
-            <argument
-                android:name="accountNumber"
-                android:defaultValue=""
-                app:argType="string" />
-            <action
-                android:id="@+id/action_withdraw_to_face"
-                app:destination="@id/withdrawFaceVerifyFragment" />
-            <action
-                android:id="@+id/action_withdraw_to_smart_otp"
-                app:destination="@id/withdrawSmartOtpFragment" />
-        </fragment>
-        <fragment
-            android:id="@+id/withdrawFaceVerifyFragment"
-            android:name="com.example.mobilebanking.feature.authstep.FaceVerifyFragment"
-            android:label="FaceVerifyFragment"
-            tools:layout="@layout/fragment_face_verify">
-            <action
-                android:id="@+id/action_face_to_smart_otp"
-                app:destination="@id/withdrawSmartOtpFragment"
-                app:popUpTo="@id/withdrawFaceVerifyFragment"
-                app:popUpToInclusive="true" />
-            <action
-                android:id="@+id/action_face_to_fail"
-                app:destination="@id/withdrawFailFragment"
-                app:popUpTo="@id/withdrawFaceVerifyFragment"
-                app:popUpToInclusive="true" />
-        </fragment>
-        <fragment
-            android:id="@+id/withdrawSmartOtpFragment"
-            android:name="com.example.mobilebanking.feature.authstep.SmartOtpFragment"
-            android:label="SmartOtpFragment"
-            tools:layout="@layout/fragment_smart_otp">
-            <action
-                android:id="@+id/action_smart_otp_to_success"
-                app:destination="@id/withdrawSuccessFragment"
-                app:popUpTo="@id/withdrawSmartOtpFragment"
-                app:popUpToInclusive="true" />
-            <action
-                android:id="@+id/action_smart_otp_to_fail"
-                app:destination="@id/withdrawFailFragment"
-                app:popUpTo="@id/withdrawSmartOtpFragment"
-                app:popUpToInclusive="true" />
-        </fragment>
-        <fragment
-            android:id="@+id/withdrawSuccessFragment"
-            android:name="com.example.mobilebanking.feature.withdraw.WithdrawSuccessFragment"
-            android:label="WithdrawSuccessFragment"
-            tools:layout="@layout/fragment_withdraw_success" />
-        <fragment
-            android:id="@+id/withdrawFailFragment"
-            android:name="com.example.mobilebanking.feature.withdraw.WithdrawFailFragment"
-            android:label="WithdrawFailFragment"
-            tools:layout="@layout/fragment_withdraw_fail" />
-    </navigation>
-
     <!-- Đăng xuất: về Login và xóa toàn bộ back stack (kể cả AuthViewModel gắn với nav_graph) -->
     <action
         android:id="@+id/action_global_logout"

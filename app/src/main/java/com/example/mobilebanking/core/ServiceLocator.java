@@ -46,7 +46,6 @@ import com.example.mobilebanking.domain.usecase.RemoveDeviceUseCase;
 import com.example.mobilebanking.domain.usecase.SmartOtpManager;
 import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateLimitsUseCase;
-import com.example.mobilebanking.domain.usecase.WithdrawUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.data.DebugSettings;
 import com.example.mobilebanking.data.OrsRoutingService;
@@ -67,7 +66,6 @@ import com.example.mobilebanking.feature.history.HistoryViewModel;
 import com.example.mobilebanking.feature.loan.LoanDetailViewModel;
 import com.example.mobilebanking.feature.saving.SavingDetailViewModel;
 import com.example.mobilebanking.feature.profile.SelfEditViewModel;
-import com.example.mobilebanking.feature.withdraw.WithdrawViewModel;
 import com.example.mobilebanking.feature.map.BranchMapViewModel;
 import com.example.mobilebanking.feature.map.RouteViewModel;
 import com.example.mobilebanking.data.LoginPreferences;
@@ -176,7 +174,6 @@ public final class ServiceLocator {
     private static ChangePasswordUseCase changePasswordUseCase;
     private static UpdateLimitsUseCase updateLimitsUseCase;
     private static SelfEditProfileUseCase selfEditProfileUseCase;
-    private static WithdrawUseCase withdrawUseCase;
     private static UpdateProfileUseCase updateProfileUseCase;
     private static com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase unlockCustomerUseCase;
     private static com.example.mobilebanking.domain.usecase.LockCustomerUseCase lockCustomerUseCase;
@@ -333,14 +330,6 @@ public final class ServiceLocator {
         return changePasswordUseCase;
     }
 
-    @NonNull
-    public static synchronized WithdrawUseCase withdrawUseCase() {
-        if (withdrawUseCase == null) {
-            withdrawUseCase = new WithdrawUseCase(ledger(), transactionService(), Clock.systemUTC());
-        }
-        return withdrawUseCase;
-    }
-
     private static com.example.mobilebanking.domain.repository.OfficerProfileRepository officerProfileRepository;
     private static com.example.mobilebanking.domain.usecase.OfficerSelfEditUseCase officerSelfEditUseCase;
 
@@ -421,7 +410,8 @@ public final class ServiceLocator {
             faceEnrollmentPermissionUseCase() {
         if (faceEnrollmentPermissionUseCase == null) {
             faceEnrollmentPermissionUseCase = new com.example.mobilebanking.domain.usecase.FaceEnrollmentPermissionUseCase(
-                    customerRepository(), kycRepository(), auditLogRepository(), Clock.systemUTC());
+                    customerRepository(), kycRepository(), notificationRepository(), auditLogRepository(),
+                    Clock.systemUTC());
         }
         return faceEnrollmentPermissionUseCase;
     }
@@ -904,8 +894,6 @@ public final class ServiceLocator {
                 settleSavingUseCase(), otpVerifier()));
         suppliers.put(HistoryViewModel.class, () -> new HistoryViewModel(authRepository(), accountRepository(),
                 transactionRepository(), Clock.systemUTC(), statsUseCase()));
-        suppliers.put(WithdrawViewModel.class, () -> new WithdrawViewModel(authRepository(), accountRepository(),
-                policyRepository(), transferDeviceRepository(), withdrawUseCase(), otpVerifier()));
         suppliers.put(SelfEditViewModel.class, () -> new SelfEditViewModel(authRepository(), customerRepository(),
                 otpVerifier(), selfEditProfileUseCase()));
         suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollScanViewModel.class,
