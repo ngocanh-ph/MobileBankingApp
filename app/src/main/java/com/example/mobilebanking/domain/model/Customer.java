@@ -120,9 +120,12 @@ public final class Customer {
         return createdBy;
     }
 
-    /** Khách đã eKYC xong và đang hoạt động: điều kiện để mở tài khoản và lập khoản vay. */
+    /**
+     * Khách đang hoạt động: điều kiện để mở tài khoản và lập khoản vay. Chỉ cần CCCD đã xác minh lúc tạo khách; khuôn
+     * mặt do khách tự đăng ký sau nên không còn là điều kiện (trước đây đòi kycStatus ENROLLED làm danh sách chọn khách rỗng).
+     */
     public boolean isEligibleForAccounts() {
-        return status == CustomerStatus.ACTIVE && kycStatus == KycStatus.ENROLLED;
+        return status == CustomerStatus.ACTIVE;
     }
 
     /** Chữ cái viết hoa của tên (từ cuối họ tên) để làm avatar. */

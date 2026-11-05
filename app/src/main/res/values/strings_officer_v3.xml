@@ -2,7 +2,7 @@
 <resources>
     <!-- Cán bộ (Figma V3) -->
     <string name="officer_row_create_title">Tạo khách hàng mới</string>
-    <string name="officer_row_create_sub">Thông tin và eKYC khuôn mặt</string>
+    <string name="officer_row_create_sub">Thông tin, CCCD, tài khoản</string>
     <string name="officer_row_lookup_title">Tra cứu &amp; sửa thông tin</string>
     <string name="officer_row_lookup_sub">Theo yêu cầu của khách</string>
     <string name="officer_row_account_title">Mở tài khoản</string>

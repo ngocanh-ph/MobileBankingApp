@@ -341,6 +341,30 @@ public final class ServiceLocator {
         return withdrawUseCase;
     }
 
+    private static com.example.mobilebanking.domain.repository.OfficerProfileRepository officerProfileRepository;
+    private static com.example.mobilebanking.domain.usecase.OfficerSelfEditUseCase officerSelfEditUseCase;
+
+    /** Hồ sơ cán bộ (users/{uid}). */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.repository.OfficerProfileRepository
+            officerProfileRepository() {
+        if (officerProfileRepository == null) {
+            officerProfileRepository = new com.example.mobilebanking.data.firebase.FirebaseOfficerProfileRepository(
+                    application, FirebaseEnv.db());
+        }
+        return officerProfileRepository;
+    }
+
+    /** Cán bộ tự sửa email và địa chỉ của mình. */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.OfficerSelfEditUseCase officerSelfEditUseCase() {
+        if (officerSelfEditUseCase == null) {
+            officerSelfEditUseCase = new com.example.mobilebanking.domain.usecase.OfficerSelfEditUseCase(
+                    officerProfileRepository(), Clock.systemUTC());
+        }
+        return officerSelfEditUseCase;
+    }
+
     @NonNull
     public static synchronized SelfEditProfileUseCase selfEditProfileUseCase() {
         if (selfEditProfileUseCase == null) {
@@ -847,6 +871,9 @@ public final class ServiceLocator {
         suppliers.put(com.example.mobilebanking.feature.notification.NotificationsViewModel.class,
                 () -> new com.example.mobilebanking.feature.notification.NotificationsViewModel(authRepository(),
                         notificationRepository()));
+        suppliers.put(com.example.mobilebanking.feature.officer.OfficerProfileViewModel.class,
+                () -> new com.example.mobilebanking.feature.officer.OfficerProfileViewModel(authRepository(),
+                        officerProfileRepository(), officerSelfEditUseCase()));
         suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollViewModel.class,
                 () -> new com.example.mobilebanking.feature.face.FaceEnrollViewModel(authRepository(),
                         selfEnrollFaceUseCase()));

@@ -93,10 +93,10 @@
                             android:textColor="@color/mav_text_on_brand" />
 
                         <TextView
+                            android:id="@+id/tvOfficerCode"
                             style="@style/MAV.TextAppearance.CaptionDefault"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/officer_home_branch"
                             android:textColor="@color/mav_text_on_brand_muted" />
                     </LinearLayout>
 

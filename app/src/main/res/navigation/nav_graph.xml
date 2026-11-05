@@ -74,7 +74,16 @@
             <action
                 android:id="@+id/action_officer_home_to_rates"
                 app:destination="@id/interestRatesFragment" />
+            <action
+                android:id="@+id/action_officer_home_to_profile"
+                app:destination="@id/officerProfileFragment" />
         </fragment>
+        <!-- Hồ sơ của tôi: thông tin cán bộ, sửa email và địa chỉ, đổi mật khẩu, đăng xuất -->
+        <fragment
+            android:id="@+id/officerProfileFragment"
+            android:name="com.example.mobilebanking.feature.officer.OfficerProfileFragment"
+            android:label="OfficerProfileFragment"
+            tools:layout="@layout/fragment_officer_profile" />
         <fragment
             android:id="@+id/customerLookupFragment"
             android:name="com.example.mobilebanking.feature.officer.CustomerLookupFragment"

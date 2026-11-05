@@ -46,6 +46,7 @@ public class OfficerHomeFragment extends OfficerFragment {
         OfficerViewModel viewModel = officerViewModel();
         User officer = ServiceLocator.authRepository().getCurrentUser();
         binding.tvOfficerName.setText(officer == null ? "" : officer.getDisplayName().toUpperCase(Locale.ROOT));
+        bindCode(officer);
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             ServiceLocator.authRepository().logout();
             NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
@@ -67,6 +68,20 @@ public class OfficerHomeFragment extends OfficerFragment {
         });
         addRow(R.drawable.ic_percent, R.string.officer_row_rates_title, R.string.officer_row_rates_sub,
                 () -> nav.navigate(R.id.action_officer_home_to_rates));
+        addRow(R.drawable.ic_user, R.string.officer_row_profile_title, R.string.officer_row_profile_sub,
+                () -> nav.navigate(R.id.action_officer_home_to_profile));
+    }
+
+    /** "Mã nhân viên: 00128 · CN Tân Hưng"; ẩn khi cán bộ chưa được cấp mã. */
+    private void bindCode(@Nullable User officer) {
+        String code = officer == null ? null : officer.getEmployeeCode();
+        String branch = officer == null ? null : officer.getBranchName();
+        if (code == null) {
+            binding.tvOfficerCode.setVisibility(View.GONE);
+            return;
+        }
+        binding.tvOfficerCode.setText(branch == null ? getString(R.string.officer_home_code_only, code)
+                : getString(R.string.officer_home_code_branch, code, branch));
     }
 
     private void addRow(@DrawableRes int icon, @StringRes int title, @StringRes int sub, @NonNull Runnable onClick) {

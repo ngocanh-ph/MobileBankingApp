@@ -26,17 +26,13 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.FormUtils;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.DialogAvatarOptionsBinding;
-import com.example.mobilebanking.databinding.DialogEditAddressBinding;
-import com.example.mobilebanking.databinding.DialogEditEmailBinding;
 import com.example.mobilebanking.databinding.FragmentProfileBinding;
-import com.example.mobilebanking.domain.address.VnAddressBook;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.domain.rules.CustomerValidator;
 import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
 import com.example.mobilebanking.ui.components.InfoRowView;
 import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
-import com.example.mobilebanking.ui.dialog.SearchPickerSheet;
+import com.example.mobilebanking.ui.dialog.ContactEditSheets;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -147,84 +143,14 @@ public class ProfileFragment extends Fragment {
 
     /** Popup "Sửa email": kiểm định dạng rồi sang Smart OTP; địa chỉ giữ nguyên. */
     private void showEmailSheet(@NonNull Customer customer) {
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        DialogEditEmailBinding sheet = DialogEditEmailBinding.inflate(getLayoutInflater());
-        dialog.setContentView(sheet.getRoot());
-        sheet.etSheetEmail.setText(customer.getEmail());
-        sheet.btnSheetCancel.setOnClickListener(v -> dialog.dismiss());
-        sheet.btnSheetSave.setOnClickListener(v -> {
-            String email = CustomerValidator.normalizeDigits(textOf(sheet.etSheetEmail.getText()));
-            sheet.tilSheetEmail.setError(null);
-            if (email.isEmpty()) {
-                sheet.tilSheetEmail.setError(getString(R.string.pe_err_email_empty));
-            } else if (CustomerValidator.validateEmail(email) != null) {
-                sheet.tilSheetEmail.setError(getString(R.string.pe_err_email_format));
-            } else if (email.equals(customer.getEmail())) {
-                sheet.tilSheetEmail.setError(getString(R.string.pe_err_no_change));
-            } else {
-                dialog.dismiss();
-                startOtp(email, customer.getAddress());
-            }
-        });
-        dialog.show();
+        ContactEditSheets.showEmail(requireContext(), getLayoutInflater(), customer.getEmail(),
+                email -> startOtp(email, customer.getAddress()));
     }
 
-    /** Popup "Sửa địa chỉ": chọn Tỉnh/Thành phố, Phường/Xã theo tỉnh, nhập số nhà; ghép lại thành một địa chỉ. */
+    /** Popup "Sửa địa chỉ": chọn Tỉnh/Thành phố, Phường/Xã theo tỉnh, nhập số nhà; ghép thành một địa chỉ. */
     private void showAddressSheet(@NonNull Customer customer) {
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        DialogEditAddressBinding sheet = DialogEditAddressBinding.inflate(getLayoutInflater());
-        dialog.setContentView(sheet.getRoot());
-        VnAddressBook book = ServiceLocator.addressBook();
-        String[] picked = new String[2]; // [0] tỉnh, [1] phường/xã
-        sheet.etSheetProvince.setOnClickListener(v -> SearchPickerSheet.show(requireContext(),
-                R.string.picker_province_title, R.string.picker_province_hint, book.provinces(), picked[0], province -> {
-                    if (!province.equals(picked[0])) {
-                        picked[1] = null; // đổi tỉnh thì phải chọn lại phường/xã
-                        sheet.etSheetWard.setText("");
-                    }
-                    picked[0] = province;
-                    sheet.etSheetProvince.setText(province);
-                    sheet.tilSheetProvince.setError(null);
-                }));
-        sheet.tilSheetProvince.setEndIconOnClickListener(v -> sheet.etSheetProvince.performClick());
-        sheet.etSheetWard.setOnClickListener(v -> {
-            if (picked[0] == null) {
-                sheet.tilSheetProvince.setError(getString(R.string.pe_err_province));
-                return;
-            }
-            SearchPickerSheet.show(requireContext(), R.string.picker_ward_title, R.string.picker_ward_hint,
-                    book.wardsOf(picked[0]), picked[1], ward -> {
-                        picked[1] = ward;
-                        sheet.etSheetWard.setText(ward);
-                        sheet.tilSheetWard.setError(null);
-                    });
-        });
-        sheet.tilSheetWard.setEndIconOnClickListener(v -> sheet.etSheetWard.performClick());
-        sheet.btnSheetCancel.setOnClickListener(v -> dialog.dismiss());
-        sheet.btnSheetSave.setOnClickListener(v -> {
-            sheet.tilSheetProvince.setError(null);
-            sheet.tilSheetWard.setError(null);
-            if (picked[0] == null) {
-                sheet.tilSheetProvince.setError(getString(R.string.pe_err_province));
-                return;
-            }
-            if (picked[1] == null) {
-                sheet.tilSheetWard.setError(getString(R.string.pe_err_ward));
-                return;
-            }
-            String address = CustomerValidator.normalizeName(
-                    VnAddressBook.compose(textOf(sheet.etSheetStreet.getText()), picked[1], picked[0]));
-            if (CustomerValidator.validateAddress(address) != null) {
-                sheet.tilSheetStreet.setError(getString(R.string.pe_err_address_long,
-                        CustomerValidator.MAX_ADDRESS_LENGTH));
-            } else if (address.equals(customer.getAddress())) {
-                sheet.tilSheetStreet.setError(getString(R.string.pe_err_no_change));
-            } else {
-                dialog.dismiss();
-                startOtp(customer.getEmail(), address);
-            }
-        });
-        dialog.show();
+        ContactEditSheets.showAddress(requireContext(), getLayoutInflater(), customer.getAddress(),
+                address -> startOtp(customer.getEmail(), address));
     }
 
     private void startOtp(@NonNull String email, @NonNull String address) {

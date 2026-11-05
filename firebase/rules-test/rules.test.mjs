@@ -401,6 +401,30 @@ test('auditLogs: FACE_ENROLLMENT_PERMISSION chỉ cán bộ, SELF_ENROLL_FACE ch
   await assertFails(setDoc(doc(as('a'), 'auditLogs/se5'), self({ before: { x: '1' } })));
 });
 
+test('Hồ sơ cán bộ: tự sửa email và address kèm audit OFFICER_SELF_EDIT, người khác không làm thay', async () => {
+  const before = { email: '', address: '' };
+  const after = { email: 'quan.le@mavbank.vn', address: '21 Nguyễn Thị Thập, P. Tân Hưng, TP. Hồ Chí Minh' };
+  const log = (extra = {}) => auditDoc('off', 'OFFICER', 'OFFICER_SELF_EDIT', { before, after, ...extra });
+  const edit = (db, uid, { userChanges = after, logId = selfEditId('off', before, after), entry = log() } = {}) => {
+    const batch = writeBatch(db);
+    batch.update(doc(db, `users/${uid}`), userChanges);
+    batch.set(doc(db, `auditLogs/${logId}`), entry);
+    return batch.commit();
+  };
+  await seedUser('se9', OLD);
+  await assertFails(updateDoc(doc(as('off'), 'users/off'), after));                                     // thiếu audit
+  await assertFails(edit(as('off'), 'off', { logId: 'selfedit-off-bad' }));                             // id sai
+  await assertFails(edit(as('off'), 'off', { userChanges: { ...after, role: 'CUSTOMER' } }));           // đổi role
+  await assertFails(edit(as('off'), 'off', { userChanges: { ...after, fullName: 'Khác' } }));           // đổi tên
+  await assertFails(edit(as('off'), 'se9'));                                                            // sửa hồ sơ của khách
+  await assertFails(edit(as('se9'), 'se9', { entry: auditDoc('se9', 'CUSTOMER', 'OFFICER_SELF_EDIT', { before: OLD, after: NEW }),
+    userChanges: NEW, logId: selfEditId('se9', OLD, NEW) }));                                           // khách mượn action của cán bộ
+  await assertSucceeds(edit(as('off'), 'off'));
+  const snap = await getDoc(doc(as('off'), 'users/off'));
+  assert.strictEqual(snap.data().email, after.email);
+  assert.strictEqual(snap.data().role, 'OFFICER');
+});
+
 test('auditLogs: RE_ENROLL_FACE officer only and without biometrics; FACE_VERIFY_FAILED customer only', async () => {
   const reEnroll = (extra = {}) => auditDoc('off', 'OFFICER', 'RE_ENROLL_FACE', {
     targetId: 'a', before: { modelVersion: 'old', enrolledAt: '2026-10-12T00:00:00Z' },

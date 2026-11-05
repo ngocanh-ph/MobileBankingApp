@@ -143,6 +143,19 @@ service cloud.firestore {
             && getAfter(selfEditLogPath()).data.action == 'CUSTOMER_SELF_EDIT';
       }
 
+      // Cán bộ tự sửa email và address của chính mình: cùng cơ chế với khách, audit OFFICER_SELF_EDIT cùng batch
+      function officerSelfEditOk() {
+        let after = request.resource.data;
+        return isOwner(userId)
+            && resource.data.role == 'OFFICER'
+            && changedKeys().hasOnly(['email', 'address'])
+            && after.email is string && after.email.size() > 0 && after.email.size() <= 100
+            && after.email.matches('[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}')
+            && after.address is string && after.address.size() > 0 && after.address.size() <= 200
+            && existsAfter(selfEditLogPath())
+            && getAfter(selfEditLogPath()).data.action == 'OFFICER_SELF_EDIT';
+      }
+
       allow get: if isOwner(userId) || isOfficer();
       allow list: if isOfficer();
 
@@ -170,6 +183,7 @@ service cloud.firestore {
               && resource.data.status == 'ACTIVE'
               && request.resource.data.status == 'LOCKED')
           || selfEditOk()
+          || officerSelfEditOk()
           || (isOfficer()
               && resource.data.role == 'CUSTOMER'
               && changedKeys().hasOnly(['phone', 'email', 'address']))
@@ -683,7 +697,7 @@ service cloud.firestore {
                                               'DEACTIVATE_SMART_OTP', 'ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER',
                                               'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION',
                                               'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED', 'CUSTOMER_SELF_EDIT',
-                                              'FACE_ENROLLMENT_PERMISSION', 'SELF_ENROLL_FACE']
+                                              'FACE_ENROLLMENT_PERMISSION', 'SELF_ENROLL_FACE', 'OFFICER_SELF_EDIT']
           // Mở/đóng quyền đăng ký mặt: chỉ cán bộ, log chỉ có cờ open. Khách tự đăng ký: chỉ khách, về chính mình,
           // log chỉ có modelVersion và enrolledAt (không vector, không ảnh)
           && (request.resource.data.action != 'FACE_ENROLLMENT_PERMISSION'
@@ -711,6 +725,21 @@ service cloud.firestore {
           // trước và sau của batch, id cố định theo cặp (trước, sau) (xem users, selfEditLogPath)
           && (request.resource.data.action != 'CUSTOMER_SELF_EDIT'
               || (!isOfficer()
+                  && request.resource.data.targetId == request.auth.uid
+                  && request.resource.data.before.keys().hasOnly(['email', 'address'])
+                  && request.resource.data.after.keys().hasOnly(['email', 'address'])
+                  && request.resource.data.before.email == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('email', '')
+                  && request.resource.data.before.address == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('address', '')
+                  && request.resource.data.after.email == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.email
+                  && request.resource.data.after.address == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.address
+                  && logId == 'selfedit-' + request.auth.uid + '-'
+                      + hashing.sha256((request.resource.data.before.email + '|' + request.resource.data.before.address
+                                        + '|' + request.resource.data.after.email + '|'
+                                        + request.resource.data.after.address).toUtf8()).toHexString()))
+          // Cán bộ tự sửa hồ sơ: chỉ cán bộ, về chính mình, before/after chỉ có email và address, khớp hồ sơ trước và sau
+          // của batch, id cố định theo cặp (trước, sau) như CUSTOMER_SELF_EDIT
+          && (request.resource.data.action != 'OFFICER_SELF_EDIT'
+              || (isOfficer()
                   && request.resource.data.targetId == request.auth.uid
                   && request.resource.data.before.keys().hasOnly(['email', 'address'])
                   && request.resource.data.after.keys().hasOnly(['email', 'address'])

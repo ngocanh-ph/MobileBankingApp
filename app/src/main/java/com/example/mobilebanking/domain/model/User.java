@@ -11,14 +11,36 @@ public final class User {
     private final String phone;
     private final Role role;
     private final String customerCode;
+    private final String employeeCode;
+    private final String branchName;
 
     public User(@NonNull String id, @NonNull String displayName, @Nullable String phone, @NonNull Role role,
                 @Nullable String customerCode) {
+        this(id, displayName, phone, role, customerCode, null, null);
+    }
+
+    /** {@code employeeCode} và {@code branchName} chỉ có ở cán bộ (Figma: "Mã nhân viên: 00128 · CN Tân Hưng"). */
+    public User(@NonNull String id, @NonNull String displayName, @Nullable String phone, @NonNull Role role,
+                @Nullable String customerCode, @Nullable String employeeCode, @Nullable String branchName) {
+        this.employeeCode = employeeCode;
+        this.branchName = branchName;
         this.id = id;
         this.displayName = displayName;
         this.phone = phone;
         this.role = role;
         this.customerCode = customerCode;
+    }
+
+    /** Mã nhân viên của cán bộ; null với khách hoặc khi chưa cấp. */
+    @Nullable
+    public String getEmployeeCode() {
+        return employeeCode;
+    }
+
+    /** Chi nhánh của cán bộ; null với khách hoặc khi chưa gán. */
+    @Nullable
+    public String getBranchName() {
+        return branchName;
     }
 
     @NonNull

@@ -37,5 +37,7 @@ public enum AuditAction {
     /** Cán bộ mở hoặc đóng quyền để khách tự đăng ký khuôn mặt; log chỉ có cờ open, không có vector hay ảnh. */
     FACE_ENROLLMENT_PERMISSION,
     /** Khách tự quét và lưu khuôn mặt của mình; log chỉ có modelVersion và enrolledAt, không có vector hay ảnh. */
-    SELF_ENROLL_FACE
+    SELF_ENROLL_FACE,
+    /** Cán bộ tự sửa email và địa chỉ trong hồ sơ của mình; before/after chỉ có hai trường đó. */
+    OFFICER_SELF_EDIT
 }

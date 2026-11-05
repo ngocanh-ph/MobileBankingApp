@@ -67,7 +67,7 @@ public final class FirestoreMappers {
     private static final Set<AuditAction> OFFICER_ACTIONS = EnumSet.of(AuditAction.CREATE_CUSTOMER,
             AuditAction.ENROLL_KYC, AuditAction.CREATE_ACCOUNT, AuditAction.CREATE_LOAN, AuditAction.DEPOSIT,
             AuditAction.UPDATE_INTEREST_RATE, AuditAction.EDIT_CUSTOMER, AuditAction.UNLOCK_CUSTOMER,
-            AuditAction.RE_ENROLL_FACE, AuditAction.FACE_ENROLLMENT_PERMISSION);
+            AuditAction.RE_ENROLL_FACE, AuditAction.FACE_ENROLLMENT_PERMISSION, AuditAction.OFFICER_SELF_EDIT);
     // TRANSFER và TRANSACTION do cả khách lẫn cán bộ ghi: vai trò thật do sổ cái điền (FirestoreTransferLedger).
 
     private FirestoreMappers() {
@@ -170,7 +170,10 @@ public final class FirestoreMappers {
         }
         String phone = str(data, "phone");
         String cif = str(data, "cif");
-        return new User(uid, str(data, "fullName"), phone.isEmpty() ? null : phone, role, cif.isEmpty() ? null : cif);
+        String employeeCode = str(data, "employeeCode");
+        String branch = str(data, "branch");
+        return new User(uid, str(data, "fullName"), phone.isEmpty() ? null : phone, role, cif.isEmpty() ? null : cif,
+                employeeCode.isEmpty() ? null : employeeCode, branch.isEmpty() ? null : branch);
     }
 
     /** users/{uid} của khách. {@code mustChangePassword} true với mật khẩu tạm do cán bộ cấp. */

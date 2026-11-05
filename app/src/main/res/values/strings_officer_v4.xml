@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hồ sơ của tôi (cán bộ) -->
+    <string name="op_title">Hồ sơ của tôi</string>
+    <string name="op_code_label">Mã nhân viên</string>
+    <string name="op_branch_label">Chi nhánh</string>
+    <string name="op_edit_note">Bấm biểu tượng bút để sửa. Mọi thay đổi được ghi nhật ký.</string>
+    <string name="op_security">Bảo mật</string>
+    <string name="op_saved">Đã cập nhật hồ sơ.</string>
+    <string name="op_load_failed">Không tải được hồ sơ. Vui lòng thử lại.</string>
+    <string name="op_empty_value">Chưa có</string>
+    <string name="officer_row_profile_title">Hồ sơ của tôi</string>
+    <string name="officer_row_profile_sub">Thông tin cá nhân, đổi mật khẩu</string>
+    <string name="officer_home_code_branch">Mã nhân viên: %1$s · %2$s</string>
+    <string name="officer_home_code_only">Mã nhân viên: %1$s</string>
+</resources>
