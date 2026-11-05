@@ -14,7 +14,7 @@
     <string name="officer_badge">Officer</string>
     <string name="officer_hero_greeting">Chào buổi tối!</string>
     <string name="ekyc_title">eKYC khách hàng</string>
-    <string name="ekyc_step">Bước 2/2 · Giấy tờ định danh (CCCD)</string>
+    <string name="ekyc_step">Bước 2/3 · Giấy tờ định danh (CCCD)</string>
     <string name="ekyc_front">CCCD mặt trước</string>
     <string name="ekyc_back">CCCD mặt sau</string>
     <string name="ekyc_captured">Đã chụp</string>

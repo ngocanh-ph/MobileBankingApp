@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tạo khách hàng, bước 3/3: Tài khoản thanh toán mặc định (Figma V3 · 06) -->
+    <string name="da_title">Tài khoản thanh toán</string>
+    <string name="da_step">Bước 3/3 · Tài khoản thanh toán mặc định</string>
+    <string name="da_type_label">Loại tài khoản</string>
+    <string name="da_type_value">Thanh toán</string>
+    <string name="da_number_label">Số tài khoản</string>
+    <string name="da_number_value">Tự sinh khi hoàn tất</string>
+    <string name="da_limit_label">Hạn mức</string>
+    <string name="da_limit_value">%1$s/lần</string>
+    <string name="da_status_label">Trạng thái</string>
+    <string name="da_status_value">Hoạt động</string>
+    <string name="da_initial_label">Số tiền nạp ban đầu (không bắt buộc)</string>
+    <string name="da_initial_helper">Tiền mặt nạp tại quầy</string>
+    <string name="da_note">Khách có thể có nhiều tài khoản thanh toán. Mở thêm ở mục Mở tài khoản.</string>
+    <string name="officer_success_cccd">CCCD</string>
+    <string name="officer_success_cccd_verified">Đã xác minh</string>
+    <string name="officer_success_checking">Tài khoản thanh toán</string>
+    <string name="officer_success_checking_none">Chưa mở, hãy mở ở mục Mở tài khoản</string>
+    <string name="officer_success_face_self">Khách tự đăng ký</string>
+</resources>

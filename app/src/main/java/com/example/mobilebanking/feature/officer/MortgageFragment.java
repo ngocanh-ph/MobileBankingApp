@@ -137,13 +137,11 @@ public class MortgageFragment extends OfficerFragment {
         binding = null;
     }
 
+    /** Mở màn "Chọn khách hàng" (tìm theo tên, CIF, CCCD, số điện thoại); chọn xong quay lại màn này. */
     private void pickCustomer() {
-        List<Customer> customers = viewModel.getEligibleCustomers().getValue();
-        if (customers == null || customers.isEmpty()) {
-            Snackbar.make(binding.getRoot(), R.string.officer_pick_customer_empty, Snackbar.LENGTH_SHORT).show();
-            return;
-        }
-        pickCustomer(customers, viewModel);
+        android.os.Bundle args = new android.os.Bundle();
+        args.putBoolean("pick", true);
+        NavHostFragment.findNavController(this).navigate(R.id.customerLookupFragment, args);
     }
 
     private void pickRepayAccount() {

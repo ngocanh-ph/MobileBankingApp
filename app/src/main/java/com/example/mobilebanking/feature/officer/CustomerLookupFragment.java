@@ -31,6 +31,8 @@ public class CustomerLookupFragment extends OfficerFragment {
     private final CustomerLookupAdapter adapter = new CustomerLookupAdapter();
     private List<OfficerViewModel.RecentCustomer> all = new ArrayList<>();
     private String query = "";
+    /** true khi mở để chọn khách cho Mở tài khoản / Tạo khoản vay thay vì để sửa thông tin. */
+    private boolean pickMode;
 
     @Nullable
     @Override
@@ -45,10 +47,19 @@ public class CustomerLookupFragment extends OfficerFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         OfficerViewModel viewModel = officerViewModel();
+        pickMode = getArguments() != null && getArguments().getBoolean("pick", false);
+        if (pickMode) {
+            binding.header.setTitle(getString(R.string.officer_pick_customer_title));
+        }
         binding.rvCustomers.setAdapter(adapter);
         adapter.setOnItemClickListener(customer -> {
             viewModel.selectCustomer(customer);
-            NavHostFragment.findNavController(this).navigate(R.id.action_lookup_to_edit_customer);
+            if (pickMode) {
+                // Chọn khách để mở tài khoản hoặc lập khoản vay: quay về màn trước với khách đã chọn
+                NavHostFragment.findNavController(this).popBackStack();
+            } else {
+                NavHostFragment.findNavController(this).navigate(R.id.action_lookup_to_edit_customer);
+            }
         });
         binding.etSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -75,6 +86,9 @@ public class CustomerLookupFragment extends OfficerFragment {
         List<Customer> shown = new ArrayList<>();
         for (OfficerViewModel.RecentCustomer item : all) {
             Customer customer = item.customer;
+            if (pickMode && !customer.isEligibleForAccounts()) {
+                continue; // chỉ khách đang hoạt động mới mở được tài khoản hoặc vay
+            }
             String haystack = TextNormalizer.forSearch(customer.getFullName() + " " + customer.getPhone() + " "
                     + customer.getNationalId() + " " + customer.getCif());
             if (query.isEmpty() || haystack.contains(query)) {

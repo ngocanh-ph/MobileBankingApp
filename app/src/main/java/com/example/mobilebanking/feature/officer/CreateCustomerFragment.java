@@ -11,6 +11,9 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.domain.address.VnAddressBook;
+import com.example.mobilebanking.ui.dialog.SearchPickerSheet;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentCreateCustomerBinding;
 import com.example.mobilebanking.ui.util.DateTextWatcher;
@@ -19,7 +22,14 @@ import com.example.mobilebanking.ui.util.DateTextWatcher;
 public class CreateCustomerFragment extends OfficerFragment {
 
     private FragmentCreateCustomerBinding binding;
+    private static final String STATE_PROVINCE = "province";
+    private static final String STATE_WARD = "ward";
+
     private OfficerViewModel viewModel;
+    @Nullable
+    private String province;
+    @Nullable
+    private String ward;
 
     @Nullable
     @Override
@@ -41,10 +51,40 @@ public class CreateCustomerFragment extends OfficerFragment {
         clearErrorOnEdit(binding.etDob, binding.tilDob);
         clearErrorOnEdit(binding.etPhone, binding.tilPhone);
         clearErrorOnEdit(binding.etEmail, binding.tilEmail);
-        clearErrorOnEdit(binding.etAddress, binding.tilAddress);
+        clearErrorOnEdit(binding.etStreet, binding.tilStreet);
+
+        VnAddressBook book = ServiceLocator.addressBook();
+        binding.etProvince.setOnClickListener(v -> SearchPickerSheet.show(requireContext(),
+                R.string.picker_province_title, R.string.picker_province_hint, book.provinces(), province, picked -> {
+                    if (!picked.equals(province)) {
+                        ward = null; // đổi tỉnh thì phải chọn lại phường/xã
+                        binding.etWard.setText("");
+                    }
+                    province = picked;
+                    binding.etProvince.setText(picked);
+                    binding.tilProvince.setError(null);
+                }));
+        binding.tilProvince.setEndIconOnClickListener(v -> binding.etProvince.performClick());
+        binding.etWard.setOnClickListener(v -> {
+            if (province == null) {
+                binding.tilProvince.setError(getString(R.string.pe_err_province));
+                return;
+            }
+            SearchPickerSheet.show(requireContext(), R.string.picker_ward_title, R.string.picker_ward_hint,
+                    book.wardsOf(province), ward, picked -> {
+                        ward = picked;
+                        binding.etWard.setText(picked);
+                        binding.tilWard.setError(null);
+                    });
+        });
+        binding.tilWard.setEndIconOnClickListener(v -> binding.etWard.performClick());
+        if (savedInstanceState != null) {
+            province = savedInstanceState.getString(STATE_PROVINCE);
+            ward = savedInstanceState.getString(STATE_WARD);
+        }
 
         binding.btnContinue.setOnClickListener(v -> submit());
-        binding.etAddress.setOnEditorActionListener((v, actionId, event) -> {
+        binding.etStreet.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 submit();
                 return true;
@@ -53,11 +93,29 @@ public class CreateCustomerFragment extends OfficerFragment {
         });
     }
 
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_PROVINCE, province);
+        outState.putString(STATE_WARD, ward);
+    }
+
     private void submit() {
         hideKeyboard();
+        // Địa chỉ gồm Tỉnh/Thành phố và Phường/Xã bắt buộc chọn, số nhà và tên đường không bắt buộc
+        boolean addressOk = true;
+        if (province == null) {
+            binding.tilProvince.setError(getString(R.string.pe_err_province));
+            addressOk = false;
+        }
+        if (ward == null) {
+            binding.tilWard.setError(getString(R.string.pe_err_ward));
+            addressOk = false;
+        }
+        String address = addressOk ? VnAddressBook.compose(textOf(binding.etStreet), ward, province) : "";
         OfficerViewModel.CustomerFormErrors errors = viewModel.submitCustomerForm(
                 textOf(binding.etName), textOf(binding.etCccd), textOf(binding.etDob), textOf(binding.etPhone),
-                textOf(binding.etEmail), textOf(binding.etAddress));
+                textOf(binding.etEmail), address.isEmpty() ? "-" : address);
         binding.tilName.setError(customerFieldMessage(errors.fullName, R.string.customer_error_name_empty,
                 R.string.customer_error_name_invalid, R.string.customer_error_name_invalid));
         binding.tilCccd.setError(customerFieldMessage(errors.nationalId, R.string.customer_error_cccd_empty,
@@ -68,9 +126,9 @@ public class CreateCustomerFragment extends OfficerFragment {
                 R.string.customer_error_phone_invalid, R.string.customer_error_phone_invalid));
         binding.tilEmail.setError(customerFieldMessage(errors.email, R.string.customer_error_email_invalid,
                 R.string.customer_error_email_invalid, R.string.customer_error_email_invalid));
-        binding.tilAddress.setError(customerFieldMessage(errors.address, R.string.customer_error_address_invalid,
+        binding.tilStreet.setError(customerFieldMessage(errors.address, R.string.customer_error_address_invalid,
                 R.string.customer_error_address_invalid, R.string.customer_error_address_invalid));
-        if (!errors.hasErrors()) {
+        if (!errors.hasErrors() && addressOk) {
             NavHostFragment.findNavController(this).navigate(R.id.action_create_customer_to_ekyc);
         }
     }

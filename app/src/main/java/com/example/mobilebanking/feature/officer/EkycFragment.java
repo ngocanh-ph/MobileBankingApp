@@ -53,20 +53,6 @@ public class EkycFragment extends OfficerFragment {
             boolean working = Boolean.TRUE.equals(busy);
             binding.btnFinish.setEnabled(!working);
         });
-        officer.getSubmitEvents().observe(getViewLifecycleOwner(), event -> {
-            OfficerViewModel.SubmitResult result = event.getContentIfNotHandled();
-            if (result == null || binding == null) {
-                return;
-            }
-            if (result.summary != null) {
-                officer.resetCustomerFlow();
-                NavHostFragment.findNavController(this).navigate(R.id.action_ekyc_to_success);
-            } else if (result.error != null) {
-                // Trùng số điện thoại hoặc CCCD: quay lại sửa thông tin
-                Snackbar.make(binding.getRoot(), messageFor(result.error), Snackbar.LENGTH_LONG).show();
-                NavHostFragment.findNavController(this).popBackStack(R.id.createCustomerFragment, false);
-            }
-        });
     }
 
     private void showBadge(@NonNull TextView badge, boolean captured) {
@@ -85,7 +71,7 @@ public class EkycFragment extends OfficerFragment {
             Snackbar.make(binding.getRoot(), R.string.ekyc_need_cccd, Snackbar.LENGTH_SHORT).show();
             return;
         }
-        officer.finishCreateCustomer();
+        NavHostFragment.findNavController(this).navigate(R.id.action_ekyc_to_default_account);
     }
 
     @Override

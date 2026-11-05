@@ -78,7 +78,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOpenAccount"
-            style="@style/MAV.Button.Outline.Large"
+            style="@style/MAV.Button.Primary.Large"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/mav_space_xl"
@@ -87,7 +87,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHome"
-            style="@style/MAV.Button.Primary.Large"
+            style="@style/MAV.Button.Outline.Large"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/mav_space_sm"

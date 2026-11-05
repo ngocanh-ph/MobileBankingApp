@@ -8,14 +8,14 @@
 
     <!-- Tạo khách hàng: thông tin -->
     <string name="officer_create_title">Tạo khách hàng</string>
-    <string name="officer_step_info_1_of_2">Bước 1/2 · Thông tin khách hàng</string>
+    <string name="officer_step_info_1_of_2">Bước 1/3 · Thông tin khách hàng</string>
     <string name="customer_name_label">Họ và tên</string>
     <string name="customer_cccd_label">Số CCCD</string>
     <string name="customer_dob_label">Ngày sinh</string>
     <string name="customer_phone_label">Số điện thoại</string>
     <string name="customer_email_label">Email</string>
     <string name="customer_address_label">Địa chỉ</string>
-    <string name="customer_continue">Tiếp tục: eKYC</string>
+    <string name="customer_continue">Tiếp tục</string>
     <string name="customer_error_name_empty">Vui lòng nhập họ và tên.</string>
     <string name="customer_error_name_invalid">Nhập đủ họ và tên, không chứa chữ số.</string>
     <string name="customer_error_cccd_empty">Vui lòng nhập số CCCD.</string>
@@ -111,7 +111,7 @@
 
     <!-- Thành công -->
     <string name="officer_success_customer_title">Đã tạo khách hàng</string>
-    <string name="officer_success_customer_body">Hồ sơ eKYC đã xác minh. Đưa thông tin đăng nhập tạm cho khách hàng, khách sẽ phải đổi mật khẩu ở lần đăng nhập đầu.</string>
+    <string name="officer_success_customer_body">Khách đổi mật khẩu và tự đăng ký khuôn mặt ở lần đăng nhập đầu, cán bộ hỗ trợ tại quầy.</string>
     <string name="officer_success_account_title">Đã mở tài khoản</string>
     <string name="officer_success_account_body">Tài khoản đã sẵn sàng, khách hàng thấy ngay trong ứng dụng.</string>
     <string name="officer_success_loan_title">Đã lập khoản vay</string>
@@ -135,7 +135,7 @@
     <string name="officer_success_loan_frequency">Kỳ trả</string>
     <string name="officer_success_loan_first">Kỳ trả đầu tiên</string>
     <string name="officer_success_loan_repay">Tài khoản trả nợ</string>
-    <string name="officer_success_open_account">Mở tài khoản cho khách</string>
+    <string name="officer_success_open_account">Mở thêm tài khoản</string>
     <string name="officer_success_home">Về tổng quan</string>
     <string name="officer_account_type_checking">Thanh toán</string>
     <string name="officer_account_type_saving">Tiết kiệm</string>
@@ -194,12 +194,12 @@
 
     <!-- Lãi suất tiết kiệm (Figma: Officer · Lãi suất tiết kiệm) -->
     <string name="rates_title">Lãi suất tiết kiệm</string>
-    <string name="rates_note">Lãi suất mới chỉ áp dụng cho sổ mở sau khi lưu. Sổ đang gửi giữ lãi suất đã chốt.</string>
+    <string name="rates_note">ℹ Chỉ áp dụng cho sổ mở sau khi lưu. Sổ đang gửi giữ lãi suất đã chốt.</string>
     <string name="rates_col_term">Kỳ hạn</string>
     <string name="rates_col_rate">Lãi suất (%/năm)</string>
     <string name="rates_term_none">Không kỳ hạn</string>
     <string name="rates_term_months">%1$d tháng</string>
-    <string name="rates_footnote">Khách có sổ tiết kiệm sẽ nhận thông báo đổi lãi suất. Thay đổi được ghi nhật ký kiểm toán.</string>
+    <string name="rates_footnote">⚠ Khách có sổ tiết kiệm sẽ nhận thông báo đổi lãi suất.</string>
     <string name="rates_save">Lưu lãi suất</string>
     <string name="rates_saved">Đã lưu lãi suất.</string>
     <string name="rates_no_change">Chưa có lãi suất nào thay đổi.</string>

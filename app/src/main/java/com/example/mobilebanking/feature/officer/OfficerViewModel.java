@@ -491,9 +491,11 @@ public class OfficerViewModel extends ViewModel {
     // ---- Tạo khách hàng: khuôn mặt xong thì lưu hồ sơ ----
 
     /**
-     * Hoàn tất bước CCCD: lưu khách cùng ảnh CCCD, mở quyền để khách tự quét khuôn mặt, ghi audit log và phát kết quả.
+     * Hoàn tất bước 3/3: lưu khách cùng ảnh CCCD và mở quyền để khách tự quét khuôn mặt, rồi mở tài khoản thanh toán mặc
+     * định (số tiền nạp ban đầu 0 hoặc tiền mặt nạp tại quầy). Ghi audit và phát kết quả. Mở tài khoản lỗi thì khách vẫn
+     * được tạo và màn kết quả báo chưa có tài khoản (cán bộ mở thêm ở mục Mở tài khoản).
      */
-    public void finishCreateCustomer() {
+    public void finishCreateCustomer(long initialDeposit) {
         CustomerDraft current = draft;
         User officer = auth.getCurrentUser();
         if (current == null || officer == null || !isCccdComplete()) {
@@ -508,8 +510,14 @@ public class OfficerViewModel extends ViewModel {
                 return new SubmitResult(null, result.getError());
             }
             CreateCustomerUseCase.Created created = result.getValue();
+            Account defaultAccount = null;
+            OfficerResult<Account> opened = openAccountUseCase.execute(officer, new OpenAccountUseCase.Request(
+                    created.getCustomer().getUid(), AccountType.CHECKING, Math.max(0, initialDeposit), 0));
+            if (opened.isSuccess()) {
+                defaultAccount = opened.getValue();
+            }
             return new SubmitResult(new Summary(Summary.Kind.CUSTOMER, created.getCustomer(),
-                    created.getTempPassword(), null, created.isFaceEnrolled()), null);
+                    created.getTempPassword(), defaultAccount, created.isFaceEnrolled()), null);
         });
     }
 

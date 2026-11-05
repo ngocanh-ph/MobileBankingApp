@@ -263,7 +263,8 @@ Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới san
 | Bước 3b: nối FaceID vào giao dịch | Xong. Unit test, lint và 50 test Firestore rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 4: chuyển tiền thiết kế lại | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 5: trang chủ, danh sách tài khoản, thông báo | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
-| Bước 6 trở đi | Chưa làm |
+| Bước 6: cán bộ (trừ nạp/rút tại quầy) | Xong phần còn lại. Unit test, lint và 51 test rules qua. Chưa chạy trên máy/emulator. Nạp/rút tại quầy **đang chờ bàn bạc** |
+| Bước 7 trở đi | Chưa làm |
 
 Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
 
@@ -351,4 +352,23 @@ Chuyển tiền tách thành hai màn theo Figma V3, bỏ thanh chip Cùng/Khác
 - Chưa chạy thử trên máy: cần kiểm tra mũi tên ở Danh sách tài khoản, chuyển chip, mở thông báo từ chuông, ô Bản đồ.
 - Thông báo chỉ mở màn đích khi `deepLink` là `account/<số>`; các loại khác (ví dụ nhắc nợ) hiện chỉ đánh dấu đã đọc.
 - Còn một số chuỗi và layout cũ của Trang chủ không dùng (ẩn số dư, dòng chi nhánh, "Tài khoản của tôi"); dọn bằng Remove Unused Resources.
+
+### Bước 6: đã làm gì
+
+- **Hồ sơ của tôi** (`OfficerProfileFragment`): họ tên, mã nhân viên, chi nhánh, số điện thoại (chỉ đọc); email và địa chỉ sửa bằng popup (dùng chung `ContactEditSheets` với khách, địa chỉ chọn Tỉnh/Phường); Đổi mật khẩu; Đăng xuất. Sửa ghi audit `OFFICER_SELF_EDIT` cùng một batch với hồ sơ; Rules chỉ cho chủ tài khoản role OFFICER đổi đúng `email`, `address` (có test, gồm các ca khách mượn action, cán bộ sửa hồ sơ người khác, đổi role/tên). `users/{uid}` của cán bộ có thêm `employeeCode`, `branch` (đã cập nhật seed).
+- **Trang chủ cán bộ**: dòng "Mã nhân viên: 00128 · CN Tân Hưng" lấy từ hồ sơ (ẩn khi chưa có mã), thêm hàng "Hồ sơ của tôi", mô tả "Thông tin, CCCD, tài khoản". Nền gradient và hero đã có sẵn từ trước.
+- **Tạo khách 3 bước**: bước 1/3 (địa chỉ tách **Tỉnh/Thành phố**, **Phường/Xã** bắt buộc và số nhà tùy chọn, nút "Tiếp tục"), bước 2/3 chỉ chụp CCCD (nút "Hoàn tất"), bước **3/3 Tài khoản thanh toán mặc định** (thẻ Loại, Số TK tự sinh, Hạn mức, Trạng thái; nạp tiền mặt ban đầu tùy chọn). Hoàn tất mới lưu khách **và** tự mở tài khoản thanh toán; khách mở thêm tài khoản ở mục Mở tài khoản (trả lời câu hỏi "vì sao tách").
+- **Màn kết quả**: Khách hàng, CIF, Tên đăng nhập, Mật khẩu tạm, CCCD "Đã xác minh", Tài khoản thanh toán, Khuôn mặt "Khách tự đăng ký"; nút chính "Mở thêm tài khoản", nút phụ "Về tổng quan". Đã bỏ dòng "Tài khoản đã sẵn sàng..." ở kết quả mở tài khoản.
+- **Chọn khách hàng**: Mở tài khoản và Lập khoản vay mở màn tìm kiếm (tên, CIF, CCCD, SĐT) thay hộp thoại danh sách; chọn xong quay lại. Điều kiện chọn đổi thành khách **đang hoạt động** (trước đây đòi `kycStatus == ENROLLED`, nguyên nhân khả dĩ của lỗi "chọn khách không được"; đồng thời khách chưa quét mặt cũng đăng nhập được).
+- **Lãi suất tiết kiệm**: hai câu ghi chú đổi đúng chữ Figma ("ℹ Chỉ áp dụng...", "⚠ Khách có sổ tiết kiệm sẽ nhận thông báo đổi lãi suất.").
+- Mục xử lý: 3.12.1, 3.12.4, 3.12.5, 3.13.1 đến 3.13.9, 3.13.13, 3.13.14.
+
+### Bước 6: còn lại, chưa làm
+
+- **Nạp / rút tiền tại quầy (3.9.3)**: chưa làm, đang bàn với chủ dự án. Hiện khách có Nạp tiền (VNPay) và Rút tiền (mô phỏng ATM); cán bộ chỉ nạp tiền ban đầu khi mở tài khoản (ghi `OFFICER`, không qua OTP).
+- Figma Group 2, 3, 4 của section Cán bộ (quét mặt tại quầy, gửi yêu cầu cho khách) là bản cũ mâu thuẫn mô hình khách tự quét và bước 3/3: **bỏ qua**, nên xóa khỏi Figma.
+- Hồ sơ cán bộ chưa có đổi ảnh đại diện (Figma có biểu tượng máy ảnh).
+- Chưa có thống kê "Khách mới / TK mới mở / Khoản vay mới" ở trang chủ cán bộ (chỉ xuất hiện ở khung Figma có hộp thoại đăng xuất).
+- Màn Tra cứu chưa có nhãn "Hoạt động / Chưa có khuôn mặt" và số điện thoại che giữa như Figma (cần đọc `kyc` từng khách).
+- Chưa chạy thử trên máy: luồng 3 bước, chọn Tỉnh/Phường, mở tài khoản mặc định, màn Chọn khách.
 

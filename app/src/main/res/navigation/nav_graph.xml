@@ -89,6 +89,11 @@
             android:name="com.example.mobilebanking.feature.officer.CustomerLookupFragment"
             android:label="CustomerLookupFragment"
             tools:layout="@layout/fragment_customer_lookup">
+            <!-- pick = true: dùng làm màn "Chọn khách hàng" (mở tài khoản, lập khoản vay), chọn xong quay lại -->
+            <argument
+                android:name="pick"
+                android:defaultValue="false"
+                app:argType="boolean" />
             <action
                 android:id="@+id/action_lookup_to_edit_customer"
                 app:destination="@id/editCustomerFragment" />
@@ -128,7 +133,17 @@
                 android:id="@+id/action_ekyc_to_cccd"
                 app:destination="@id/cccdCaptureFragment" />
             <action
-                android:id="@+id/action_ekyc_to_success"
+                android:id="@+id/action_ekyc_to_default_account"
+                app:destination="@id/defaultAccountFragment" />
+        </fragment>
+        <!-- Bước 3/3 tạo khách: tài khoản thanh toán mặc định -->
+        <fragment
+            android:id="@+id/defaultAccountFragment"
+            android:name="com.example.mobilebanking.feature.officer.DefaultAccountFragment"
+            android:label="DefaultAccountFragment"
+            tools:layout="@layout/fragment_default_account">
+            <action
+                android:id="@+id/action_default_account_to_success"
                 app:destination="@id/officerSuccessFragment"
                 app:popUpTo="@id/officerHomeFragment" />
         </fragment>

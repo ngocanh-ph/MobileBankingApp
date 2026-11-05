@@ -101,8 +101,11 @@ public class OfficerSuccessFragment extends OfficerFragment {
                 addRow(R.string.officer_success_cif, customer.getCif());
                 addRow(R.string.officer_success_login, customer.getPhone());
                 addRow(R.string.officer_success_temp_password, summary.tempPassword == null ? "" : summary.tempPassword);
+                addRow(R.string.officer_success_cccd, getString(R.string.officer_success_cccd_verified));
+                addRow(R.string.officer_success_checking, summary.account == null
+                        ? getString(R.string.officer_success_checking_none) : summary.account.getFormattedNumber());
                 addRow(R.string.officer_success_face, getString(summary.faceEnrolled
-                        ? R.string.officer_success_face_enrolled : R.string.officer_success_face_later));
+                        ? R.string.officer_success_face_enrolled : R.string.officer_success_face_self));
                 binding.btnOpenAccount.setVisibility(View.VISIBLE);
                 binding.btnOpenAccount.setOnClickListener(v -> {
                     viewModel.selectCustomerByUid(customer.getUid());
@@ -113,7 +116,7 @@ public class OfficerSuccessFragment extends OfficerFragment {
                 break;
             case ACCOUNT:
                 binding.tvTitle.setText(R.string.officer_success_account_title);
-                binding.tvBody.setText(R.string.officer_success_account_body);
+                binding.tvBody.setVisibility(View.GONE);
                 bindAccount(summary.account);
                 binding.btnOpenAccount.setVisibility(View.GONE);
                 break;

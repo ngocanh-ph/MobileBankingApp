@@ -162,22 +162,77 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_xl"
-                android:labelFor="@+id/etAddress"
-                android:text="@string/customer_address_label" />
+                android:labelFor="@+id/etProvince"
+                android:text="@string/pe_sheet_province_label" />
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilAddress"
+                android:id="@+id/tilProvince"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconDrawable="@drawable/ic_chevron_down"
+                app:endIconMode="custom">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etProvince"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:hint="@string/pe_sheet_province_hint"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xl"
+                android:labelFor="@+id/etWard"
+                android:text="@string/pe_sheet_ward_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilWard"
+                style="@style/MAV.TextInputLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:endIconDrawable="@drawable/ic_chevron_down"
+                app:endIconMode="custom">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etWard"
+                    style="@style/MAV.TextInputEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:hint="@string/pe_sheet_ward_hint"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/MAV.Input.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_xl"
+                android:labelFor="@+id/etStreet"
+                android:text="@string/pe_sheet_street_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilStreet"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etAddress"
+                    android:id="@+id/etStreet"
                     style="@style/MAV.TextInputEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:imeOptions="actionDone"
-                    android:inputType="textPostalAddress|textCapWords" />
+                    android:inputType="textPostalAddress|textCapWords"
+                    android:maxLength="100" />
             </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
