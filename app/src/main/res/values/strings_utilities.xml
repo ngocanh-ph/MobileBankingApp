@@ -116,7 +116,6 @@
     <string name="order_platform_lazada">Lazada</string>
     <string name="order_platform_tiki">Tiki</string>
     <string name="order_code_label">Mã đơn hàng</string>
-    <string name="order_code_helper">Hoặc quét mã QR của đơn</string>
     <string name="order_info_title">Thông tin đơn hàng</string>
     <string name="order_row_platform">Sàn</string>
     <string name="order_row_seller">Người bán</string>

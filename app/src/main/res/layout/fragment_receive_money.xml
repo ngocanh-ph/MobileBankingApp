@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nhận tiền (Figma V3: Nhận tiền · VietQR): tài khoản nhận, mã QR, số tài khoản; nạp từ tài khoản khác của mình hoặc VNPay -->
+<!-- Nhận tiền (Nạp tiền): tài khoản nhận, số tài khoản; nạp từ tài khoản khác của mình hoặc VNPay -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/receiveRoot"

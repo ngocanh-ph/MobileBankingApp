@@ -152,10 +152,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | TR-18 | Màn Thất bại (ví dụ lỗi hệ thống giả lập) | Có mã tham chiếu, nút Thử lại, tiền không trừ | Transaction |
 | TR-19 | Lịch sử và chi tiết giao dịch | Mã, thời gian, trạng thái, người nhận đúng | Transaction |
 
-### 4.2 Quét QR
-Đã bỏ tính năng này (đề bài không yêu cầu), kể cả mã QR ở màn Nhận tiền. Nút giữa thanh nav là VNPay.
-
-### 4.3 Tích hợp VNPay (cổng thanh toán)
+### 4.2 Tích hợp VNPay (cổng thanh toán)
 | ID | Bước | Kết quả | Điểm |
 |---|---|---|---|
 | VN-01 | Nạp tiền 500.000, Tiếp tục tới VNPay | Mở trang VNPay sandbox (hoặc trang mock nếu chưa có khóa) | Transaction |

@@ -90,7 +90,7 @@ Gợi ý: nếu không có camera thật, dùng camera ảo của emulator. Khu�
 | # | Thao tác | Kết quả đúng |
 |---|---|---|
 | 6.1 | Trang chủ: bấm nút "Tài khoản"; chọn một tài khoản thanh toán; bấm "Nạp tiền" | Nút Trang chủ mở danh sách tài khoản. Nạp tiền ở chi tiết tài khoản mở màn "Nhận tiền": tài khoản nhận, số tài khoản, các nút nạp |
-| 6.2 | Màn Nhận tiền: không có mã QR; có ghi chú, thẻ tài khoản nhận, số tài khoản | Hiển thị đủ, số tài khoản đúng với tài khoản đang chọn |
+| 6.2 | Màn Nhận tiền: có ghi chú, thẻ tài khoản nhận, số tài khoản | Hiển thị đủ, số tài khoản đúng với tài khoản đang chọn |
 | 6.3 | Bấm "Sao chép số tài khoản" | Có thông báo đã sao chép; dán ra chỗ khác thấy đúng số |
 | 6.4 | Khách có 2 tài khoản thanh toán: đổi tài khoản nhận | Tên tài khoản và số tài khoản đổi theo |
 | 6.5 | Bấm "Nạp từ tài khoản của tôi" | Mở Chuyển tiền, người nhận là tài khoản đang xem, chọn tài khoản nguồn khác |

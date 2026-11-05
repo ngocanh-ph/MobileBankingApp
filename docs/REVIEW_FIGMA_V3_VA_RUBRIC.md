@@ -161,7 +161,7 @@ Code: `TransferFormFragment` (293 dòng layout): hai chip "Cùng ngân hàng" / 
 | 3.8.5 | **Xóa** các dòng cố định: "Số tài khoản MAV Bank gồm đúng 10 số" (chỉ hiện khi bấm Tiếp tục mà thiếu), "Miễn phí nội bộ", "Ngân hàng của bạn", "Phí từ 1.100đ Tối đa 50000000" kèm tính năng liên quan | P1 |
 | 3.8.6 | Ô số tiền tự chèn dấu chấm (5.000.000). Có `MoneyTextWatcher`, cần xác nhận áp cho ô này | P2 [Suy ra] |
 | 3.8.7 | Màn thông tin chuyển tiền mới: TK nguồn + số dư, người nhận, số tiền, "Bằng chữ", nội dung + đếm ký tự, lưu ý phí. Code chưa có "Bằng chữ" | P1 |
-| 3.8.8 | QR: Figma tách 2 trạng thái: QR có số tiền (khóa ô) và QR không số tiền (cho nhập). Code có `VietQrParser`, kiểm ô số tiền bị khóa đúng | P2 |
+| 3.8.8 | QR: đã bỏ cùng tính năng quét QR (xem bước 7d) | Đã bỏ |
 | 3.8.9 | Màn xác nhận V3 chia bảng chi tiết (TK nguồn, người nhận, TK, ngân hàng, hình thức, phí, số tiền, nội dung, tổng trừ) và nhắc "không hoàn tiền". Code có 7 `InfoRowView` nhưng thiếu "Hình thức" và nhắc nhở | P2 |
 | 3.8.10 | Tích hợp VNPay: sandbox chạy khi điền `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`; thiếu thì rơi về mock. Cần điền key + chạy thử trước khi demo | P1 |
 
@@ -264,7 +264,7 @@ Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới san
 | Bước 4: chuyển tiền thiết kế lại | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 5: trang chủ, danh sách tài khoản, thông báo | Xong. Unit test và lint qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 6: cán bộ (trừ nạp/rút tại quầy) | Xong phần còn lại. Unit test, lint và 51 test rules qua. Chưa chạy trên máy/emulator. Nạp/rút tại quầy đã chốt ở bước 7: bỏ |
-| Bước 7: nạp/rút sát nghiệp vụ (Nhận tiền VietQR, rút một phần tiết kiệm, thông báo quyền khuôn mặt) | Xong. Unit test, lint và 52 test rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
+| Bước 7: nạp/rút sát nghiệp vụ (Nhận tiền, rút một phần tiết kiệm, thông báo quyền khuôn mặt) | Xong. Unit test, lint và 52 test rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 8 trở đi | Chưa làm |
 
 Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
@@ -329,13 +329,12 @@ Chuyển tiền tách thành hai màn theo Figma V3, bỏ thanh chip Cùng/Khác
 - **Lỗi nhập số TK chỉ hiện khi bấm Tiếp tục** (đúng 10 số với MAV, 8 đến 16 số với ngân hàng khác). Đã bỏ dòng nhắc cố định, "Miễn phí nội bộ", "Ngân hàng của bạn" và dòng "Phí từ ... tối đa ...".
 - **Thông tin chuyển tiền** (`TransferInfoFragment`): thẻ tài khoản nguồn (đổi được khi có nhiều TK thanh toán), thẻ người nhận, số tiền có dấu chấm ngăn cách (5.000.000) kèm dòng **Bằng chữ** (`MoneyWords`, có test), nội dung có bộ đếm n/150, dòng "Chuyển nhanh 24/7 · Miễn phí" (khác ngân hàng thì hiện phí cụ thể sau khi nhập số tiền). Lỗi hạn mức/số dư báo ngay khi gõ.
 - **Xác nhận giao dịch**: thông báo "Kiểm tra kỹ thông tin...", thẻ "Thông tin chuyển tiền" gồm Hình thức và Phí giao dịch, tổng tiền trừ nổi bật. Giữ khối giải thích cách xác thực (Smart OTP, mặt, FaceID).
-- **Mã QR**: vẫn dùng màn gộp (`TransferFormFragment`) khóa ngân hàng và số TK, khớp Figma Chuyển tiền từ mã QR (có hoặc không có số tiền); màn chọn người nhận tự chuyển sang màn này.
+- **Mã QR**: đã bỏ (bước 7d).
 - Mục xử lý: 3.8.1 đến 3.8.7, 3.8.9.
 
 ### Bước 4: còn lại, chưa làm
 
 - Màn "Chọn ngân hàng thụ hưởng" vẫn là một màn riêng (fragment) chứ chưa là bottom sheet như Figma, nhưng nội dung đã đúng (có MAV, tên đầy đủ, ô tìm kiếm).
-- Mã QR: màn gộp vẫn còn khung giao diện cũ (banner QR), chưa khớp pixel Figma 270:1781 và 275:1833.
 - Chưa chạy thử trên máy: cần kiểm tay luồng Cùng chủ, danh bạ, đổi nguồn khi chọn trùng tài khoản nguồn (code tự đổi nguồn sang TK khác nếu có), QR.
 - Hình thức luôn ghi "Chuyển nhanh 24/7" cho cả MAV và liên ngân hàng (theo Figma); chưa phân biệt "chuyển nội bộ".
 - Một số chuỗi cũ của màn chuyển tiền (tab, gợi ý phí) không còn dùng, cần dọn bằng Remove Unused Resources.
@@ -378,7 +377,7 @@ Chuyển tiền tách thành hai màn theo Figma V3, bỏ thanh chip Cùng/Khác
 
 Quyết định của chủ dự án: **bỏ rút tiền mô phỏng ATM**; không làm màn nạp/rút tại quầy của cán bộ (xóa dòng "Nạp / rút tiền tại quầy" khỏi Figma cán bộ). Tiền vào qua chuyển khoản, tiền ra khỏi tiết kiệm chỉ về tài khoản thanh toán của chính khách.
 
-- **Nạp tiền = màn Nhận tiền (VietQR)** (`ReceiveMoneyFragment`, Figma "Nhận tiền · VietQR"): nút "Nạp tiền" ở Trang chủ và Chi tiết tài khoản mở màn này. Hiện thẻ tài khoản nhận (chọn được nếu khách có nhiều TK thanh toán), mã QR (ZXing `QRCodeWriter`, chuỗi do `VietQrBuilder` dựng, đọc lại được bằng `VietQrParser`), số tài khoản, nút "Sao chép số tài khoản". Cách demo 1: tài khoản B chuyển khoản vào số của A (hoặc quét QR); cách demo 2: nút "Nạp từ tài khoản của tôi" (chỉ hiện khi có từ 2 TK thanh toán) mở Chuyển tiền với tài khoản đang xem làm người nhận cùng chủ. VNPay sandbox giữ lại qua nút "Nạp qua VNPay" (và ở Tiện ích).
+- **Nạp tiền = màn Nhận tiền** (`ReceiveMoneyFragment`): tài khoản nhận, số tài khoản, sao chép, "Nạp từ tài khoản của tôi" (mở Chuyển tiền cùng chủ), "Nạp qua VNPay". Demo: tài khoản B chuyển vào số tài khoản của A, hoặc chuyển giữa hai tài khoản của một khách.
 - **Rút một phần từ tiết kiệm về thanh toán** (`SavingDetailFragment` → sheet nhập số tiền → xác nhận → Smart OTP, thêm khuôn mặt khi trên 10 triệu theo `BiometricRule`): `SettleMaturedSavingUseCase.withdrawPartial`. Phần rút nhận gốc cộng lãi không kỳ hạn theo số ngày đã gửi (cùng công thức tất toán trước hạn), phần còn lại giữ nguyên lãi suất và kỳ hạn. Số rút phải lớn hơn 0 và nhỏ hơn gốc (rút hết dùng Tất toán). `txnId` theo từng lượt xác thực nên gửi lại không trừ gốc hai lần. Ghi giao dịch `INTEREST_CREDIT` (chi tiết "Rút một phần …") để dùng chung hạ tầng sổ cái, không thêm loại giao dịch.
 - **Rules**: `interestOk` nhận thêm nhánh rút một phần (số nhận từ phần rút đến phần rút cộng lãi tối đa), thêm `isSavingPartial` (chỉ đổi `principal`/`lastTxnId`, gốc giảm nhưng vẫn dương, sổ còn mở). Fixture sổ cái có thêm kịch bản `savingPartialWithdrawal` và 7 ca bị từ chối (nhận lãi quá cao, gốc giảm sai, gốc tăng, gốc về 0 không đóng sổ, không đổi gốc, sổ người khác). 52 test rules qua.
 - **Khuôn mặt, cán bộ hỗ trợ**: khi cán bộ mở quyền, khách nhận thông báo "Đăng ký khuôn mặt" (bấm mở thẳng `faceEnrollStatusFragment` qua `mavbank://face/enroll`); màn Sửa khách của cán bộ tự đọc lại trạng thái khuôn mặt mỗi 3 giây nên thấy ngay "Đã đăng ký" khi khách quét xong. Gợi ý demo: hai máy ảo cạnh nhau (cán bộ, khách).
@@ -397,11 +396,9 @@ Còn lại sau bước 7: chưa chạy thử trên máy/emulator; các mục ở
 - Dữ liệu mẫu: cả ba khách mẫu đều là mật khẩu tạm (`SeedDataExporter`), cần chạy `npm run seed` để áp lên Firebase.
 - Chưa làm: ô CMND/CCCD điền sẵn như màn mẫu; chưa chạy trên máy/emulator.
 
-### Bước 7c: nạp qua VNPAY QR, nút Trang chủ, quét QR
+### Bước 7c: nút Trang chủ
 
-- VNPay sandbox chỉ còn hình thức **VNPAY QR**: URL thanh toán có `vnp_BankCode=VNPAYQR` (khách vào thẳng trang quét mã, không chọn thẻ/ngân hàng). Có test. Nút ở màn Nhận tiền đổi tên "Nạp qua VNPAY-QR".
-- Trang chủ khách: nút "Nạp tiền" đổi thành **"Tài khoản"**, mở danh sách tài khoản (nạp tiền nằm ở chi tiết tài khoản thanh toán, màn Nhận tiền).
-- Quét QR: trước đây mọi mã không đọc được đều báo chung "Không đọc được mã VietQR". Nay `VietQrParser.diagnose` cho biết lý do (không phải EMVCo, sai CRC, không có tài khoản ngân hàng như mã thương nhân VNPAY-QR) và ảnh không có QR báo riêng; log `MavQr` ghi lý do và độ dài (không ghi nội dung mã). Màn quét vẫn CHỈ hỗ trợ VietQR; hai nhãn "VietQR / VNPAY-QR" trên màn là trang trí theo Figma, mã VNPAY-QR của thương nhân chưa thanh toán được.
+Nút "Nạp tiền" ở Trang chủ khách đổi thành "Tài khoản" (mở danh sách tài khoản; nạp tiền nằm ở chi tiết tài khoản). Phần VNPAY QR và quét QR của bước này đã bị bỏ ở bước 7d và 7e.
 
 ### Bước 7d: bỏ tính năng quét QR (đã chốt: đề không yêu cầu)
 

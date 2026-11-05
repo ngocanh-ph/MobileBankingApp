@@ -82,9 +82,7 @@
                 android:id="@+id/tilCode"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperText="@string/order_code_helper"
-                app:helperTextEnabled="true">
+                android:layout_height="wrap_content">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCode"

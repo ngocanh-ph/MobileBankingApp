@@ -84,7 +84,7 @@ Khối 8a đã làm: Thống kê (biểu đồ tròn và cột tự vẽ bằng 
 
 | # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
 |---|---|---|---|---|
-| 46 | Sao kê có chữ ký số | PDF tạo cục bộ bằng `PdfDocument`, chỉ có dòng "Sao kê minh họa, không có giá trị pháp lý"; không ký, không có mã xác thực | Cloud Function (hoặc dịch vụ ký) tạo PDF/A có chữ ký số và mã QR tra cứu; lưu bản sao đã ký để đối chiếu | Architecture mục 8 (đánh đổi 1) |
+| 46 | Sao kê có chữ ký số | PDF tạo cục bộ bằng `PdfDocument`, chỉ có dòng "Sao kê minh họa, không có giá trị pháp lý"; không ký, không có mã xác thực | Cloud Function (hoặc dịch vụ ký) tạo PDF/A có chữ ký số và mã tra cứu; lưu bản sao đã ký để đối chiếu | Architecture mục 8 (đánh đổi 1) |
 | 47 | Lịch sử đồng bộ từ Firestore có phân trang | `MockTransactionRepository` đọc toàn bộ giao dịch trong bộ nhớ; Lịch sử và Thống kê tải hết một lần | Truy vấn `transactions` theo `accountIds` array-contains + `createdAt` giảm dần, `limit` và `startAfter` khi cuộn; Thống kê dùng bản tổng hợp theo tháng thay vì quét toàn bộ (giới hạn đọc của Spark) | Security and Data Model B4 (index accountIds + createdAt) |
 | 48 | Đáo hạn lười và trả nợ trên Firestore | `SettleMaturedSavingUseCase` và `LoanRepaymentUseCase` chạy trên `InMemoryTransferLedger` (idempotent theo txnId `settle-<số sổ>`); ledger chưa có bản Firestore | `FirestoreTransferLedger.atomically` ánh xạ sang `runTransaction`: đổi trạng thái sổ, cộng tiền, ghi giao dịch trong một lần; Rules không cho client tự đổi `settled` ngoài mẫu hợp lệ | Security and Data Model B8 (quyết định 1, 2) |
 | 50 | Ngày thanh toán và `paidTxnId` của kỳ trả nợ | `Installment` chưa lưu `paidTxnId` và ngày trả; chỉ có trạng thái PAID | Thêm `paidTxnId`, `paidAt` vào installments để đối chiếu với giao dịch LOAN_REPAYMENT | Security and Data Model B3 (installments) |
@@ -101,7 +101,6 @@ Khối 8b đã làm: Thông tin cá nhân (chỉ đọc ở thời điểm đó;
 | # | Việc hoãn | Hiện trạng | Cần làm | Tham chiếu |
 |---|---|---|---|---|
 | 58 | Lịch sử 3 mật khẩu gần nhất | Mật khẩu mới chỉ phải khác MẬT KHẨU HIỆN TẠI (Figma ghi "Khác 3 mật khẩu gần nhất") vì kho mật khẩu mock chưa giữ lịch sử | Làm cùng lúc nối Firebase Auth (Khối 9): lưu băm các mật khẩu cũ (Firebase Auth không cung cấp, cần bảng riêng) và từ chối trùng 3 lần gần nhất. Đến lúc đó giữ "Khác mật khẩu hiện tại" | Figma Section 08 |
-| 62 | Nhận tiền bằng mã QR và hồ sơ "Nhận tiền" | "Nhận tiền" ở Chi tiết tài khoản chỉ hiện số tài khoản, cho sao chép và chia sẻ dạng chữ (không có trong Figma) | Mã QR VietQR cho số tài khoản (tự vẽ bằng Canvas, không thư viện) kèm số tiền tùy chọn | Figma Section 02 |
 | 63 | Kiểm tra Khối 8b trên máy thật và 3 cỡ màn hình | Chưa chạy được trên máy ảo (màn đen): chưa kiểm chứng BiometricPrompt, FLAG_SECURE, đổi mật khẩu bắt buộc, đếm ngược mã Smart OTP, xoay màn hình | Làm theo docs/TEST_CHECKLIST.md trên Pixel 4a, Medium Phone, Pixel 8 Pro và một máy thật có vân tay | CLAUDE.md (Responsive) |
 
 Khối Cán bộ (Tra cứu, Sửa thông tin khách, Lãi suất) đã làm theo Figma Section 04 mới (115:1432, 115:1487, 115:1536). Các việc còn hoãn:

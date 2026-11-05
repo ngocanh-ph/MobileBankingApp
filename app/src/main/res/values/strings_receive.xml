@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nhận tiền (Nạp tiền): mã VietQR của tài khoản, nạp từ tài khoản khác của mình hoặc VNPay -->
+    <!-- Nhận tiền (Nạp tiền): tài khoản nhận, nạp từ tài khoản khác của mình hoặc VNPay -->
     <string name="recv_title">Nhận tiền</string>
     <string name="recv_into">Nhận vào tài khoản</string>
     <string name="recv_account_title">%1$s · %2$s</string>
