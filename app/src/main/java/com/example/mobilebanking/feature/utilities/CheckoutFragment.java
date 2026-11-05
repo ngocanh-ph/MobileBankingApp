@@ -195,7 +195,7 @@ public class CheckoutFragment extends UtilityFragment {
             binding.rowSource.setValue(com.example.mobilebanking.domain.rules.AccountNumberRule.format(account.getNumber()));
         }
         AuthRequirement auth = viewModel.authRequirement();
-        boolean biometric = auth != null && auth.biometric;
+        boolean biometric = auth != null && auth.startsWithFace();
         binding.ivAuthIcon.setImageResource(biometric ? R.drawable.ic_scan_face : R.drawable.ic_lock);
         binding.tvAuthInfo.setText(biometric ? AuthMessages.describe(requireContext(), auth)
                 : getString(R.string.checkout_need_otp));
@@ -231,7 +231,7 @@ public class CheckoutFragment extends UtilityFragment {
         // Mỗi lần bấm là một lượt xác thực mới (txnId mới), kể cả khi Thử lại sau thất bại
         viewModel.beginAuthentication();
         NavHostFragment.findNavController(this).navigate(
-                auth.biometric ? R.id.action_checkout_to_face : R.id.action_checkout_to_smart_otp);
+                auth.startsWithFace() ? R.id.action_checkout_to_face : R.id.action_checkout_to_smart_otp);
     }
 
     @Override

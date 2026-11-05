@@ -37,6 +37,7 @@
     <string name="txtype_loan">Trả nợ khoản vay</string>
     <string name="txtype_interest">Gốc và lãi tiết kiệm</string>
     <string name="txauth_otp">Smart OTP</string>
+    <string name="txauth_face">Khuôn mặt (FaceID)</string>
     <string name="txauth_otp_face">Smart OTP và khuôn mặt</string>
     <string name="txauth_otp_fingerprint">Smart OTP và vân tay</string>
     <string name="txauth_officer">Cán bộ tại quầy</string>

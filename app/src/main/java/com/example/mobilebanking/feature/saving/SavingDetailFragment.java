@@ -147,7 +147,7 @@ public class SavingDetailFragment extends Fragment {
             return;
         }
         actions.beginAuthentication();
-        NavHostFragment.findNavController(this).navigate(requirement.biometric
+        NavHostFragment.findNavController(this).navigate(requirement.startsWithFace()
                 ? R.id.action_saving_to_face : R.id.action_saving_to_smart_otp);
     }
 

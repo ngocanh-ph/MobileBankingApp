@@ -419,7 +419,8 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         boolean newDevice = user != null && devices.isNewDeviceForTransfer(user.getId());
         Set<BiometricRule.Reason> reasons = rule.reasons(amount,
                 account.getEffectiveDailyUsed(today()), newDevice);
-        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
+        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold(),
+                com.example.mobilebanking.core.security.FaceIdSetting.isEnabled(user == null ? null : user.getId()));
     }
 
     /**
@@ -517,14 +518,34 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         return attempts;
     }
 
+    @Override
+    public boolean isFaceSufficient() {
+        AuthRequirement auth = authRequirement();
+        return auth != null && auth.faceSufficient();
+    }
+
+    /** Khách chọn xác nhận chỉ bằng khuôn mặt (FaceID, giao dịch nhỏ): thanh toán hoặc nạp tiền với authMethod FACE. */
+    @Override
+    public void onFaceOnlyConfirmed() {
+        if (user == null || Boolean.TRUE.equals(processing.getValue()) || !isReadyForAuthentication()
+                || !faceVerified || !isFaceSufficient()) {
+            return;
+        }
+        submitAuthorized();
+    }
+
+    private void submitAuthorized() {
+        if (topUpAuth) {
+            completeTopUpAuthentication();
+        } else {
+            run(() -> payUseCase.execute(buildRequest(), policy.getValue()));
+        }
+    }
+
     private OtpOutcome afterOtp(@NonNull OtpOutcome outcome) {
         if (outcome == OtpOutcome.ACCEPTED) {
             otpVerified = true;
-            if (topUpAuth) {
-                completeTopUpAuthentication();
-            } else {
-                run(() -> payUseCase.execute(buildRequest(), policy.getValue()));
-            }
+            submitAuthorized();
         } else if (outcome == OtpOutcome.TOO_MANY) {
             if (topUpAuth) {
                 failTopUpAuthentication();
@@ -618,7 +639,7 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     private void completeTopUpAuthentication() {
         GatewayDepositUseCase.Pending pending = pendingTopUp;
         if (pending == null || !depositUseCase.authorize(pending.getTxnId(),
-                faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP)) {
+                com.example.mobilebanking.domain.rules.AuthDecision.forRecording(false, otpVerified, faceVerified))) {
             failTopUpAuthentication();
             return;
         }

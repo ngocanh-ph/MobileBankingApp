@@ -18,6 +18,9 @@ public final class AuthMessages {
     /** Ưu tiên lý do theo số tiền, tổng trong ngày, rồi thiết bị mới. */
     @NonNull
     public static String describe(@NonNull Context context, @Nullable AuthRequirement auth) {
+        if (auth != null && auth.faceSufficient()) {
+            return context.getString(R.string.confirm_auth_face_id);
+        }
         if (auth == null || !auth.biometric) {
             return context.getString(R.string.confirm_auth_otp_only);
         }

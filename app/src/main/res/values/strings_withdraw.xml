@@ -4,6 +4,7 @@
     <string name="withdraw_title">Rút tiền</string>
     <string name="withdraw_amount_label">Số tiền rút</string>
     <string name="withdraw_auth_over_amount">Trên %1$s cần quét mặt</string>
+    <string name="withdraw_auth_face_id">Xác nhận bằng khuôn mặt (FaceID). Bạn vẫn có thể chọn Smart OTP.</string>
     <string name="withdraw_auth_otp">Xác thực OTP trước khi rút</string>
     <string name="withdraw_available">Số dư khả dụng %1$s</string>
     <string name="withdraw_limit_per_txn">Hạn mức %1$s/lần</string>

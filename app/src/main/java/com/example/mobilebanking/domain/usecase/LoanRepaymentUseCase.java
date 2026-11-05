@@ -19,6 +19,7 @@ import com.example.mobilebanking.domain.model.TransferFailure;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
+import com.example.mobilebanking.domain.rules.AuthDecision;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 
 import java.time.Clock;
@@ -180,14 +181,13 @@ public final class LoanRepaymentUseCase {
             long amount = target.getTotal();
             boolean needFace = new BiometricRule(policy)
                     .requiresBiometric(amount, source.getEffectiveDailyUsed(today), request.newDevice);
-            AuthMethod method = needFace || request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
+            AuthDecision auth = AuthDecision.decide(needFace, request.otpVerified, request.faceVerified);
+            AuthMethod method = AuthDecision.forRecording(needFace, request.otpVerified, request.faceVerified);
             PaymentCommand command = command(request, source, amount, target, method);
 
-            if (!request.otpVerified) {
-                return fromFailure(service.<Installment>recordPaymentFailure(command, TransferFailure.OTP_REQUIRED));
-            }
-            if (needFace && !request.faceVerified) {
-                return fromFailure(service.<Installment>recordPaymentFailure(command, TransferFailure.FACE_REQUIRED));
+            if (!auth.isAuthenticated()) {
+                return fromFailure(service.<Installment>recordPaymentFailure(command, auth.getMissing()
+                        == AuthDecision.Missing.OTP ? TransferFailure.OTP_REQUIRED : TransferFailure.FACE_REQUIRED));
             }
             PaymentResult<Installment> result = service.pay(command, () -> applyPayment(loan, schedule, target));
             if (!result.isSuccess()) {

@@ -32,6 +32,11 @@ import com.google.android.material.snackbar.Snackbar;
 public class SmartOtpFragment extends AuthStepFragment {
 
     private static final int PIN_LENGTH = 6;
+    /**
+     * Đối số bật chế độ "chỉ mặt" (FaceID): màn này không đòi nhập mã mà tự xác nhận giao dịch ngay khi mở, chỉ hiện
+     * lớp "Đang xử lý". Màn khuôn mặt truyền khi khách chọn "Xác nhận bằng khuôn mặt".
+     */
+    public static final String ARG_FACE_ONLY = "faceOnly";
 
     private FragmentSmartOtpBinding binding;
     private AuthStepHost viewModel;
@@ -103,7 +108,22 @@ public class SmartOtpFragment extends AuthStepFragment {
             }
         });
 
-        if (BuildConfig.DEBUG && savedInstanceState == null && ServiceLocator.debugSettings().isAllowFixedOtp()) {
+        boolean faceOnly = savedInstanceState == null && getArguments() != null
+                && getArguments().getBoolean(ARG_FACE_ONLY, false);
+        if (faceOnly) {
+            binding.processingOverlay.setVisibility(View.VISIBLE);
+            binding.getRoot().post(() -> {
+                if (binding == null) {
+                    return;
+                }
+                viewModel.onFaceOnlyConfirmed();
+                if (!processing) {
+                    binding.processingOverlay.setVisibility(View.GONE);
+                }
+            });
+        }
+        if (BuildConfig.DEBUG && savedInstanceState == null && !faceOnly
+                && ServiceLocator.debugSettings().isAllowFixedOtp()) {
             Snackbar.make(binding.getRoot(),
                     getString(R.string.transfer_otp_debug_hint, MockOtpVerifier.ACCEPTED_CODE),
                     Snackbar.LENGTH_INDEFINITE).setAction(android.R.string.ok, v -> { }).show();

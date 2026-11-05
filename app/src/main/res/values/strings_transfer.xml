@@ -43,6 +43,7 @@
     <string name="confirm_fee">Phí</string>
     <string name="confirm_total">Tổng trừ</string>
     <string name="confirm_note">Nội dung</string>
+    <string name="confirm_auth_face_id">Giao dịch nhỏ được xác nhận bằng khuôn mặt (FaceID). Bạn vẫn có thể chọn Smart OTP.</string>
     <string name="confirm_auth_otp_only">Giao dịch được xác nhận bằng mã Smart OTP.</string>
     <string name="confirm_auth_amount">Giao dịch trên %1$s cần xác thực khuôn mặt, sau đó nhập mã Smart OTP.</string>
     <string name="confirm_auth_daily">Tổng giao dịch trong ngày vượt %1$s nên cần xác thực khuôn mặt, sau đó nhập mã Smart OTP.</string>

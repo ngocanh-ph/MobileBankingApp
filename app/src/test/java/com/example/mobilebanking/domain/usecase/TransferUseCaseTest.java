@@ -362,6 +362,47 @@ public class TransferUseCaseTest {
         assertEquals(AuthMethod.OTP_FACE, accepted.getAuthMethod());
     }
 
+    // ---- FaceID: giao dịch nhỏ chỉ cần quét mặt (authMethod FACE), giao dịch lớn vẫn cần cả OTP và mặt ----
+
+    @Test
+    public void faceOnly_smallTransfer_succeedsWithFaceMethod() {
+        TransferResult result = useCase.execute(request("t1", SENDER_ACCOUNT, INTERNAL, 1_000_000L, false, true, false), policy);
+
+        assertTrue(result.isSuccess());
+        assertEquals(AuthMethod.FACE, result.getAuthMethod());
+        assertEquals(AuthMethod.FACE, row(rowsOf("t1"), Transaction.Direction.OUT).getAuthMethod());
+        assertEquals(149_000_000L, balance(SENDER_ACCOUNT));
+    }
+
+    @Test
+    public void faceOnly_atTenMillion_stillAllowedButAboveNeedsOtpToo() {
+        assertTrue(useCase.execute(request("t1", SENDER_ACCOUNT, INTERNAL, 10_000_000L, false, true, false), policy).isSuccess());
+        TransferResult above = useCase.execute(request("t2", SENDER_ACCOUNT, INTERNAL, 12_000_000L, false, true, false), policy);
+        assertEquals(TransferFailure.OTP_REQUIRED, above.getFailure());
+        assertEquals(140_000_000L, balance(SENDER_ACCOUNT));
+    }
+
+    @Test
+    public void faceOnly_onNewDevice_isRejectedAsOtpRequired() {
+        TransferResult result = useCase.execute(request("t1", SENDER_ACCOUNT, INTERNAL, 1_000L, false, true, true), policy);
+        assertEquals(TransferFailure.OTP_REQUIRED, result.getFailure());
+        assertEquals(150_000_000L, balance(SENDER_ACCOUNT));
+    }
+
+    @Test
+    public void faceOnly_whenDailyTotalExceeded_isRejected() {
+        ledger.addAccount(Account.checking(SENDER_ACCOUNT, SENDER_UID, "Thanh toán dự phòng", 150_000_000L,
+                AccountStatus.ACTIVE, 500_000_000L, 1_000_000_000L, 15_000_000L, TODAY));
+        TransferResult rejected = useCase.execute(request("t1", SENDER_ACCOUNT, INTERNAL, 6_000_000L, false, true, false), policy);
+        assertEquals(TransferFailure.OTP_REQUIRED, rejected.getFailure());
+    }
+
+    @Test
+    public void neitherOtpNorFace_isRejected() {
+        TransferResult result = useCase.execute(request("t1", SENDER_ACCOUNT, INTERNAL, 1_000L, false, false, false), policy);
+        assertEquals(TransferFailure.OTP_REQUIRED, result.getFailure());
+    }
+
     @Test
     public void dailyTotalOverTwentyMillion_requiresFace() {
         ledger.addAccount(Account.checking(SENDER_ACCOUNT, SENDER_UID, "Thanh toán dự phòng", 150_000_000L,
@@ -374,7 +415,8 @@ public class TransferUseCaseTest {
 
     @Test
     public void otpMissing_isRejected() {
-        TransferResult result = useCase.execute(request("t1", SENDER_ACCOUNT, INTERNAL, 1_000L, false, true, false), policy);
+        // Không OTP, không mặt: từ chối. (Chỉ mặt cho giao dịch nhỏ là hợp lệ, xem faceOnly_*.)
+        TransferResult result = useCase.execute(request("t1", SENDER_ACCOUNT, INTERNAL, 1_000L, false, false, false), policy);
         assertEquals(TransferFailure.OTP_REQUIRED, result.getFailure());
         assertEquals(150_000_000L, balance(SENDER_ACCOUNT));
     }

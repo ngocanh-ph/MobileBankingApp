@@ -11,6 +11,7 @@ import com.example.mobilebanking.domain.model.TransferRequest;
 import com.example.mobilebanking.domain.model.TransferResult;
 import com.example.mobilebanking.domain.repository.TransferFaultInjector;
 import com.example.mobilebanking.domain.repository.TransferLedger;
+import com.example.mobilebanking.domain.rules.AuthDecision;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 import com.example.mobilebanking.domain.rules.FeeCalculator;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
@@ -65,17 +66,15 @@ public final class TransferUseCase {
             return service.recordFailure(request, fee, TransferFailure.fromValidation(validation.getCode()));
         }
 
-        // Xác thực: Smart OTP luôn cần; khuôn mặt khi BiometricRule yêu cầu
-        if (!request.isOtpVerified()) {
-            return service.recordFailure(request, fee, TransferFailure.OTP_REQUIRED);
-        }
+        // Xác thực: giao dịch lớn (BiometricRule) cần Smart OTP và khuôn mặt; giao dịch nhỏ cần Smart OTP hoặc chỉ khuôn mặt (FaceID)
         boolean needFace = new BiometricRule(policy)
                 .requiresBiometric(request.getAmount(), source.getEffectiveDailyUsed(today), request.isNewDevice());
-        if (needFace && !request.isFaceVerified()) {
-            return service.recordFailure(request, fee, TransferFailure.FACE_REQUIRED);
+        AuthDecision auth = AuthDecision.decide(needFace, request.isOtpVerified(), request.isFaceVerified());
+        if (!auth.isAuthenticated()) {
+            return service.recordFailure(request, fee, auth.getMissing() == AuthDecision.Missing.OTP
+                    ? TransferFailure.OTP_REQUIRED : TransferFailure.FACE_REQUIRED);
         }
-        AuthMethod method = needFace || request.isFaceVerified() ? AuthMethod.OTP_FACE : AuthMethod.OTP;
-        return service.transfer(request, fee, method);
+        return service.transfer(request, fee, auth.getMethod());
     }
 
     /** Ghi nhận thất bại do bước xác thực (ví dụ sai OTP quá số lần) trước khi chạm đến tiền. */

@@ -45,6 +45,18 @@ public interface AuthStepHost {
     /** Hết lượt quét mặt: luồng nghiệp vụ hủy giao dịch (kết quả thất bại qua {@link #getAuthResultEvents()}). */
     void onFaceExhausted();
 
+    /**
+     * Quét mặt khớp đã đủ để xác nhận (khách bật FaceID và giao dịch nhỏ): màn khuôn mặt cho chọn "Xác nhận" ngay hoặc
+     * "Dùng Smart OTP". Mặc định false: luôn sang Smart OTP sau khi khớp.
+     */
+    default boolean isFaceSufficient() {
+        return false;
+    }
+
+    /** Khách chọn xác nhận chỉ bằng khuôn mặt: luồng nghiệp vụ thực hiện giao dịch (authMethod FACE). */
+    default void onFaceOnlyConfirmed() {
+    }
+
     /** Mã giao dịch đang xác thực, để ghi audit FACE_VERIFY_FAILED; null nếu luồng không có mã. */
     @Nullable
     default String currentTransactionId() {

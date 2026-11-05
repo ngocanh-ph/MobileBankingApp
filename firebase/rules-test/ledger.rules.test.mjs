@@ -176,6 +176,24 @@ test('chuyển nội bộ: số dư không được âm', async () => {
   });
 });
 
+// ================= FaceID: chỉ quét mặt =================
+
+test('FaceID: authMethod FACE chỉ hợp lệ khi số tiền không vượt ngưỡng sinh trắc 10 triệu', async () => {
+  const n = 'internalTransfer';
+  const transfer = (amount, method) => ({ mutate: (w) => {
+    txOf(w).data.amount = amount;
+    txOf(w).data.authMethod = method;
+    txOf(w).data.fromBalanceAfter = 150_000_000 - amount;
+    txOf(w).data.toBalanceAfter = 8_000_000 + amount;
+    Object.assign(findWrite(w, `accounts/${FROM}`).data, { balance: 150_000_000 - amount, dailyUsed: amount });
+    findWrite(w, `accounts/${TO}`).data.balance = 8_000_000 + amount;
+  } });
+  await accepted('FACE, 2 triệu', n, { mutate: (w) => { txOf(w).data.authMethod = 'FACE'; } });
+  await accepted('FACE, đúng 10 triệu', n, transfer(10_000_000, 'FACE'));
+  await accepted('đối chứng: OTP_FACE 12 triệu', n, transfer(12_000_000, 'OTP_FACE'));
+  await denied('FACE, 12 triệu vượt ngưỡng sinh trắc', n, transfer(12_000_000, 'FACE'));
+});
+
 // ================= Hạn mức =================
 
 test('hạn mức mỗi giao dịch và hạn mức ngày được Rules ép (T5)', async () => {

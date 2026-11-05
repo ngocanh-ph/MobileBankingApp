@@ -110,7 +110,7 @@ public class VnPayFragment extends UtilityFragment {
             return;
         }
         NavHostFragment.findNavController(this).navigate(
-                auth.biometric ? R.id.action_vnpay_to_face : R.id.action_vnpay_to_smart_otp);
+                auth.startsWithFace() ? R.id.action_vnpay_to_face : R.id.action_vnpay_to_smart_otp);
     }
 
     @NonNull

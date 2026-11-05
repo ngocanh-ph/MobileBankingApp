@@ -543,7 +543,7 @@ service cloud.firestore {
         return t.fromAccount is string && t.toAccount == null
             && (isOfficer()
                 || (get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid
-                    && t.get('authMethod', null) in ['OTP', 'OTP_FACE']))
+                    && t.get('authMethod', null) in ['OTP', 'OTP_FACE', 'FACE']))
             && t.accountIds == [t.fromAccount]
             && t.fee == 0
             && getAfter(accPath(t.fromAccount)).data.balance == t.fromBalanceAfter
@@ -596,8 +596,12 @@ service cloud.firestore {
           && request.resource.data.createdAt < request.time + duration.value(30, 'm')
           && request.resource.data.day == vnDay(request.resource.data.createdAt)
           && (request.resource.data.authMethod == null
-              || request.resource.data.authMethod in ['OTP', 'OTP_FACE', 'OFFICER', 'SYSTEM',
+              || request.resource.data.authMethod in ['OTP', 'OTP_FACE', 'FACE', 'OFFICER', 'SYSTEM',
                                                       'GATEWAY'])
+          // Chỉ quét mặt (FaceID) chỉ cho giao dịch nhỏ, không vượt ngưỡng sinh trắc từng lần trong policy.
+          // Ngưỡng ngày và thiết bị mới Rules không kiểm được (giới hạn T12, app kiểm ở client)
+          && (request.resource.data.get('authMethod', null) != 'FACE'
+              || request.resource.data.amount <= policyData().biometricPerTxn)
           && request.resource.data.refCode is string
           && existsAfter(/databases/$(database)/documents/refCodes/$(request.resource.data.refCode))
           && getAfter(/databases/$(database)/documents/refCodes/$(request.resource.data.refCode)).data.txnId == txnId

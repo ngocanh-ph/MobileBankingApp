@@ -191,10 +191,10 @@ public final class GatewayDepositUseCase {
 
     /**
      * Ghi nhận khoản nạp đã qua xác thực của khách (Smart OTP, kèm khuôn mặt nếu vượt ngưỡng) TRƯỚC khi mở cổng. Không
-     * có bước này {@link #complete} từ chối cộng tiền. Chỉ nhận OTP hoặc OTP_FACE.
+     * có bước này {@link #complete} từ chối cộng tiền. Chỉ nhận OTP, OTP_FACE hoặc FACE (FaceID, giao dịch nhỏ).
      */
     public boolean authorize(@NonNull String txnId, @NonNull AuthMethod method) {
-        if (method != AuthMethod.OTP && method != AuthMethod.OTP_FACE) {
+        if (method != AuthMethod.OTP && method != AuthMethod.OTP_FACE && method != AuthMethod.FACE) {
             return false;
         }
         synchronized (pendings) {

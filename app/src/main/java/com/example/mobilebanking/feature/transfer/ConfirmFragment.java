@@ -69,7 +69,7 @@ public class ConfirmFragment extends TransferFragment {
         binding.rowNote.setValue(viewModel.getNote());
 
         AuthRequirement auth = viewModel.authRequirement(amount);
-        boolean biometric = auth != null && auth.biometric;
+        boolean biometric = auth != null && auth.startsWithFace();
         binding.tvAuthInfo.setText(authMessage(auth));
         binding.btnConfirm.setText(biometric ? R.string.confirm_button_biometric : R.string.confirm_button_otp);
 

@@ -247,16 +247,33 @@ public class FaceVerifyFragment extends AuthStepFragment {
                 RowState.DONE);
         setRingColor(R.color.mav_state_success);
         binding.faceProgress.setProgressCompat(100, false);
-        binding.btnPrimary.setText(R.string.face_continue);
         binding.btnPrimary.setVisibility(View.VISIBLE);
-        binding.btnPrimary.setOnClickListener(v -> {
-            if (host.completeFaceVerification()) {
-                NavHostFragment.findNavController(this).navigate(R.id.action_face_to_smart_otp);
-            } else {
-                Snackbar.make(binding.getRoot(), R.string.face_failed, Snackbar.LENGTH_LONG).show();
-            }
-        });
-        binding.btnCancel.setVisibility(View.GONE);
+        if (host.isFaceSufficient()) {
+            // FaceID bật, giao dịch nhỏ: xác nhận ngay bằng khuôn mặt, hoặc chuyển sang nhập Smart OTP
+            binding.btnPrimary.setText(R.string.face_confirm_only);
+            binding.btnPrimary.setOnClickListener(v -> continueAfterMatch(true));
+            binding.btnCancel.setText(R.string.face_use_smart_otp);
+            binding.btnCancel.setVisibility(View.VISIBLE);
+            binding.btnCancel.setOnClickListener(v -> continueAfterMatch(false));
+        } else {
+            binding.btnPrimary.setText(R.string.face_continue);
+            binding.btnPrimary.setOnClickListener(v -> continueAfterMatch(false));
+            binding.btnCancel.setVisibility(View.GONE);
+        }
+    }
+
+    /**
+     * Sau khi khuôn mặt khớp: {@code faceOnly} true thì sang màn Smart OTP ở chế độ "chỉ mặt" (màn đó tự xác nhận giao
+     * dịch, không đòi nhập mã), ngược lại sang nhập Smart OTP như thường.
+     */
+    private void continueAfterMatch(boolean faceOnly) {
+        if (!host.completeFaceVerification()) {
+            Snackbar.make(binding.getRoot(), R.string.face_failed, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        android.os.Bundle args = new android.os.Bundle();
+        args.putBoolean(SmartOtpFragment.ARG_FACE_ONLY, faceOnly);
+        NavHostFragment.findNavController(this).navigate(R.id.action_face_to_smart_otp, args);
     }
 
     private void renderMismatch(@NonNull FaceVerifyViewModel.State s) {
@@ -298,9 +315,16 @@ public class FaceVerifyFragment extends AuthStepFragment {
         rows[1].setVisibility(View.GONE);
         rows[2].setVisibility(View.GONE);
         binding.faceProgress.setProgressCompat(100, false);
-        binding.btnPrimary.setText(R.string.face_understood);
         binding.btnPrimary.setVisibility(View.VISIBLE);
-        binding.btnPrimary.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        if (host.isFaceSufficient()) {
+            // Khách bật FaceID nhưng chưa có khuôn mặt dùng được: giao dịch nhỏ vẫn xác nhận được bằng Smart OTP
+            binding.btnPrimary.setText(R.string.face_use_smart_otp);
+            binding.btnPrimary.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                    .navigate(R.id.action_face_to_smart_otp));
+        } else {
+            binding.btnPrimary.setText(R.string.face_understood);
+            binding.btnPrimary.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        }
         binding.btnCancel.setVisibility(View.GONE);
     }
 

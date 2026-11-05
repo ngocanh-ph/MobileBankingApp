@@ -16,6 +16,8 @@
     <string name="face_match_title">Khuôn mặt đã khớp</string>
     <string name="face_match_body">Tiếp tục nhập mã Smart OTP</string>
     <string name="face_continue">Tiếp tục</string>
+    <string name="face_confirm_only">Xác nhận bằng khuôn mặt</string>
+    <string name="face_use_smart_otp">Dùng Smart OTP</string>
 
     <string name="face_mismatch_title">Khuôn mặt chưa khớp</string>
     <string name="face_mismatch_body">Hãy thử lại nơi đủ sáng</string>

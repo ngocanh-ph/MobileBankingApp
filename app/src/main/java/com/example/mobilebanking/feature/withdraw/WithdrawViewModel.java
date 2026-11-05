@@ -255,7 +255,8 @@ public class WithdrawViewModel extends ViewModel implements AuthStepHost {
         BiometricRule rule = new BiometricRule(p);
         boolean newDevice = user != null && devices.isNewDeviceForTransfer(user.getId());
         Set<BiometricRule.Reason> reasons = rule.reasons(forAmount, account.getEffectiveDailyUsed(today()), newDevice);
-        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
+        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold(),
+                com.example.mobilebanking.core.security.FaceIdSetting.isEnabled(user == null ? null : user.getId()));
     }
 
     // ---- xác thực và thực hiện ----
@@ -345,6 +346,22 @@ public class WithdrawViewModel extends ViewModel implements AuthStepHost {
     @Override
     public OtpAttempts otpAttempts() {
         return attempts;
+    }
+
+    @Override
+    public boolean isFaceSufficient() {
+        AuthRequirement auth = authRequirement(amount);
+        return auth != null && auth.faceSufficient();
+    }
+
+    /** Khách chọn xác nhận chỉ bằng khuôn mặt (FaceID, giao dịch nhỏ): thực hiện với authMethod FACE. */
+    @Override
+    public void onFaceOnlyConfirmed() {
+        if (user == null || Boolean.TRUE.equals(processing.getValue()) || !faceVerified
+                || !isFaceSufficient()) {
+            return;
+        }
+        run(null);
     }
 
     private OtpOutcome afterOtp(@NonNull OtpOutcome outcome) {

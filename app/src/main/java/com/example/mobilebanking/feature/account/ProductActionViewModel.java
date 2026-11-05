@@ -173,6 +173,9 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         }
         boolean newDevice = devices.isNewDeviceForTransfer(user.getId());
         BiometricRule rule = new BiometricRule(p);
+        // FaceID thay Smart OTP chỉ áp cho trả nợ; tất toán sổ (số tiền thường lớn, giữ Smart OTP) không dùng FaceID
+        boolean faceId = kind == Kind.REPAY
+                && com.example.mobilebanking.core.security.FaceIdSetting.isEnabled(user.getId());
         Set<BiometricRule.Reason> reasons;
         Account account = accounts.findAccountNow(accountNumber);
         if (kind == Kind.REPAY && account != null) {
@@ -181,7 +184,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
             // Tất toán tiết kiệm: tiền về tài khoản của chính khách, chỉ cần Smart OTP
             reasons = java.util.Collections.emptySet();
         }
-        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold());
+        return new AuthRequirement(reasons, rule.getPerTxnThreshold(), rule.getDailyThreshold(), faceId);
     }
 
     /** Bắt đầu một lượt xác thực mới: sinh txnId mới (giữ nguyên nếu lượt trước bị UNAVAILABLE) và xóa kết quả. */
@@ -267,6 +270,22 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     @Override
     public OtpAttempts otpAttempts() {
         return attempts;
+    }
+
+    @Override
+    public boolean isFaceSufficient() {
+        AuthRequirement auth = authRequirement();
+        return auth != null && auth.faceSufficient();
+    }
+
+    /** Khách chọn xác nhận chỉ bằng khuôn mặt (FaceID, giao dịch nhỏ): thực hiện với authMethod FACE. */
+    @Override
+    public void onFaceOnlyConfirmed() {
+        if (user == null || Boolean.TRUE.equals(processing.getValue()) || !isReadyForAuthentication() || !faceVerified
+                || !isFaceSufficient()) {
+            return;
+        }
+        run(null);
     }
 
     private OtpOutcome afterOtp(@NonNull OtpOutcome outcome) {

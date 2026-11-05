@@ -90,6 +90,8 @@ final class TransactionDetailDialog {
     @StringRes
     private static int authLabel(@NonNull AuthMethod method) {
         switch (method) {
+            case FACE:
+                return R.string.txauth_face;
             case OTP_FACE:
                 return R.string.txauth_otp_face;
             case OTP_FINGERPRINT:

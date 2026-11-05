@@ -145,6 +145,30 @@ public class WithdrawViewModelTest {
     }
 
     @Test
+    public void faceId_makesSmallWithdrawalFaceSufficient_butNeverALargeOne() {
+        com.example.mobilebanking.core.security.FaceIdSetting.setSource(uid -> true);
+        try {
+            AuthRequirement small = viewModel.authRequirement(500_000L);
+            assertTrue(small.faceId);
+            assertTrue(small.faceSufficient());
+            assertTrue(small.startsWithFace());
+
+            AuthRequirement big = viewModel.authRequirement(12_000_000L);
+            assertTrue(big.startsWithFace());
+            assertFalse(big.faceSufficient()); // giao dịch lớn vẫn bắt buộc Smart OTP sau khi quét mặt
+        } finally {
+            com.example.mobilebanking.core.security.FaceIdSetting.setSource(null);
+        }
+    }
+
+    @Test
+    public void faceIdOff_keepsOtpFirstForSmallWithdrawal() {
+        AuthRequirement small = viewModel.authRequirement(500_000L);
+        assertFalse(small.faceId);
+        assertFalse(small.startsWithFace());
+    }
+
+    @Test
     public void authRequirement_needsFaceOnlyAboveThresholdOrNewDevice() {
         assertFalse(viewModel.authRequirement(500_000L).biometric);
         assertFalse(viewModel.authRequirement(10_000_000L).biometric);

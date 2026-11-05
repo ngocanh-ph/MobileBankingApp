@@ -12,6 +12,7 @@ import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.TransferFailure;
 import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
+import com.example.mobilebanking.domain.rules.AuthDecision;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
@@ -101,7 +102,7 @@ public final class WithdrawUseCase {
         if (existing != null) {
             return PaymentResult.<Void>replay(existing);
         }
-        AuthMethod pending = request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
+        AuthMethod pending = AuthDecision.forRecording(false, request.otpVerified, request.faceVerified);
         Account source = ledger.findAccount(request.accountNumber);
         if (source == null || !source.getOwnerUid().equals(request.uid)) {
             return service.<Void>recordPaymentFailure(request.command(pending), TransferFailure.ACCOUNT_NOT_FOUND);
@@ -116,16 +117,14 @@ public final class WithdrawUseCase {
             return service.<Void>recordPaymentFailure(request.command(pending),
                     TransferFailure.fromValidation(validation.getCode()));
         }
-        if (!request.otpVerified) {
-            return service.<Void>recordPaymentFailure(request.command(pending), TransferFailure.OTP_REQUIRED);
-        }
         boolean needFace = new BiometricRule(policy)
                 .requiresBiometric(request.amount, source.getEffectiveDailyUsed(today), request.newDevice);
-        if (needFace && !request.faceVerified) {
-            return service.<Void>recordPaymentFailure(request.command(pending), TransferFailure.FACE_REQUIRED);
+        AuthDecision auth = AuthDecision.decide(needFace, request.otpVerified, request.faceVerified);
+        if (!auth.isAuthenticated()) {
+            return service.<Void>recordPaymentFailure(request.command(pending), auth.getMissing()
+                    == AuthDecision.Missing.OTP ? TransferFailure.OTP_REQUIRED : TransferFailure.FACE_REQUIRED);
         }
-        AuthMethod method = needFace || request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
-        return service.withdrawAsCustomer(request.command(method));
+        return service.withdrawAsCustomer(request.command(auth.getMethod()));
     }
 
     /** Ghi nhận thất bại do bước xác thực (sai OTP quá số lần, hết lượt quét mặt) trước khi chạm đến tiền. */

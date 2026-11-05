@@ -20,6 +20,7 @@ import com.example.mobilebanking.domain.provider.UtilityProviders;
 import com.example.mobilebanking.domain.repository.OrderRepository;
 import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.TransferLedger;
+import com.example.mobilebanking.domain.rules.AuthDecision;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 
 import java.time.Clock;
@@ -181,17 +182,16 @@ public final class PayUtilityUseCase {
             long dailyUsed = source == null ? 0 : source.getEffectiveDailyUsed(today);
             boolean needFace = new BiometricRule(policy)
                     .requiresBiometric(quote.getAmount(), dailyUsed, request.newDevice);
-            AuthMethod method = needFace || request.faceVerified ? AuthMethod.OTP_FACE : AuthMethod.OTP;
+            AuthDecision auth = AuthDecision.decide(needFace, request.otpVerified, request.faceVerified);
+            AuthMethod method = AuthDecision.forRecording(needFace, request.otpVerified, request.faceVerified);
             String description = descriptionOf(quote);
             PaymentCommand command = new PaymentCommand(request.txnId, request.senderUid, request.fromAccountNumber,
                     quote.getAmount(), UTILITY_FEE, request.utility.getServiceType().getTransactionType(),
                     description, orderId, method);
 
-            if (!request.otpVerified) {
-                return fromFailure(service.<Receipt>recordPaymentFailure(command, TransferFailure.OTP_REQUIRED));
-            }
-            if (needFace && !request.faceVerified) {
-                return fromFailure(service.<Receipt>recordPaymentFailure(command, TransferFailure.FACE_REQUIRED));
+            if (!auth.isAuthenticated()) {
+                return fromFailure(service.<Receipt>recordPaymentFailure(command, auth.getMissing()
+                        == AuthDecision.Missing.OTP ? TransferFailure.OTP_REQUIRED : TransferFailure.FACE_REQUIRED));
             }
 
             Order pending = new Order(orderId, request.utility.getServiceType(), quote.getProviderId(),

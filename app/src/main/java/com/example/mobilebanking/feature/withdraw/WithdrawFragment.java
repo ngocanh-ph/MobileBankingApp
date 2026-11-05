@@ -134,13 +134,15 @@ public class WithdrawFragment extends WithdrawBaseFragment {
                 }
             }
             AuthRequirement auth = viewModel.authRequirement(amount);
-            biometric = ok && auth != null && auth.biometric;
+            biometric = ok && auth != null && auth.startsWithFace();
         }
         binding.tilAmount.setError(error);
         binding.ivAuthIcon.setImageResource(biometric ? R.drawable.ic_scan_face : R.drawable.ic_lock);
         AuthRequirement requirement = amount > 0 ? viewModel.authRequirement(amount) : null;
         if (!biometric || requirement == null) {
             binding.tvAuthInfo.setText(R.string.withdraw_auth_otp);
+        } else if (requirement.faceSufficient()) {
+            binding.tvAuthInfo.setText(R.string.withdraw_auth_face_id);
         } else if (requirement.reasons.contains(com.example.mobilebanking.domain.rules.BiometricRule.Reason.AMOUNT_OVER_PER_TXN)) {
             binding.tvAuthInfo.setText(getString(R.string.withdraw_auth_over_amount,
                     Money.format(requirement.perTxnThreshold)));

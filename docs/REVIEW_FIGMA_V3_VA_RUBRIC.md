@@ -260,7 +260,7 @@ Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới san
 | Bước 1: Q1, Q2, Q3, Q5 | Xong. `assembleDebug` và `lintDebug` chạy qua, chưa chạy test unit, chưa chạy trên máy |
 | Bước 2: khách tự đăng ký khuôn mặt + quyền của cán bộ | Xong phần lõi. `testDebugUnitTest` (681 test), `lintDebug` và 49 test Firestore rules đều qua. Chưa chạy trên máy/emulator, chưa test 3 cỡ màn hình. Chi tiết bên dưới |
 | Bước 3: hồ sơ khách, Cài đặt bảo mật | Xong phần giao diện và luồng PIN. `testDebugUnitTest` và `lintDebug` qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
-| Bước 3b: nối FaceID vào giao dịch | Chưa làm (xem bên dưới) |
+| Bước 3b: nối FaceID vào giao dịch | Xong. Unit test, lint và 50 test Firestore rules qua. Chưa chạy trên máy/emulator. Chi tiết bên dưới |
 | Bước 4 trở đi | Chưa làm |
 
 Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
@@ -301,4 +301,19 @@ Mô hình mới: **cán bộ không quét mặt hộ khách nữa**. Cán bộ c
 - Picker Tỉnh/Phường chưa dùng ở màn Tạo khách hàng của cán bộ (bước 6).
 - Ghi chú Figma không thống nhất: popup Figma ghi "Do ngân hàng quản lý" và "Số điện thoại (tên đăng nhập)", màn chính ghi "Thông tin định danh" và "Số điện thoại". Code theo màn chính.
 - Đổi mã PIN: Figma không có màn nhập PIN cũ, code dùng hộp thoại nhập PIN hiện tại.
+
+### Bước 3b: đã làm gì
+
+Quy tắc mới (khớp `Role Khách.docx` và memory mô hình khuôn mặt): khi khách bật FaceID, **giao dịch nhỏ chỉ cần quét mặt khớp**, vẫn có nút "Dùng Smart OTP". Giao dịch lớn (trên 10 triệu/lần, trên 20 triệu/ngày hoặc thiết bị mới) **luôn** cần Smart OTP và khuôn mặt như cũ.
+
+- **Domain**: `AuthMethod.FACE` (mới). `AuthDecision` (thuần Java, có test) gom quyết định xác thực cho mọi use case: lớn thì cần OTP và mặt (`OTP_FACE`), nhỏ thì OTP, OTP kèm mặt, hoặc chỉ mặt (`FACE`). Áp cho chuyển tiền, thanh toán tiện ích, rút tiền, trả nợ; nạp VNPay nhận `FACE` ở bước `authorize`.
+- **Rules**: `authMethod` chấp nhận `FACE` nhưng chỉ khi `amount <= policy.biometricPerTxn`. Ngưỡng ngày và thiết bị mới Rules không kiểm được (giới hạn T12 đã ghi, app kiểm ở client như trước). Có test (FACE 2 triệu và đúng 10 triệu được chấp nhận, 12 triệu bị từ chối, đối chứng OTP_FACE 12 triệu được chấp nhận).
+- **UI**: `AuthRequirement.faceId/startsWithFace()/faceSufficient()`. Màn xác nhận, thanh toán, rút tiền, nạp VNPay, trả nợ đi thẳng vào quét mặt khi FaceID bật. Khi khớp: nút "Xác nhận bằng khuôn mặt" (sang màn Smart OTP ở chế độ chỉ-mặt, tự xác nhận, không đòi nhập mã) hoặc "Dùng Smart OTP". Chưa có khuôn mặt dùng được thì giao dịch nhỏ rơi về Smart OTP, không bị kẹt. Lịch sử giao dịch hiện "Khuôn mặt (FaceID)".
+- **Không áp FaceID**: tất toán tiết kiệm trước hạn (số tiền thường lớn, tiền về tài khoản chính khách, giữ Smart OTP), và sửa email/địa chỉ (đúng Figma: cần Smart OTP).
+
+### Bước 3b: còn lại, chưa làm
+
+- Chưa chạy thử trên máy: luồng "quét mặt rồi tự xác nhận" cần kiểm tay ở cả 5 luồng (chuyển tiền, thanh toán, rút, nạp VNPay, trả nợ).
+- Nút "Dùng Smart OTP" dùng lại `btnCancel` của màn khuôn mặt; hiện hiển thị dạng nút phụ kiểu cũ, cần chỉnh theo Figma khi dựng lại màn quét.
+- Test use case riêng cho FACE mới có ở chuyển tiền và `AuthDecision`; rút tiền, tiện ích, trả nợ chỉ được test gián tiếp qua `AuthDecision`.
 
