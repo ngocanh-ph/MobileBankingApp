@@ -1,0 +1,283 @@
+# Review code so với Figma V3 và rubric chấm điểm
+
+Ngày review: 05/11/2026. Nhánh: `main`. Nguồn đối chiếu:
+- Figma `MAV Bank UI`, page `0:1`, các section `V3 · 01` đến `V3 · 07` (khoảng 100 frame, bỏ qua V2 theo quyết định đã chốt).
+- Đề `FinalProject_2026_2027` và rubric `Marking (1).xlsx`.
+- 3 file yêu cầu sửa của chủ dự án: `docs/Fix/Login hệ thống.docx`, `Role Khách.docx`, `Role office.docx` (thư mục `Final/docs/Fix`, ngoài repo).
+- Bản rà soát đề trước đó: `Final/docs/Report/MAV_Bank_RaSoat_De_v2.xlsx`.
+
+## 0. Phạm vi và độ tin cậy
+
+Đây là review **tĩnh**: đọc nav graph, 97 layout XML, strings, Java, manifest, firestore.rules và đối chiếu với metadata + ảnh Figma. **Chưa chạy app, chưa build, chưa test trên 3 cỡ màn hình.**
+
+Mức tin cậy ghi theo từng dòng:
+- **[Chắc]**: đã thấy trực tiếp trong code (layout/class có hoặc không có).
+- **[Suy ra]**: suy từ text layout, tên class; cần mở app xác nhận.
+
+Kết luận chung: code đang ở trạng thái **trước các yêu cầu sửa của Figma V3**. Phần nghiệp vụ lõi (chuyển tiền, hạn mức, sinh trắc theo ngưỡng, Smart OTP, bản đồ, chatbot rule-based, 89 file test) đã vững. Phần lệch nằm ở UI V3 và ba luồng mới: **khách tự đăng ký khuôn mặt + cài đặt bảo mật**, **chuyển tiền thiết kế lại**, **officer đơn giản hóa + hồ sơ + nạp/rút quầy**.
+
+---
+
+## 1. Rubric: điểm đang có và điểm đang mất
+
+| Tiêu chí | Điểm | Tình trạng | Việc cần làm để đạt tối đa |
+|---|---|---|---|
+| Architecture | 1 | Tài liệu đã bị xoá khỏi repo (git status: `D docs/MAV Bank Architecture.md`...) | Khôi phục hoặc viết lại, có giải thích **vì sao** chọn MVVM+UseCase+Repository, ServiceLocator, Firebase, osmdroid/ORS |
+| Class diagrams | 1 | **`Final/docs/Diagram` đang trống** [Chắc] | Vẽ class diagram theo tầng (model, usecase, repository, rule) có quan hệ. Đây là mục dễ mất điểm nhất |
+| UI | 1 | Cần khớp V3 để đạt mức "đẹp, chuyên nghiệp" | Xử lý mục 3 |
+| Database design | 1 | `firestore.rules` có 17 collection nhưng doc mô tả đã bị xoá | Viết lại ER (users, accounts, transactions, installments, kyc, devices, beneficiaries, interestRates, policy, branches, banks, notifications, orders, auditLogs, accountDirectory, refCodes) |
+| User profiles | 1 | Thiếu hồ sơ officer, thiếu khách tự đăng ký mặt | Mục 3.6, 3.12, 3.13 |
+| Security | 1 | Có Smart OTP, BiometricRule, lockout. Lệch V3: FaceID toggle, PIN reset bằng mặt | Mục 3.6 và 3.7 |
+| Account management | 0.5 | Đủ 3 loại TK, lãi/tháng, trả kỳ | Chỉnh UI theo V3 (3 tab danh sách) |
+| Transaction management | 1 | Logic đủ. UI chuyển tiền chưa theo V3. VNPay sandbox phụ thuộc key | Mục 3.8 |
+| Utilities | 0.5 | Có đủ. Dữ liệu mock trong RAM | Mục 3.10 |
+| Navigation | 0.5 | Có osmdroid + ORS. Từng màn đen trên emulator, chưa kiểm lại | Mục 3.11 |
+| Chatbot | 0.5 | Rule-based 9 ý định, có link | Mục 3.11 |
+| Báo cáo, demo | 1 | Chưa thấy báo cáo/mẫu Khoa trong repo | Ngoài code, cần kế hoạch |
+
+Ngoài rubric nhưng **đề yêu cầu**: demo video, báo cáo có use case + ER + class + solution diagram. Chưa thấy bằng chứng nào trong repo. Deploy Google Play: **giảng viên xác nhận không cần** (05/11/2026), báo cáo ghi rõ và nộp APK.
+
+**Quyết định đã chốt 05/11/2026**: sửa code theo từng bước; officer theo Figma V3 (tạo khách 3 bước, tự sinh TK thanh toán, tiết kiệm/vay mở riêng); khôi phục `docs/` từ git rồi cập nhật theo V3.
+
+---
+
+## 2. Quy ước dự án đang bị vi phạm [Chắc]
+
+| # | Vấn đề | Bằng chứng | Cách sửa |
+|---|---|---|---|
+| Q1 | Không khóa phone dọc | `AndroidManifest.xml` không có `screenOrientation` | Thêm `android:screenOrientation="portrait"` |
+| Q2 | `allowBackup="true"` | Manifest dòng 19. Secret bọc Keystore nằm trong SharedPreferences; restore sang máy mới làm Smart OTP hỏng | Đổi thành `false` |
+| Q3 | Hardcode màu | `drawable/bg_hotel_banner_overlay.xml` (`#263D0CA6`, `#8C3D0CA6`) | Đưa vào `colors.xml` dạng `mav_*` |
+| Q4 | Đặt width/height cố định | **204 chỗ** `android:layout_width/height="…dp"` trong layout | Rà từng chỗ: icon 24dp chấp nhận được, container lớn phải đổi sang `0dp`/guideline/`match_parent` |
+| Q5 | `isSimulateNewDevice()` không bọc `BuildConfig.DEBUG` | `ServiceLocator.java:546` | `() -> BuildConfig.DEBUG && debugSettings().isSimulateNewDevice()` |
+| Q6 | Tên `Mock*` gây hiểu nhầm | `MockPaymentGateway`, `MockVnPayServer`, `MockTransferFaultInjector`, `MockOtpVerifier` | Đổi tên (chưa làm, chờ quyết định) |
+| Q7 | Chưa có bằng chứng test 3 cỡ màn hình | CLAUDE.md yêu cầu mỗi màn | Lập checklist test Pixel 4a / Medium Phone / Pixel 8 Pro |
+
+Gợi ý OTP `123456`: `SmartOtpFragment.java:106` và `:145` đã bọc `BuildConfig.DEBUG`. Mục "KIỂM LẠI" của bản rà soát cũ **đã ổn**.
+
+---
+
+## 3. Chưa khớp theo chức năng
+
+Ký hiệu: **P0** = ảnh hưởng điểm rubric hoặc logic bảo mật; **P1** = lệch Figma rõ; **P2** = tinh chỉnh.
+
+### 3.1 Đăng nhập (V3 · 01: Splash, Đã nhớ, Lần đầu)
+
+Code: `SplashFragment`, `LoginFragment`, `fragment_login.xml` (có "Đổi tài khoản", ghi nhớ SĐT) [Chắc].
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.1.1 | Yêu cầu `Login hệ thống.docx`: nếu **chưa đăng ký khuôn mặt** mà bấm nút quét khuôn mặt thì toast "Bạn vui lòng đăng ký khuôn mặt ở tài khoản". Cần xác nhận LoginFragment có nhánh này | P1 [Suy ra] |
+| 3.1.2 | Ô đăng nhập còn chữ CCCD theo bản rà soát cũ, nhưng layout hiện chỉ ghi "Số điện thoại". Kiểm lại strings | P2 |
+| 3.1.3 | "Quên mật khẩu" chỉ giả lập. Figma V3 không có màn quên mật khẩu, nên ghi rõ "cán bộ đặt lại tại quầy" | P2 |
+
+### 3.2 Trang chủ khách (232:1466, 290:2058)
+
+Code: `HomeFragment`, `fragment_home.xml`. Ảnh Figma: hero có chuông thông báo (chấm đỏ), tên khách, số TK kèm mũi tên `>`, 2 nút Nạp tiền / Chuyển tiền, lưới tiện ích **8 ô** (Tiền điện, Tiền nước, Nạp ĐT, Máy bay, Vé phim, Khách sạn, Đơn hàng, **Bản đồ**), khối "Hỗ trợ 24/7".
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.2.1 | **Chưa có chuông thông báo** trên hero. `HomeViewModel` đã nhận `NotificationRepository` nhưng `HomeFragment` và layout không có icon bell, không có màn danh sách thông báo (trừ tiền, nhận tiền...) | P0 [Chắc] |
+| 3.2.2 | Hero phải **ẩn số dư**, chỉ hiện nhãn "Tài khoản thanh toán" + số TK + mũi tên. Code hiện thẻ số dư kiểu cũ (`view_account_card`, nút eye) | P1 [Suy ra] |
+| 3.2.3 | Mũi tên cạnh số TK phải mở màn danh sách TK (3 tab). Chưa có | P1 |
+| 3.2.4 | Lưới tiện ích có **7** `IconTileView`, Figma 8 ô. Thiếu ô "Bản đồ" | P1 [Chắc] |
+| 3.2.5 | Shortcut "Chi nhánh gần nhất" đang là **hàng riêng** (`HomeFragment.java:213-217`). Yêu cầu: gộp vào tiện ích với tên "Bản đồ", bỏ hàng riêng | P1 [Chắc] |
+| 3.2.6 | Khối "Tài khoản của tôi" + "Xem tất cả" ở body không có trong Figma (nằm trong màn danh sách TK) | P2 |
+| 3.2.7 | Dialog đăng xuất khớp text ("Đăng xuất?", "Bạn cần đăng nhập lại để tiếp tục.") | OK |
+
+### 3.3 Danh sách tài khoản (232:1629, 342:2189, 342:2227)
+
+Code: `AccountListFragment`, `fragment_account_list.xml`: tiêu đề "Tài khoản", mô tả "3 loại tài khoản của bạn", một RecyclerView [Chắc].
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.3.1 | Figma có **3 tab/nhóm**: Thanh toán, Tiết kiệm, Tiền vay. Code là một danh sách gộp | P1 |
+| 3.3.2 | Thẻ mỗi loại hiển thị khác nhau: thanh toán (số dư khả dụng), tiết kiệm ("Lãi 5,5%/năm · ≈ 458.333 ₫/tháng"), vay ("Phải trả 6.333.000 ₫ mỗi tháng"). Cần so lại `item_account.xml` với 3 biến thể | P1 [Suy ra] |
+| 3.3.3 | Danh sách phải hỗ trợ **nhiều TK thanh toán** (mẫu "Tài khoản thanh toán 2") | P1 |
+
+### 3.4 Chi tiết tài khoản, tiết kiệm, khoản vay, lịch sử (232:1758, 1913, 2009, 2105)
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.4.1 | Chi tiết tiết kiệm: có bảng tháng, "Tất toán trước hạn". Figma V3 bổ sung "Lợi nhuận mỗi tháng ≈ 458.333 ₫" và "Ngày gửi / Đáo hạn". Kiểm `fragment_saving_detail.xml` có đủ 4 `InfoRowView` + 1 dòng lợi nhuận | P2 [Suy ra] |
+| 3.4.2 | Chi tiết vay: có "Mỗi tháng / Mỗi 2 tuần", lịch trả nợ. Đủ yêu cầu đề. Kiểm định dạng cột "2,58tr" (triệu) | P2 |
+| 3.4.3 | Lịch sử: có biểu đồ 6 tháng, lọc, StatCard. Khớp. Chưa phân trang | P2 |
+| 3.4.4 | Chi tiết TK thanh toán còn nút "Nạp tiền", "Rút tiền". Xem mục 3.9 | P1 |
+
+### 3.5 Thông tin cá nhân khách (232:2209, 2341, Group 15/16, 17/18)
+
+Code: `ProfileFragment`, `fragment_profile.xml`: có 3 `TextInputLayout` sửa tại chỗ (SĐT, email, địa chỉ), nút "Lưu thay đổi", 1 switch "Đăng nhập sinh trắc học", "Đổi mật khẩu" [Chắc].
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.5.1 | Figma: thông tin hiển thị dạng dòng chỉ-đọc; **chỉ Email và Địa chỉ có icon cây bút**, bấm mở **popup** sửa ("Sửa email", "Sửa địa chỉ"). Code đang là form sửa trực tiếp + nút lưu | P0 |
+| 3.5.2 | Họ tên, CCCD, ngày sinh, SĐT là "Do ngân hàng quản lý" (không sửa). Code cho nhập ô SĐT (có `TextInputLayout`) | P1 |
+| 3.5.3 | Ghi chú "Bấm biểu tượng bút để sửa. Thay đổi cần xác thực Smart OTP." Code ghi "Thay đổi cần xác thực OTP" | P2 |
+| 3.5.4 | Địa chỉ phải dùng **picker Tỉnh/Thành → Phường/Xã + số nhà** (Group 17/18). Code không có picker nào (chỉ có trong Flight/Hotel) | P1 [Chắc] |
+| 3.5.5 | Thiếu nhóm **"Cài đặt An toàn – Bảo mật"** gồm: Đổi mật khẩu, Cài đặt xác thực giao dịch, Cài đặt đăng nhập. Hiện chỉ có 1 switch và 1 dòng đổi mật khẩu | P0 |
+| 3.5.6 | Đổi mật khẩu: Figma có thanh độ mạnh "Mật khẩu khá mạnh", quy tắc "Từ 8 đến 20 ký tự". Code ghi "Tối thiểu 8 ký tự". Khớp `PasswordPolicy`? | P1 [Suy ra] |
+
+### 3.6 Bảo mật, FaceID, Smart OTP (V3 · 07, Group 5 đến 14)
+
+Code: có `SmartOtpSetupFragment`, `SmartOtpManager`, nav `profileSmartOtpFragment`, `FaceVerifyFragment`, `ReEnrollScanFragment` (**dành cho officer**) [Chắc].
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.6.1 | **Không có chuỗi "FaceID" nào trong code** [Chắc]. Thiếu màn **Cài đặt xác thực giao dịch** (2 dòng: FaceID, Smart OTP) | P0 |
+| 3.6.2 | Bật FaceID: nếu đã có mặt thì giao dịch mặc định xác nhận bằng mặt (vẫn cho chuyển sang Smart OTP); tắt thì về Smart OTP. Cần cờ cấu hình + sửa `AuthRequirement`/`AuthStepFragment` | P0 |
+| 3.6.3 | **Khách tự đăng ký khuôn mặt** (Group 10, 346:2368, 397:2820). Code chỉ có luồng officer quét mặt cho khách (`ReEnrollScanFragment`, `EkycFragment`) | P0 |
+| 3.6.4 | Trạng thái quyền đăng ký: Figma có 3 màn: "Bạn chưa đăng ký khuôn mặt" (Group 6), "Chưa thể đăng ký khuôn mặt" khi cán bộ chưa mở quyền (Group 7), "Đang chờ bạn đăng ký" (397:2820). Cần field quyền trong `kyc/{uid}` và `firestore.rules` | P0 |
+| 3.6.5 | Quên PIN Smart OTP: xác thực mặt đã đăng ký rồi đặt PIN mới (Group 9, 11, 13). Code có `forgotPin` ở `AuthViewModel`/`SmartOtpSetupFragment` nhưng **không đi qua xác thực mặt** [Suy ra] | P0 |
+| 3.6.6 | Màn "Smart OTP" trong cài đặt: trạng thái "Đã kích hoạt", "Đổi mã PIN" (nhập PIN cũ), mục "Lưu ý" 3 gạch đầu dòng (Group 12). `SmartOtpManager` có `changePin`, chưa có UI | P1 |
+| 3.6.7 | Cài đặt đăng nhập (Group 14): switch "Đăng nhập bằng sinh trắc học thiết bị", "Ghi nhớ số điện thoại, không lưu mật khẩu". Code chỉ có switch thứ nhất | P1 |
+| 3.6.8 | Nếu **chưa đăng ký mặt** mà chạm FaceID hoặc quên PIN: đưa sang luồng tự đăng ký, không dùng luồng officer | P0 |
+
+Quyết định cũ trong memory (`Mô hình đăng ký khuôn mặt`): khách tự quét, cán bộ cấp quyền, giao dịch lớn bắt buộc mặt. Figma V3 đã áp, **code chưa**. Mục 3.6 là cụm việc lớn nhất.
+
+### 3.7 Xác thực giao dịch (368:2743, 369:2826, 233:2332, 233:2380, 266:1621, 268:1683/1749, 268:1884, 347:2790)
+
+Code: `fragment_confirm.xml`, `fragment_smart_otp.xml`, `fragment_face_verify.xml`, `OtpInputView`.
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.7.1 | Nhãn: Figma "Nhập PIN Smart OTP / PIN bảo vệ mã xác nhận trên thiết bị này", code "Nhập mã Smart OTP / Nhập mã PIN 6 số của bạn". Đồng bộ chữ | P2 |
+| 3.7.2 | Figma có màn **Xác nhận Smart OTP** hiển thị mã 6 số + "Đếm ngược OTP" + "Chi tiết Smart OTP". Code chỉ có ô nhập PIN | P1 [Suy ra] |
+| 3.7.3 | Sai mã: "Sai mã, còn 2 lần thử". Kiểm `OtpAttempts` hiển thị số lần còn lại | P2 |
+| 3.7.4 | Quét mặt: "Khớp" và "Không khớp, còn 2 lần thử", bước "Phát hiện người thật / Chớp mắt / Khớp hồ sơ khuôn mặt". Code có chớp mắt, quay trái. Figma xác thực dùng "Chớp mắt"; đăng ký dùng "Quay đầu theo hướng dẫn" | P1 |
+| 3.7.5 | Giao dịch lớn khi **chưa có mặt**: popup "Cần đăng ký khuôn mặt" (347:2790). Chưa có. Cần chặn giao dịch >10tr hoặc thiết bị mới | P0 |
+| 3.7.6 | Rút tiết kiệm trên 10 triệu: "Trên 10 triệu cần quét khuôn mặt" (268:1884) | P1 |
+| 3.7.7 | Luật sinh trắc (>10tr/lần, >20tr/ngày, thiết bị mới) đã đúng `BiometricRule`, đúng CLAUDE.md | OK |
+
+### 3.8 Chuyển tiền (264:1601, 233:2143, 233:2197, 270:1748-1781, 275:1833, 233:2262, 233:2438/2473)
+
+Code: `TransferFormFragment` (293 dòng layout): hai chip "Cùng ngân hàng" / "Ngân hàng khác", ô số TK, số tiền, nội dung [Chắc].
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.8.1 | **Bỏ** thanh chip Cùng/Khác ngân hàng. Mặc định ngân hàng thụ hưởng = MAV Bank, mô tả "Ngân hàng MAV"; icon mũi tên xuống mở `BankPickerFragment` | P0 |
+| 3.8.2 | Thêm **switch "Cùng chủ"** (mặc định tắt). Bật thì hiện chọn TK thụ hưởng của chính khách. Chưa có (grep `Cùng chủ|sameOwner` trống) | P0 [Chắc] |
+| 3.8.3 | **Danh bạ thụ hưởng** (hiện avatar chữ + tên + ngân hàng·số TK). `BeneficiaryBook` đã có ở domain nhưng layout form không có danh sách | P0 |
+| 3.8.4 | Luồng: chọn từ danh bạ thì **sang thẳng** màn thông tin chuyển tiền; nhập số TK thì có nút "Tiếp tục". Code luôn qua form + "Tiếp tục" | P1 |
+| 3.8.5 | **Xóa** các dòng cố định: "Số tài khoản MAV Bank gồm đúng 10 số" (chỉ hiện khi bấm Tiếp tục mà thiếu), "Miễn phí nội bộ", "Ngân hàng của bạn", "Phí từ 1.100đ Tối đa 50000000" kèm tính năng liên quan | P1 |
+| 3.8.6 | Ô số tiền tự chèn dấu chấm (5.000.000). Có `MoneyTextWatcher`, cần xác nhận áp cho ô này | P2 [Suy ra] |
+| 3.8.7 | Màn thông tin chuyển tiền mới: TK nguồn + số dư, người nhận, số tiền, "Bằng chữ", nội dung + đếm ký tự, lưu ý phí. Code chưa có "Bằng chữ" | P1 |
+| 3.8.8 | QR: Figma tách 2 trạng thái: QR có số tiền (khóa ô) và QR không số tiền (cho nhập). Code có `VietQrParser`, kiểm ô số tiền bị khóa đúng | P2 |
+| 3.8.9 | Màn xác nhận V3 chia bảng chi tiết (TK nguồn, người nhận, TK, ngân hàng, hình thức, phí, số tiền, nội dung, tổng trừ) và nhắc "không hoàn tiền". Code có 7 `InfoRowView` nhưng thiếu "Hình thức" và nhắc nhở | P2 |
+| 3.8.10 | Tích hợp VNPay: sandbox chạy khi điền `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`; thiếu thì rơi về mock. Cần điền key + chạy thử trước khi demo | P1 |
+
+### 3.9 Rút tiền, nạp tiền
+
+Figma V3 không còn "Rút tiền ATM" của khách. Thay vào đó:
+- Khách: **Rút từ tiết kiệm** về TK thanh toán (233:2079, 347:2665, 268:1817/1852).
+- Officer: **Nạp / rút tiền tại quầy** (350:2843).
+
+Code: `WithdrawFragment` (rút khỏi TK, kiểu mô phỏng ATM) và `VnPayFragment` (nạp). Nav graph có `savingDetailFragment`, `withdrawFragment`.
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.9.1 | Rút tiết kiệm → TK thanh toán chưa khớp màn Figma (chọn TK nhận, loại sổ, số dư tiết kiệm). Code chỉ có rút từ TK đang chọn | P0 |
+| 3.9.2 | Màn thành công/thất bại riêng cho "Chuyển về thanh toán" (tiêu đề, "Từ sổ tiết kiệm", "Về tài khoản") | P1 |
+| 3.9.3 | Officer nạp/rút quầy: chưa có màn. `TransactionService.withdraw` (bản cán bộ) không ai gọi; cán bộ nạp/giải ngân đang đi `AuthMethod.OFFICER`, không qua OTP, vi phạm "mọi giao dịch qua 2FA" | P0 |
+
+### 3.10 Tiện ích (V3 · 04)
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.10.1 | Danh sách tiện ích: Figma có thẻ "Sắp đến hạn · 05/11, Tiền điện tháng 10, 850.000 ₫" và dòng **Bản đồ**. Code đã có phần lớn nhãn, thiếu thẻ "Sắp đến hạn" [Suy ra] | P1 |
+| 3.10.2 | Thanh toán hóa đơn: thêm "Chủ hộ"; "Kỳ cước: Tháng 10/2026". Mã mẫu chỉ trả được 1 lần/phiên (`MockBillProvider`) | P1 |
+| 3.10.3 | Vé máy bay: Figma có danh sách chuyến + **Tổng 2 chặng** khi khứ hồi (283:1912) và màn xác nhận có Chuyến đi / Chuyến về. Code có `FlightFragment` + `item_flight_option`. Kiểm tổng 2 chặng | P1 |
+| 3.10.4 | Vé phim: tab Đang chiếu/Sắp chiếu, đếm "35 phim từ 12 rạp", chọn rạp, chọn ghế, tổng tiền. Có đủ màn; cần so chi tiết text phụ ("Khởi chiếu", T13...) | P2 |
+| 3.10.5 | Khách sạn: tóm tắt "T4 28/10 → T5 29/10 · 1 đêm", "1 phòng · 2 người lớn" | P2 |
+| 3.10.6 | Thiếu màn **Đơn/vé đã mua** (`OrderRepository.findByOwner` có sẵn) | P2 |
+| 3.10.7 | Tồn kho vé mock trong RAM, mất khi tắt app. Nêu rõ là mô phỏng khi demo | P2 |
+
+### 3.11 Bản đồ và chatbot (V3 · 05)
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.11.1 | Bản đồ: từng đen màn trên emulator, chưa kiểm lại. **Phải test máy thật** trước demo | P0 |
+| 3.11.2 | Đường đi bộ: cần `ORS_API_KEY` thật. Lỗi thì rơi về đường thẳng ×1,3 (nhãn "Đang dùng ước tính"). Demo phải chạy bằng key thật | P0 |
+| 3.11.3 | Danh sách chi nhánh Figma: tên + địa chỉ + "Mở đến 17:00" + khoảng cách "0,4 km". Kiểm `item_branch.xml` có giờ mở cửa | P2 |
+| 3.11.4 | Chatbot: Figma có 3 mẫu hội thoại (chi tiêu tháng, nạp điện thoại, tiền điện) kèm nút link. Code có 9 ý định, nhưng thiếu ý định hạn mức, Smart OTP, mở sổ, "tháng trước"; không bắt số tiền/kỳ hạn | P1 |
+| 3.11.5 | Tiêu đề màn: Figma "Trợ lý AI", code "Trợ lý MAV" | P2 |
+
+### 3.12 Officer: trang chủ, hồ sơ, đăng xuất (236:2750, 289:2021, 350:2901)
+
+Code: `OfficerHomeFragment`, `fragment_officer_home.xml` (136 dòng; chỉ có "Chào buổi tối!", "CN Quận 7 · Mã CB 00128", "Officer", các hàng điều hướng) [Chắc].
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.12.1 | "Mã CB 00128" đổi thành **"Mã nhân viên: 00128"**; chi nhánh Figma "CN Tân Hưng" (code ghi "CN Quận 7") | P1 [Chắc] |
+| 3.12.2 | Thiếu **nền gradient** giống khách cho toàn bộ role officer | P1 |
+| 3.12.3 | Thiếu khối thống kê "3 Khách mới · 5 TK mới mở · 1 Khoản vay mới" | P1 |
+| 3.12.4 | Mô tả các thẻ chức năng khác Figma (ví dụ "Tạo khách hàng mới / Thông tin, CCCD, tài khoản", "Nạp / rút tiền tại quầy / Tiền mặt, xác thực Smart OTP") | P2 |
+| 3.12.5 | **Thiếu hồ sơ officer** (350:2901): họ tên, mã NV, chi nhánh, SĐT, email, địa chỉ có bút sửa, đổi mật khẩu, "Mọi thay đổi được ghi nhật ký". Chưa có fragment | P0 [Chắc] |
+
+### 3.13 Officer: tạo khách, eKYC, mở TK, vay, tra cứu, lãi suất (236:2837 đến 236:3305, 349:2969, 350:2742)
+
+| # | Lệch | Mức |
+|---|---|---|
+| 3.13.1 | Số bước: code "Bước 1/2" + "Bước 2/2 · CCCD và khuôn mặt". Figma **3 bước**: 1/3 thông tin, 2/3 CCCD, 3/3 TK thanh toán mặc định. **Khuôn mặt không còn là bước của officer** (khách tự quét) | P0 |
+| 3.13.2 | Địa chỉ: tách 3 trường Tỉnh/Thành (picker có search, bắt buộc), Phường/Xã (phụ thuộc tỉnh, khóa đến khi chọn tỉnh, bắt buộc), Số nhà/tên đường (tùy chọn). Hiện là 1 ô text tự do | P0 |
+| 3.13.3 | Nút "Tiếp tục: eKYC" đổi thành "Tiếp tục"; "Hoàn tất eKYC" thành "Hoàn tất" | P2 [Chắc] |
+| 3.13.4 | Tách CCCD và khuôn mặt thành 2 trang. Bước 2 chỉ còn CCCD (hai mặt) | P0 |
+| 3.13.5 | Xóa phần quay đầu phải, giữ lời hướng dẫn "Hãy quay đầu sang phải". Xóa câu "Khách làm theo hướng dẫn... vector đặc trưng..." (hiện nằm ở `fragment_re_enroll_scan.xml`) | P1 [Chắc] |
+| 3.13.6 | Màn thành công: xóa dòng "Hồ sơ eKYC đã xác minh. Đưa thông tin đăng nhập tạm...". Thay bằng bảng: Khách hàng, CIF, Tên đăng nhập, Mật khẩu tạm, CCCD đã xác minh, TK thanh toán, Khuôn mặt "Khách tự đăng ký" | P1 |
+| 3.13.7 | **Flow lệch hiểu**: sau tạo khách, về tổng quan thì khách chưa có TK; phải qua "Mở tài khoản". Figma V3 giải bằng bước 3/3 tự mở TK thanh toán mặc định ("Tự sinh khi hoàn tất", hạn mức 50.000.000 ₫/lần) và ghi chú "mở thêm ở mục Mở tài khoản". Code chưa có bước này | P0 |
+| 3.13.8 | Chọn khách (Mở tài khoản, Tạo vay): chủ dự án báo **"chọn khách không được dù đã có danh sách"** → có thể là bug. Figma có màn "Chọn khách hàng" (350:2742, 2 kết quả, nhãn "Chưa có khuôn mặt"). Code chưa có màn này, `OfficerCustomerCardView` chỉ hiển thị | P0 [Chắc] |
+| 3.13.9 | Mở TK: bỏ dòng "Tài khoản đã sẵn sàng, khách hàng thấy ngay trong ứng dụng" ở màn thành công. Figma: loại TK, kỳ hạn, "Lãi suất áp dụng 5,5%/năm", "Lãi ước tính mỗi tháng", "Ngày đáo hạn" | P1 |
+| 3.13.10 | Tạo vay: thêm "Số tiền phải trả mỗi kỳ ≈ 6.333.000 ₫", "120 kỳ · Lãi ≈ 259,96 triệu" | P2 |
+| 3.13.11 | Tra cứu khách: Figma hiển thị "Tìm thấy 2 khách hàng", SĐT che `0901 *** 567 · CIF 100245`, nhãn trạng thái. Code `fragment_customer_lookup` + `item_customer_lookup` có khung tương tự | P2 [Suy ra] |
+| 3.13.12 | Sửa thông tin khách: Figma thêm trạng thái "Khuôn mặt: Đã đăng ký", **"Quyền đăng ký khuôn mặt: Đang đóng"** (nút mở quyền), "Trạng thái tài khoản". Code có khóa/mở khóa nhưng **không có điều khiển quyền đăng ký mặt** | P0 |
+| 3.13.13 | Lãi suất: đổi 2 câu theo yêu cầu: `ℹ Chỉ áp dụng cho sổ mở sau khi lưu. Sổ đang gửi giữ lãi suất đã chốt.` và `⚠ Khách có sổ tiết kiệm sẽ nhận thông báo đổi lãi suất.` (hiện còn câu dài, kèm "ghi nhật ký kiểm toán") | P2 [Chắc] |
+| 3.13.14 | Sau tạo khách / quy trình tách "tạo khách" và "mở TK/vay": chủ dự án hỏi vì sao tách và vì sao 3 loại TK là loại riêng. Cần chốt (câu hỏi 2) | P0 |
+
+---
+
+## 4. Thứ tự đề xuất (nếu được làm)
+
+Mỗi bước là một màn/cụm, có diff xem trước, build rồi mới sang bước sau (theo CLAUDE.md):
+
+1. **Nền kỹ thuật nhanh**: Q1, Q2, Q3, Q5 (vài dòng, không đổi hành vi).
+2. **Khuôn mặt tự đăng ký + quyền của officer** (3.6.3, 3.6.4, 3.13.12) vì nhiều màn khác phụ thuộc.
+3. **Hồ sơ khách + cài đặt bảo mật** (3.5, 3.6.1, 3.6.2, 3.6.5 đến 3.6.8).
+4. **Chuyển tiền thiết kế lại** (3.8).
+5. **Trang chủ + danh sách TK 3 tab + chuông thông báo** (3.2, 3.3).
+6. **Officer**: home, hồ sơ, tạo khách 3 bước, chọn khách, nạp/rút quầy (3.12, 3.13, 3.9.3).
+7. **Rút tiết kiệm** (3.9.1, 3.9.2), tiện ích (3.10), chatbot (3.11.4).
+8. **Tài liệu rubric**: Architecture, class diagram, ER, báo cáo (mục 1).
+9. **Test 3 cỡ màn hình + máy thật** cho bản đồ.
+
+## 5. Điểm cần chủ dự án quyết trước khi làm
+
+Đã chốt: xem đầu mục 1. Còn mở: cách xử lý chữ "ATM" cho rút tiền của khách (Figma V3 thay bằng rút tiết kiệm và nạp/rút tại quầy), Q6 đổi tên `Mock*`, Q4 rà 204 chỗ dp cố định.
+
+## 6. Tiến độ
+
+| Bước | Trạng thái |
+|---|---|
+| Khôi phục `docs/` từ git | Xong |
+| Bước 1: Q1, Q2, Q3, Q5 | Xong. `assembleDebug` và `lintDebug` chạy qua, chưa chạy test unit, chưa chạy trên máy |
+| Bước 2: khách tự đăng ký khuôn mặt + quyền của cán bộ | Xong phần lõi. `testDebugUnitTest` (681 test), `lintDebug` và 49 test Firestore rules đều qua. Chưa chạy trên máy/emulator, chưa test 3 cỡ màn hình. Chi tiết bên dưới |
+| Bước 3 trở đi | Chưa làm |
+
+Ghi chú cho bước 6 (chọn khách không được): `Customer.isEligibleForAccounts()` vẫn đòi `kycStatus == ENROLLED`, trong khi mô hình mới chỉ cần CCCD đã xác minh. Cần sửa điều kiện này khi làm màn Chọn khách hàng.
+
+### Bước 2: đã làm gì
+
+Mô hình mới: **cán bộ không quét mặt hộ khách nữa**. Cán bộ chụp CCCD, mở quyền; khách tự quét trên điện thoại của mình.
+
+- `kyc/{uid}` thêm cờ `enrollOpen`. Rules: chỉ cán bộ tạo hồ sơ, bật/tắt cờ. Khách chỉ được cập nhật **khi cờ đang mở**, chỉ ghi các field khuôn mặt của chính mình, bắt buộc đóng cờ cùng lúc, không đổi được ảnh CCCD. Mỗi lần mở quyền cho đúng một lần quét.
+- Audit mới: `FACE_ENROLLMENT_PERMISSION` (cán bộ, chỉ có cờ `open`), `SELF_ENROLL_FACE` (khách, chỉ có `modelVersion`, `enrolledAt`; không vector, không ảnh).
+- Use case mới: `FaceEnrollmentPermissionUseCase` (cán bộ), `SelfEnrollFaceUseCase` (khách). `CreateCustomerUseCase` luôn tạo hồ sơ giữ chỗ **đã mở quyền**.
+- Khách: `FaceEnrollStatusFragment` (4 trạng thái theo Figma: chưa được mở quyền, đang chờ quét, đã đăng ký, lỗi tải) và `FaceEnrollScanFragment` (chuyển từ màn quét của cán bộ). Mở từ dòng "Đăng ký khuôn mặt" ở màn Cá nhân (tạm, bước 3 sẽ chuyển vào Cài đặt xác thực giao dịch).
+- Cán bộ: eKYC chỉ còn chụp CCCD, nút "Hoàn tất". Màn Sửa thông tin khách có khối **Khuôn mặt** (đã đăng ký chưa, quyền đang mở/đóng, nút mở/đóng quyền).
+- Mục xử lý: 3.6.3, 3.6.4 (mở quyền, chưa có màn riêng cho 3 trạng thái ở màn Cài đặt), 3.13.1 một phần, 3.13.4 một phần, 3.13.5, 3.13.12.
+
+### Bước 2: còn lại, chưa làm
+
+- Màn quét khách (`fragment_face_enroll_scan.xml`) vẫn nền tím tối kiểu cũ, Figma Group 10 là nền sáng có danh sách 3 bước ("Phát hiện người thật / Quay đầu theo hướng dẫn / Lưu hồ sơ khuôn mặt"). Làm cùng bước 3 khi dựng lại Cài đặt.
+- Thông báo cho khách khi cán bộ mở quyền (chưa có chuông thông báo, mục 3.2.1).
+- eKYC vẫn ghi "Bước 2/2": Figma là 2/3, đợi bước 3/3 tự mở TK thanh toán ở bước 6.
+- Khách cũ đã có `kyc` nhưng chưa có vector: cán bộ phải bấm "Mở quyền" ở Sửa thông tin khách (không migrate tự động).
+- `users.kycStatus` vẫn ghi `ENROLLED` ngay khi tạo khách (code cũ). Nguồn sự thật cho "đã có khuôn mặt" là `kyc.embedding`; nên bỏ hẳn field này ở một đợt dọn riêng.
