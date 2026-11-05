@@ -1,140 +1,704 @@
 rules_version = '2';
 
-// MAV Bank rebuild schema. Admin SDK/trusted server performs money and biometric writes.
+// MAV Bank: Firestore Security Rules v3.2 (Khối 13B).
+// Dán nguyên file này vào Firebase console, Firestore Database, tab Rules, rồi Publish.
+// Đối chiếu: docs/MAV Bank Security and Data Model.md (Phần A threat model, Phần B data model, mục G Rules v2 và v3).
+//
+// Nguyên tắc:
+//  - Không có server nên Rules là lớp bảo vệ chính: mọi kiểm tra có thể suy ra từ dữ liệu đều nằm ở đây.
+//  - Customer chỉ đọc dữ liệu của mình. Officer đọc và sửa theo quyền.
+//  - Không ai ghi tiền trực tiếp (T1): số dư (balance, principal, outstanding) chỉ đổi khi CÙNG batch tạo document
+//    transactions/{txnId} hợp lệ. accounts trỏ về giao dịch bằng lastTxnId; Rules đối chiếu bằng getAfter():
+//    tổng tiền ra = tổng tiền vào + phí, số dư mới = số dư cũ ± số tiền, không âm, người ghi là participant,
+//    hạn mức giao dịch và hạn mức ngày (T5), phí đúng bảng trong policy.
+//  - Giao dịch idempotent (T3): transactions/{txnId} chỉ create, id đã tồn tại thì mọi lần ghi đè bị từ chối, nên cùng
+//    một giao dịch không cộng/trừ tiền hai lần. refCodes/{mã} chỉ create nên mã tham chiếu không trùng.
+//  - transactions và auditLogs chỉ create (T8). accountDirectory chỉ get, cấm list (T14).
+//  - Officer đầu tiên tạo thủ công trong console (T2).
+//  - Rules v3 (Khối 11, Smart OTP thật): chủ tài khoản chỉ được tăng failedAuthCount đúng 1 mỗi lần (hoặc về 0) và đặt
+//    lockedUntil trong 24 giờ tới, tự chuyển status ACTIVE sang LOCKED (không tự mở). Cán bộ đổi status ACTIVE/LOCKED và
+//    đặt lại hai trường đếm. devices chỉ nhận đúng các field hợp lệ; cán bộ chỉ thu hồi tin cậy (trusted=false).
+//  - Rules v3.1: users.unlockedAt là dấu "cán bộ đã mở khóa" mà app dùng để biết bộ đếm cục bộ được phép xóa. CHỈ cán bộ
+//    ghi được, và phải đúng bằng request.time (serverTimestamp, không giả được thời điểm). Chuyển LOCKED sang ACTIVE bắt buộc
+//    kèm unlockedAt. Chủ tài khoản không ghi được unlockedAt (không nằm trong hasOnly của luật chủ tài khoản).
+//  - Rules v3.2 (Khối 13B): khách tự sửa ĐÚNG hai trường email, address của chính mình (users, selfEditOk), bắt buộc kèm
+//    auditLogs CUSTOMER_SELF_EDIT cùng batch (before/after khớp hồ sơ, id cố định theo cặp trước/sau); phone, tên, CCCD,
+//    ngày sinh, role, status vẫn đóng. Chủ tài khoản thanh toán tự rút tiền mặt (transactions WITHDRAW authMethod OTP hoặc
+//    OTP_FACE): trừ đúng số tiền, không âm, tính vào perTxnLimit và dailyLimit như chuyển khoản; cán bộ rút tại quầy giữ nguyên.
+//  - GIỚI HẠN CÒN LẠI (T6): Rules không phân biệt được "khách tự đặt lại bộ đếm về 0" với "app đặt lại sau PIN đúng", nên kẻ
+//    sửa APK vẫn xóa được bộ đếm trên server. Lớp chống chính là PBKDF2 + Keystore + khóa tạm cục bộ; xem Security and Data Model.
+//  - GIỚI HẠN CÒN LẠI: không có server nên không kiểm chứng được OTP/sinh trắc (authMethod là trường tự khai, T12),
+//    và nạp tiền qua cổng thanh toán (DEPOSIT của khách, tối đa 50 triệu mỗi lần) dựa vào kết quả cổng kiểm ở client (T13).
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function own(uid) { return signedIn() && request.auth.uid == uid; }
-    function officer() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'OFFICER';
-    }
-    function customer() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'CUSTOMER';
-    }
-    function ownerOrOfficer() { return own(resource.data.ownerUid) || officer(); }
-    function noSensitiveFields(data) {
-      return !data.keys().hasAny(['image', 'imageUrl', 'imageUri', 'photo', 'photoUrl',
-        'embedding', 'embeddingUri', 'faceVector', 'template', 'cccdImage', 'cccdImageUrl']);
-    }
-    function faceStatus(s) {
-      return s in ['NOT_ENROLLED', 'PENDING', 'ENROLLED', 'RE_ENROLL_REQUIRED'];
-    }
-    function allowedFaceTransition(oldStatus, newStatus) {
-      return (oldStatus == 'NOT_ENROLLED' && newStatus == 'PENDING')
-        || (oldStatus == 'PENDING' && newStatus == 'ENROLLED')
-        || (oldStatus == 'ENROLLED' && newStatus == 'RE_ENROLL_REQUIRED')
-        || (oldStatus == 'RE_ENROLL_REQUIRED' && newStatus == 'PENDING');
+
+    // ---- Hàm dùng chung ----
+
+    function signedIn() {
+      return request.auth != null;
     }
 
-    match /users/{uid} {
-      allow get: if (own(uid) || officer())
-        && resource.data.keys().hasOnly(['role', 'fullName', 'phone', 'email', 'address']);
-      allow list: if officer()
-        && resource.data.keys().hasOnly(['role', 'fullName', 'phone', 'email', 'address']);
-      allow create: if officer() && request.resource.data.role == 'CUSTOMER'
-        && request.resource.data.keys().hasOnly(['role', 'fullName', 'phone', 'email', 'address'])
-        && noSensitiveFields(request.resource.data);
-      allow update: if ((own(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'address']))
-        || (officer() && resource.data.role == 'CUSTOMER'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'phone', 'email', 'address'])))
-        && request.resource.data.keys().hasOnly(['role', 'fullName', 'phone', 'email', 'address'])
-        && noSensitiveFields(request.resource.data);
+    function isOwner(ownerUid) {
+      return signedIn() && request.auth.uid == ownerUid;
+    }
+
+    function isOfficer() {
+      return signedIn()
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'OFFICER';
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function isNonNegativeInt(value) {
+      return value is int && value >= 0;
+    }
+
+    // v3: failedAuthCount mới phải bằng 0 hoặc đúng cũ + 1 (chống nhảy số, chống đặt giá trị bất kỳ)
+    function authCounterStep() {
+      return !('failedAuthCount' in changedKeys())
+          || (request.resource.data.failedAuthCount is int
+              && (request.resource.data.failedAuthCount == 0
+                  || request.resource.data.failedAuthCount == resource.data.get('failedAuthCount', 0) + 1));
+    }
+
+    function lockedUntilOk() {
+      return !('lockedUntil' in changedKeys())
+          || request.resource.data.lockedUntil == null
+          || (request.resource.data.lockedUntil is timestamp
+              && request.resource.data.lockedUntil <= request.time + duration.value(1, 'd'));
+    }
+
+    function deviceFieldsOk() {
+      let d = request.resource.data;
+      return d.deviceModel is string && d.deviceModel.size() > 0 && d.deviceModel.size() <= 100
+          && d.trusted is bool
+          && (!('smartOtpActivated' in d) || d.smartOtpActivated is bool)
+          && d.lastActiveAt is timestamp
+          && (!('registeredAt' in d) || d.registeredAt is timestamp);
+    }
+
+    function txPath(id) {
+      return /databases/$(database)/documents/transactions/$(id);
+    }
+
+    function accPath(number) {
+      return /databases/$(database)/documents/accounts/$(number);
+    }
+
+    function policyData() {
+      return get(/databases/$(database)/documents/policy/main).data;
+    }
+
+    // Giao dịch được tạo ngay trong batch này (chưa tồn tại trước đó): mỗi txnId chỉ áp dụng được một lần
+    function txIsNew(id) {
+      return id is string && !exists(txPath(id)) && existsAfter(txPath(id));
+    }
+
+    // Ngày theo giờ Việt Nam (UTC+7) dạng yyyy-MM-dd
+    function vnDay(ts) {
+      let v = timestamp.value(ts.toMillis() + 25200000);
+      return string(v.year()) + '-' + (v.month() < 10 ? '0' : '') + string(v.month()) + '-'
+          + (v.day() < 10 ? '0' : '') + string(v.day());
+    }
+
+    // Số dư của tài khoản: CHECKING là balance, SAVING là principal (tiền đang gửi)
+    function balanceOf(acc) {
+      return acc.type == 'SAVING' ? acc.principal : acc.balance;
+    }
+
+    // Phí liên ngân hàng theo bậc trong policy/main (bậc đã sắp tăng dần theo minAmount, tối đa 4 bậc)
+    function externalFee(amount) {
+      let tiers = policyData().feeTable.externalTiers;
+      return (tiers.size() > 3 && amount >= tiers[3].minAmount) ? tiers[3].fee
+          : (tiers.size() > 2 && amount >= tiers[2].minAmount) ? tiers[2].fee
+          : (tiers.size() > 1 && amount >= tiers[1].minAmount) ? tiers[1].fee
+          : tiers[0].fee;
+    }
+
+    // ---- users (B1) ----
+
+    match /users/{userId} {
+
+      // Khách tự sửa email và address (Khối 13B): đúng hai trường này, dữ liệu hợp lệ, và BẮT BUỘC kèm auditLogs
+      // CUSTOMER_SELF_EDIT trong cùng batch. Id audit tính từ uid và cặp (trước, sau) nên không ghi kèm audit khác được.
+      function selfEditLogPath() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return /databases/$(database)/documents/auditLogs/$('selfedit-' + userId + '-'
+            + hashing.sha256((before.get('email', '') + '|' + before.get('address', '') + '|' + after.email + '|'
+                              + after.address).toUtf8()).toHexString());
+      }
+
+      function selfEditOk() {
+        let after = request.resource.data;
+        return isOwner(userId)
+            && resource.data.role == 'CUSTOMER'
+            && changedKeys().hasOnly(['email', 'address'])
+            && after.email is string && after.email.size() > 0 && after.email.size() <= 100
+            && after.email.matches('[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}')
+            && after.address is string && after.address.size() > 0 && after.address.size() <= 200
+            && existsAfter(selfEditLogPath())
+            && getAfter(selfEditLogPath()).data.action == 'CUSTOMER_SELF_EDIT';
+      }
+
+      allow get: if isOwner(userId) || isOfficer();
+      allow list: if isOfficer();
+
+      // Cán bộ tạo khách (role CUSTOMER, mật khẩu tạm nên bắt đổi). Không ai tạo được OFFICER từ client.
+      allow create: if isOfficer()
+          && request.resource.data.role == 'CUSTOMER'
+          && request.resource.data.mustChangePassword == true
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.keys().hasAll(['fullName', 'phone', 'nationalId', 'dateOfBirth', 'status',
+                                                  'kycStatus', 'createdAt']);
+
+      // Khách chỉ được bỏ cờ mustChangePassword sau khi đổi mật khẩu, cập nhật bộ đếm sai Smart OTP (v3) và tự khóa;
+      // cán bộ sửa SĐT, email, địa chỉ, đổi ACTIVE/LOCKED của khách. Field role bất biến với mọi người dùng (T2).
+      allow update: if (isOwner(userId)
+              && changedKeys().hasOnly(['mustChangePassword'])
+              && request.resource.data.mustChangePassword == false)
+          || (isOwner(userId)
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['failedAuthCount', 'lockedUntil'])
+              && authCounterStep()
+              && lockedUntilOk())
+          || (isOwner(userId)
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['status'])
+              && resource.data.status == 'ACTIVE'
+              && request.resource.data.status == 'LOCKED')
+          || selfEditOk()
+          || (isOfficer()
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['phone', 'email', 'address']))
+          || (isOfficer()
+              && resource.data.role == 'CUSTOMER'
+              && changedKeys().hasOnly(['status', 'failedAuthCount', 'lockedUntil', 'unlockedAt'])
+              && resource.data.status in ['ACTIVE', 'LOCKED']
+              && request.resource.data.status in ['ACTIVE', 'LOCKED']
+              && (!('unlockedAt' in changedKeys()) || request.resource.data.unlockedAt == request.time)
+              && !(resource.data.status == 'LOCKED' && request.resource.data.status == 'ACTIVE'
+                   && !('unlockedAt' in changedKeys()))
+              && (!('failedAuthCount' in changedKeys()) || request.resource.data.failedAuthCount == 0)
+              && (!('lockedUntil' in changedKeys()) || request.resource.data.lockedUntil == null));
+
+      allow delete: if false;
+
+      // Thiết bị đã đăng nhập (v3): chỉ đúng field hợp lệ. Khách tự đăng ký và cập nhật máy của mình; cán bộ đọc và chỉ
+      // thu hồi tin cậy (đổi số điện thoại). trusted=true do khách tự khai sau vân tay và tạo PIN nên là giới hạn T10.
+      match /devices/{deviceId} {
+        allow read: if isOwner(userId) || isOfficer();
+        allow create: if isOwner(userId)
+            && request.resource.data.keys().hasOnly(['deviceModel', 'registeredAt', 'lastActiveAt', 'trusted',
+                                                     'smartOtpActivated'])
+            && request.resource.data.keys().hasAll(['deviceModel', 'registeredAt', 'lastActiveAt', 'trusted'])
+            && deviceFieldsOk();
+        allow update: if (isOwner(userId)
+                && changedKeys().hasOnly(['deviceModel', 'lastActiveAt', 'trusted', 'smartOtpActivated'])
+                && deviceFieldsOk())
+            || (isOfficer()
+                && changedKeys().hasOnly(['trusted'])
+                && request.resource.data.trusted == false);
+        allow delete: if isOwner(userId);
+      }
+
+      // Danh bạ người nhận: chủ nhân đọc và quản lý, dữ liệu phải đúng khuôn
+      match /beneficiaries/{beneficiaryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+            && request.resource.data.keys().hasOnly(['bankCode', 'accountNumber', 'name', 'alias', 'createdAt'])
+            && request.resource.data.bankCode is string
+            && request.resource.data.accountNumber is string
+            && request.resource.data.accountNumber.matches('[0-9]{6,20}')
+            && request.resource.data.name is string && request.resource.data.name.size() > 0
+            && request.resource.data.alias is string && request.resource.data.alias.size() <= 50
+            && request.resource.data.createdAt is timestamp;
+        allow update: if isOwner(userId)
+            && changedKeys().hasOnly(['alias', 'createdAt'])
+            && request.resource.data.alias is string && request.resource.data.alias.size() <= 50;
+        allow delete: if isOwner(userId);
+      }
+
+      // Thông báo (T14): chủ nhân đọc và chỉ đánh dấu đã đọc; người khác chỉ create với type và field hợp lệ
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId);
+        allow create: if signedIn()
+            && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'deepLink', 'read', 'createdAt'])
+            && request.resource.data.type in ['TRANSFER_RECEIVED', 'TRANSFER_SENT', 'PAYMENT_SENT',
+                                               'DEPOSIT_RECEIVED', 'ACCOUNT_LOCKED', 'RATE_CHANGED',
+                                               'LOAN_DUE_SOON', 'LOAN_OVERDUE', 'KYC_ENROLLED',
+                                               'SECURITY_ALERT', 'SAVING_MATURED']
+            && request.resource.data.title is string && request.resource.data.title.size() <= 120
+            && request.resource.data.body is string && request.resource.data.body.size() <= 400
+            && (request.resource.data.deepLink == null
+                || (request.resource.data.deepLink is string && request.resource.data.deepLink.size() <= 100))
+            && request.resource.data.read == false
+            && request.resource.data.createdAt is timestamp;
+        allow update: if isOwner(userId)
+            && changedKeys().hasOnly(['read'])
+            && request.resource.data.read == true;
+        allow delete: if false;
+      }
+    }
+
+    // ---- kyc (B2): chỉ chủ tài khoản (đã đăng nhập, chỉ hồ sơ của chính mình) và cán bộ đọc (T9); CHỈ cán bộ ghi ----
+    // Khách đọc được embedding của chính mình vì app so khớp khuôn mặt trên máy (không có server). Đó là giới hạn đã ghi ở T9.
+
+    function validKyc(data) {
+      return data.keys().hasOnly(['embedding', 'faceJpegBase64', 'idFrontBase64', 'idBackBase64', 'modelVersion',
+                                  'enrolledBy', 'enrolledAt'])
+          && data.modelVersion is string && data.modelVersion.size() > 0 && data.modelVersion.size() <= 64
+          && data.enrolledBy == request.auth.uid
+          && data.enrolledAt is timestamp
+          // embedding vắng ở bản ghi giữ chỗ của luồng tạo khách; có thì phải là danh sách 16 đến 512 số
+          && (!('embedding' in data) || (data.embedding is list && data.embedding.size() >= 16
+                                         && data.embedding.size() <= 512))
+          && (!('faceJpegBase64' in data) || (data.faceJpegBase64 is string && data.faceJpegBase64.size() <= 60000))
+          // ảnh hai mặt CCCD (JPEG Base64 đã thu nhỏ, chỉ để cán bộ xem lại): mỗi ảnh tối đa 350.000 ký tự
+          && (!('idFrontBase64' in data) || (data.idFrontBase64 is string && data.idFrontBase64.size() <= 350000))
+          && (!('idBackBase64' in data) || (data.idBackBase64 is string && data.idBackBase64.size() <= 350000));
+    }
+
+    match /kyc/{userId} {
+      allow read: if isOwner(userId) || isOfficer();
+      allow create, update: if isOfficer() && validKyc(request.resource.data);
       allow delete: if false;
     }
-    match /identityProfiles/{uid} {
-      allow get: if (own(uid) || officer())
-        && resource.data.keys().hasOnly(['ownerUid', 'status', 'cccdNumber', 'verifiedAt', 'updatedAt'])
-        && noSensitiveFields(resource.data);
-      allow list: if officer()
-        && resource.data.keys().hasOnly(['ownerUid', 'status', 'cccdNumber', 'verifiedAt', 'updatedAt'])
-        && noSensitiveFields(resource.data);
-      allow create: if officer() && request.resource.data.ownerUid == uid
-        && request.resource.data.status in ['NOT_VERIFIED', 'PENDING', 'VERIFIED', 'REJECTED']
-        && request.resource.data.keys().hasOnly(['ownerUid', 'status', 'cccdNumber', 'verifiedAt', 'updatedAt'])
-        && noSensitiveFields(request.resource.data);
-      allow update: if officer() && resource.data.ownerUid == uid
-        && request.resource.data.ownerUid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'verifiedAt', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['ownerUid', 'status', 'cccdNumber', 'verifiedAt', 'updatedAt'])
-        && noSensitiveFields(request.resource.data);
+
+    // ---- accounts (B3) ----
+
+    match /accounts/{accountNumber} {
+
+      // ---- Các kiểu cập nhật được phép (chỉ MỘT kiểu mỗi lần ghi) ----
+
+      // Khách tự đặt hạn mức thấp hơn policy cho tài khoản của mình
+      function limitsUpdate() {
+        return isOwner(resource.data.ownerUid)
+            && changedKeys().hasOnly(['perTxnLimit', 'dailyLimit'])
+            && request.resource.data.perTxnLimit is int
+            && request.resource.data.dailyLimit is int
+            && request.resource.data.perTxnLimit > 0
+            && request.resource.data.perTxnLimit <= request.resource.data.dailyLimit
+            && request.resource.data.dailyLimit <= policyData().defaultDailyLimit
+            && request.resource.data.perTxnLimit <= policyData().defaultPerTxnLimit;
+      }
+
+      // Cán bộ khóa/mở khóa tài khoản
+      function officerStatusUpdate() {
+        return isOfficer()
+            && changedKeys().hasOnly(['status'])
+            && request.resource.data.status in ['ACTIVE', 'FROZEN'];
+      }
+
+      // Đánh dấu quá hạn / cập nhật kỳ tới của khoản vay khi mở app: không đụng tới tiền
+      function loanHousekeeping() {
+        return isOwner(resource.data.ownerUid)
+            && resource.data.type == 'MORTGAGE'
+            && changedKeys().hasOnly(['loanStatus', 'nextDueDate', 'nextDueAmount'])
+            && request.resource.data.loanStatus in ['CURRENT', 'OVERDUE'];
+      }
+
+      // Trừ tiền tài khoản thanh toán: chuyển khoản, thanh toán, trả nợ, rút tiền mặt (khách sở hữu, tính vào hạn mức
+      // mỗi giao dịch và hạn mức ngày) hoặc rút tại quầy (cán bộ, không tính hạn mức khách)
+      function isDebit(id) {
+        let t = getAfter(txPath(id)).data;
+        return t.fromAccount == accountNumber
+            && t.status == 'SUCCESS'
+            && resource.data.type == 'CHECKING'
+            && resource.data.status == 'ACTIVE'
+            && t.type in ['TRANSFER_INTERNAL', 'TRANSFER_EXTERNAL', 'BILL_PAYMENT', 'TOPUP', 'CHECKOUT',
+                          'LOAN_REPAYMENT', 'WITHDRAW']
+            && t.amount is int && t.amount > 0
+            && t.fee is int && t.fee >= 0
+            && request.resource.data.balance is int
+            && request.resource.data.balance >= 0
+            && request.resource.data.balance == t.fromBalanceAfter
+            && resource.data.balance - request.resource.data.balance == t.amount + t.fee
+            && ((t.type == 'WITHDRAW' && isOfficer())
+                ? changedKeys().hasOnly(['balance', 'lastTxnId'])
+                : (isOwner(resource.data.ownerUid)
+                    && changedKeys().hasOnly(['balance', 'dailyUsed', 'dailyDate', 'lastTxnId'])
+                    && t.amount <= resource.data.perTxnLimit
+                    && request.resource.data.dailyDate == t.day
+                    && request.resource.data.dailyUsed
+                        == (resource.data.get('dailyDate', '') == t.day ? resource.data.get('dailyUsed', 0) : 0)
+                           + t.amount
+                    && request.resource.data.dailyUsed <= resource.data.dailyLimit));
+      }
+
+      // Cộng tiền: người nhận chuyển nội bộ, nạp tiền (cán bộ hoặc chủ tài khoản qua cổng), lãi tiết kiệm
+      function isCredit(id) {
+        let t = getAfter(txPath(id)).data;
+        return t.toAccount == accountNumber
+            && t.status == 'SUCCESS'
+            && resource.data.status == 'ACTIVE'
+            && t.amount is int && t.amount > 0
+            && (resource.data.type == 'CHECKING'
+                ? (changedKeys().hasOnly(['balance', 'lastTxnId'])
+                    && request.resource.data.balance == t.toBalanceAfter
+                    && request.resource.data.balance - resource.data.balance == t.amount)
+                : (resource.data.type == 'SAVING'
+                    && t.type == 'DEPOSIT'
+                    && changedKeys().hasOnly(['principal', 'lastTxnId'])
+                    && request.resource.data.principal == t.toBalanceAfter
+                    && request.resource.data.principal - resource.data.principal == t.amount))
+            && (t.type == 'TRANSFER_INTERNAL'
+                ? (resource.data.type == 'CHECKING'
+                    && t.fromAccount is string
+                    && get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid)
+                : t.type == 'DEPOSIT'
+                ? (t.fromAccount == null
+                    && (isOfficer()
+                        || (resource.data.type == 'CHECKING'
+                            && isOwner(resource.data.ownerUid) && t.amount <= 50000000)))
+                : t.type == 'INTEREST_CREDIT'
+                ? (resource.data.type == 'CHECKING' && isOwner(resource.data.ownerUid) && interestOk(t))
+                : false);
+      }
+
+      // Lãi tiết kiệm: sổ liên quan đang được tất toán trong cùng batch và số nhận được nằm trong khoảng gốc đến gốc + lãi tối đa
+      function interestOk(t) {
+        let s = get(accPath(t.relatedAccount)).data;
+        return t.relatedAccount is string
+            && t.fromAccount == null
+            && s.type == 'SAVING'
+            && s.ownerUid == request.auth.uid
+            && s.get('settled', false) == false
+            && getAfter(accPath(t.relatedAccount)).data.settled == true
+            && t.amount >= s.principal
+            && t.amount <= s.principal + s.principal * s.annualRate / 100.0 * (s.termMonths + 1) / 12.0 + 1;
+      }
+
+      // Sổ tiết kiệm được tất toán: gốc về 0, đóng sổ, kèm giao dịch INTEREST_CREDIT trỏ tới sổ này
+      function isSavingSettle(id) {
+        let t = getAfter(txPath(id)).data;
+        return resource.data.type == 'SAVING'
+            && t.type == 'INTEREST_CREDIT'
+            && t.relatedAccount == accountNumber
+            && t.status == 'SUCCESS'
+            && isOwner(resource.data.ownerUid)
+            && resource.data.get('settled', false) == false
+            && changedKeys().hasOnly(['principal', 'settled', 'status', 'lastTxnId'])
+            && request.resource.data.principal == 0
+            && request.resource.data.settled == true
+            && request.resource.data.status == 'CLOSED';
+      }
+
+      // Khoản vay được trả một kỳ: dư nợ giảm không quá số tiền đã trả, kèm giao dịch LOAN_REPAYMENT trỏ tới khoản vay này
+      function isLoanRepay(id) {
+        let t = getAfter(txPath(id)).data;
+        return resource.data.type == 'MORTGAGE'
+            && t.type == 'LOAN_REPAYMENT'
+            && t.relatedAccount == accountNumber
+            && t.status == 'SUCCESS'
+            && isOwner(resource.data.ownerUid)
+            && changedKeys().hasOnly(['outstanding', 'nextDueDate', 'nextDueAmount', 'loanStatus', 'status',
+                                      'lastTxnId'])
+            && request.resource.data.outstanding is int
+            && request.resource.data.outstanding >= 0
+            && request.resource.data.outstanding <= resource.data.outstanding
+            && resource.data.outstanding - request.resource.data.outstanding <= t.amount
+            && request.resource.data.loanStatus in ['CURRENT', 'OVERDUE', 'PAID_OFF']
+            && (request.resource.data.loanStatus != 'PAID_OFF' || request.resource.data.outstanding == 0);
+      }
+
+      // Cập nhật có tiền: BẮT BUỘC trỏ tới giao dịch mới tạo trong cùng batch (lastTxnId)
+      function moneyUpdate() {
+        let id = request.resource.data.get('lastTxnId', '');
+        return id is string
+            && id != resource.data.get('lastTxnId', '')
+            && txIsNew(id)
+            && request.auth.uid in getAfter(txPath(id)).data.participantUids
+            && (isDebit(id) || isCredit(id) || isSavingSettle(id) || isLoanRepay(id));
+      }
+
+      allow get: if isOwner(resource.data.ownerUid) || isOfficer();
+      // Truy vấn where ownerUid == uid của khách: Rules kiểm tra ràng buộc truy vấn khớp điều kiện này
+      allow list: if isOwner(resource.data.ownerUid) || isOfficer();
+
+      // Cán bộ mở tài khoản cùng accountDirectory trong một batch. Số dư ban đầu luôn 0 (tiền nạp vào đi qua giao dịch
+      // DEPOSIT); khoản vay ghi dư nợ (nợ, không phải tiền).
+      allow create: if isOfficer()
+          && accountNumber.matches('[0-9]{10}')
+          && request.resource.data.ownerUid is string
+          && request.resource.data.type in ['CHECKING', 'SAVING', 'MORTGAGE']
+          && request.resource.data.status == 'ACTIVE'
+          && existsAfter(/databases/$(database)/documents/accountDirectory/$(accountNumber))
+          && (request.resource.data.type != 'CHECKING' || request.resource.data.balance == 0)
+          && (request.resource.data.type != 'SAVING' || request.resource.data.principal == 0)
+          && isNonNegativeInt(request.resource.data.dailyUsed);
+
+      allow update: if limitsUpdate() || officerStatusUpdate() || loanHousekeeping() || moneyUpdate();
+
+      allow delete: if false;
+
+      // Lịch trả nợ: cán bộ tạo một lần lúc lập khoản vay; chủ khoản vay đọc; chủ khoản vay đánh dấu quá hạn hoặc
+      // đã trả (kèm giao dịch LOAN_REPAYMENT mới tạo cùng batch)
+      match /installments/{installmentNo} {
+        allow read: if isOwner(get(/databases/$(database)/documents/accounts/$(accountNumber)).data.ownerUid)
+            || isOfficer();
+        allow create: if isOfficer();
+        allow update: if isOwner(get(/databases/$(database)/documents/accounts/$(accountNumber)).data.ownerUid)
+            && changedKeys().hasOnly(['status', 'paidTxnId'])
+            && ((resource.data.status == 'PENDING'
+                    && request.resource.data.status == 'OVERDUE'
+                    && !('paidTxnId' in changedKeys()))
+                || (resource.data.status != 'PAID'
+                    && request.resource.data.status == 'PAID'
+                    && txIsNew(request.resource.data.paidTxnId)
+                    && getAfter(txPath(request.resource.data.paidTxnId)).data.type == 'LOAN_REPAYMENT'
+                    && getAfter(txPath(request.resource.data.paidTxnId)).data.relatedAccount == accountNumber));
+        allow delete: if false;
+      }
+    }
+
+    // ---- accountDirectory (B3b): tra tên người nhận, chỉ get theo số, cấm list (T14) ----
+
+    match /accountDirectory/{accountNumber} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if isOfficer();
+      allow update: if isOfficer() && changedKeys().hasOnly(['status']);
       allow delete: if false;
     }
-    match /biometricStatuses/{uid} {
-      allow get: if (own(uid) || officer())
-        && resource.data.keys().hasOnly(['ownerUid', 'status', 'requestedAt', 'enrolledAt'])
-        && noSensitiveFields(resource.data);
-      allow list: if officer()
-        && resource.data.keys().hasOnly(['ownerUid', 'status', 'requestedAt', 'enrolledAt'])
-        && noSensitiveFields(resource.data);
-      allow create: if officer() && request.resource.data.ownerUid == uid
-        && request.resource.data.status == 'NOT_ENROLLED'
-        && request.resource.data.keys().hasOnly(['ownerUid', 'status', 'requestedAt', 'enrolledAt'])
-        && noSensitiveFields(request.resource.data);
-      // Officer may request enrollment or require re-enrollment. Enrollment success is server-only.
-      allow update: if officer() && resource.data.ownerUid == uid
-        && request.resource.data.ownerUid == uid
-        && allowedFaceTransition(resource.data.status, request.resource.data.status)
-        && request.resource.data.status in ['PENDING', 'RE_ENROLL_REQUIRED']
-        && request.resource.data.keys().hasOnly(['ownerUid', 'status', 'requestedAt', 'enrolledAt'])
-        && noSensitiveFields(request.resource.data);
-      allow delete: if false;
-    }
-    match /enrollmentRequests/{id} {
-      allow get, list: if own(resource.data.ownerUid) || officer();
-      allow create: if officer() && request.resource.data.officerUid == request.auth.uid
-        && request.resource.data.status == 'OPEN'
-        && request.resource.data.keys().hasOnly(['ownerUid', 'officerUid', 'status', 'createdAt'])
-        && noSensitiveFields(request.resource.data);
+
+    // ---- transactions (B4): chỉ create; đọc khi là participant (hoặc cán bộ) ----
+
+    match /transactions/{txnId} {
+
+      function success() {
+        let t = request.resource.data;
+        return t.amount is int && t.amount > 0
+            && (t.type == 'TRANSFER_INTERNAL' ? internalOk(t)
+                : t.type == 'TRANSFER_EXTERNAL' ? externalOk(t)
+                : t.type in ['BILL_PAYMENT', 'TOPUP', 'CHECKOUT', 'LOAN_REPAYMENT'] ? paymentOk(t)
+                : t.type == 'WITHDRAW' ? withdrawOk(t)
+                : t.type == 'DEPOSIT' ? depositOk(t)
+                : t.type == 'INTEREST_CREDIT' ? depositOk(t)
+                : false);
+      }
+
+      // Chuyển nội bộ: tổng tiền ra = tổng tiền vào + phí
+      function internalOk(t) {
+        return t.fromAccount is string && t.toAccount is string && t.fromAccount != t.toAccount
+            && t.accountIds == [t.fromAccount, t.toAccount]
+            && get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid
+            && t.fee == policyData().feeTable.internalFee
+            && getAfter(accPath(t.fromAccount)).data.balance == t.fromBalanceAfter
+            && getAfter(accPath(t.toAccount)).data.balance == t.toBalanceAfter
+            && getAfter(accPath(t.fromAccount)).data.balance >= 0
+            && (get(accPath(t.fromAccount)).data.balance - getAfter(accPath(t.fromAccount)).data.balance)
+                == (getAfter(accPath(t.toAccount)).data.balance - get(accPath(t.toAccount)).data.balance) + t.fee
+            && (getAfter(accPath(t.toAccount)).data.balance - get(accPath(t.toAccount)).data.balance) == t.amount;
+      }
+
+      // Liên ngân hàng mô phỏng: chỉ trừ bên gửi, phí theo bảng trong policy, không vượt trần mỗi giao dịch
+      function externalOk(t) {
+        return t.fromAccount is string && t.toAccount == null
+            && t.toBankCode is string && t.toBankCode != 'MAV'
+            && t.accountIds == [t.fromAccount]
+            && get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid
+            && t.amount <= policyData().interbankMaxPerTxn
+            && t.fee == externalFee(t.amount)
+            && getAfter(accPath(t.fromAccount)).data.balance == t.fromBalanceAfter
+            && getAfter(accPath(t.fromAccount)).data.balance >= 0
+            && get(accPath(t.fromAccount)).data.balance - getAfter(accPath(t.fromAccount)).data.balance
+                == t.amount + t.fee;
+      }
+
+      // Thanh toán tiện ích và trả nợ: tiền ra khỏi hệ thống, không phí
+      function paymentOk(t) {
+        return t.fromAccount is string && t.toAccount == null
+            && t.accountIds == [t.fromAccount]
+            && get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid
+            && t.fee == 0
+            && getAfter(accPath(t.fromAccount)).data.balance == t.fromBalanceAfter
+            && getAfter(accPath(t.fromAccount)).data.balance >= 0
+            && get(accPath(t.fromAccount)).data.balance - getAfter(accPath(t.fromAccount)).data.balance == t.amount
+            && (t.type != 'LOAN_REPAYMENT' || t.relatedAccount is string);
+      }
+
+      // Rút tiền mặt: cán bộ rút tại quầy, hoặc chủ tài khoản tự rút (mô phỏng ATM, xác thực OTP hoặc OTP + mặt)
+      function withdrawOk(t) {
+        return t.fromAccount is string && t.toAccount == null
+            && (isOfficer()
+                || (get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid
+                    && t.get('authMethod', null) in ['OTP', 'OTP_FACE']))
+            && t.accountIds == [t.fromAccount]
+            && t.fee == 0
+            && getAfter(accPath(t.fromAccount)).data.balance == t.fromBalanceAfter
+            && getAfter(accPath(t.fromAccount)).data.balance >= 0
+            && get(accPath(t.fromAccount)).data.balance - getAfter(accPath(t.fromAccount)).data.balance == t.amount;
+      }
+
+      // Nạp tiền (cán bộ nạp ban đầu/giải ngân, khách qua cổng) và lãi tiết kiệm: tiền vào, không có tài khoản nguồn
+      function depositOk(t) {
+        return t.toAccount is string && t.fromAccount == null
+            && t.accountIds == [t.toAccount]
+            && t.fee == 0
+            && balanceOf(getAfter(accPath(t.toAccount)).data) == t.toBalanceAfter
+            && balanceOf(getAfter(accPath(t.toAccount)).data) - balanceOf(get(accPath(t.toAccount)).data) == t.amount
+            && (t.type != 'INTEREST_CREDIT' || t.relatedAccount is string);
+      }
+
+      // Giao dịch thất bại sau xác thực: chỉ để lại dấu vết, không đổi số dư
+      function failed() {
+        let t = request.resource.data;
+        return t.fromAccount is string && t.toAccount == null
+            && t.accountIds == [t.fromAccount]
+            && get(accPath(t.fromAccount)).data.ownerUid == request.auth.uid
+            && t.failure is string
+            && t.fromBalanceAfter == null
+            && t.toBalanceAfter == null;
+      }
+
+      // resource == null: app đọc txnId mới để kiểm tra trùng (idempotency) trước khi ghi; document chưa có thì cho đọc
+      allow get: if signedIn() && (resource == null || request.auth.uid in resource.data.participantUids || isOfficer());
+      // Truy vấn phải có điều kiện participantUids array-contains uid (Rules không phải bộ lọc)
+      allow list: if signedIn() && (request.auth.uid in resource.data.participantUids || isOfficer());
+
+      allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['type', 'fromAccount', 'toAccount', 'toBankCode', 'toBankName',
+                                                   'toAccountNumber', 'toName', 'note', 'accountIds',
+                                                   'participantUids', 'actorUid', 'amount', 'fee',
+                                                   'fromBalanceAfter', 'toBalanceAfter', 'status', 'refCode',
+                                                   'description', 'descriptionIn', 'authMethod', 'deviceId',
+                                                   'orderId', 'createdAt', 'day', 'failure', 'relatedAccount'])
+          && request.resource.data.keys().hasAll(['type', 'amount', 'fee', 'status', 'refCode', 'accountIds',
+                                                  'participantUids', 'actorUid', 'createdAt', 'day'])
+          && request.resource.data.actorUid == request.auth.uid
+          && request.auth.uid in request.resource.data.participantUids
+          && request.resource.data.status in ['SUCCESS', 'FAILED']
+          && request.resource.data.amount is int && request.resource.data.amount >= 0
+          && request.resource.data.fee is int && request.resource.data.fee >= 0
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.createdAt > request.time - duration.value(30, 'm')
+          && request.resource.data.createdAt < request.time + duration.value(30, 'm')
+          && request.resource.data.day == vnDay(request.resource.data.createdAt)
+          && (request.resource.data.authMethod == null
+              || request.resource.data.authMethod in ['OTP', 'OTP_FACE', 'OFFICER', 'SYSTEM',
+                                                      'GATEWAY'])
+          && request.resource.data.refCode is string
+          && existsAfter(/databases/$(database)/documents/refCodes/$(request.resource.data.refCode))
+          && getAfter(/databases/$(database)/documents/refCodes/$(request.resource.data.refCode)).data.txnId == txnId
+          && (request.resource.data.status == 'FAILED' ? failed() : success());
+
       allow update, delete: if false;
     }
-    match /interestRates/{term} {
-      allow read: if signedIn()
-        && resource.data.keys().hasOnly(['termMonths', 'annualPercent', 'updatedAt']);
-      allow create, update: if officer()
-        && request.resource.data.keys().hasOnly(['termMonths', 'annualPercent', 'updatedAt'])
-        && request.resource.data.termMonths is int
-        && request.resource.data.termMonths > 0
-        && request.resource.data.annualPercent is number
-        && request.resource.data.annualPercent >= 0
-        && request.resource.data.annualPercent <= 30;
-      allow delete: if false;
+
+    // ---- refCodes: sổ đăng ký mã tham chiếu, chỉ create nên mỗi mã chỉ thuộc một giao dịch ----
+
+    match /refCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['txnId'])
+          && request.resource.data.txnId is string
+          && existsAfter(txPath(request.resource.data.txnId))
+          && getAfter(txPath(request.resource.data.txnId)).data.refCode == code;
+      allow update, delete: if false;
     }
-    match /branches/{id} {
-      allow read: if signedIn()
-        && resource.data.keys().hasOnly(['name', 'address', 'latitude', 'longitude']);
-      allow write: if false;
+
+    // ---- orders (B5): đơn tiện ích, tạo cùng giao dịch thanh toán ----
+
+    match /orders/{orderId} {
+      allow get: if signedIn() && (resource == null || resource.data.ownerUid == request.auth.uid || isOfficer());
+      allow list: if signedIn() && (resource.data.ownerUid == request.auth.uid || isOfficer());
+      allow create: if isOwner(request.resource.data.ownerUid)
+          && request.resource.data.keys().hasOnly(['serviceType', 'providerId', 'ownerUid', 'payload', 'amount',
+                                                   'txnId', 'status', 'ticketCode', 'createdAt'])
+          && orderId == 'ord-' + request.resource.data.txnId
+          && txIsNew(request.resource.data.txnId)
+          && getAfter(txPath(request.resource.data.txnId)).data.orderId == orderId
+          && getAfter(txPath(request.resource.data.txnId)).data.amount == request.resource.data.amount
+          && request.resource.data.status in ['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'];
+      allow update, delete: if false;
     }
-    match /biometricPrivate/{uid} {
-      allow read, write: if false;
-    }
-    match /accounts/{id} {
-      allow read: if ownerOrOfficer();
-      allow write: if false;
-    }
-    match /savings/{id} {
-      allow read: if ownerOrOfficer();
-      allow write: if false;
-    }
-    match /loans/{id} {
-      allow read: if ownerOrOfficer();
-      allow write: if false;
-    }
-    match /transactions/{id} {
-      allow read: if ownerOrOfficer();
-      allow write: if false;
-    }
-    match /notifications/{id} {
-      allow read: if ownerOrOfficer();
-      allow update: if own(resource.data.ownerUid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
-        && request.resource.data.read is bool;
+
+    // ---- Dữ liệu tham chiếu (B6) ----
+
+    match /interestRates/{termMonths} {
+      allow read: if signedIn();
+      // Cán bộ chỉnh lãi suất kỳ hạn đã có; mỗi lần chỉnh phải có audit log (use case ghi)
+      allow update: if isOfficer()
+          && changedKeys().hasOnly(['annualRate', 'updatedBy', 'updatedAt'])
+          && request.resource.data.updatedBy == request.auth.uid
+          && request.resource.data.annualRate is number
+          && request.resource.data.annualRate >= 0
+          && request.resource.data.annualRate <= 100;
       allow create, delete: if false;
     }
-    match /{document=**} { allow read, write: if false; }
+
+    match /policy/{docId} {
+      allow read: if signedIn();
+      allow write: if false; // chỉnh trong console
+    }
+
+    match /banks/{bankCode} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /branches/{branchId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---- auditLogs (B7): bất biến, chỉ create (T8); chỉ cán bộ đọc ----
+
+    match /auditLogs/{logId} {
+      allow read: if isOfficer();
+      allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['actorUid', 'actorRole', 'action', 'targetType', 'targetId',
+                                                   'before', 'after', 'deviceId', 'at'])
+          && request.resource.data.actorUid == request.auth.uid
+          && request.resource.data.actorRole == (isOfficer() ? 'OFFICER' : 'CUSTOMER')
+          && request.resource.data.action in ['CREATE_CUSTOMER', 'ENROLL_KYC', 'CREATE_ACCOUNT', 'CREATE_LOAN',
+                                              'DEPOSIT', 'UPDATE_INTEREST_RATE', 'CHANGE_PASSWORD',
+                                              'UPDATE_LIMITS', 'EDIT_CUSTOMER', 'CHANGE_SMART_OTP_PIN',
+                                              'DEACTIVATE_SMART_OTP', 'ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER',
+                                              'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION',
+                                              'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED', 'CUSTOMER_SELF_EDIT']
+          // Mở khóa chỉ cán bộ ghi; các hành động bảo mật còn lại là của chính khách
+          && (request.resource.data.action != 'UNLOCK_CUSTOMER' || isOfficer())
+          // Đăng ký lại khuôn mặt: chỉ cán bộ, log chỉ có modelVersion, enrolledAt và lý do (không vector, không ảnh)
+          && (request.resource.data.action != 'RE_ENROLL_FACE'
+              || (isOfficer()
+                  && request.resource.data.before.keys().hasOnly(['modelVersion', 'enrolledAt'])
+                  && request.resource.data.after.keys().hasOnly(['modelVersion', 'enrolledAt', 'reason'])))
+          // Hết lượt quét mặt: chỉ khách tự ghi, chỉ có mã giao dịch và số lần
+          && (request.resource.data.action != 'FACE_VERIFY_FAILED'
+              || (!isOfficer()
+                  && request.resource.data.before.keys().size() == 0
+                  && request.resource.data.after.keys().hasOnly(['txnId', 'attempts'])))
+          // Khách tự sửa hồ sơ: chỉ khách tự ghi, về chính mình, before/after chỉ có email và address và khớp đúng hồ sơ
+          // trước và sau của batch, id cố định theo cặp (trước, sau) (xem users, selfEditLogPath)
+          && (request.resource.data.action != 'CUSTOMER_SELF_EDIT'
+              || (!isOfficer()
+                  && request.resource.data.targetId == request.auth.uid
+                  && request.resource.data.before.keys().hasOnly(['email', 'address'])
+                  && request.resource.data.after.keys().hasOnly(['email', 'address'])
+                  && request.resource.data.before.email == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('email', '')
+                  && request.resource.data.before.address == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('address', '')
+                  && request.resource.data.after.email == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.email
+                  && request.resource.data.after.address == getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.address
+                  && logId == 'selfedit-' + request.auth.uid + '-'
+                      + hashing.sha256((request.resource.data.before.email + '|' + request.resource.data.before.address
+                                        + '|' + request.resource.data.after.email + '|'
+                                        + request.resource.data.after.address).toUtf8()).toHexString()))
+          && request.resource.data.at is timestamp
+          // Audit của dòng tiền phải đi cùng giao dịch có thật, id cố định theo txnId
+          && (!(request.resource.data.action in ['TRANSFER', 'TRANSACTION'])
+              || (logId == 'txn-' + request.resource.data.targetId
+                  && txIsNew(request.resource.data.targetId)));
+      allow update, delete: if false;
+    }
+
+    // Còn lại: từ chối
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

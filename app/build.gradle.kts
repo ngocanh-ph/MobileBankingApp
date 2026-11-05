@@ -2,11 +2,14 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.hilt)
 }
 
-// Khóa dịch vụ ngoài (VNPay, OpenRouteService) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
+// google-services.json không được commit (xem google-services.json.example): thiếu file thì vẫn build được bản mock
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+// Khóa dịch vụ ngoài (VNPay mock, OpenRouteService) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) {
@@ -41,14 +44,9 @@ android {
                 "\"${localProperty("ORS_BASE_URL").ifEmpty { "https://api.heigit.org" }}\"")
         buildConfigField("String", "ORS_LEGACY_BASE_URL",
                 "\"${localProperty("ORS_LEGACY_BASE_URL").ifEmpty { "https://api.openrouteservice.org" }}\"")
-        // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mô phỏng
+        // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mock
         buildConfigField("boolean", "USE_VNPAY_SANDBOX", localProperty("USE_VNPAY_SANDBOX").equals("true").toString())
-    }
-
-    flavorDimensions += "backend"
-    productFlavors {
-        create("demo") { dimension = "backend"; applicationIdSuffix = ".demo" }
-        create("prod") { dimension = "backend" }
+        // true: dùng Firebase Spark (Auth + Firestore); false hoặc thiếu: dùng dữ liệu mock trong bộ nhớ (demo offline)
     }
 
     buildTypes {
@@ -71,24 +69,10 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
-        compose = true
     }
 }
 
 dependencies {
-    implementation(project(":feature"))
-    implementation(project(":data"))
-    implementation(project(":platform"))
-    implementation(project(":core:navigation"))
-    implementation(project(":core:ui"))
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.material3)
-    implementation(libs.activity.compose)
-    implementation(libs.navigation.compose)
-    implementation(libs.lifecycle.runtime.compose)
-    implementation(libs.hilt.android)
-    annotationProcessor(libs.hilt.compiler)
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)

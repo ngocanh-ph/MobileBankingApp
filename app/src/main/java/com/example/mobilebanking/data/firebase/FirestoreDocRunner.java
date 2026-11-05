@@ -3,7 +3,7 @@ package com.example.mobilebanking.data.firebase;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.repository.banking.LedgerUnavailableException;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

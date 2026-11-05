@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.presentation.common.component.PageHeaderView
+    <com.example.mobilebanking.ui.components.PageHeaderView
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,7 +30,7 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <com.example.mobilebanking.presentation.common.component.AccountCardView
+            <com.example.mobilebanking.ui.components.AccountCardView
                 android:id="@+id/accountCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -130,19 +130,19 @@
                 android:paddingEnd="@dimen/mav_space_md"
                 android:paddingBottom="@dimen/mav_space_2xs">
 
-                <com.example.mobilebanking.presentation.common.component.InfoRowView
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowRate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-                <com.example.mobilebanking.presentation.common.component.InfoRowView
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowTerm"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-                <com.example.mobilebanking.presentation.common.component.InfoRowView
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowMonthlyPay"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-                <com.example.mobilebanking.presentation.common.component.InfoRowView
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowBiweeklyPay"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />

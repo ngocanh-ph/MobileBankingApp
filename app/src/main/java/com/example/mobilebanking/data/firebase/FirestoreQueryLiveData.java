@@ -19,12 +19,12 @@ import java.util.function.Function;
  * LiveData của một truy vấn Firestore: gắn snapshot listener khi có observer đầu tiên và gỡ khi không còn, nên không
  * đọc thừa trên gói Spark (Architecture mục 8, điểm 7). Document hỏng (mapper trả null) bị bỏ qua.
  */
-public final class FirestoreQueryLiveData<T> extends LiveData<Resource<List<T>>> {
+final class FirestoreQueryLiveData<T> extends LiveData<Resource<List<T>>> {
 
-    public interface Mapper<T> {
+    interface Mapper<T> {
         /** Chuyển document thành model, null nếu document hỏng. */
         @Nullable
-    public     T map(@NonNull DocumentSnapshot document);
+        T map(@NonNull DocumentSnapshot document);
     }
 
     private final Query query;
@@ -32,7 +32,7 @@ public final class FirestoreQueryLiveData<T> extends LiveData<Resource<List<T>>>
     private final Consumer<List<T>> onData;
     private ListenerRegistration registration;
 
-    public FirestoreQueryLiveData(@NonNull Query query, @NonNull Mapper<T> mapper, @Nullable Consumer<List<T>> onData) {
+    FirestoreQueryLiveData(@NonNull Query query, @NonNull Mapper<T> mapper, @Nullable Consumer<List<T>> onData) {
         super(Resource.<List<T>>loading());
         this.query = query;
         this.mapper = mapper;
@@ -70,7 +70,7 @@ public final class FirestoreQueryLiveData<T> extends LiveData<Resource<List<T>>>
 
     /** Biến đổi dữ liệu của một Resource, giữ nguyên trạng thái LOADING và ERROR. */
     @NonNull
-    public static <A, B> Resource<B> map(@NonNull Resource<A> source, @NonNull Function<A, B> transform) {
+    static <A, B> Resource<B> map(@NonNull Resource<A> source, @NonNull Function<A, B> transform) {
         switch (source.status) {
             case SUCCESS:
                 return Resource.success(transform.apply(source.data));

@@ -11,9 +11,9 @@ import com.google.firebase.firestore.ListenerRegistration;
 import java.util.function.Consumer;
 
 /** LiveData của một document Firestore (snapshot listener gắn theo vòng đời observer). */
-public final class FirestoreDocLiveData<T> extends LiveData<Resource<T>> {
+final class FirestoreDocLiveData<T> extends LiveData<Resource<T>> {
 
-    public interface Mapper<T> {
+    interface Mapper<T> {
         /** Chuyển dữ liệu document thành model; null nếu document không tồn tại hoặc hỏng. */
         @Nullable
         T map(@NonNull String id, @Nullable java.util.Map<String, Object> data);
@@ -25,7 +25,7 @@ public final class FirestoreDocLiveData<T> extends LiveData<Resource<T>> {
     private final Consumer<T> onData;
     private ListenerRegistration registration;
 
-    public FirestoreDocLiveData(@NonNull DocumentReference reference, @NonNull Mapper<T> mapper,
+    FirestoreDocLiveData(@NonNull DocumentReference reference, @NonNull Mapper<T> mapper,
                          @NonNull String notFoundMessage, @Nullable Consumer<T> onData) {
         super(Resource.<T>loading());
         this.reference = reference;

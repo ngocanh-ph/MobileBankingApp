@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.presentation.common.component.PageHeaderView
+    <com.example.mobilebanking.ui.components.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <com.example.mobilebanking.presentation.common.component.StatCardView
+                <com.example.mobilebanking.ui.components.StatCardView
                     android:id="@+id/statIncome"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -44,7 +44,7 @@
                     app:mavStatKind="income"
                     app:mavStatLabel="@string/history_income_month" />
 
-                <com.example.mobilebanking.presentation.common.component.StatCardView
+                <com.example.mobilebanking.ui.components.StatCardView
                     android:id="@+id/statExpense"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -106,7 +106,7 @@
                         android:textColor="@color/mav_text_secondary" />
                 </LinearLayout>
 
-                <com.example.mobilebanking.presentation.common.component.MonthlyBarsView
+                <com.example.mobilebanking.ui.components.MonthlyBarsView
                     android:id="@+id/chartMonthly"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/mav_size_monthly_chart_height"

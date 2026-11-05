@@ -13,9 +13,9 @@ import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
 /** Chạy tác vụ Firebase đồng bộ ở luồng nền và phát LOADING rồi SUCCESS hoặc ERROR, giống hợp đồng của các Repository. */
-public final class FirebaseAsync {
+final class FirebaseAsync {
 
-    public static final String MSG_NETWORK = "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.";
+    static final String MSG_NETWORK = "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.";
 
     private static final String TAG = "FirebaseAsync";
     private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
@@ -24,7 +24,7 @@ public final class FirebaseAsync {
     }
 
     @NonNull
-    public static <T> LiveData<Resource<T>> run(@NonNull Supplier<Resource<T>> work) {
+    static <T> LiveData<Resource<T>> run(@NonNull Supplier<Resource<T>> work) {
         MutableLiveData<Resource<T>> live = new MutableLiveData<>(Resource.loading());
         EXECUTOR.execute(() -> {
             Resource<T> result;

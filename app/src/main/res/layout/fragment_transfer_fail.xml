@@ -76,17 +76,17 @@
                 android:paddingEnd="@dimen/mav_space_md"
                 android:paddingBottom="@dimen/mav_space_2xs">
 
-                <com.example.mobilebanking.presentation.common.component.InfoRowView
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/fail_amount_label" />
-                <com.example.mobilebanking.presentation.common.component.InfoRowView
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/fail_status_label" />
-                <com.example.mobilebanking.presentation.common.component.InfoRowView
+                <com.example.mobilebanking.ui.components.InfoRowView
                     android:id="@+id/rowRef"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

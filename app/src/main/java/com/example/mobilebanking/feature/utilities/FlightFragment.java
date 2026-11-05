@@ -1,0 +1,295 @@
+package com.example.mobilebanking.feature.utilities;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentFlightBinding;
+import com.example.mobilebanking.databinding.ItemFlightOptionBinding;
+import com.example.mobilebanking.domain.model.CatalogItem;
+import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.UtilityRequest;
+import com.example.mobilebanking.domain.provider.ProviderException;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.DateValidatorPointBackward;
+import com.google.android.material.datepicker.DateValidatorPointForward;
+import com.google.android.material.datepicker.CompositeDateValidator;
+import com.google.android.material.datepicker.MaterialDatePicker;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+
+/**
+ * Vé máy bay (Figma V3): chip Một chiều / Khứ hồi, tuyến SGN - HAN, ngày đi (và ngày về) và danh sách chuyến phù hợp.
+ * Một chiều: chạm một chuyến sang Xác nhận. Khứ hồi: chọn một chuyến đi và một chuyến về, footer hiện tổng hai chặng.
+ */
+public class FlightFragment extends UtilityFragment {
+
+    private static final String STATE_ROUND = "round";
+    private static final String STATE_DEPART = "depart";
+    private static final String STATE_RETURN = "return";
+    private static final String STATE_OUT = "outId";
+    private static final String STATE_BACK = "backId";
+
+    private FragmentFlightBinding binding;
+    private UtilitiesViewModel viewModel;
+    private boolean round;
+    private LocalDate depart;
+    private LocalDate back;
+    private String outId;
+    private String backId;
+    private List<CatalogItem> flights = new ArrayList<>();
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentFlightBinding.inflate(inflater, container, false);
+        SystemBars.applyInsetsPadding(binding.getRoot());
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        viewModel = utilitiesViewModel();
+        if (savedInstanceState != null) {
+            round = savedInstanceState.getBoolean(STATE_ROUND);
+            String d = savedInstanceState.getString(STATE_DEPART);
+            String r = savedInstanceState.getString(STATE_RETURN);
+            depart = d == null ? null : LocalDate.parse(d);
+            back = r == null ? null : LocalDate.parse(r);
+            outId = savedInstanceState.getString(STATE_OUT);
+            backId = savedInstanceState.getString(STATE_BACK);
+        }
+        binding.chipOneWay.setChecked(!round);
+        binding.chipRound.setChecked(round);
+        binding.chipTrip.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty()) {
+                return;
+            }
+            round = ids.get(0) == R.id.chipRound;
+            outId = null;
+            backId = null;
+            render();
+        });
+        binding.etDepart.setOnClickListener(v -> pickDate(true));
+        binding.etReturn.setOnClickListener(v -> pickDate(false));
+        binding.btnContinue.setOnClickListener(v -> nextRound());
+        load();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_ROUND, round);
+        outState.putString(STATE_DEPART, depart == null ? null : depart.toString());
+        outState.putString(STATE_RETURN, back == null ? null : back.toString());
+        outState.putString(STATE_OUT, outId);
+        outState.putString(STATE_BACK, backId);
+    }
+
+    /** Tải lại tồn kho mỗi khi quay lại màn (sau khi mua, số chỗ đã đổi). */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (binding != null) {
+            load();
+        }
+    }
+
+    private void load() {
+        flights = viewModel.catalogItems(ServiceType.FLIGHT);
+        TreeSet<LocalDate> dates = new TreeSet<>();
+        for (CatalogItem item : flights) {
+            dates.add(LocalDate.parse(item.detail(CatalogItem.DATE)));
+        }
+        if (dates.isEmpty()) {
+            binding.tvEmpty.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (depart == null || !dates.contains(depart)) {
+            depart = dates.first().plusDays(Math.min(14, dates.size() - 1));
+        }
+        if (back == null || back.isBefore(depart) || !dates.contains(back)) {
+            LocalDate candidate = depart.plusDays(3);
+            back = dates.contains(candidate) ? candidate : dates.last();
+        }
+        render();
+    }
+
+    private void render() {
+        binding.groupReturn.setVisibility(round ? View.VISIBLE : View.GONE);
+        binding.tvDepartLabel.setText(round ? R.string.flight_date_go : R.string.flight_date_fly);
+        binding.etDepart.setText(dateText(depart));
+        binding.etReturn.setText(dateText(back));
+        binding.footerRound.setVisibility(round ? View.VISIBLE : View.GONE);
+        binding.tvOutTitle.setText(round ? getString(R.string.flight_out_title, "SGN", "HAN")
+                : getString(R.string.flight_matching));
+        binding.tvBackTitle.setVisibility(round ? View.VISIBLE : View.GONE);
+        binding.listBack.setVisibility(round ? View.VISIBLE : View.GONE);
+        binding.tvBackTitle.setText(getString(R.string.flight_back_title, "HAN", "SGN"));
+        fill(binding.listOut, "SGN", depart, true);
+        if (round) {
+            fill(binding.listBack, "HAN", back, false);
+        }
+        updateFooter();
+    }
+
+    @NonNull
+    private String dateText(@Nullable LocalDate date) {
+        return date == null ? "" : com.example.mobilebanking.core.DateUtils.formatDate(date);
+    }
+
+    private void fill(@NonNull LinearLayout list, @NonNull String from, @Nullable LocalDate date, boolean outbound) {
+        list.removeAllViews();
+        int shown = 0;
+        for (CatalogItem item : flights) {
+            if (date == null || !date.toString().equals(item.detail(CatalogItem.DATE))
+                    || !from.equals(item.detail(CatalogItem.FROM))) {
+                continue;
+            }
+            shown++;
+            ItemFlightOptionBinding row = ItemFlightOptionBinding.inflate(getLayoutInflater(), list, false);
+            boolean available = item.getStock() > 0;
+            row.tvTitle.setText(getString(R.string.flight_option_title, item.detail(CatalogItem.FLIGHT_NO),
+                    item.detail(CatalogItem.DEPART)));
+            row.tvSub.setText(getString(R.string.flight_option_sub, item.getTitle(), item.detail(CatalogItem.FROM),
+                    item.detail(CatalogItem.TO)));
+            row.tvPrice.setText(Money.format(item.getUnitPrice()));
+            row.getRoot().setAlpha(available ? 1f : 0.4f);
+            boolean picked = round && item.getId().equals(outbound ? outId : backId);
+            row.getRoot().setStrokeWidth(picked
+                    ? getResources().getDimensionPixelSize(R.dimen.mav_stroke_active) : 0);
+            row.getRoot().setOnClickListener(v -> onPick(item, outbound));
+            list.addView(row.getRoot());
+        }
+        binding.tvEmpty.setVisibility(shown == 0 && outbound ? View.VISIBLE : View.GONE);
+    }
+
+    private void onPick(@NonNull CatalogItem item, boolean outbound) {
+        if (item.getStock() < 1) {
+            snack(binding.getRoot(), messageFor(ProviderException.Reason.OUT_OF_STOCK));
+            return;
+        }
+        if (!round) {
+            Map<String, String> params = new HashMap<>();
+            params.put(UtilityRequest.ITEM_ID, item.getId());
+            params.put(UtilityRequest.QTY, "1");
+            ProviderException.Reason reason = viewModel.preparePurchase(new UtilityRequest(ServiceType.FLIGHT, params));
+            if (reason != null) {
+                snack(binding.getRoot(), messageFor(reason));
+                load();
+                return;
+            }
+            NavHostFragment.findNavController(this).navigate(R.id.action_flight_to_checkout);
+            return;
+        }
+        if (outbound) {
+            outId = item.getId();
+        } else {
+            backId = item.getId();
+        }
+        render();
+    }
+
+    private void updateFooter() {
+        CatalogItem out = byId(outId);
+        CatalogItem ret = byId(backId);
+        long total = (out == null ? 0 : out.getUnitPrice()) + (ret == null ? 0 : ret.getUnitPrice());
+        binding.tvLegs.setText(getString(R.string.flight_total_legs, (out == null ? 0 : 1) + (ret == null ? 0 : 1)));
+        binding.tvTotal.setText(Money.format(total));
+        binding.btnContinue.setEnabled(out != null && ret != null);
+    }
+
+    @Nullable
+    private CatalogItem byId(@Nullable String id) {
+        if (id == null) {
+            return null;
+        }
+        for (CatalogItem item : flights) {
+            if (id.equals(item.getId())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    private void nextRound() {
+        if (outId == null || backId == null) {
+            snack(binding.getRoot(), getString(R.string.flight_pick_both));
+            return;
+        }
+        Map<String, String> params = new HashMap<>();
+        params.put(UtilityRequest.ITEM_ID, outId);
+        params.put(UtilityRequest.RETURN_ITEM_ID, backId);
+        params.put(UtilityRequest.QTY, "1");
+        ProviderException.Reason reason = viewModel.preparePurchase(new UtilityRequest(ServiceType.FLIGHT, params));
+        if (reason != null) {
+            snack(binding.getRoot(), messageFor(reason));
+            load();
+            return;
+        }
+        NavHostFragment.findNavController(this).navigate(R.id.action_flight_to_checkout);
+    }
+
+    /** Lịch chọn ngày bay trong các ngày có chuyến; ngày về không sớm hơn ngày đi. */
+    private void pickDate(boolean forDepart) {
+        if (flights.isEmpty() || depart == null) {
+            return;
+        }
+        TreeSet<LocalDate> dates = new TreeSet<>();
+        for (CatalogItem item : flights) {
+            dates.add(LocalDate.parse(item.detail(CatalogItem.DATE)));
+        }
+        LocalDate first = forDepart ? dates.first() : depart;
+        long start = first.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli();
+        long end = dates.last().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli();
+        LocalDate current = forDepart ? depart : back;
+        MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText(R.string.flight_pick_date)
+                .setCalendarConstraints(new CalendarConstraints.Builder().setStart(start).setEnd(end)
+                        .setValidator(CompositeDateValidator.allOf(Arrays.asList(
+                                DateValidatorPointForward.from(start), DateValidatorPointBackward.before(end + 1))))
+                        .build())
+                .setSelection(current.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
+                .build();
+        picker.addOnPositiveButtonClickListener(selection -> {
+            LocalDate picked = Instant.ofEpochMilli(selection).atZone(ZoneOffset.UTC).toLocalDate();
+            if (forDepart) {
+                depart = picked;
+                if (back.isBefore(depart)) {
+                    back = depart;
+                }
+            } else {
+                back = picked;
+            }
+            outId = null;
+            backId = null;
+            render();
+        });
+        picker.show(getChildFragmentManager(), "flight_date");
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}

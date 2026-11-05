@@ -1,0 +1,577 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mav_bg_app"
+    android:fillViewport="true"
+    tools:context=".GalleryActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/mav_space_lg"
+        android:paddingTop="@dimen/mav_space_md"
+        android:paddingEnd="@dimen/mav_space_lg"
+        android:paddingBottom="@dimen/mav_space_2xl">
+
+        <TextView
+            style="@style/MAV.TextAppearance.H1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gallery_title"
+            android:textColor="@color/mav_text_primary" />
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_buttons"
+            android:textColor="@color/mav_text_primary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Primary.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Primary.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Primary.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Primary.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Dark.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Dark.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Dark.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Dark.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Outline.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Outline.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Outline.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Outline.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Soft.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Soft.Large"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Soft.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:text="@string/gallery_button_label" />
+
+        <com.google.android.material.button.MaterialButton
+            style="@style/MAV.Button.Soft.Small"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="@string/gallery_button_label" />
+
+    </LinearLayout>
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_input"
+            android:textColor="@color/mav_text_primary" />
+
+    <TextView
+        style="@style/MAV.Input.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/gallery_input_label" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilDefault"
+        style="@style/MAV.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:helperText="@string/gallery_input_hint"
+        app:helperTextEnabled="true">
+
+        <com.google.android.material.textfield.TextInputEditText
+            style="@style/MAV.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gallery_input_value" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_marginTop="@dimen/mav_space_md"
+        style="@style/MAV.Input.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/gallery_input_label" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilFocused"
+        style="@style/MAV.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:helperText="@string/gallery_input_hint"
+        app:helperTextEnabled="true">
+
+        <com.google.android.material.textfield.TextInputEditText
+            style="@style/MAV.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gallery_input_value" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_marginTop="@dimen/mav_space_md"
+        style="@style/MAV.Input.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/gallery_input_label" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilError"
+        style="@style/MAV.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:helperText="@string/gallery_input_hint"
+        app:helperTextEnabled="true">
+
+        <com.google.android.material.textfield.TextInputEditText
+            style="@style/MAV.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gallery_input_value" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_marginTop="@dimen/mav_space_md"
+        style="@style/MAV.Input.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/gallery_input_label" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilDisabled"
+        style="@style/MAV.TextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:enabled="false"
+        app:helperText="@string/gallery_input_hint"
+        app:helperTextEnabled="true">
+
+        <com.google.android.material.textfield.TextInputEditText
+            style="@style/MAV.TextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="@string/gallery_input_value" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_chip"
+            android:textColor="@color/mav_text_primary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.google.android.material.chip.Chip
+            style="@style/MAV.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:checkable="true"
+            android:text="@string/gallery_chip_label" />
+
+        <com.google.android.material.chip.Chip
+            style="@style/MAV.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:checked="true"
+            android:text="@string/gallery_chip_label" />
+    </LinearLayout>
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_account_card"
+            android:textColor="@color/mav_text_primary" />
+
+    <com.example.mobilebanking.ui.components.AccountCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavAccountNumber="@string/gallery_account_number"
+        app:mavAccountStyle="glass"
+        app:mavAccountType="@string/gallery_account_type"
+        app:mavBalance="@string/gallery_account_balance" />
+
+    <com.example.mobilebanking.ui.components.AccountCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_md"
+        app:mavAccountNumber="@string/gallery_account_number"
+        app:mavAccountStyle="dark"
+        app:mavAccountType="@string/gallery_account_type"
+        app:mavBalance="@string/gallery_account_balance" />
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_stat_card"
+            android:textColor="@color/mav_text_primary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <com.example.mobilebanking.ui.components.StatCardView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/mav_space_sm"
+            android:layout_weight="1"
+            app:mavStatAmount="@string/gallery_stat_income_amount"
+            app:mavStatKind="income"
+            app:mavStatLabel="@string/gallery_stat_income_label" />
+
+        <com.example.mobilebanking.ui.components.StatCardView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:mavStatAmount="@string/gallery_stat_expense_amount"
+            app:mavStatKind="expense"
+            app:mavStatLabel="@string/gallery_stat_expense_label" />
+    </LinearLayout>
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_icon_tile"
+            android:textColor="@color/mav_text_primary" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.example.mobilebanking.ui.components.IconTileView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/mav_space_xs"
+                app:mavTileCategory="electric" />
+
+            <com.example.mobilebanking.ui.components.IconTileView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/mav_space_xs"
+                app:mavTileCategory="water" />
+
+            <com.example.mobilebanking.ui.components.IconTileView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/mav_space_xs"
+                app:mavTileCategory="phone" />
+
+            <com.example.mobilebanking.ui.components.IconTileView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/mav_space_xs"
+                app:mavTileCategory="flight" />
+
+            <com.example.mobilebanking.ui.components.IconTileView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/mav_space_xs"
+                app:mavTileCategory="movie" />
+
+            <com.example.mobilebanking.ui.components.IconTileView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/mav_space_xs"
+                app:mavTileCategory="hotel" />
+
+            <com.example.mobilebanking.ui.components.IconTileView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/mav_space_xs"
+                app:mavTileCategory="shop" />
+
+        </LinearLayout>
+    </HorizontalScrollView>
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_transaction_row"
+            android:textColor="@color/mav_text_primary" />
+
+    <com.example.mobilebanking.ui.components.TransactionRowView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavTxAmount="@string/gallery_tx_out_amount"
+        app:mavTxDirection="out"
+        app:mavTxStatus="@string/gallery_tx_status"
+        app:mavTxTime="@string/gallery_tx_time"
+        app:mavTxTitle="@string/gallery_tx_out_title" />
+
+    <com.example.mobilebanking.ui.components.TransactionRowView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_xs"
+        app:mavTxAmount="@string/gallery_tx_in_amount"
+        app:mavTxDirection="in"
+        app:mavTxStatus="@string/gallery_tx_status"
+        app:mavTxTime="@string/gallery_tx_time"
+        app:mavTxTitle="@string/gallery_tx_in_title" />
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_page_header"
+            android:textColor="@color/mav_text_primary" />
+
+    <com.example.mobilebanking.ui.components.PageHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavHeaderStyle="light"
+        app:mavHeaderTitle="@string/gallery_header_title" />
+
+    <com.example.mobilebanking.ui.components.PageHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_sm"
+        app:mavHeaderStyle="dark"
+        app:mavHeaderTitle="@string/gallery_header_title" />
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_section_header"
+            android:textColor="@color/mav_text_primary" />
+
+    <com.example.mobilebanking.ui.components.SectionHeaderView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavSectionAction="@string/gallery_section_action"
+        app:mavSectionTitle="@string/gallery_section_title" />
+
+        <TextView
+            style="@style/MAV.TextAppearance.H2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xl"
+            android:layout_marginBottom="@dimen/mav_space_md"
+            android:text="@string/gallery_title_bottom_nav"
+            android:textColor="@color/mav_text_primary" />
+
+    <com.example.mobilebanking.ui.components.BottomNavView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:mavActiveTab="home" />
+
+    <com.example.mobilebanking.ui.components.BottomNavView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_md"
+        app:mavActiveTab="accounts" />
+
+    <com.example.mobilebanking.ui.components.BottomNavView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_md"
+        app:mavActiveTab="utilities" />
+
+    <com.example.mobilebanking.ui.components.BottomNavView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_md"
+        app:mavActiveTab="profile" />
+
+    </LinearLayout>
+</ScrollView>

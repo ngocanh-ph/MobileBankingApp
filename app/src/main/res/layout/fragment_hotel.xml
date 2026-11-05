@@ -110,7 +110,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.example.mobilebanking.presentation.common.component.PageHeaderView
+    <com.example.mobilebanking.ui.components.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="glass"

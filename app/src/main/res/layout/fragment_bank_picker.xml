@@ -44,7 +44,7 @@
                 app:tint="@color/mav_icon_default" />
         </LinearLayout>
 
-        <com.example.mobilebanking.presentation.common.component.SearchFieldView
+        <com.example.mobilebanking.ui.components.SearchFieldView
             android:id="@+id/searchField"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -28,7 +28,7 @@ public interface DocRunner {
      * Chạy {@code work} trong một giao dịch. Giao dịch có thể bị chạy LẠI nhiều lần khi có tranh chấp với giao dịch
      * khác (optimistic concurrency), nên {@code work} không được có tác dụng phụ ngoài {@link DocStore}. Ngoại lệ
      * không phải hạ tầng ném từ {@code work} được trả nguyên vẹn; lỗi hạ tầng (mạng, hết thời gian, quá số lần thử lại)
-     * là {@link com.example.mobilebanking.domain.repository.banking.LedgerUnavailableException}.
+     * là {@link com.example.mobilebanking.domain.repository.LedgerUnavailableException}.
      */
     <T> T run(@NonNull Function<DocStore, T> work);
 

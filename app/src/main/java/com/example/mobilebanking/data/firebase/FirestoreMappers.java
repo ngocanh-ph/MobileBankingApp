@@ -1,35 +1,34 @@
 package com.example.mobilebanking.data.firebase;
 
-import com.example.mobilebanking.data.identity.LoginEmail;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.banking.Account;
-import com.example.mobilebanking.domain.model.banking.AccountLookup;
-import com.example.mobilebanking.domain.model.banking.AccountStatus;
-import com.example.mobilebanking.domain.model.banking.AccountType;
-import com.example.mobilebanking.domain.model.officer.AuditAction;
-import com.example.mobilebanking.domain.model.officer.AuditLog;
-import com.example.mobilebanking.domain.model.banking.Bank;
-import com.example.mobilebanking.domain.model.banking.Beneficiary;
-import com.example.mobilebanking.domain.model.service.Branch;
-import com.example.mobilebanking.domain.model.officer.Customer;
-import com.example.mobilebanking.domain.model.officer.CustomerStatus;
-import com.example.mobilebanking.domain.model.banking.FeeTable;
-import com.example.mobilebanking.domain.model.banking.Installment;
-import com.example.mobilebanking.domain.model.banking.InstallmentStatus;
-import com.example.mobilebanking.domain.model.banking.InterestRate;
-import com.example.mobilebanking.domain.model.identity.KycRecord;
-import com.example.mobilebanking.domain.model.identity.KycStatus;
-import com.example.mobilebanking.domain.model.banking.LoanStatus;
-import com.example.mobilebanking.domain.model.banking.LoanTerms;
-import com.example.mobilebanking.domain.model.banking.Notification;
-import com.example.mobilebanking.domain.model.banking.Policy;
-import com.example.mobilebanking.domain.model.banking.RepaymentFrequency;
-import com.example.mobilebanking.domain.model.banking.RepaymentMethod;
-import com.example.mobilebanking.domain.model.identity.Role;
-import com.example.mobilebanking.domain.model.banking.SavingTerms;
-import com.example.mobilebanking.domain.model.identity.User;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountLookup;
+import com.example.mobilebanking.domain.model.AccountStatus;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.AuditAction;
+import com.example.mobilebanking.domain.model.AuditLog;
+import com.example.mobilebanking.domain.model.Bank;
+import com.example.mobilebanking.domain.model.Beneficiary;
+import com.example.mobilebanking.domain.model.Branch;
+import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.CustomerStatus;
+import com.example.mobilebanking.domain.model.FeeTable;
+import com.example.mobilebanking.domain.model.Installment;
+import com.example.mobilebanking.domain.model.InstallmentStatus;
+import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.KycRecord;
+import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.domain.model.LoanStatus;
+import com.example.mobilebanking.domain.model.LoanTerms;
+import com.example.mobilebanking.domain.model.Notification;
+import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.RepaymentMethod;
+import com.example.mobilebanking.domain.model.Role;
+import com.example.mobilebanking.domain.model.SavingTerms;
+import com.example.mobilebanking.domain.model.User;
 import com.google.firebase.Timestamp;
 
 import java.time.Instant;
@@ -105,12 +104,12 @@ public final class FirestoreMappers {
     }
 
     @NonNull
-    public static String str(@NonNull Map<String, Object> data, @NonNull String key) {
+    static String str(@NonNull Map<String, Object> data, @NonNull String key) {
         Object value = data.get(key);
         return value instanceof String ? (String) value : "";
     }
 
-    public static long num(@NonNull Map<String, Object> data, @NonNull String key, long fallback) {
+    static long num(@NonNull Map<String, Object> data, @NonNull String key, long fallback) {
         Object value = data.get(key);
         return value instanceof Number ? ((Number) value).longValue() : fallback;
     }

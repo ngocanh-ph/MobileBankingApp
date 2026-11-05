@@ -208,7 +208,7 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_size_nav_clearance">
 
-            <com.example.mobilebanking.presentation.common.component.SectionHeaderView
+            <com.example.mobilebanking.ui.components.SectionHeaderView
                 android:id="@+id/sectionAccounts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -223,7 +223,7 @@
                 android:layout_marginTop="@dimen/mav_space_sm"
                 android:orientation="vertical" />
 
-            <com.example.mobilebanking.presentation.common.component.SectionHeaderView
+            <com.example.mobilebanking.ui.components.SectionHeaderView
                 android:id="@+id/sectionUtilities"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -245,28 +245,28 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <com.example.mobilebanking.presentation.common.component.IconTileView
+                    <com.example.mobilebanking.ui.components.IconTileView
                         android:id="@+id/tileElectric"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:mavTileCategory="electric" />
 
-                    <com.example.mobilebanking.presentation.common.component.IconTileView
+                    <com.example.mobilebanking.ui.components.IconTileView
                         android:id="@+id/tileWater"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:mavTileCategory="water" />
 
-                    <com.example.mobilebanking.presentation.common.component.IconTileView
+                    <com.example.mobilebanking.ui.components.IconTileView
                         android:id="@+id/tilePhone"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:mavTileCategory="phone" />
 
-                    <com.example.mobilebanking.presentation.common.component.IconTileView
+                    <com.example.mobilebanking.ui.components.IconTileView
                         android:id="@+id/tileFlight"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -280,21 +280,21 @@
                     android:layout_marginTop="@dimen/mav_space_sm"
                     android:orientation="horizontal">
 
-                    <com.example.mobilebanking.presentation.common.component.IconTileView
+                    <com.example.mobilebanking.ui.components.IconTileView
                         android:id="@+id/tileMovie"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:mavTileCategory="movie" />
 
-                    <com.example.mobilebanking.presentation.common.component.IconTileView
+                    <com.example.mobilebanking.ui.components.IconTileView
                         android:id="@+id/tileHotel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         app:mavTileCategory="hotel" />
 
-                    <com.example.mobilebanking.presentation.common.component.IconTileView
+                    <com.example.mobilebanking.ui.components.IconTileView
                         android:id="@+id/tileShop"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -308,7 +308,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <com.example.mobilebanking.presentation.common.component.SectionHeaderView
+            <com.example.mobilebanking.ui.components.SectionHeaderView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_lg"

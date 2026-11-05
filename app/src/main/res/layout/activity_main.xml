@@ -16,7 +16,7 @@
         app:navGraph="@navigation/nav_graph" />
 
     <!-- Thanh điều hướng nổi dùng chung, chỉ hiện ở 4 màn tab (xem MainActivity) -->
-    <com.example.mobilebanking.presentation.common.component.BottomNavView
+    <com.example.mobilebanking.ui.components.BottomNavView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

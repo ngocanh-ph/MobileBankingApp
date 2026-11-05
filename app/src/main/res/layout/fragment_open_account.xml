@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.presentation.common.component.PageHeaderView
+    <com.example.mobilebanking.ui.components.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -30,7 +30,7 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <com.example.mobilebanking.presentation.common.component.OfficerCustomerCardView
+            <com.example.mobilebanking.ui.components.OfficerCustomerCardView
                 android:id="@+id/cardCustomer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
@@ -43,19 +43,19 @@
                 android:text="@string/open_type_title"
                 android:textColor="@color/mav_text_primary" />
 
-            <com.example.mobilebanking.presentation.common.component.OptionCardView
+            <com.example.mobilebanking.ui.components.OptionCardView
                 android:id="@+id/optionChecking"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_sm" />
 
-            <com.example.mobilebanking.presentation.common.component.OptionCardView
+            <com.example.mobilebanking.ui.components.OptionCardView
                 android:id="@+id/optionSaving"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_sm" />
 
-            <com.example.mobilebanking.presentation.common.component.OptionCardView
+            <com.example.mobilebanking.ui.components.OptionCardView
                 android:id="@+id/optionMortgage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

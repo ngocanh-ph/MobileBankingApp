@@ -68,6 +68,14 @@
     <color name="mav_accent_info">@color/prim_cyan_500</color>
     <color name="mav_accent_info_halo">@color/prim_cyan_halo</color>
     <!-- Biểu đồ: cột thu/chi và 6 màu nhóm chi tiêu (Figma: Thống kê) -->
+    <color name="mav_chart_income">@color/prim_violet_600</color>
+    <color name="mav_chart_expense">@color/prim_pink_400</color>
+    <color name="mav_chart_1">@color/prim_violet_600</color>
+    <color name="mav_chart_2">@color/prim_pink_400</color>
+    <color name="mav_chart_3">@color/prim_cyan_500</color>
+    <color name="mav_chart_4">@color/prim_amber_500</color>
+    <color name="mav_chart_5">@color/prim_green_600</color>
+    <color name="mav_chart_6">@color/prim_red_500</color>
     <!-- icon -->
     <color name="mav_icon_brand">@color/prim_violet_600</color>
     <color name="mav_icon_muted">@color/prim_gray_500</color>
@@ -98,6 +106,8 @@
     <color name="prim_pink_400_a00">#00E879F9</color>
     <color name="prim_violet_600_a60">#996D2FE8</color>
     <color name="prim_violet_600_a00">#006D2FE8</color>
+    <color name="prim_ink_900_a18">#2E1A0833</color>
+    <color name="prim_violet_600_a35">#596D2FE8</color>
 
     <!-- Semantic: overlay trên nền tím / thẻ -->
     <color name="mav_text_on_brand_soft">@color/prim_white_a90</color>
@@ -123,8 +133,14 @@
     <color name="mav_glow_violet">@color/prim_violet_600_a60</color>
     <color name="mav_glow_violet_clear">@color/prim_violet_600_a00</color>
     <!-- shadow -->
+    <color name="mav_shadow_float">@color/prim_ink_900_a18</color>
+    <color name="mav_shadow_brand_glow">@color/prim_violet_600_a35</color>
 
     <!-- Glow nhẹ cho Splash -->
+    <color name="prim_pink_400_a35">#59E879F9</color>
+    <color name="mav_glow_soft_pink">@color/prim_pink_400_a35</color>
 
     <!-- Shadow/Card (Figma: #3D0DA61A) -->
+    <color name="prim_violet_800_a10">#1A3D0DA6</color>
+    <color name="mav_shadow_card">@color/prim_violet_800_a10</color>
 </resources>
