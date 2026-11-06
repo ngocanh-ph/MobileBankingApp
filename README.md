@@ -44,31 +44,35 @@ Không cần cài JDK riêng. Mã nguồn dự án viết ở mức Java 11 như
 
 ## Bước 4. Hai file bí mật (không có trong Git)
 
-Mã nguồn **cố ý không chứa** khóa và cấu hình Firebase. Bạn cần **xin chủ dự án** hai thứ dưới đây, gửi qua kênh riêng của nhóm (không đăng lên nhóm công khai, không commit):
+Hai file này **không được commit**. Làm một lần, không cần lặp lại.
 
 ### 4.1. `app/google-services.json`
 
-- Là file cấu hình Firebase của project dùng chung của nhóm (id project: `mav-bank`).
-- Đặt đúng đường dẫn `app/google-services.json` (cùng thư mục với `app/build.gradle.kts`).
-- Thiếu file này thì app vẫn build được nhưng khi chạy sẽ báo thiếu `google-services.json`, vì app chạy hoàn toàn trên Firebase.
-- `app/google-services.json.example` chỉ là mẫu giá trị giả để xem cấu trúc.
+Bạn đã được thêm vào Firebase project của nhóm. Tự tải file về:
 
-### 4.2. `local.properties` ở thư mục gốc
+1. Mở [Firebase Console](https://console.firebase.google.com) → chọn project **mav-bank**.
+2. `Project settings` (biểu tượng bánh răng) → tab **Your apps** → chọn app Android `com.example.mobilebanking`.
+3. Bấm **google-services.json** để tải về.
+4. Đặt file vào `app/google-services.json` (cùng thư mục với `app/build.gradle.kts`).
 
-1. Android Studio tự tạo `local.properties` và thêm dòng `sdk.dir=...` khi mở dự án. **Giữ nguyên dòng đó.**
-2. Mở file `local.properties.example`, chép các dòng dưới đây vào cuối `local.properties` rồi điền giá trị (xin chủ dự án):
+> Nếu không thấy project trong Console, nhờ chủ dự án kiểm tra lại quyền.
 
-| Khóa | Dùng cho | Nếu thiếu |
-|---|---|---|
-| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | Nạp tiền qua VNPay (ký và kiểm tra chữ ký HMAC SHA512) | App vẫn chạy; màn Nạp tiền VNPay báo chưa được cấu hình hoặc dùng trang giả lập |
-| `USE_VNPAY_SANDBOX=true` | Dùng cổng **VNPay sandbox thật** (`sandbox.vnpayment.vn`) thay vì trang giả lập | Dùng trang giả lập |
-| `ORS_API_KEY` | Chỉ đường đi bộ qua OpenRouteService (đăng ký miễn phí tại openrouteservice.org) | Bản đồ tự dùng đường thẳng ước tính (khoảng cách × 1,3, đi bộ 5 km/h), có nhãn "Đang dùng ước tính" |
+### 4.2. `local.properties`
 
-3. Các khóa được đưa vào `BuildConfig` lúc build. **Sửa `local.properties` xong phải build lại** (`Build > Rebuild Project`).
+Android Studio tự tạo file này khi mở dự án (có dòng `sdk.dir=...`). Chỉ cần thêm vào cuối:
 
-Cả hai file đều đã nằm trong `.gitignore`. Trước khi commit luôn xem `git status` để chắc chắn không có file bí mật trong danh sách.
+```properties
+VNPAY_TMN_CODE=MAVSBX01
+VNPAY_HASH_SECRET=thay-bang-chuoi-bi-mat-bat-ky
+```
 
-Kiểm tra xong Bước 4: có đủ `app/google-services.json` và `local.properties` (có dòng `sdk.dir` cùng các khóa ở bảng trên).
+Hai dòng trên dùng cho màn Nạp tiền (cổng giả lập, nhập gì cũng được). Nếu muốn dùng VNPay sandbox thật hoặc bản đồ có chỉ đường chuẩn thì xem `local.properties.example` để biết thêm khóa cần điền.
+
+**Sửa `local.properties` xong phải build lại:** `Build > Rebuild Project`.
+
+> Cả hai file đã nằm trong `.gitignore`. Trước khi commit luôn chạy `git status` để chắc không lộ file bí mật.
+
+Kiểm tra xong Bước 4: có đủ `app/google-services.json` và `local.properties` (có dòng `sdk.dir` và hai dòng `VNPAY_*`).
 
 ## Bước 5. Tạo máy ảo
 
@@ -134,28 +138,21 @@ Chạy **hai máy ảo cùng lúc** (hoặc một máy ảo và một điện th
 - **Bản đồ và chỉ đường:** cần vị trí. Máy ảo: `... > Location`, đặt tọa độ (ví dụ Quận 7, TP.HCM) rồi `Send`. Cần `ORS_API_KEY` thật để có đường đi bộ chuẩn.
 - **Nạp tiền VNPay sandbox:** cần `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `USE_VNPAY_SANDBOX=true`. Trên trang VNPay chọn ngân hàng **NCB** và dùng thẻ test: số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Thiếu khóa hoặc mất mạng thì app tự dùng trang giả lập.
 
-## Bước 10. (Chỉ chủ dự án hoặc khi dùng Firebase riêng) Tạo và nạp dữ liệu Firebase
+## Bước 10. Nạp lại dữ liệu mẫu (chỉ chủ dự án làm)
 
-**Cả nhóm dùng chung một project Firebase thì chỉ một người làm bước này, một lần.** Chạy lại `npm run seed` sẽ **đặt lại mật khẩu và dữ liệu mẫu cho tất cả mọi người**, nên đừng chạy tùy tiện.
+> **Thành viên nhóm bỏ qua bước này.** Dữ liệu mẫu đã có sẵn trên Firebase project chung.
 
-Nếu bạn muốn một project Firebase **riêng** để thử nghiệm không ảnh hưởng ai:
+Chạy `npm run seed` khi: cần đặt lại mật khẩu mẫu về `Mav@12345`, hoặc ai đó làm hỏng dữ liệu. Lệnh này **ghi đè toàn bộ dữ liệu và mật khẩu** nên báo nhóm trước khi chạy.
 
-1. Vào [Firebase Console](https://console.firebase.google.com), tạo project (gói **Spark**, không cần thẻ).
-2. `Project settings > Your apps`: thêm app **Android** với package `com.example.mobilebanking`, tải `google-services.json` và đặt vào `app/google-services.json` (thay bản chủ dự án gửi).
-3. `Authentication > Sign-in method`: bật **Email/Password**.
-4. `Firestore Database`: tạo database (chế độ nào cũng được, script nạp dùng Admin SDK nên bỏ qua Rules).
-5. `Project settings > Service accounts > Generate new private key`: lưu thành `firebase/seed/service-account.json` (file này **không được commit**).
-6. Sửa `.firebaserc` cho `default` trỏ đúng id project của bạn.
-7. Nạp dữ liệu mẫu (cần Node 20 trở lên và JDK như khi build app):
+```powershell
+cd firebase\seed
+npm install
+npm run seed
+```
 
-   ```powershell
-   cd firebase\seed
-   npm install
-   npm run seed
-   ```
+Cần có `firebase/seed/service-account.json` (xin chủ dự án, **không commit**). Sau khi seed xong, vào `Firestore Database > Rules` và dán lại toàn bộ nội dung `firestore.rules` rồi `Publish`.
 
-   Lệnh này tạo 4 người dùng Auth và khoảng 380 tài liệu. Chạy lại được: người dùng đã có thì đặt lại mật khẩu mẫu, tài liệu ghi đè theo id. Chỉ kiểm tra dữ liệu, không kết nối Firebase: `node seed.mjs --dry`. Chi tiết: `firebase/seed/README.md`.
-8. **Sau khi nạp xong**, dán toàn bộ nội dung `firestore.rules` vào `Firestore Database > Rules` rồi `Publish`. Rules chặn client tự sửa số dư (số dư chỉ đổi kèm tài liệu `transactions`), nên phải dán sau khi đã nạp dữ liệu.
+Chi tiết: `firebase/seed/README.md`.
 
 ## Bước 11. Kiểm tra trước khi commit
 
