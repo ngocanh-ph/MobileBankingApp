@@ -260,7 +260,7 @@
 
     <!--
         4 tab của thanh BottomNav, mỗi tab là một nested graph để giữ riêng back stack và trạng thái.
-        MainActivity chuyển tab bằng popUpTo(tab_home, saveState) + restoreState.
+        MainActivity chuyển tab bằng popUpTo(graph của tab đang rời, inclusive, saveState) + restoreState.
     -->
     <navigation
         android:id="@+id/tab_home"

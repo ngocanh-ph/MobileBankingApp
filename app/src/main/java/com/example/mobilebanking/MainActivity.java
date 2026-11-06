@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.ViewGroup;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -33,6 +34,13 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private NavController navController;
     private AppLock appLock;
+    private final OnBackPressedCallback backToHome = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            binding.bottomNav.setActiveTab(BottomNavView.Tab.HOME);
+            onTabSelected(BottomNavView.Tab.HOME);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,6 +58,9 @@ public class MainActivity extends AppCompatActivity {
 
         NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         navController = host.getNavController();
+        // Back ở gốc một tab khác Trang chủ thì về Trang chủ (ở Trang chủ thì thoát app như mặc định)
+        getOnBackPressedDispatcher().addCallback(this, backToHome);
+        backToHome.setEnabled(false);
         navController.addOnDestinationChangedListener((controller, destination, arguments) ->
                 onDestinationChanged(destination));
 
@@ -83,6 +94,7 @@ public class MainActivity extends AppCompatActivity {
         if (tab != null) {
             binding.bottomNav.setActiveTab(tab);
         }
+        backToHome.setEnabled(showNav && tab != null && tab != BottomNavView.Tab.HOME);
     }
 
     private static boolean isInOfficerGraph(@NonNull NavDestination destination) {
@@ -123,28 +135,33 @@ public class MainActivity extends AppCompatActivity {
         return null;
     }
 
-    private void onTabSelected(@NonNull BottomNavView.Tab tab) {
-        int graphId;
+    private static int graphIdOf(@NonNull BottomNavView.Tab tab) {
         switch (tab) {
             case ACCOUNTS:
-                graphId = R.id.tab_accounts;
-                break;
+                return R.id.tab_accounts;
             case UTILITIES:
-                graphId = R.id.utilities_graph;
-                break;
+                return R.id.utilities_graph;
             case PROFILE:
-                graphId = R.id.tab_profile;
-                break;
+                return R.id.tab_profile;
             default:
-                graphId = R.id.tab_home;
-                break;
+                return R.id.tab_home;
         }
-        // Về tab Trang chủ làm gốc, lưu trạng thái tab đang rời và khôi phục tab sắp tới
-        NavOptions options = new NavOptions.Builder()
+    }
+
+    private void onTabSelected(@NonNull BottomNavView.Tab tab) {
+        NavDestination current = navController.getCurrentDestination();
+        BottomNavView.Tab currentTab = current == null ? null : tabOf(current);
+        if (currentTab == tab) {
+            return;
+        }
+        // Chỉ giữ một tab trong back stack: lưu trạng thái tab đang rời (pop cả graph của nó) và khôi phục tab sắp tới.
+        // Không pop về tab_home vì khi đang ở tab khác thì Trang chủ không còn trong stack.
+        NavOptions.Builder options = new NavOptions.Builder()
                 .setLaunchSingleTop(true)
-                .setRestoreState(true)
-                .setPopUpTo(R.id.tab_home, false, true)
-                .build();
-        navController.navigate(graphId, null, options);
+                .setRestoreState(true);
+        if (currentTab != null) {
+            options.setPopUpTo(graphIdOf(currentTab), true, true);
+        }
+        navController.navigate(graphIdOf(tab), null, options.build());
     }
 }
