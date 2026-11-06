@@ -111,6 +111,12 @@ public class OfficerSuccessFragment extends OfficerFragment {
                     viewModel.selectCustomerByUid(customer.getUid());
                     NavHostFragment.findNavController(this).navigate(R.id.action_success_to_open_account);
                 });
+                // Sinh trắc học là tùy chọn sau khi tạo khách: chưa có khuôn mặt thì cho chọn cách đăng ký
+                binding.btnFaceEnroll.setVisibility(summary.faceEnrolled ? View.GONE : View.VISIBLE);
+                binding.btnFaceEnroll.setOnClickListener(v -> {
+                    viewModel.selectCustomerByUid(customer.getUid());
+                    NavHostFragment.findNavController(this).navigate(R.id.action_success_to_face_method);
+                });
                 secure = true;
                 SecureWindow.enable(requireActivity());
                 break;
@@ -119,12 +125,14 @@ public class OfficerSuccessFragment extends OfficerFragment {
                 binding.tvBody.setVisibility(View.GONE);
                 bindAccount(summary.account);
                 binding.btnOpenAccount.setVisibility(View.GONE);
+                binding.btnFaceEnroll.setVisibility(View.GONE);
                 break;
             default:
                 binding.tvTitle.setText(R.string.officer_success_loan_title);
                 binding.tvBody.setText(R.string.officer_success_loan_body);
                 bindLoan(summary.account);
                 binding.btnOpenAccount.setVisibility(View.GONE);
+                binding.btnFaceEnroll.setVisibility(View.GONE);
                 break;
         }
     }

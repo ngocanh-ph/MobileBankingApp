@@ -86,6 +86,16 @@
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFaceEnroll"
+            style="@style/MAV.Button.Soft.Large"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_sm"
+            android:text="@string/cf_entry"
+            android:visibility="gone"
+            app:icon="@drawable/ic_scan_face" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHome"
             style="@style/MAV.Button.Outline.Large"
             android:layout_width="match_parent"

@@ -224,6 +224,7 @@ public class OfficerViewModel extends ViewModel {
     private final MutableLiveData<FaceState> faceState = new MutableLiveData<>();
     private final MutableLiveData<Event<OfficerError>> faceErrors = new MutableLiveData<>();
     private final MutableLiveData<Event<DuplicateCheck>> duplicateChecks = new MutableLiveData<>();
+    private final MutableLiveData<Event<Boolean>> faceRequestSent = new MutableLiveData<>();
     private final MutableLiveData<Event<LockCustomerUseCase.Result>> lockEvents = new MutableLiveData<>();
     private final MutableLiveData<Event<UnlockCustomerUseCase.Result>> unlockEvents = new MutableLiveData<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -671,6 +672,31 @@ public class OfficerViewModel extends ViewModel {
         String uid = customer.getUid();
         executor.execute(() -> faceState.postValue(new FaceState(faceEnrollmentPermissionUseCase.isEnrolled(uid),
                 faceEnrollmentPermissionUseCase.isOpen(uid))));
+    }
+
+    /** Gửi yêu cầu để khách đang chọn tự đăng ký khuôn mặt trên app (Figma: Gửi yêu cầu); true khi gửi được. */
+    @NonNull
+    public LiveData<Event<Boolean>> getFaceRequestSent() {
+        return faceRequestSent;
+    }
+
+    /** Mở quyền (nếu đang đóng) và luôn báo cho khách; không chờ khách quét, cán bộ xem kết quả ở màn Sửa thông tin khách. */
+    public void sendFaceRequest() {
+        Customer customer = selectedCustomer.getValue();
+        User officer = auth.getCurrentUser();
+        if (customer == null || officer == null) {
+            faceErrors.setValue(new Event<>(OfficerError.CUSTOMER_NOT_FOUND));
+            return;
+        }
+        runAsync(() -> {
+            OfficerResult<Boolean> result = faceEnrollmentPermissionUseCase.sendRequest(officer, customer.getUid());
+            if (result.isSuccess()) {
+                faceState.postValue(new FaceState(false, true));
+                faceRequestSent.postValue(new Event<>(true));
+            } else {
+                faceErrors.postValue(new Event<>(result.getError()));
+            }
+        }, () -> faceErrors.postValue(new Event<>(OfficerError.SERVICE_UNAVAILABLE)));
     }
 
     /** Mở hoặc đóng quyền để khách đang chọn tự đăng ký khuôn mặt; use case ghi audit. */

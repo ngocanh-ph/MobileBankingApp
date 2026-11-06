@@ -180,6 +180,7 @@ public final class ServiceLocator {
     private static RemoveDeviceUseCase removeDeviceUseCase;
     private static com.example.mobilebanking.domain.usecase.ManageAccountUseCase manageAccountUseCase;
     private static com.example.mobilebanking.domain.usecase.CashDepositUseCase cashDepositUseCase;
+    private static com.example.mobilebanking.domain.usecase.EnrollFaceAtCounterUseCase enrollFaceAtCounterUseCase;
 
     private ServiceLocator() {
     }
@@ -405,6 +406,14 @@ public final class ServiceLocator {
                     accountRepository(), transactionService(), auditLogRepository(), Clock.systemUTC());
         }
         return cashDepositUseCase;
+    }
+
+    public static synchronized com.example.mobilebanking.domain.usecase.EnrollFaceAtCounterUseCase enrollFaceAtCounterUseCase() {
+        if (enrollFaceAtCounterUseCase == null) {
+            enrollFaceAtCounterUseCase = new com.example.mobilebanking.domain.usecase.EnrollFaceAtCounterUseCase(
+                    customerRepository(), kycRepository(), auditLogRepository(), Clock.systemUTC());
+        }
+        return enrollFaceAtCounterUseCase;
     }
 
     private static com.example.mobilebanking.domain.repository.KycRepository kycRepository;
@@ -888,6 +897,9 @@ public final class ServiceLocator {
         suppliers.put(com.example.mobilebanking.feature.officer.CashDepositViewModel.class,
                 () -> new com.example.mobilebanking.feature.officer.CashDepositViewModel(authRepository(),
                         accountRepository(), cashDepositUseCase()));
+        suppliers.put(com.example.mobilebanking.feature.officer.CounterFaceViewModel.class,
+                () -> new com.example.mobilebanking.feature.officer.CounterFaceViewModel(authRepository(),
+                        enrollFaceAtCounterUseCase()));
         suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollViewModel.class,
                 () -> new com.example.mobilebanking.feature.face.FaceEnrollViewModel(authRepository(),
                         selfEnrollFaceUseCase()));

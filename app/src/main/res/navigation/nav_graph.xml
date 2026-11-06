@@ -109,6 +109,9 @@
             <action
                 android:id="@+id/action_edit_customer_to_manage_accounts"
                 app:destination="@id/manageAccountsFragment" />
+            <action
+                android:id="@+id/action_edit_customer_to_face_method"
+                app:destination="@id/faceMethodFragment" />
         </fragment>
         <fragment
             android:id="@+id/cashDepositFragment"
@@ -195,7 +198,33 @@
                 android:id="@+id/action_success_to_open_account"
                 app:destination="@id/openAccountFragment"
                 app:popUpTo="@id/officerHomeFragment" />
+            <action
+                android:id="@+id/action_success_to_face_method"
+                app:destination="@id/faceMethodFragment" />
         </fragment>
+        <!-- Đăng ký khuôn mặt cho khách (tùy chọn sau khi tạo khách): quét hộ tại quầy hoặc gửi yêu cầu để khách tự quét -->
+        <fragment
+            android:id="@+id/faceMethodFragment"
+            android:name="com.example.mobilebanking.feature.officer.FaceMethodFragment"
+            android:label="FaceMethodFragment"
+            tools:layout="@layout/fragment_face_method">
+            <action
+                android:id="@+id/action_face_method_to_counter_scan"
+                app:destination="@id/counterFaceScanFragment" />
+            <action
+                android:id="@+id/action_face_method_to_request_sent"
+                app:destination="@id/faceRequestSentFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/counterFaceScanFragment"
+            android:name="com.example.mobilebanking.feature.officer.CounterFaceScanFragment"
+            android:label="CounterFaceScanFragment"
+            tools:layout="@layout/fragment_counter_face_scan" />
+        <fragment
+            android:id="@+id/faceRequestSentFragment"
+            android:name="com.example.mobilebanking.feature.officer.FaceRequestSentFragment"
+            android:label="FaceRequestSentFragment"
+            tools:layout="@layout/fragment_face_request_sent" />
     </navigation>
 
     <!-- Thiết bị mới (OTP): xong thì thiết lập Smart OTP (hoặc vào Home nếu đã có PIN) -->

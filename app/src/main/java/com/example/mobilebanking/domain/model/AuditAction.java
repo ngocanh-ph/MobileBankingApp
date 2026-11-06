@@ -45,5 +45,7 @@ public enum AuditAction {
     /** Cán bộ mở khóa tài khoản thanh toán đã khóa. */
     UNLOCK_ACCOUNT,
     /** Cán bộ đóng một tài khoản của khách (CLOSED) theo yêu cầu; chỉ khi không còn tiền hay dư nợ. */
-    CLOSE_ACCOUNT
+    CLOSE_ACCOUNT,
+    /** Cán bộ quét khuôn mặt hộ khách tại quầy sau khi khách đồng ý; log chỉ có modelVersion, enrolledAt, consent. */
+    ENROLL_FACE_AT_COUNTER
 }

@@ -126,4 +126,15 @@ public final class KycRecord {
         return new KycRecord(uid, newEmbedding, newFaceJpegBase64, newModelVersion, uid, at, idFrontBase64,
                 idBackBase64, false);
     }
+
+    /**
+     * Bản ghi sau khi cán bộ quét khuôn mặt hộ khách tại quầy (khách đồng ý): thay vector và người đăng ký bằng cán bộ,
+     * đóng quyền đăng ký; ảnh CCCD giữ nguyên. Không lưu ảnh mặt (cán bộ không xem lại khuôn mặt khách).
+     */
+    @NonNull
+    public KycRecord withCounterEnrolledFace(@NonNull float[] newEmbedding, @NonNull String newModelVersion,
+                                             @NonNull String officerUid, @NonNull Instant at) {
+        return new KycRecord(uid, newEmbedding, null, newModelVersion, officerUid, at, idFrontBase64, idBackBase64,
+                false);
+    }
 }

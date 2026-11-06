@@ -74,6 +74,26 @@ public final class FaceEnrollmentPermissionUseCase {
         }
     }
 
+    /**
+     * "Khách tự đăng ký trên app" (Figma: Gửi yêu cầu): bảo đảm quyền đang mở rồi luôn gửi thông báo cho khách, kể cả khi
+     * quyền đã mở sẵn từ lúc tạo khách (khi đó {@link #setOpen} không gửi lại). Khách đã có khuôn mặt thì không gửi.
+     */
+    @NonNull
+    public OfficerResult<Boolean> sendRequest(@NonNull User officer, @NonNull String customerUid) {
+        if (!RoleGuard.canAccessOfficer(officer)) {
+            return OfficerResult.fail(OfficerError.FORBIDDEN);
+        }
+        if (isEnrolled(customerUid)) {
+            return OfficerResult.fail(OfficerError.FACE_ALREADY_ENROLLED);
+        }
+        boolean wasOpen = isOpen(customerUid);
+        OfficerResult<Boolean> result = setOpen(officer, customerUid, true);
+        if (result.isSuccess() && wasOpen) {
+            notifyCustomer(customerUid);
+        }
+        return result;
+    }
+
     @NonNull
     public OfficerResult<Boolean> setOpen(@NonNull User officer, @NonNull String customerUid, boolean open) {
         if (!RoleGuard.canAccessOfficer(officer)) {

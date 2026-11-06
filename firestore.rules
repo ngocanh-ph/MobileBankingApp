@@ -729,9 +729,15 @@ service cloud.firestore {
                                               'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION',
                                               'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED', 'CUSTOMER_SELF_EDIT',
                                               'FACE_ENROLLMENT_PERMISSION', 'SELF_ENROLL_FACE', 'OFFICER_SELF_EDIT',
-                                              'LOCK_ACCOUNT', 'UNLOCK_ACCOUNT', 'CLOSE_ACCOUNT']
+                                              'LOCK_ACCOUNT', 'UNLOCK_ACCOUNT', 'CLOSE_ACCOUNT', 'ENROLL_FACE_AT_COUNTER']
           // Khóa, mở khóa, đóng tài khoản: chỉ cán bộ ghi
           && (!(request.resource.data.action in ['LOCK_ACCOUNT', 'UNLOCK_ACCOUNT', 'CLOSE_ACCOUNT']) || isOfficer())
+          // Quét khuôn mặt hộ khách tại quầy: chỉ cán bộ, log chỉ có modelVersion, enrolledAt và cờ khách đồng ý (không vector, không ảnh)
+          && (request.resource.data.action != 'ENROLL_FACE_AT_COUNTER'
+              || (isOfficer()
+                  && request.resource.data.before.keys().size() == 0
+                  && request.resource.data.after.keys().hasOnly(['modelVersion', 'enrolledAt', 'consent'])
+                  && request.resource.data.after.consent == 'true'))
           // Mở/đóng quyền đăng ký mặt: chỉ cán bộ, log chỉ có cờ open. Khách tự đăng ký: chỉ khách, về chính mình,
           // log chỉ có modelVersion và enrolledAt (không vector, không ảnh)
           && (request.resource.data.action != 'FACE_ENROLLMENT_PERMISSION'

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cán bộ · Đăng ký khuôn mặt cho khách (Figma V3 · 06: Xác thực sinh trắc học, Quét khuôn mặt, Gửi yêu cầu) -->
+    <string name="cf_entry">Đăng ký khuôn mặt</string>
+    <string name="officer_error_face_enrolled">Khách đã đăng ký khuôn mặt.</string>
+
+    <string name="cf_method_title">Xác thực sinh trắc học</string>
+    <string name="cf_method_step">Sinh trắc học (tùy chọn)</string>
+    <string name="cf_method_customer">%1$s · CIF %2$s</string>
+    <string name="cf_status_not_enrolled">Chưa đăng ký khuôn mặt</string>
+    <string name="cf_status_enrolled">Đã đăng ký khuôn mặt</string>
+    <string name="cf_option_counter_title">Hỗ trợ quét tại quầy</string>
+    <string name="cf_option_counter_sub">Quét khuôn mặt khách tại quầy.</string>
+    <string name="cf_option_counter_note">Khách đồng ý trước khi quét</string>
+    <string name="cf_option_app_title">Khách tự đăng ký trên app</string>
+    <string name="cf_option_app_sub">Gửi yêu cầu để khách tự quét khuôn mặt trên ứng dụng của họ.</string>
+    <string name="cf_option_app_note">Khuyến nghị để bảo vệ riêng tư</string>
+    <string name="cf_method_footer">Cán bộ chỉ xem trạng thái đã đăng ký, không xem hoặc tải ảnh khuôn mặt.</string>
+
+    <string name="cf_scan_title">Quét khuôn mặt</string>
+    <string name="cf_scan_customer">%1$s · CCCD đã xác minh</string>
+    <string name="cf_scan_hint">Đề nghị khách nhìn thẳng vào camera và giữ khuôn mặt trong khung.</string>
+    <string name="cf_scan_consent">Khách hàng đồng ý cung cấp dữ liệu khuôn mặt để xác thực giao dịch giá trị cao.</string>
+    <string name="cf_scan_note">Ảnh không hiển thị lại cho cán bộ sau khi lưu.</string>
+    <string name="cf_scan_start">Quét &amp; lưu khuôn mặt</string>
+    <string name="cf_scan_saving">Đang lưu khuôn mặt…</string>
+    <string name="cf_scan_done">Đã lưu khuôn mặt của khách.</string>
+    <string name="cf_scan_retry">Quét lại</string>
+    <string name="cf_scan_err_consent">Cần khách đồng ý trước khi quét.</string>
+    <string name="cf_scan_err_enrolled">Khách đã đăng ký khuôn mặt, không quét lại ở đây.</string>
+    <string name="cf_scan_err_save">Không lưu được khuôn mặt. Quét lại.</string>
+
+    <string name="cf_sent_title">Đã gửi yêu cầu đăng ký khuôn mặt</string>
+    <string name="cf_sent_body">Khách thực hiện trên ứng dụng MAV Bank bằng thiết bị của họ. Khách nhận thông báo, bấm vào là mở đúng màn đăng ký.</string>
+    <string name="cf_sent_status">Đang chờ khách thực hiện</string>
+    <string name="cf_sent_note">Cán bộ xem kết quả Đã đăng ký hoặc Chưa đăng ký ở mục Sửa thông tin khách.</string>
+    <string name="cf_sent_done">Xong</string>
+</resources>

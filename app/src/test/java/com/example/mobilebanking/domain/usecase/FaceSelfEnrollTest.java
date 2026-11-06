@@ -73,6 +73,34 @@ public class FaceSelfEnrollTest {
     }
 
     @Test
+    public void sendRequest_notifiesCustomerEvenWhenPermissionAlreadyOpen_andRefusesEnrolledCustomer() {
+        // Quyền đã mở sẵn lúc tạo khách: setOpen không gửi lại, nhưng "Gửi yêu cầu" vẫn phải báo khách
+        assertTrue(permission.setOpen(Fakes.OFFICER, UID, true).isSuccess());
+        assertEquals(1, sent.size());
+        assertTrue(permission.sendRequest(Fakes.OFFICER, UID).isSuccess());
+        assertEquals(2, sent.size());
+        assertEquals("face/enroll", sent.get(1).getDeepLink());
+        assertTrue(kyc.records.get(UID).isEnrollmentOpen());
+
+        // Quyền đang đóng: gửi yêu cầu mở quyền và báo đúng một lần
+        permission.setOpen(Fakes.OFFICER, UID, false);
+        sent.clear();
+        assertTrue(permission.sendRequest(Fakes.OFFICER, UID).isSuccess());
+        assertEquals(1, sent.size());
+        assertTrue(kyc.records.get(UID).isEnrollmentOpen());
+
+        // Khách ttự quét xong: không gửi nữa
+        assertTrue(selfEnroll.enroll(UID, new FaceCapture(new float[]{1f, 0f}, null, MODEL)));
+        sent.clear();
+        OfficerResult<Boolean> refused = permission.sendRequest(Fakes.OFFICER, UID);
+        assertFalse(refused.isSuccess());
+        assertEquals(OfficerError.FACE_ALREADY_ENROLLED, refused.getError());
+        assertTrue(sent.isEmpty());
+
+        assertEquals(OfficerError.FORBIDDEN, permission.sendRequest(Fakes.CUSTOMER_USER, UID).getError());
+    }
+
+    @Test
     public void officerOpensPermission_createsPlaceholderAndAudits() {
         OfficerResult<Boolean> result = permission.setOpen(Fakes.OFFICER, UID, true);
         assertTrue(result.isSuccess());

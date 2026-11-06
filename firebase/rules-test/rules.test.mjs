@@ -136,6 +136,24 @@ test('accounts: officer audit LOCK/UNLOCK/CLOSE_ACCOUNT is officer-only', async 
   }
 });
 
+test('audit ENROLL_FACE_AT_COUNTER: only officer, only modelVersion/enrolledAt/consent=true, no biometrics', async () => {
+  const log = (uid, role, before, after) => ({ actorUid: uid, actorRole: role, action: 'ENROLL_FACE_AT_COUNTER', targetType: 'CUSTOMER',
+    targetId: 'a', before, after, deviceId: null, at: now() });
+  const good = { modelVersion: 'mobilefacenet-v1', enrolledAt: '2026-11-06T00:00:00Z', consent: 'true' };
+  await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/counter-ok'), log('off', 'OFFICER', {}, good)));
+  await assertFails(setDoc(doc(as('a'), 'auditLogs/counter-cust'), log('a', 'CUSTOMER', {}, good)));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/counter-vec'), log('off', 'OFFICER', {}, { ...good, embedding: 'x' })));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/counter-noconsent'), log('off', 'OFFICER', {}, { ...good, consent: 'false' })));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/counter-before'), log('off', 'OFFICER', { x: '1' }, good)));
+});
+
+test('kyc: officer saves a counter-enrolled face (embedding, no photo, permission closed); customer cannot write it', async () => {
+  const embedding = Array.from({ length: 16 }, (_, i) => i / 16);
+  const data = { embedding, modelVersion: 'mobilefacenet-v1', enrolledBy: 'off', enrolledAt: now(), enrollOpen: false };
+  await assertSucceeds(setDoc(doc(as('off'), 'kyc/a'), data));
+  await assertFails(setDoc(doc(as('a'), 'kyc/a'), { ...data, enrolledBy: 'a' }));
+});
+
 test('accounts: officer opens accounts with zero balance together with directory entry', async () => {
   const db = as('off');
   const open = async (number, data, withDirectory = true) => {

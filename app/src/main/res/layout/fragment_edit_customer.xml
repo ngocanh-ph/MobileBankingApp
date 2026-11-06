@@ -230,6 +230,16 @@
                     android:textColor="@color/mav_text_secondary" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFaceMethod"
+                    style="@style/MAV.Button.Soft.Large"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_sm"
+                    android:text="@string/cf_entry"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_scan_face" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnFacePermission"
                     style="@style/MAV.Button.Outline.Large"
                     android:layout_width="match_parent"
