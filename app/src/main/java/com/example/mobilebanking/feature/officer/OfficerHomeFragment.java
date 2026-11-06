@@ -13,7 +13,9 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentOfficerHomeBinding;
-import com.example.mobilebanking.databinding.ItemOfficerRowBinding;
+import com.example.mobilebanking.databinding.ItemOfficerProfileBinding;
+import com.example.mobilebanking.databinding.ItemOfficerTileBinding;
+import android.widget.LinearLayout;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.navigation.NavController;
@@ -52,24 +54,65 @@ public class OfficerHomeFragment extends OfficerFragment {
             NavHostFragment.findNavController(this).navigate(R.id.action_global_logout);
         }));
         NavController nav = NavHostFragment.findNavController(this);
-        addRow(R.drawable.ic_users, R.string.officer_row_create_title, R.string.officer_row_create_sub, () -> {
+        // Lưới 2 cột (Figma: Officer · Tổng quan, bố cục 2×3 + 1): sáu nghiệp vụ, rồi thanh Hồ sơ nổi bật ở dưới
+        addTile(R.drawable.ic_users, R.string.officer_row_create_title, () -> {
             viewModel.resetCustomerFlow();
             nav.navigate(R.id.action_officer_home_to_create_customer);
         });
-        addRow(R.drawable.ic_search, R.string.officer_row_lookup_title, R.string.officer_row_lookup_sub,
+        addTile(R.drawable.ic_search, R.string.officer_row_lookup_title,
                 () -> nav.navigate(R.id.action_officer_home_to_lookup));
-        addRow(R.drawable.ic_wallet, R.string.officer_row_account_title, R.string.officer_row_account_sub, () -> {
+        addTile(R.drawable.ic_wallet, R.string.officer_row_account_title, () -> {
             viewModel.selectCustomer(null);
             nav.navigate(R.id.action_officer_home_to_open_account);
         });
-        addRow(R.drawable.ic_building, R.string.officer_row_loan_title, R.string.officer_row_loan_sub, () -> {
+        addTile(R.drawable.ic_building, R.string.officer_row_loan_title, () -> {
             viewModel.selectCustomer(null);
             nav.navigate(R.id.action_officer_home_to_mortgage);
         });
-        addRow(R.drawable.ic_percent, R.string.officer_row_rates_title, R.string.officer_row_rates_sub,
+        addTile(R.drawable.ic_percent, R.string.officer_row_rates_title,
                 () -> nav.navigate(R.id.action_officer_home_to_rates));
-        addRow(R.drawable.ic_user, R.string.officer_row_profile_title, R.string.officer_row_profile_sub,
-                () -> nav.navigate(R.id.action_officer_home_to_profile));
+        closeTileRow();
+        ItemOfficerProfileBinding profile = ItemOfficerProfileBinding.inflate(getLayoutInflater(),
+                binding.listActions, false);
+        profile.getRoot().setOnClickListener(v -> nav.navigate(R.id.action_officer_home_to_profile));
+        binding.listActions.addView(profile.getRoot());
+    }
+
+    /** Hàng đang ghép: đủ hai ô thì sang hàng mới. */
+    @Nullable
+    private LinearLayout tileRow;
+
+    private void addTile(@DrawableRes int icon, @StringRes int title, @NonNull Runnable onClick) {
+        if (tileRow == null || tileRow.getChildCount() == 2) {
+            tileRow = new LinearLayout(requireContext());
+            tileRow.setOrientation(LinearLayout.HORIZONTAL);
+            tileRow.setBaselineAligned(false);
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rowParams.topMargin = binding.listActions.getChildCount() == 0 ? 0
+                    : getResources().getDimensionPixelSize(R.dimen.mav_space_md);
+            binding.listActions.addView(tileRow, rowParams);
+        }
+        ItemOfficerTileBinding tile = ItemOfficerTileBinding.inflate(getLayoutInflater(), tileRow, false);
+        tile.ivIcon.setImageResource(icon);
+        tile.tvTitle.setText(title);
+        tile.getRoot().setOnClickListener(v -> onClick.run());
+        if (tileRow.getChildCount() == 1) {
+            ((LinearLayout.LayoutParams) tile.getRoot().getLayoutParams()).setMarginStart(
+                    getResources().getDimensionPixelSize(R.dimen.mav_space_md));
+        }
+        tileRow.addView(tile.getRoot());
+    }
+
+    /** Hàng cuối chỉ có một ô thì thêm khoảng trống để ô không giãn hết chiều ngang. */
+    private void closeTileRow() {
+        if (tileRow != null && tileRow.getChildCount() == 1) {
+            View filler = new View(requireContext());
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, 0, 1f);
+            p.setMarginStart(getResources().getDimensionPixelSize(R.dimen.mav_space_md));
+            tileRow.addView(filler, p);
+        }
+        tileRow = null;
     }
 
     /** "Mã nhân viên: 00128 · CN Tân Hưng"; ẩn khi cán bộ chưa được cấp mã. */
@@ -82,15 +125,6 @@ public class OfficerHomeFragment extends OfficerFragment {
         }
         binding.tvOfficerCode.setText(branch == null ? getString(R.string.officer_home_code_only, code)
                 : getString(R.string.officer_home_code_branch, code, branch));
-    }
-
-    private void addRow(@DrawableRes int icon, @StringRes int title, @StringRes int sub, @NonNull Runnable onClick) {
-        ItemOfficerRowBinding row = ItemOfficerRowBinding.inflate(getLayoutInflater(), binding.listActions, false);
-        row.ivIcon.setImageResource(icon);
-        row.tvTitle.setText(title);
-        row.tvSub.setText(sub);
-        row.getRoot().setOnClickListener(v -> onClick.run());
-        binding.listActions.addView(row.getRoot());
     }
 
     @Override

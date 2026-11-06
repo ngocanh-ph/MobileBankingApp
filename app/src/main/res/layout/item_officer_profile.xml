@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thanh "Hồ sơ của tôi" nổi bật dưới lưới nghiệp vụ -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/mav_space_md"
+    android:background="@drawable/bg_officer_profile_bar"
+    android:clickable="true"
+    android:elevation="@dimen/mav_elevation_card"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/mav_space_md">
+
+    <FrameLayout
+        android:layout_width="@dimen/mav_size_icon_button"
+        android:layout_height="@dimen/mav_size_icon_button"
+        android:background="@drawable/bg_circle_glass">
+
+        <ImageView
+            android:layout_width="@dimen/mav_size_icon"
+            android:layout_height="@dimen/mav_size_icon"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_user"
+            app:tint="@color/mav_text_on_brand" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvTitle"
+        style="@style/MAV.TextAppearance.BodyLarge"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:text="@string/officer_row_profile_title"
+        android:textColor="@color/mav_text_on_brand" />
+
+    <ImageView
+        android:layout_width="@dimen/mav_size_icon"
+        android:layout_height="@dimen/mav_size_icon"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/mav_text_on_brand" />
+</LinearLayout>
