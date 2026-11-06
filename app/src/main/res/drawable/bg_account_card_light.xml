@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ tài khoản phụ: trắng chuyển tím rất nhạt -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="@color/mav_bg_surface" android:endColor="@color/mav_bg_brand_tint" />
+    <corners android:radius="@dimen/mav_radius_xl" />
+</shape>

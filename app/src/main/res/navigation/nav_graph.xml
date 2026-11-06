@@ -907,6 +907,10 @@
             android:name="range"
             android:defaultValue="ALL"
             app:argType="string" />
+        <argument
+            android:name="accountNumber"
+            android:defaultValue=""
+            app:argType="string" />
     </fragment>
 
     <!-- Bản đồ chi nhánh gần nhất và chỉ đường đi bộ (Khối 7). Mở từ Trang chủ. -->

@@ -1,5 +1,8 @@
 package com.example.mobilebanking.feature.account;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,11 +15,18 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountListBinding;
+import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
+import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.feature.history.HistoryFragment;
 import com.example.mobilebanking.ui.adapter.AccountListAdapter;
+import com.example.mobilebanking.ui.util.MavToast;
+import java.util.List;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
@@ -49,7 +59,24 @@ public class AccountListFragment extends Fragment {
                 requireActivity().getOnBackPressedDispatcher().onBackPressed();
             }
         });
-        adapter = new AccountListAdapter(account -> AccountNavigator.open(this, account));
+        adapter = new AccountListAdapter(account -> AccountNavigator.open(this, account), new AccountListAdapter.CheckingActions() {
+            @Override
+            public void onCopy(@NonNull Account account) {
+                copyNumber(account);
+            }
+
+            @Override
+            public void onHistory(@NonNull Account account) {
+                Bundle args = new Bundle();
+                args.putString(HistoryFragment.ARG_ACCOUNT, account.getNumber());
+                NavHostFragment.findNavController(AccountListFragment.this).navigate(R.id.historyFragment, args);
+            }
+
+            @Override
+            public void onDetail(@NonNull Account account) {
+                AccountNavigator.open(AccountListFragment.this, account);
+            }
+        });
         binding.rvAccounts.setAdapter(adapter);
 
         selectChip(viewModel.getFilter());
@@ -70,9 +97,31 @@ public class AccountListFragment extends Fragment {
         });
         viewModel.getVisibleAccounts().observe(getViewLifecycleOwner(), accounts -> {
             adapter.submitList(accounts);
+            renderTotal(accounts);
             binding.tvEmpty.setText(emptyText(viewModel.getFilter()));
             binding.tvEmpty.setVisibility(accounts.isEmpty() ? View.VISIBLE : View.GONE);
         });
+    }
+
+    /** Tổng số dư chỉ hiện ở nhóm Thanh toán: cộng các tài khoản thanh toán chưa đóng. */
+    private void renderTotal(@NonNull List<Account> accounts) {
+        boolean checking = viewModel.getFilter() == AccountListViewModel.Filter.CHECKING;
+        binding.groupTotal.setVisibility(checking ? View.VISIBLE : View.GONE);
+        long sum = 0;
+        for (Account account : accounts) {
+            if (account.getType() == AccountType.CHECKING && account.getStatus() != AccountStatus.CLOSED) {
+                sum += account.getBalance();
+            }
+        }
+        binding.tvTotal.setText(Money.format(sum));
+    }
+
+    private void copyNumber(@NonNull Account account) {
+        ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.accounts_cd_copy), account.getNumber()));
+        }
+        MavToast.show(requireContext(), R.string.accounts_copied);
     }
 
     private void selectChip(@NonNull AccountListViewModel.Filter filter) {

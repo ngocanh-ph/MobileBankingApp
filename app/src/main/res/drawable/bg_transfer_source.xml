@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thẻ tài khoản nguồn ở Chuyển tiền (Figma: thẻ nguồn mới): gradient tím mượt, bo lớn, hai vệt sáng mềm -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="315" android:endColor="@color/mav_gradient_glass_end" android:startColor="@color/mav_gradient_glass_mid" />
+            <corners android:radius="@dimen/mav_radius_xl" />
+        </shape>
+    </item>
+    <item
+        android:left="@dimen/mav_glow_violet_left"
+        android:top="@dimen/mav_glow_violet_top"
+        android:width="@dimen/mav_glow_violet_width"
+        android:height="@dimen/mav_glow_violet_height"
+        android:gravity="top|start">
+        <shape android:shape="oval">
+            <gradient android:endColor="@color/mav_glow_violet_clear" android:gradientRadius="50%p" android:startColor="@color/mav_glow_violet" android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

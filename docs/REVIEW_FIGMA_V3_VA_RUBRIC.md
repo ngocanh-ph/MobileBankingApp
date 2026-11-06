@@ -421,3 +421,14 @@ Nút "Nạp tiền" ở Trang chủ khách đổi thành "Tài khoản" (mở da
 - **Đăng ký khuôn mặt tùy chọn sau khi tạo khách**: "Hỗ trợ quét tại quầy" (cần khách đồng ý, chỉ lưu vector, audit ENROLL_FACE_AT_COUNTER) hoặc "Khách tự đăng ký trên app" (mở quyền và gửi thông báo có sẵn, cán bộ không chờ).
 - **Chưa làm / ngoài phạm vi**: cán bộ tất toán sổ tiết kiệm hộ khách (chạm sổ cái và Rules của tiền, nút "Đóng sổ" hiện chỉ giải thích phải tất toán trước); tất toán khoản vay; rút tiền mặt tại quầy.
 - **Lỗi có sẵn đã sửa**: `LOCK_CUSTOMER` do cả cán bộ (khóa theo yêu cầu) lẫn khách (tự khóa vì sai PIN, `SmartOtpManager`) ghi, nhưng không nằm trong `OFFICER_ACTIONS` nên log của cán bộ mang actorRole CUSTOMER và bị Rules từ chối. `FirestoreMappers.auditDoc` nay coi người ghi khác đối tượng là cán bộ (có test).
+
+### Bước 7g: sửa theo `Role Khách.docx` (role khách, 06/11/2026)
+
+Đã chốt với chủ dự án: tổng số dư chỉ ở tab Thanh toán, không làm Sao kê GD và sao (tài khoản mặc định), đếm đăng nhập sai theo cách (a). Build, lint, unit test qua. Chưa chạy trên máy/emulator.
+
+- **Trang Tài khoản, tab Thanh toán**: dòng "Tổng số dư tài khoản" (cộng tài khoản thanh toán chưa đóng); mỗi tài khoản một thẻ gradient (thẻ đầu tím đậm, các thẻ sau sáng) có sao chép số tài khoản, Lịch sử GD (mở Lịch sử đã lọc đúng tài khoản đó) và Chi tiết; tài khoản bị khóa hoặc đóng có nhãn trạng thái. Tab Tiết kiệm và Tiền vay giữ như cũ.
+- **Chuyển tiền**: thẻ tài khoản nguồn bo lớn hơn, gradient mượt, số tài khoản giãn chữ, nút đổi tài khoản trong vòng kính.
+- **Sửa nhanh**: bỏ dòng "Cần xác thực Smart OTP" ở sheet sửa email và địa chỉ (vẫn bắt Smart OTP khi lưu); bỏ bảng dev "Sai 0 / ngưỡng 5" ở màn nhập PIN; ảnh đại diện hiện ở Trang chủ khách và Tổng quan cán bộ, cán bộ đổi ảnh được (`AvatarController` dùng chung); chữ màn "Chưa có dữ liệu khuôn mặt" theo nội dung mới.
+- **Gốc tiết kiệm sai (nghiệp vụ)**: sổ do cán bộ mở có `originalPrincipal = 0` nên màn Rút một phần, lãi mỗi tháng, bảng lãi và lãi rút trước hạn đều tính trên gốc 0. Nay sổ còn hiệu lực lấy gốc theo số dư thật; sổ mở mới ghi sẵn gốc ban đầu. Không đổi trường này trong ledger vì Rules không cho đổi khi nạp, rút, tất toán.
+- **Đăng nhập sai (Sc-03)**: "Sai thông tin hoặc mật khẩu. Bạn còn N lần thử", sai 5 lần thì chặn 15 phút trên máy đó. Đếm trên thiết bị theo số điện thoại (SharedPreferences), vì chưa đăng nhập thì không ghi được Firestore. Giới hạn đã chấp nhận: xóa dữ liệu ứng dụng hoặc đổi máy thì đếm lại; khóa tài khoản trên máy chủ chỉ có cho Smart OTP.
+- **Chưa làm**: câu hỏi 5 (gốc còn lại tối thiểu sau khi rút một phần) chưa chốt, giữ luật hiện tại; nút điều hướng sang đăng ký khuôn mặt ở màn chặn không thêm (sẽ mất nháp giao dịch).

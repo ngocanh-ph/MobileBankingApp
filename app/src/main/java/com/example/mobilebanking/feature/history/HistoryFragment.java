@@ -25,6 +25,8 @@ public class HistoryFragment extends Fragment {
 
     /** Tên đối số tùy chọn: {@link TransactionHistory.RangeFilter#name()} để mở sẵn với khoảng thời gian đã lọc. */
     public static final String ARG_RANGE = "range";
+    /** Số tài khoản cần xem riêng (mở từ thẻ tài khoản); vắng thì xem mọi tài khoản. */
+    public static final String ARG_ACCOUNT = "accountNumber";
 
     private FragmentHistoryBinding binding;
     private HistoryViewModel viewModel;
@@ -70,6 +72,10 @@ public class HistoryFragment extends Fragment {
     /** Mở từ chatbot ("xem giao dịch trong tháng"): chọn sẵn khoảng thời gian, chỉ ở lần tạo đầu tiên của màn. */
     private void applyRangeArgument(@Nullable Bundle savedInstanceState) {
         Bundle args = getArguments();
+        String account = args == null ? null : args.getString(ARG_ACCOUNT);
+        if (account != null && !account.isEmpty()) {
+            viewModel.setAccount(account);
+        }
         String name = args == null ? null : args.getString(ARG_RANGE);
         if (savedInstanceState != null || name == null) {
             return;

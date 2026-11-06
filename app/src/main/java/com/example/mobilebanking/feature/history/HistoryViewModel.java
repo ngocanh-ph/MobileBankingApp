@@ -36,6 +36,8 @@ public class HistoryViewModel extends ViewModel {
     private final MutableLiveData<TransactionHistory.RangeFilter> range =
             new MutableLiveData<>(TransactionHistory.RangeFilter.ALL);
     private final MutableLiveData<String> query = new MutableLiveData<>("");
+    /** Chỉ xem giao dịch của một tài khoản (mở từ nút Lịch sử GD trên thẻ); rỗng là mọi tài khoản. */
+    private final MutableLiveData<String> accountFilter = new MutableLiveData<>("");
     private final LiveData<Resource<List<Transaction>>> transactions;
     private final MediatorLiveData<List<HistoryItem>> items = new MediatorLiveData<>();
     private final LiveData<Set<String>> checking;
@@ -79,6 +81,10 @@ public class HistoryViewModel extends ViewModel {
         items.addSource(type, t -> recompute());
         items.addSource(range, t -> recompute());
         items.addSource(query, t -> recompute());
+        items.addSource(accountFilter, t -> {
+            recompute();
+            recomputeReport();
+        });
     }
 
     private void recomputeReport() {
@@ -87,7 +93,15 @@ public class HistoryViewModel extends ViewModel {
         if (resource == null || resource.status != Resource.Status.SUCCESS || resource.data == null || own == null) {
             return;
         }
-        report.setValue(stats.report(own, resource.data, stats.period(StatsUseCase.PeriodOption.THIS_MONTH)));
+        String only = accountFilter.getValue();
+        Set<String> scope = own;
+        if (only != null && !only.isEmpty()) {
+            scope = new HashSet<>();
+            if (own.contains(only)) {
+                scope.add(only);
+            }
+        }
+        report.setValue(stats.report(scope, onlyAccount(resource.data), stats.period(StatsUseCase.PeriodOption.THIS_MONTH)));
     }
 
     /** Thu chi tháng này và xu hướng 6 tháng gần nhất. */
@@ -102,7 +116,7 @@ public class HistoryViewModel extends ViewModel {
             return;
         }
         LocalDate today = DateUtils.toLocalDate(clock.instant());
-        List<Transaction> filtered = TransactionHistory.filter(resource.data, type.getValue(), range.getValue(),
+        List<Transaction> filtered = TransactionHistory.filter(onlyAccount(resource.data), type.getValue(), range.getValue(),
                 query.getValue() == null ? "" : query.getValue(), today);
         List<HistoryItem> result = new ArrayList<>();
         for (TransactionHistory.DayGroup group : TransactionHistory.groupByDay(filtered)) {
@@ -141,6 +155,28 @@ public class HistoryViewModel extends ViewModel {
         if (value != range.getValue()) {
             range.setValue(value);
         }
+    }
+
+    /** Lọc theo một tài khoản; chuỗi rỗng bỏ lọc. */
+    public void setAccount(@NonNull String accountNumber) {
+        if (!accountNumber.equals(accountFilter.getValue())) {
+            accountFilter.setValue(accountNumber);
+        }
+    }
+
+    @NonNull
+    private List<Transaction> onlyAccount(@NonNull List<Transaction> all) {
+        String only = accountFilter.getValue();
+        if (only == null || only.isEmpty()) {
+            return all;
+        }
+        List<Transaction> result = new ArrayList<>();
+        for (Transaction transaction : all) {
+            if (only.equals(transaction.getAccountNumber())) {
+                result.add(transaction);
+            }
+        }
+        return result;
     }
 
     public void setQuery(@NonNull String value) {
