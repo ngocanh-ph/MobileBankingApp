@@ -108,6 +108,34 @@ test('accounts: owner sets limits within policy; officer freezes', async () => {
   await assertFails(updateDoc(doc(as('a'), 'accounts/1111111111'), { status: 'ACTIVE' }));
 });
 
+test('accounts: officer closes only empty accounts, never reopens a closed one, customer cannot close', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'accounts/7777777771'), checking('a', 0));
+    await setDoc(doc(db, 'accounts/7777777772'), { ownerUid: 'a', type: 'SAVING', status: 'ACTIVE', name: 'TK', openedAt: now(), dailyUsed: 0, dailyDate: null, perTxnLimit: 1, dailyLimit: 1, principal: 5000000 });
+    await setDoc(doc(db, 'accounts/7777777773'), { ownerUid: 'a', type: 'MORTGAGE', status: 'ACTIVE', name: 'TK', openedAt: now(), dailyUsed: 0, dailyDate: null, perTxnLimit: 1, dailyLimit: 1, outstanding: 100 });
+    await setDoc(doc(db, 'accounts/7777777774'), { ownerUid: 'a', type: 'MORTGAGE', status: 'ACTIVE', name: 'TK', openedAt: now(), dailyUsed: 0, dailyDate: null, perTxnLimit: 1, dailyLimit: 1, outstanding: 0 });
+  });
+  await assertFails(updateDoc(doc(as('a'), 'accounts/7777777771'), { status: 'CLOSED' }));           // khách không tự đóng
+  await assertFails(updateDoc(doc(as('off'), 'accounts/1111111111'), { status: 'CLOSED' }));         // còn số dư
+  await assertFails(updateDoc(doc(as('off'), 'accounts/7777777772'), { status: 'CLOSED' }));         // sổ còn gốc
+  await assertFails(updateDoc(doc(as('off'), 'accounts/7777777773'), { status: 'CLOSED' }));         // còn dư nợ
+  await assertFails(updateDoc(doc(as('off'), 'accounts/7777777771'), { status: 'CLOSED', balance: 5 })); // đúng một kiểu ghi
+  await assertSucceeds(updateDoc(doc(as('off'), 'accounts/7777777774'), { status: 'CLOSED' }));      // hết nợ
+  await assertSucceeds(updateDoc(doc(as('off'), 'accounts/7777777771'), { status: 'CLOSED' }));      // số dư 0
+  await assertFails(updateDoc(doc(as('off'), 'accounts/7777777771'), { status: 'ACTIVE' }));         // không mở lại tài khoản đã đóng
+  await assertFails(updateDoc(doc(as('off'), 'accounts/7777777771'), { status: 'FROZEN' }));
+});
+
+test('accounts: officer audit LOCK/UNLOCK/CLOSE_ACCOUNT is officer-only', async () => {
+  const log = (uid, role, action) => ({ actorUid: uid, actorRole: role, action, targetType: 'CUSTOMER', targetId: 'a',
+    before: { account: '1111111111', status: 'ACTIVE' }, after: { account: '1111111111', status: 'FROZEN', reason: 'x' }, deviceId: null, at: now() });
+  for (const action of ['LOCK_ACCOUNT', 'UNLOCK_ACCOUNT', 'CLOSE_ACCOUNT']) {
+    await assertSucceeds(setDoc(doc(as('off'), `auditLogs/acct-${action}`), log('off', 'OFFICER', action)));
+    await assertFails(setDoc(doc(as('a'), `auditLogs/cust-${action}`), log('a', 'CUSTOMER', action)));
+  }
+});
+
 test('accounts: officer opens accounts with zero balance together with directory entry', async () => {
   const db = as('off');
   const open = async (number, data, withDirectory = true) => {

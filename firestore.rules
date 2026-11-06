@@ -317,11 +317,18 @@ service cloud.firestore {
             && request.resource.data.perTxnLimit <= policyData().defaultPerTxnLimit;
       }
 
-      // Cán bộ khóa/mở khóa tài khoản
+      // Cán bộ khóa/mở khóa tài khoản (chỉ giữa ACTIVE và FROZEN, không mở lại tài khoản đã đóng), hoặc đóng tài khoản
+      // khi không còn tiền: số dư thanh toán, gốc tiết kiệm hoặc dư nợ vay bằng 0
       function officerStatusUpdate() {
         return isOfficer()
             && changedKeys().hasOnly(['status'])
-            && request.resource.data.status in ['ACTIVE', 'FROZEN'];
+            && ((request.resource.data.status in ['ACTIVE', 'FROZEN']
+                    && resource.data.status in ['ACTIVE', 'FROZEN'])
+                || (request.resource.data.status == 'CLOSED'
+                    && resource.data.status in ['ACTIVE', 'FROZEN']
+                    && ((resource.data.type == 'CHECKING' && resource.data.balance == 0)
+                        || (resource.data.type == 'SAVING' && resource.data.principal == 0)
+                        || (resource.data.type == 'MORTGAGE' && resource.data.outstanding == 0))));
       }
 
       // Đánh dấu quá hạn / cập nhật kỳ tới của khoản vay khi mở app: không đụng tới tiền
@@ -721,7 +728,10 @@ service cloud.firestore {
                                               'DEACTIVATE_SMART_OTP', 'ACTIVATE_SMART_OTP', 'TRUST_DEVICE', 'LOCK_CUSTOMER',
                                               'UNLOCK_CUSTOMER', 'REMOVE_DEVICE', 'TRANSFER', 'TRANSACTION',
                                               'RE_ENROLL_FACE', 'FACE_VERIFY_FAILED', 'CUSTOMER_SELF_EDIT',
-                                              'FACE_ENROLLMENT_PERMISSION', 'SELF_ENROLL_FACE', 'OFFICER_SELF_EDIT']
+                                              'FACE_ENROLLMENT_PERMISSION', 'SELF_ENROLL_FACE', 'OFFICER_SELF_EDIT',
+                                              'LOCK_ACCOUNT', 'UNLOCK_ACCOUNT', 'CLOSE_ACCOUNT']
+          // Khóa, mở khóa, đóng tài khoản: chỉ cán bộ ghi
+          && (!(request.resource.data.action in ['LOCK_ACCOUNT', 'UNLOCK_ACCOUNT', 'CLOSE_ACCOUNT']) || isOfficer())
           // Mở/đóng quyền đăng ký mặt: chỉ cán bộ, log chỉ có cờ open. Khách tự đăng ký: chỉ khách, về chính mình,
           // log chỉ có modelVersion và enrolledAt (không vector, không ảnh)
           && (request.resource.data.action != 'FACE_ENROLLMENT_PERMISSION'

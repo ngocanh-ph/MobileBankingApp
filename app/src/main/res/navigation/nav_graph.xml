@@ -103,7 +103,15 @@
             android:name="com.example.mobilebanking.feature.officer.EditCustomerFragment"
             android:label="EditCustomerFragment"
             tools:layout="@layout/fragment_edit_customer">
+            <action
+                android:id="@+id/action_edit_customer_to_manage_accounts"
+                app:destination="@id/manageAccountsFragment" />
         </fragment>
+        <fragment
+            android:id="@+id/manageAccountsFragment"
+            android:name="com.example.mobilebanking.feature.officer.ManageAccountsFragment"
+            android:label="ManageAccountsFragment"
+            tools:layout="@layout/fragment_manage_accounts" />
         <fragment
             android:id="@+id/interestRatesFragment"
             android:name="com.example.mobilebanking.feature.officer.InterestRatesFragment"

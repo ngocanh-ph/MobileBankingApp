@@ -90,6 +90,8 @@ public class EditCustomerFragment extends OfficerFragment {
         renderReasonBlock();
 
         showLockState(customer.getStatus());
+        binding.btnManageAccounts.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.action_edit_customer_to_manage_accounts));
         binding.btnUnlock.setOnClickListener(v -> askUnlockReason());
         binding.btnLock.setOnClickListener(v -> askLockReason());
         viewModel.getSelectedCustomer().observe(getViewLifecycleOwner(), selected -> {
@@ -153,8 +155,6 @@ public class EditCustomerFragment extends OfficerFragment {
     private void showLockState(@NonNull CustomerStatus status) {
         binding.blockUnlock.setVisibility(status == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
         binding.btnLock.setVisibility(status == CustomerStatus.ACTIVE ? View.VISIBLE : View.GONE);
-        binding.tvAdminTitle.setVisibility(status == CustomerStatus.ACTIVE || status == CustomerStatus.LOCKED
-                ? View.VISIBLE : View.GONE);
     }
 
     /** Hộp thoại nhập lý do (bắt buộc, ghi audit LOCK_CUSTOMER) rồi mới khóa. */

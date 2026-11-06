@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khung cảnh báo vàng nhạt trong thẻ tài khoản và sheet xác nhận -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_state_warning_bg" />
+    <corners android:radius="@dimen/mav_radius_lg" />
+</shape>

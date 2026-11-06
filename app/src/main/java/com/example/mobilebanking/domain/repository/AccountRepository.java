@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.model.Installment;
 
 import java.util.List;
@@ -39,6 +40,14 @@ public interface AccountRepository {
 
     /** Thêm tài khoản mới (thanh toán, tiết kiệm hoặc vay); trả false nếu số tài khoản đã tồn tại. */
     boolean createAccount(@NonNull Account account);
+
+    /**
+     * Cán bộ đổi trạng thái tài khoản (khóa FROZEN, mở khóa ACTIVE, đóng CLOSED). Ghi cả accounts và
+     * accountDirectory trong một batch; trả false nếu không có tài khoản. Chỉ đổi trạng thái, không động tới tiền.
+     */
+    default boolean updateStatus(@NonNull String accountNumber, @NonNull AccountStatus status) {
+        throw new UnsupportedOperationException();
+    }
 
     /** Lưu lịch trả nợ của một khoản vay (tạo một lần lúc lập khoản vay). */
     void saveInstallments(@NonNull String accountNumber, @NonNull List<Installment> installments);

@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.data.InMemoryTransferLedger;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.model.AuditLog;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.CustomerDraft;
@@ -333,6 +334,18 @@ final class Fakes {
                     return false;
                 }
                 saveAccount(account);
+                return true;
+            });
+        }
+
+        @Override
+        public boolean updateStatus(@NonNull String accountNumber, @NonNull AccountStatus status) {
+            return atomically(() -> {
+                Account account = findAccount(accountNumber);
+                if (account == null) {
+                    return false;
+                }
+                saveAccount(account.withStatus(status));
                 return true;
             });
         }

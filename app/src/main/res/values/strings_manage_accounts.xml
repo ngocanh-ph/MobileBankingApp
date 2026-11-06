@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cán bộ · Quản lý tài khoản của khách (Figma V3 · 06: Quản lý tài khoản) -->
+    <string name="ma_title">Tài khoản của khách</string>
+    <string name="ma_open_from_edit">Tài khoản của khách</string>
+    <string name="ma_tab_checking">Thanh toán</string>
+    <string name="ma_tab_saving">Tiết kiệm</string>
+    <string name="ma_tab_loan">Tiền vay</string>
+    <string name="ma_hero_sub">CIF %1$s · %2$s</string>
+    <string name="ma_footer">Mọi thao tác được ghi nhật ký kiểm toán</string>
+    <string name="ma_empty">Khách chưa có tài khoản loại này.</string>
+    <string name="ma_load_failed">Không tải được tài khoản của khách.</string>
+
+    <string name="ma_badge_active">Hoạt động</string>
+    <string name="ma_badge_frozen">Đã khóa</string>
+    <string name="ma_badge_closed">Đã đóng</string>
+    <string name="ma_badge_saving">Đang gửi</string>
+    <string name="ma_badge_loan">Đang vay</string>
+
+    <string name="ma_row_balance">Số dư</string>
+    <string name="ma_row_principal">Gốc gửi</string>
+    <string name="ma_row_rate_maturity">Lãi suất · Đáo hạn</string>
+    <string name="ma_row_outstanding">Dư nợ</string>
+    <string name="ma_row_due_date">Kỳ trả tiếp theo</string>
+    <string name="ma_row_due_amount">Số tiền kỳ tới</string>
+    <string name="ma_rate_maturity_value">%1$s/năm · %2$s</string>
+    <string name="ma_account_number_loan">Hợp đồng %1$s</string>
+    <string name="ma_account_number_saving">Sổ %1$s</string>
+
+    <string name="ma_lock">Khóa</string>
+    <string name="ma_unlock">Mở khóa</string>
+    <string name="ma_close">Đóng tài khoản</string>
+    <string name="ma_close_saving">Đóng sổ</string>
+    <string name="ma_hint_saving">Sổ còn gốc cần được tất toán trước khi đóng. Tiền tất toán về tài khoản thanh toán của khách.</string>
+    <string name="ma_warn_loan">Còn dư nợ nên chưa thể đóng. Khách cần tất toán khoản vay trước.</string>
+
+    <string name="ma_cancel">Hủy</string>
+    <string name="ma_lock_title">Khóa tài khoản</string>
+    <string name="ma_lock_reason">Lý do khóa</string>
+    <string name="ma_lock_reason_hint">Ví dụ: Khách báo mất thẻ</string>
+    <string name="ma_lock_note">Tài khoản bị khóa không chuyển hoặc nhận tiền được. Cán bộ có thể mở khóa lại tại quầy.</string>
+    <string name="ma_lock_confirm">Khóa tài khoản</string>
+    <string name="ma_unlock_title">Mở khóa tài khoản</string>
+    <string name="ma_unlock_reason">Lý do mở khóa</string>
+    <string name="ma_unlock_reason_hint">Ví dụ: Khách đã xác minh CCCD</string>
+    <string name="ma_unlock_note">Tài khoản sẽ giao dịch lại bình thường sau khi mở khóa.</string>
+    <string name="ma_unlock_confirm">Mở khóa</string>
+    <string name="ma_close_title">Đóng tài khoản</string>
+    <string name="ma_close_reason">Lý do đóng</string>
+    <string name="ma_close_reason_hint">Ví dụ: Khách yêu cầu đóng tại quầy</string>
+    <string name="ma_close_note">Đóng tài khoản không thể hoàn tác. Số tài khoản không còn dùng được để nhận tiền.</string>
+    <string name="ma_close_confirm">Đóng tài khoản</string>
+    <string name="ma_check_balance_zero">Số dư bằng 0 ₫</string>
+    <string name="ma_check_no_pending">Không có giao dịch đang xử lý</string>
+    <string name="ma_check_other_checking">Khách còn tài khoản thanh toán khác</string>
+    <string name="ma_check_saving_empty">Sổ đã tất toán, không còn gốc</string>
+    <string name="ma_check_loan_paid">Khoản vay đã trả hết, không còn dư nợ</string>
+
+    <string name="ma_blocked_title_checking">Chưa thể đóng tài khoản</string>
+    <string name="ma_blocked_title_saving">Chưa thể đóng sổ tiết kiệm</string>
+    <string name="ma_blocked_title_loan">Chưa thể đóng khoản vay</string>
+    <string name="ma_blocked_balance">Còn số dư %1$s</string>
+    <string name="ma_blocked_saving">Sổ còn gốc %1$s, cần tất toán trước</string>
+    <string name="ma_blocked_debt">Còn dư nợ %1$s</string>
+    <string name="ma_blocked_sole">Đây là tài khoản thanh toán duy nhất còn hiệu lực của khách. Có thể khóa nhưng chưa đóng được</string>
+    <string name="ma_blocked_loan_repay">Đang là tài khoản trả nợ của một khoản vay còn hiệu lực</string>
+    <string name="ma_blocked_ok">Đã hiểu</string>
+
+    <string name="ma_done_lock">Đã khóa tài khoản.</string>
+    <string name="ma_done_unlock">Đã mở khóa tài khoản.</string>
+    <string name="ma_done_close">Đã đóng tài khoản.</string>
+    <string name="ma_err_reason_required">Vui lòng nhập lý do.</string>
+    <string name="ma_err_reason_long">Lý do tối đa 200 ký tự.</string>
+    <string name="ma_err_state">Trạng thái tài khoản đã thay đổi, vui lòng thử lại.</string>
+    <string name="ma_err_generic">Không thực hiện được. Kiểm tra kết nối rồi thử lại.</string>
+</resources>

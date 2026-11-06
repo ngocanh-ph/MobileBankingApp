@@ -9,6 +9,7 @@ import androidx.lifecycle.Transformations;
 
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.AccountStatus;
 import com.example.mobilebanking.domain.model.Installment;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
@@ -203,6 +204,26 @@ public class FirebaseAccountRepository implements AccountRepository {
                 FirestoreMappers.directoryDoc(directoryNameOf(owner), account.getType(), account.getStatus(), "MAV"));
         FirebaseEnv.await(batch.commit());
         cache.put(account.getNumber(), account);
+        return true;
+    }
+
+    /** Đổi status ở accounts và accountDirectory trong một batch để tra cứu người nhận luôn khớp trạng thái thật. */
+    @Override
+    public boolean updateStatus(@NonNull String accountNumber, @NonNull AccountStatus status) {
+        DocumentSnapshot existing = FirebaseEnv.await(
+                db.collection(FirestoreMappers.ACCOUNTS).document(accountNumber).get());
+        if (!existing.exists()) {
+            return false;
+        }
+        WriteBatch batch = db.batch();
+        batch.update(db.collection(FirestoreMappers.ACCOUNTS).document(accountNumber), "status", status.name());
+        batch.update(db.collection(FirestoreMappers.ACCOUNT_DIRECTORY).document(accountNumber), "status",
+                status.name());
+        FirebaseEnv.await(batch.commit());
+        Account cached = cache.get(accountNumber);
+        if (cached != null) {
+            cache.put(accountNumber, cached.withStatus(status));
+        }
         return true;
     }
 

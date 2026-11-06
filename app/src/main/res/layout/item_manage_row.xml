@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một dòng nhãn và giá trị trong khối thông tin của thẻ tài khoản -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/mav_size_icon"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/tvLabel"
+        style="@style/MAV.TextAppearance.CaptionDefault"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="@color/mav_text_secondary" />
+
+    <TextView
+        android:id="@+id/tvValue"
+        style="@style/MAV.TextAppearance.BodyDefault"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/mav_text_primary" />
+</LinearLayout>

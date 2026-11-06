@@ -39,5 +39,11 @@ public enum AuditAction {
     /** Khách tự quét và lưu khuôn mặt của mình; log chỉ có modelVersion và enrolledAt, không có vector hay ảnh. */
     SELF_ENROLL_FACE,
     /** Cán bộ tự sửa email và địa chỉ trong hồ sơ của mình; before/after chỉ có hai trường đó. */
-    OFFICER_SELF_EDIT
+    OFFICER_SELF_EDIT,
+    /** Cán bộ khóa một tài khoản thanh toán của khách (FROZEN) theo yêu cầu; log có số tài khoản và lý do. */
+    LOCK_ACCOUNT,
+    /** Cán bộ mở khóa tài khoản thanh toán đã khóa. */
+    UNLOCK_ACCOUNT,
+    /** Cán bộ đóng một tài khoản của khách (CLOSED) theo yêu cầu; chỉ khi không còn tiền hay dư nợ. */
+    CLOSE_ACCOUNT
 }

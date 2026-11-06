@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ô đang chọn trong thanh tab segmented: nổi lên màu trắng -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/mav_bg_brand_deep" />
+    <solid android:color="@color/mav_bg_surface" />
     <corners android:radius="@dimen/mav_radius_full" />
 </shape>

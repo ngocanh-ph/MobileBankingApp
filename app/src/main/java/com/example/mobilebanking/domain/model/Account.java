@@ -257,6 +257,14 @@ public final class Account {
                 repayAccount, savingTerms, loanStatus);
     }
 
+    /** Tài khoản với trạng thái mới (cán bộ khóa, mở khóa hoặc đóng); mọi trường khác giữ nguyên. */
+    @NonNull
+    public Account withStatus(@NonNull AccountStatus newStatus) {
+        return new Account(number, ownerUid, type, name, balance, annualRatePercent, termMonths, maturityDate,
+                nextDueDate, nextDueAmount, newStatus, perTxnLimit, dailyLimit, dailyUsed, dailyDate, loanTerms,
+                repayAccount, savingTerms, loanStatus);
+    }
+
     // ---- Sổ tiết kiệm ----
 
     /** Thông tin riêng của sổ tiết kiệm; null với loại khác. */

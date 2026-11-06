@@ -74,6 +74,27 @@
         <item name="android:paddingEnd">@dimen/mav_space_md</item>
         <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
     </style>
+    <!-- Nút nguy hiểm (khóa, đóng tài khoản): nền đỏ đặc cho xác nhận, nền đỏ nhạt cho nút trong thẻ -->
+    <style name="MAV.Button.Danger" parent="MAV.Button">
+        <item name="backgroundTint">@color/mav_state_danger</item>
+        <item name="android:textColor">@color/mav_text_on_brand</item>
+    </style>
+    <style name="MAV.Button.Danger.Large" parent="MAV.Button.Danger">
+        <item name="android:minHeight">@dimen/mav_size_button_large</item>
+        <item name="android:paddingStart">@dimen/mav_space_xl</item>
+        <item name="android:paddingEnd">@dimen/mav_space_xl</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonLarge</item>
+    </style>
+    <style name="MAV.Button.SoftDanger" parent="MAV.Button">
+        <item name="backgroundTint">@color/mav_state_danger_bg</item>
+        <item name="android:textColor">@color/mav_state_danger</item>
+    </style>
+    <style name="MAV.Button.SoftDanger.Small" parent="MAV.Button.SoftDanger">
+        <item name="android:minHeight">@dimen/mav_size_button_small</item>
+        <item name="android:paddingStart">@dimen/mav_space_md</item>
+        <item name="android:paddingEnd">@dimen/mav_space_md</item>
+        <item name="android:textAppearance">@style/MAV.TextAppearance.ButtonSmall</item>
+    </style>
     <style name="MAV.Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
         <item name="shapeAppearance">@style/MAV.ShapeAppearance.Pill</item>
         <item name="android:insetTop">0dp</item>

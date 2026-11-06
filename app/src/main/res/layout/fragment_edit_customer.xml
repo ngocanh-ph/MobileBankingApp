@@ -283,6 +283,15 @@
                 android:textColor="@color/mav_text_primary" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnManageAccounts"
+                style="@style/MAV.Button.Soft.Large"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:text="@string/ma_open_from_edit"
+                app:icon="@drawable/ic_wallet" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLock"
                 style="@style/MAV.Button.Outline.Large"
                 android:layout_width="match_parent"
