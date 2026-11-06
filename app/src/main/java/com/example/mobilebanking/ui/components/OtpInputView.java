@@ -39,7 +39,8 @@ public class OtpInputView extends FrameLayout {
     private final TextView[] boxes;
     private final int length;
     private boolean error;
-    private boolean masked;
+    /** Mặc định ẩn mã (dấu chấm); nút con mắt bên dưới để hiện tạm. */
+    private boolean masked = true;
     private OnCodeChangedListener listener;
 
     public OtpInputView(@NonNull Context context) {
@@ -95,6 +96,7 @@ public class OtpInputView extends FrameLayout {
             }
         });
         binding.etOtpInput.setOnFocusChangeListener((v, hasFocus) -> render());
+        binding.btnToggleVisibility.setOnClickListener(v -> setMasked(!masked));
         render();
     }
 
@@ -155,6 +157,7 @@ public class OtpInputView extends FrameLayout {
     }
 
     private void render() {
+        binding.btnToggleVisibility.setImageResource(masked ? R.drawable.ic_eye : R.drawable.ic_eye_off);
         String code = getCode();
         boolean focused = binding.etOtpInput.hasFocus();
         for (int i = 0; i < length; i++) {

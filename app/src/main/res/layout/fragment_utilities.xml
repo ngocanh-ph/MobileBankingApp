@@ -10,6 +10,7 @@
     <com.example.mobilebanking.ui.components.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:mavHeaderShowBack="false"
         app:mavHeaderStyle="light"
         app:mavHeaderTitle="@string/utilities_title" />
 

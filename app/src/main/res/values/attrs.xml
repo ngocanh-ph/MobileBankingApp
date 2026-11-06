@@ -52,6 +52,8 @@
             <enum name="glass" value="2" />
         </attr>
         <attr name="mavHeaderTitle" format="string" />
+        <!-- false = bỏ hẳn nút quay lại (4 màn gốc của thanh nav dưới: Trang chủ, Tài khoản, Tiện ích, Cá nhân) -->
+        <attr name="mavHeaderShowBack" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="MavSectionHeaderView">

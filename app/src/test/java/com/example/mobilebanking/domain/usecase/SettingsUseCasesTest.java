@@ -407,6 +407,15 @@ public class SettingsUseCasesTest {
     }
 
     @Test
+    public void profile_noChangeIsReportedBeforeAskingForReason() {
+        Fakes.FakeCustomers repo = customers();
+        UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
+        assertEquals(UpdateProfileUseCase.Error.NO_CHANGE, useCase.execute(Fakes.OFFICER, UID, "0901234567",
+                "anh.pham@email.com", "Quận 7, TP.HCM", "").getError());
+        assertTrue(audit.logs.isEmpty());
+    }
+
+    @Test
     public void profile_reasonIsRequired() {
         Fakes.FakeCustomers repo = customers();
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);

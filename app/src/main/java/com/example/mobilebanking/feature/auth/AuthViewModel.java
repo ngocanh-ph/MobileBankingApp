@@ -31,10 +31,18 @@ public class AuthViewModel extends ViewModel {
         @NonNull
         public final PinStep step;
         public final int filled;
+        /** Các số đã gõ ở bước này, chỉ để màn hiện khi khách bấm con mắt (mặc định màn chỉ hiện chấm). */
+        @NonNull
+        public final String digits;
 
         PinState(@NonNull PinStep step, int filled) {
+            this(step, filled, "");
+        }
+
+        PinState(@NonNull PinStep step, int filled, @NonNull String digits) {
             this.step = step;
             this.filled = filled;
+            this.digits = digits;
         }
     }
 
@@ -230,7 +238,7 @@ public class AuthViewModel extends ViewModel {
         }
         pinBuffer.append(digit);
         PinStep step = currentPinStep();
-        pinState.setValue(new PinState(step, pinBuffer.length()));
+        pinState.setValue(new PinState(step, pinBuffer.length(), pinBuffer.toString()));
         if (pinBuffer.length() == AuthValidator.PIN_LENGTH) {
             onPinCompleted(step);
         }
@@ -241,7 +249,7 @@ public class AuthViewModel extends ViewModel {
             return;
         }
         pinBuffer.deleteCharAt(pinBuffer.length() - 1);
-        pinState.setValue(new PinState(currentPinStep(), pinBuffer.length()));
+        pinState.setValue(new PinState(currentPinStep(), pinBuffer.length(), pinBuffer.toString()));
     }
 
     /** Đưa màn tạo PIN về trạng thái ban đầu (bước nhập đầu, chưa gõ số nào). */

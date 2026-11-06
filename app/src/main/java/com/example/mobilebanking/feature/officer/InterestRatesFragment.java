@@ -5,13 +5,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.ui.util.MavToast;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentInterestRatesBinding;
 import com.example.mobilebanking.databinding.ItemRateRowBinding;
@@ -129,16 +129,16 @@ public class InterestRatesFragment extends OfficerFragment {
             if (error == OfficerError.INVALID_RATE) {
                 binding.tvError.setVisibility(View.VISIBLE);
             } else if (error != null) {
-                Toast.makeText(requireContext(), messageFor(error), Toast.LENGTH_SHORT).show();
+                MavToast.show(requireContext(), messageFor(error));
             }
             return;
         }
         List<InterestRate> changed = result.getValue() == null ? new ArrayList<>() : result.getValue();
         if (changed.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.rates_no_change, Toast.LENGTH_SHORT).show();
+            MavToast.show(requireContext(), R.string.rates_no_change);
             return;
         }
-        Toast.makeText(requireContext(), R.string.rates_saved, Toast.LENGTH_SHORT).show();
+        MavToast.show(requireContext(), R.string.rates_saved);
         NavHostFragment.findNavController(this).popBackStack();
     }
 

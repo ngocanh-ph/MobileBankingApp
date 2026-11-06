@@ -223,6 +223,7 @@ public class OfficerViewModel extends ViewModel {
     /** Trạng thái khuôn mặt của khách đang chọn: null khi chưa tải xong. */
     private final MutableLiveData<FaceState> faceState = new MutableLiveData<>();
     private final MutableLiveData<Event<OfficerError>> faceErrors = new MutableLiveData<>();
+    private final MutableLiveData<Event<DuplicateCheck>> duplicateChecks = new MutableLiveData<>();
     private final MutableLiveData<Event<LockCustomerUseCase.Result>> lockEvents = new MutableLiveData<>();
     private final MutableLiveData<Event<UnlockCustomerUseCase.Result>> unlockEvents = new MutableLiveData<>();
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -434,6 +435,52 @@ public class OfficerViewModel extends ViewModel {
 
     public boolean hasCustomerDraft() {
         return draft != null;
+    }
+
+    /** Kết quả kiểm trùng ở bước 1: ô nào trùng, hoặc lỗi dịch vụ khi không kiểm được. */
+    public static final class DuplicateCheck {
+        public final boolean phoneTaken;
+        public final boolean nationalIdTaken;
+        @Nullable
+        public final OfficerError error;
+
+        DuplicateCheck(boolean phoneTaken, boolean nationalIdTaken, @Nullable OfficerError error) {
+            this.phoneTaken = phoneTaken;
+            this.nationalIdTaken = nationalIdTaken;
+            this.error = error;
+        }
+
+        public boolean isClear() {
+            return !phoneTaken && !nationalIdTaken && error == null;
+        }
+    }
+
+    @NonNull
+    public LiveData<Event<DuplicateCheck>> getDuplicateChecks() {
+        return duplicateChecks;
+    }
+
+    /**
+     * Kiểm số điện thoại và CCCD đã có khách nào dùng chưa ngay khi bấm Tiếp tục ở bước 1, để báo tại ô nhập thay vì đợi
+     * tới bước cuối mới bị từ chối. Use case tạo khách vẫn kiểm lại lúc lưu (chặn hai cán bộ tạo cùng lúc).
+     */
+    public void checkCustomerDuplicates(@NonNull String phone, @NonNull String nationalId) {
+        if (Boolean.TRUE.equals(busy.getValue())) {
+            return;
+        }
+        busy.setValue(true);
+        executor.execute(() -> {
+            DuplicateCheck result;
+            try {
+                result = new DuplicateCheck(customers.findByPhone(phone) != null,
+                        customers.findByNationalId(nationalId) != null, null);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Không kiểm được trùng số điện thoại/CCCD", e);
+                result = new DuplicateCheck(false, false, OfficerError.SERVICE_UNAVAILABLE);
+            }
+            busy.postValue(false);
+            duplicateChecks.postValue(new Event<>(result));
+        });
     }
 
     @Nullable

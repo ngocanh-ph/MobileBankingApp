@@ -104,13 +104,6 @@ public final class UpdateProfileUseCase {
         if (current == null) {
             return new Result(null, Error.NOT_FOUND, null);
         }
-        String cleanReason = CustomerValidator.normalizeName(reason == null ? "" : reason);
-        if (cleanReason.isEmpty()) {
-            return new Result(null, Error.REASON_REQUIRED, ValidationError.EMPTY);
-        }
-        if (cleanReason.length() > MAX_REASON_LENGTH) {
-            return new Result(null, Error.REASON_TOO_LONG, ValidationError.OUT_OF_RANGE);
-        }
         ValidationError phoneError = CustomerValidator.validatePhone(newPhone);
         if (phoneError != null) {
             return new Result(null, Error.INVALID_PHONE, phoneError);
@@ -131,7 +124,15 @@ public final class UpdateProfileUseCase {
         boolean emailChanged = !email.equals(current.getEmail());
         boolean addressChanged = !address.equals(current.getAddress());
         if (!phoneChanged && !emailChanged && !addressChanged) {
+            // Không đổi gì thì báo ngay, không bắt nhập lý do
             return new Result(null, Error.NO_CHANGE, null);
+        }
+        String cleanReason = CustomerValidator.normalizeName(reason == null ? "" : reason);
+        if (cleanReason.isEmpty()) {
+            return new Result(null, Error.REASON_REQUIRED, ValidationError.EMPTY);
+        }
+        if (cleanReason.length() > MAX_REASON_LENGTH) {
+            return new Result(null, Error.REASON_TOO_LONG, ValidationError.OUT_OF_RANGE);
         }
         if (phoneChanged) {
             Customer owner = customers.findByPhone(phone);

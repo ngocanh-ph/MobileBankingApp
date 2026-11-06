@@ -8,7 +8,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.ui.util.MavToast;
 import com.example.mobilebanking.core.Event;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
@@ -140,7 +140,7 @@ public class LoginFragment extends AuthFragment {
             case ERROR:
                 if (biometricAttempt) {
                     biometricAttempt = false;
-                    Toast.makeText(requireContext(), resource.message, Toast.LENGTH_LONG).show();
+                    MavToast.show(requireContext(), resource.message);
                 } else {
                     binding.tilPassword.setError(resource.message);
                 }
@@ -191,7 +191,7 @@ public class LoginFragment extends AuthFragment {
         String phone = ServiceLocator.loginPreferences().getRememberedPhone();
         if (phone == null || !ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
                 || !LoginGate.isEnrolled(requireContext(), phone)) {
-            Toast.makeText(requireContext(), R.string.login_bio_unavailable, Toast.LENGTH_LONG).show();
+            MavToast.show(requireContext(), R.string.login_bio_unavailable);
             return;
         }
         openGate(phone, false);
@@ -235,7 +235,7 @@ public class LoginFragment extends AuthFragment {
                 ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, false);
                 ServiceLocator.authRepository().signOutLocal();
                 if (isAdded()) {
-                    Toast.makeText(requireContext(), R.string.login_bio_invalidated, Toast.LENGTH_LONG).show();
+                    MavToast.show(requireContext(), R.string.login_bio_invalidated);
                 }
             }
 
@@ -245,8 +245,7 @@ public class LoginFragment extends AuthFragment {
                     ServiceLocator.authRepository().signOutLocal();
                 }
                 if (isAdded()) {
-                    Toast.makeText(requireContext(), coldStart ? R.string.login_bio_signed_out : R.string.bio_failed,
-                            Toast.LENGTH_SHORT).show();
+                    MavToast.show(requireContext(), coldStart ? R.string.login_bio_signed_out : R.string.bio_failed);
                 }
             }
         });

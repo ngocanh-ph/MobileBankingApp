@@ -8,13 +8,13 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.ui.util.MavToast;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentEditCustomerBinding;
 import com.example.mobilebanking.domain.model.Customer;
@@ -66,6 +66,29 @@ public class EditCustomerFragment extends OfficerFragment {
         clearErrorOnEdit(binding.etAddress, binding.tilAddress);
         clearErrorOnEdit(binding.etReason, binding.tilReason);
 
+        // Địa chỉ chọn Tỉnh/Thành, Phường/Xã và số nhà bằng sheet giống lúc tạo khách; không gõ tự do
+        binding.etAddress.setOnClickListener(v -> pickAddress());
+        binding.tilAddress.setEndIconOnClickListener(v -> pickAddress());
+        // Ô lý do chỉ hiện khi đã sửa gì đó, không đổi gì thì Lưu báo "chưa có thông tin nào thay đổi"
+        android.text.TextWatcher dirtyWatcher = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                renderReasonBlock();
+            }
+        };
+        binding.etPhone.addTextChangedListener(dirtyWatcher);
+        binding.etEmail.addTextChangedListener(dirtyWatcher);
+        binding.etAddress.addTextChangedListener(dirtyWatcher);
+        renderReasonBlock();
+
         showLockState(customer.getStatus());
         binding.btnUnlock.setOnClickListener(v -> askUnlockReason());
         binding.btnLock.setOnClickListener(v -> askLockReason());
@@ -90,7 +113,7 @@ public class EditCustomerFragment extends OfficerFragment {
         viewModel.getFaceErrors().observe(getViewLifecycleOwner(), event -> {
             OfficerError error = event.getContentIfNotHandled();
             if (error != null) {
-                Toast.makeText(requireContext(), messageFor(error), Toast.LENGTH_LONG).show();
+                MavToast.show(requireContext(), messageFor(error));
             }
         });
         viewModel.loadFaceState();
@@ -130,6 +153,8 @@ public class EditCustomerFragment extends OfficerFragment {
     private void showLockState(@NonNull CustomerStatus status) {
         binding.blockUnlock.setVisibility(status == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
         binding.btnLock.setVisibility(status == CustomerStatus.ACTIVE ? View.VISIBLE : View.GONE);
+        binding.tvAdminTitle.setVisibility(status == CustomerStatus.ACTIVE || status == CustomerStatus.LOCKED
+                ? View.VISIBLE : View.GONE);
     }
 
     /** Hộp thoại nhập lý do (bắt buộc, ghi audit LOCK_CUSTOMER) rồi mới khóa. */
@@ -152,7 +177,7 @@ public class EditCustomerFragment extends OfficerFragment {
 
     private void onLockResult(@NonNull LockCustomerUseCase.Result result) {
         if (result.isSuccess()) {
-            Toast.makeText(requireContext(), R.string.lock_customer_done, Toast.LENGTH_SHORT).show();
+            MavToast.show(requireContext(), R.string.lock_customer_done);
             return;
         }
         LockCustomerUseCase.Error error = result.getError();
@@ -168,7 +193,7 @@ public class EditCustomerFragment extends OfficerFragment {
         } else {
             message = R.string.officer_error_customer_not_found;
         }
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+        MavToast.show(requireContext(), message);
     }
 
     /** Hộp thoại nhập lý do (bắt buộc, ghi audit UNLOCK_CUSTOMER) rồi mới mở khóa. */
@@ -191,7 +216,7 @@ public class EditCustomerFragment extends OfficerFragment {
 
     private void onUnlockResult(@NonNull UnlockCustomerUseCase.Result result) {
         if (result.isSuccess()) {
-            Toast.makeText(requireContext(), R.string.unlock_customer_done, Toast.LENGTH_SHORT).show();
+            MavToast.show(requireContext(), R.string.unlock_customer_done);
             return;
         }
         UnlockCustomerUseCase.Error error = result.getError();
@@ -205,18 +230,53 @@ public class EditCustomerFragment extends OfficerFragment {
         } else {
             message = R.string.officer_error_customer_not_found;
         }
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+        MavToast.show(requireContext(), message);
+    }
+
+    private void pickAddress() {
+        hideKeyboard();
+        com.example.mobilebanking.ui.dialog.ContactEditSheets.showAddress(requireContext(), getLayoutInflater(),
+                textOf(binding.etAddress), address -> {
+                    binding.etAddress.setText(address);
+                    binding.tilAddress.setError(null);
+                });
+    }
+
+    /** Có ô nào khác với hồ sơ hiện tại không (so sau khi chuẩn hóa khoảng trắng). */
+    private boolean hasChanges() {
+        Customer customer = viewModel.getSelectedCustomer().getValue();
+        if (customer == null) {
+            return false;
+        }
+        return !textOf(binding.etPhone).trim().equals(nullToEmpty(customer.getPhone()))
+                || !textOf(binding.etEmail).trim().equals(nullToEmpty(customer.getEmail()))
+                || !textOf(binding.etAddress).trim().equals(nullToEmpty(customer.getAddress()));
+    }
+
+    private static String nullToEmpty(@Nullable String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    private void renderReasonBlock() {
+        if (binding == null || viewModel == null) {
+            return;
+        }
+        binding.blockReason.setVisibility(hasChanges() ? View.VISIBLE : View.GONE);
     }
 
     private void save() {
         hideKeyboard();
+        if (!hasChanges()) {
+            MavToast.show(requireContext(), R.string.edit_customer_error_no_change);
+            return;
+        }
         viewModel.saveCustomerEdits(textOf(binding.etPhone), textOf(binding.etEmail), textOf(binding.etAddress),
                 textOf(binding.etReason));
     }
 
     private void onResult(@NonNull UpdateProfileUseCase.Result result) {
         if (result.isSuccess()) {
-            Toast.makeText(requireContext(), R.string.edit_customer_saved, Toast.LENGTH_SHORT).show();
+            MavToast.show(requireContext(), R.string.edit_customer_saved);
             NavHostFragment.findNavController(this).popBackStack();
             return;
         }
@@ -246,18 +306,16 @@ public class EditCustomerFragment extends OfficerFragment {
                 binding.tilReason.setError(getString(R.string.edit_customer_error_reason_long));
                 break;
             case NO_CHANGE:
-                Toast.makeText(requireContext(), R.string.edit_customer_error_no_change, Toast.LENGTH_SHORT).show();
+                MavToast.show(requireContext(), R.string.edit_customer_error_no_change);
                 break;
             case FORBIDDEN:
-                Toast.makeText(requireContext(), R.string.officer_error_forbidden, Toast.LENGTH_SHORT).show();
+                MavToast.show(requireContext(), R.string.officer_error_forbidden);
                 break;
             case SERVICE_UNAVAILABLE:
-                Toast.makeText(requireContext(), R.string.officer_error_service_unavailable, Toast.LENGTH_SHORT)
-                        .show();
+                MavToast.show(requireContext(), R.string.officer_error_service_unavailable);
                 break;
             default:
-                Toast.makeText(requireContext(), R.string.officer_error_customer_not_found, Toast.LENGTH_SHORT)
-                        .show();
+                MavToast.show(requireContext(), R.string.officer_error_customer_not_found);
                 break;
         }
     }

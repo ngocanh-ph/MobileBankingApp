@@ -99,7 +99,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:helperTextEnabled="true"
-                    app:suffixText="@string/currency_symbol">
+                    app:suffixText="@string/currency_code">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etAmount"

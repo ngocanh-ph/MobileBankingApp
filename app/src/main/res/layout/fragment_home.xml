@@ -136,12 +136,13 @@
                             android:layout_weight="1"
                             android:orientation="vertical">
 
+                            <!-- Nhãn loại tài khoản: chữ trắng đậm hơn để không chìm vào nền hero -->
                             <TextView
-                                style="@style/MAV.TextAppearance.CaptionDefault"
+                                style="@style/MAV.TextAppearance.BodyDefault"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/account_type_checking"
-                                android:textColor="@color/mav_text_on_brand_muted" />
+                                android:textColor="@color/mav_text_on_brand" />
 
                             <TextView
                                 android:id="@+id/tvPrimaryNumber"

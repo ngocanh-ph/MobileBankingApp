@@ -32,6 +32,7 @@
     <string name="error_phone_empty">Vui lòng nhập số điện thoại.</string>
     <string name="error_phone_invalid">Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.</string>
     <string name="mav_cd_otp_input">Nhập mã OTP</string>
+    <string name="mav_cd_toggle_pin">Ẩn hoặc hiện mã PIN</string>
     <string name="mav_cd_pin_delete">Xóa số cuối</string>
     <string name="mav_cd_pin_fingerprint">Mở khóa bằng vân tay</string>
     <string name="pin_done_toast">Thiết lập mã PIN thành công</string>

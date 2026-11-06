@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.ui.util.MavToast;
 
 /** Bọc BiometricPrompt thật của AndroidX (vân tay hoặc khuôn mặt do hệ điều hành quản lý, app không giữ dữ liệu sinh trắc). */
 public final class BiometricHelper {
@@ -78,12 +79,12 @@ public final class BiometricHelper {
         }
         Context context = fragment.requireContext();
         if (!isAvailable(context)) {
-            android.widget.Toast.makeText(context, R.string.bio_none, android.widget.Toast.LENGTH_LONG).show();
+            MavToast.show(context, R.string.bio_none);
             onResult.accept(false);
             return;
         }
         authenticate(fragment.requireActivity(), R.string.bio_prompt_enable, () -> onResult.accept(true), () -> {
-            android.widget.Toast.makeText(context, R.string.bio_failed, android.widget.Toast.LENGTH_SHORT).show();
+            MavToast.show(context, R.string.bio_failed);
             onResult.accept(false);
         });
     }

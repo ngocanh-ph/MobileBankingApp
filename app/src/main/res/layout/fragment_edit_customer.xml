@@ -35,11 +35,38 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
+            <!-- Ghi chú các trường khớp eKYC không sửa được: khung nhắc có biểu tượng khóa, ngay dưới thẻ khách -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_sm"
+                android:background="@drawable/bg_card_brand_tint"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="@dimen/mav_space_md">
+
+                <ImageView
+                    android:layout_width="@dimen/mav_size_icon_md"
+                    android:layout_height="@dimen/mav_size_icon_md"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/mav_icon_brand" />
+
+                <TextView
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:layout_weight="1"
+                    android:text="@string/edit_customer_locked_note"
+                    android:textColor="@color/mav_text_primary" />
+            </LinearLayout>
+
             <TextView
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
+                android:layout_marginTop="@dimen/mav_space_md"
                 android:labelFor="@+id/etPhone"
                 android:text="@string/customer_phone_label" />
 
@@ -90,51 +117,57 @@
                 android:labelFor="@+id/etAddress"
                 android:text="@string/customer_address_label" />
 
+            <!-- Chạm để chọn Tỉnh/Thành, Phường/Xã, số nhà như lúc tạo khách (bottom sheet dùng chung) -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilAddress"
                 style="@style/MAV.TextInputLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconDrawable="@drawable/ic_chevron_down"
+                app:endIconMode="custom">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etAddress"
                     style="@style/MAV.TextInputEditText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionNext"
-                    android:inputType="textPostalAddress|textCapWords" />
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:inputType="none"
+                    android:maxLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                style="@style/MAV.Input.Label"
+            <!-- Chỉ hiện khi đã sửa gì đó: không đổi gì thì không bắt nhập lý do -->
+            <LinearLayout
+                android:id="@+id/blockReason"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:labelFor="@+id/etReason"
-                android:text="@string/edit_customer_reason_label" />
+                android:orientation="vertical"
+                android:visibility="gone">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilReason"
-                style="@style/MAV.TextInputLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etReason"
-                    style="@style/MAV.TextInputEditText"
+                <TextView
+                    style="@style/MAV.Input.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:imeOptions="actionDone"
-                    android:inputType="textCapSentences" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:labelFor="@+id/etReason"
+                    android:text="@string/edit_customer_reason_label" />
 
-            <TextView
-                style="@style/MAV.TextAppearance.CaptionDefault"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:text="@string/edit_customer_locked_note"
-                android:textColor="@color/mav_text_secondary" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilReason"
+                    style="@style/MAV.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etReason"
+                        style="@style/MAV.TextInputEditText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionDone"
+                        android:inputType="textCapSentences" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/blockFace"
@@ -238,6 +271,16 @@
                     android:layout_marginTop="@dimen/mav_space_sm"
                     android:text="@string/unlock_customer_button" />
             </LinearLayout>
+
+            <!-- Thao tác khóa tách hẳn khỏi biểu mẫu và nút Lưu thay đổi để tránh bấm nhầm -->
+            <TextView
+                android:id="@+id/tvAdminTitle"
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_2xl"
+                android:text="@string/edit_customer_admin_title"
+                android:textColor="@color/mav_text_primary" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLock"

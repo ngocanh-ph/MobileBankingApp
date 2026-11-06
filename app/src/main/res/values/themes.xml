@@ -21,6 +21,8 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="snackbarStyle">@style/MAV.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/MAV.Snackbar.Text</item>
     </style>
 
     <style name="Theme.MAVBank" parent="Base.Theme.MAVBank" />

@@ -73,7 +73,9 @@
     <string name="open_amount_helper_saving">Lãi suất %1$s/năm · tối thiểu %2$s</string>
     <string name="open_estimate">Lãi ước tính %1$s sau %2$d tháng (khoảng %3$s mỗi tháng), tính theo tiền gửi x lãi suất x số ngày / 365.</string>
     <string name="open_submit">Mở tài khoản</string>
-    <string name="open_continue_loan">Tiếp tục: lập hồ sơ vay</string>
+    <string name="open_continue_loan">Tiếp tục</string>
+    <!-- Đơn vị ghi ở ô nhập số tiền của cán bộ (Role office.docx 2.3) -->
+    <string name="currency_code">VND</string>
     <string name="open_error_min_deposit">Số tiền gửi tối thiểu %1$s.</string>
     <string name="open_error_no_rate">Chưa có lãi suất cho kỳ hạn này.</string>
 
@@ -186,6 +188,7 @@
     <string name="edit_customer_reason_label">Lý do thay đổi</string>
     <string name="edit_customer_locked_note">Họ tên, CCCD và ngày sinh khớp eKYC nên không sửa ở đây.</string>
     <string name="edit_customer_save">Lưu thay đổi</string>
+    <string name="edit_customer_admin_title">Quản trị tài khoản</string>
     <string name="edit_customer_saved">Đã lưu thông tin khách hàng.</string>
     <string name="edit_customer_error_reason_empty">Vui lòng nhập lý do thay đổi.</string>
     <string name="edit_customer_error_reason_long">Lý do tối đa 200 ký tự.</string>

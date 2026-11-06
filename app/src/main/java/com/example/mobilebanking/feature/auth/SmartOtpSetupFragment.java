@@ -26,6 +26,8 @@ public class SmartOtpSetupFragment extends AuthFragment {
 
     private FragmentSmartOtpSetupBinding binding;
     private AuthViewModel viewModel;
+    /** Con mắt: false = hiện chấm (mặc định), true = hiện các số đã gõ. */
+    private boolean pinRevealed;
 
     @Nullable
     @Override
@@ -60,8 +62,15 @@ public class SmartOtpSetupFragment extends AuthFragment {
             }
         });
 
+        binding.btnTogglePin.setOnClickListener(v -> {
+            pinRevealed = !pinRevealed;
+            renderPinVisibility();
+        });
+        renderPinVisibility();
+
         viewModel.getPinState().observe(getViewLifecycleOwner(), state -> {
             binding.pinDots.setFilledCount(state.filled);
+            binding.tvPinDigits.setText(state.digits);
             binding.tvPinTitle.setText(state.step == AuthViewModel.PinStep.ENTER
                     ? R.string.smart_otp_title_enter : R.string.smart_otp_title_confirm);
             if (state.filled > 0) {
@@ -83,6 +92,13 @@ public class SmartOtpSetupFragment extends AuthFragment {
         });
         viewModel.getPinMismatch().observe(getViewLifecycleOwner(), event -> binding.tvPinError.setText(R.string.smart_otp_mismatch));
         viewModel.getPinSetupEvents().observe(getViewLifecycleOwner(), this::onPinSetupEvent);
+    }
+
+    /** Mặc định ẩn: hiện chấm; bấm con mắt thì hiện các số vừa gõ thay cho chấm. */
+    private void renderPinVisibility() {
+        binding.pinDots.setVisibility(pinRevealed ? View.INVISIBLE : View.VISIBLE);
+        binding.tvPinDigits.setVisibility(pinRevealed ? View.VISIBLE : View.INVISIBLE);
+        binding.btnTogglePin.setImageResource(pinRevealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
     }
 
     @Override

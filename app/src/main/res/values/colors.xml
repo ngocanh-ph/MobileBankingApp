@@ -105,6 +105,9 @@
     <color name="prim_white_a00">#00FFFFFF</color>
     <color name="prim_pink_400_a70">#B3E879F9</color>
     <color name="prim_pink_400_a00">#00E879F9</color>
+    <color name="prim_violet_600_a90">#E66D2FE8</color>
+    <!-- Toast/Snackbar toàn app: khung tím mờ, chữ trắng -->
+    <color name="mav_bg_toast">@color/prim_violet_600_a90</color>
     <color name="prim_violet_600_a60">#996D2FE8</color>
     <color name="prim_violet_600_a00">#006D2FE8</color>
     <color name="prim_ink_900_a18">#2E1A0833</color>

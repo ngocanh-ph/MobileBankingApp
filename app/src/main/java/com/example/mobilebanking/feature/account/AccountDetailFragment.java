@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.ui.util.MavToast;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
@@ -63,7 +63,7 @@ public class AccountDetailFragment extends Fragment {
 
         viewModel.getAccount().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR) {
-                Toast.makeText(requireContext(), R.string.account_detail_not_found, Toast.LENGTH_SHORT).show();
+                MavToast.show(requireContext(), R.string.account_detail_not_found);
                 NavHostFragment.findNavController(this).popBackStack();
             } else if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 AccountCardBinder.bind(binding.accountCard, resource.data);

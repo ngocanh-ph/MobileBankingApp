@@ -17,6 +17,7 @@ import com.example.mobilebanking.ui.dialog.SearchPickerSheet;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentCreateCustomerBinding;
 import com.example.mobilebanking.ui.util.DateTextWatcher;
+import com.google.android.material.snackbar.Snackbar;
 
 /** Tạo khách hàng, bước 1/3: nhập thông tin (Figma: Tạo khách hàng · Thông tin). Báo lỗi ở từng ô. */
 public class CreateCustomerFragment extends OfficerFragment {
@@ -83,6 +84,17 @@ public class CreateCustomerFragment extends OfficerFragment {
             ward = savedInstanceState.getString(STATE_WARD);
         }
 
+        viewModel.getDuplicateChecks().observe(getViewLifecycleOwner(), event -> {
+            OfficerViewModel.DuplicateCheck check = event.getContentIfNotHandled();
+            if (check != null && binding != null) {
+                onDuplicateCheck(check);
+            }
+        });
+        viewModel.getBusy().observe(getViewLifecycleOwner(), busy -> {
+            if (binding != null) {
+                binding.btnContinue.setEnabled(!Boolean.TRUE.equals(busy));
+            }
+        });
         binding.btnContinue.setOnClickListener(v -> submit());
         binding.etStreet.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -129,7 +141,24 @@ public class CreateCustomerFragment extends OfficerFragment {
         binding.tilStreet.setError(customerFieldMessage(errors.address, R.string.customer_error_address_invalid,
                 R.string.customer_error_address_invalid, R.string.customer_error_address_invalid));
         if (!errors.hasErrors() && addressOk) {
+            // Trùng số điện thoại/CCCD báo ngay tại trang này, không cho sang bước CCCD
+            viewModel.checkCustomerDuplicates(textOf(binding.etPhone), textOf(binding.etCccd));
+        }
+    }
+
+    private void onDuplicateCheck(@NonNull OfficerViewModel.DuplicateCheck check) {
+        if (check.error != null) {
+            Snackbar.make(binding.getRoot(), messageFor(check.error), Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        binding.tilPhone.setError(check.phoneTaken ? getString(R.string.officer_error_duplicate_phone) : null);
+        binding.tilCccd.setError(check.nationalIdTaken ? getString(R.string.officer_error_duplicate_cccd) : null);
+        if (check.isClear()) {
             NavHostFragment.findNavController(this).navigate(R.id.action_create_customer_to_ekyc);
+        } else if (check.phoneTaken) {
+            binding.etPhone.requestFocus();
+        } else {
+            binding.etCccd.requestFocus();
         }
     }
 

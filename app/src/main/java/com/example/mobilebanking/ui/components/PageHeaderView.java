@@ -62,6 +62,9 @@ public class PageHeaderView extends LinearLayout {
             try {
                 style = Style.values()[a.getInt(R.styleable.MavPageHeaderView_mavHeaderStyle, 0)];
                 binding.tvHeaderTitle.setText(a.getString(R.styleable.MavPageHeaderView_mavHeaderTitle));
+                if (!a.getBoolean(R.styleable.MavPageHeaderView_mavHeaderShowBack, true)) {
+                    binding.btnBack.setVisibility(GONE);
+                }
             } finally {
                 a.recycle();
             }

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- Chừa chỗ phía dưới cho nút ẩn/hiện mã -->
     <LinearLayout
         android:id="@+id/llBoxes"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/mav_size_icon_button"
         android:orientation="horizontal" />
 
     <!-- Ô nhập thật nằm trong suốt phía trên các ô hiển thị: chạm vào là mở bàn phím số -->
@@ -21,4 +24,15 @@
         android:inputType="number"
         android:longClickable="false"
         android:textIsSelectable="false" />
+
+    <!-- Nằm sau ô nhập trong thứ tự vẽ nên nhận chạm trước; mặc định ẩn mã -->
+    <ImageButton
+        android:id="@+id/btnToggleVisibility"
+        android:layout_width="@dimen/mav_size_icon_button"
+        android:layout_height="@dimen/mav_size_icon_button"
+        android:layout_gravity="end|bottom"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/mav_cd_toggle_pin"
+        android:src="@drawable/ic_eye"
+        app:tint="@color/mav_icon_default" />
 </merge>

@@ -6,6 +6,19 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- ===== Toast/Snackbar: khung tím mờ bo tròn, chữ trắng (gắn qua snackbarStyle trong theme) ===== -->
+    <style name="MAV.ShapeAppearance.Toast" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/mav_radius_lg</item>
+    </style>
+    <style name="MAV.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/mav_bg_toast</item>
+        <item name="shapeAppearance">@style/MAV.ShapeAppearance.Toast</item>
+    </style>
+    <style name="MAV.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">@color/mav_text_on_brand</item>
+    </style>
+
     <!-- ===== Button: Style (Primary/Dark/Outline/Soft) x Size (Large/Small); disabled = state_enabled=false, opacity 40% ===== -->
     <style name="MAV.Button" parent="Widget.Material3.Button">
         <item name="shapeAppearance">@style/MAV.ShapeAppearance.Pill</item>
