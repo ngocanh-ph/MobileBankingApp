@@ -62,7 +62,7 @@ public class FirebaseAuthRepository implements AuthRepository {
     private static final String TAG = "FirebaseAuth";
     private static final String PREFS = "mav_firebase_auth";
 
-    private static final String MSG_WRONG_CREDENTIALS = "Thông tin đăng nhập hoặc mật khẩu không đúng.";
+    private static final String MSG_WRONG_CREDENTIALS = AuthRepository.MSG_WRONG_CREDENTIALS;
     private static final String MSG_MUST_CHANGE_PASSWORD = "Bạn cần đổi mật khẩu tạm trước khi tiếp tục.";
     private static final String MSG_BIOMETRIC_UNAVAILABLE = "Vui lòng đăng nhập bằng mật khẩu.";
     private static final String MSG_UNKNOWN_USER = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";

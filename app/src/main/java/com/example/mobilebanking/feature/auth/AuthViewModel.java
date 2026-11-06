@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.core.Event;
@@ -15,6 +16,7 @@ import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.rules.AuthValidator;
 import com.example.mobilebanking.domain.rules.PinPolicy;
 import com.example.mobilebanking.domain.rules.ValidationError;
+import com.example.mobilebanking.domain.security.LoginAttemptPolicy;
 
 import java.util.function.Consumer;
 
@@ -67,8 +69,17 @@ public class AuthViewModel extends ViewModel {
     private String firstPin;
     private LoginResult pendingLogin;
 
+    /** Đếm lần sai khi đăng nhập bằng mật khẩu; null thì không đếm. */
+    @Nullable
+    private final LoginAttemptPolicy attempts;
+
     public AuthViewModel(@NonNull AuthRepository repository) {
+        this(repository, null);
+    }
+
+    public AuthViewModel(@NonNull AuthRepository repository, @Nullable LoginAttemptPolicy attempts) {
         this.repository = repository;
+        this.attempts = attempts;
     }
 
     // ---- trạng thái chung ----
@@ -118,11 +129,42 @@ public class AuthViewModel extends ViewModel {
         if (!form.isValid() || isLoading()) {
             return;
         }
-        execute(loginEvents, repository.login(id, pass), resource -> {
+        if (attempts != null) {
+            long locked = attempts.lockedRemainingMillis(id);
+            if (locked > 0) {
+                // Đã sai quá số lần cho phép: không gọi máy chủ nữa cho tới khi hết thời gian chặn
+                loginEvents.setValue(new Event<>(Resource.<LoginResult>error(lockedMessage(locked))));
+                return;
+            }
+        }
+        LiveData<Resource<LoginResult>> source = attempts == null ? repository.login(id, pass)
+                : Transformations.map(repository.login(id, pass), resource -> countAttempt(id, resource));
+        execute(loginEvents, source, resource -> {
             if (resource.status == Resource.Status.SUCCESS) {
                 pendingLogin = resource.data;
             }
         });
+    }
+
+    /** Đăng nhập đúng thì xóa bộ đếm; sai thông tin thì đếm và báo "còn N lần", đủ lần thì báo bị chặn. */
+    @NonNull
+    private Resource<LoginResult> countAttempt(@NonNull String id, @NonNull Resource<LoginResult> resource) {
+        if (resource.status == Resource.Status.SUCCESS) {
+            attempts.recordSuccess(id);
+        } else if (resource.status == Resource.Status.ERROR
+                && AuthRepository.MSG_WRONG_CREDENTIALS.equals(resource.message)) {
+            int remaining = attempts.recordFailure(id);
+            return Resource.error(remaining > 0
+                    ? "Sai thông tin hoặc mật khẩu. Bạn còn " + remaining + " lần thử."
+                    : lockedMessage(LoginAttemptPolicy.LOCK_MILLIS));
+        }
+        return resource;
+    }
+
+    @NonNull
+    private static String lockedMessage(long remainingMillis) {
+        long minutes = Math.max(1, (remainingMillis + 59_999) / 60_000);
+        return "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau " + minutes + " phút.";
     }
 
     /** Đăng nhập bằng sinh trắc học (hệ điều hành đã xác minh vân tay/khuôn mặt); kết quả qua {@link #getLoginEvents()}. */

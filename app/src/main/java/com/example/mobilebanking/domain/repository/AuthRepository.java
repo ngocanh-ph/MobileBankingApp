@@ -14,6 +14,12 @@ import com.example.mobilebanking.domain.model.User;
  */
 public interface AuthRepository {
 
+    /**
+     * Thông báo khi sai số điện thoại hoặc mật khẩu. Là hằng chung để lớp trình bày nhận ra đúng loại lỗi này (không phải
+     * mất mạng hay bị giới hạn) mà đếm lần đăng nhập sai.
+     */
+    String MSG_WRONG_CREDENTIALS = "Thông tin đăng nhập hoặc mật khẩu không đúng.";
+
     /** Kiểm tra số điện thoại/CCCD/tên đăng nhập và mật khẩu. */
     @NonNull
     LiveData<Resource<LoginResult>> login(@NonNull String loginId, @NonNull String password);

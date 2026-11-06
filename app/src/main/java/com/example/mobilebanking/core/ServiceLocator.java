@@ -126,6 +126,7 @@ public final class ServiceLocator {
     private static Application application;
     private static AuthRepository authRepository;
     private static LoginPreferences loginPreferences;
+    private static com.example.mobilebanking.domain.security.LoginAttemptPolicy loginAttemptPolicy;
     private static AccountRepository accountRepository;
     private static TransactionRepository transactionRepository;
     private static NotificationRepository notificationRepository;
@@ -782,6 +783,15 @@ public final class ServiceLocator {
     }
 
     @NonNull
+    /** Đếm lần nhập sai mật khẩu khi đăng nhập (5 lần thì chặn 15 phút trên máy này). */
+    public static synchronized com.example.mobilebanking.domain.security.LoginAttemptPolicy loginAttemptPolicy() {
+        if (loginAttemptPolicy == null) {
+            loginAttemptPolicy = new com.example.mobilebanking.domain.security.LoginAttemptPolicy(
+                    new com.example.mobilebanking.data.PrefsLoginAttemptStore(application), Clock.systemUTC());
+        }
+        return loginAttemptPolicy;
+    }
+
     public static synchronized LoginPreferences loginPreferences() {
         if (loginPreferences == null) {
             loginPreferences = new LoginPreferences(application);

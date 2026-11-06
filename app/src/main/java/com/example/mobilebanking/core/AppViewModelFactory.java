@@ -76,7 +76,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
     @SuppressWarnings("unchecked")
     public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
         if (modelClass.isAssignableFrom(AuthViewModel.class)) {
-            return (T) new AuthViewModel(auth);
+            return (T) new AuthViewModel(auth, ServiceLocator.loginAttemptPolicy());
         }
         if (modelClass.isAssignableFrom(HomeViewModel.class)) {
             return (T) new HomeViewModel(auth, accounts, transactions, notifications, refreshProducts);
