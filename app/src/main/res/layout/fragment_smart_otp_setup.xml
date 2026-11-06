@@ -48,17 +48,16 @@
                 android:textColor="@color/mav_text_secondary" />
 
             <!-- Mặc định hiện chấm; con mắt đổi sang hiện số (chỉ ẩn bằng INVISIBLE để dòng không nhảy chiều cao) -->
-            <LinearLayout
-                android:layout_width="wrap_content"
+            <!-- FrameLayout để hàng chấm luôn canh đúng giữa màn hình, icon mắt nổi lề phải riêng, không kéo lệch tâm -->
+            <FrameLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/mav_space_md">
 
                 <FrameLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center">
 
                     <com.example.mobilebanking.ui.components.PinDotsView
                         android:id="@+id/pinDots"
@@ -81,12 +80,12 @@
                     android:id="@+id/btnTogglePin"
                     android:layout_width="@dimen/mav_size_icon_button"
                     android:layout_height="@dimen/mav_size_icon_button"
-                    android:layout_marginStart="@dimen/mav_space_sm"
+                    android:layout_gravity="center_vertical|end"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/mav_cd_toggle_pin"
                     android:src="@drawable/ic_eye"
-                    app:tint="@color/mav_icon_default" />
-            </LinearLayout>
+                    app:tint="@color/mav_icon_muted" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/tvPinError"

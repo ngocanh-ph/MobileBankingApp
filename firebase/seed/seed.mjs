@@ -72,9 +72,18 @@ for (const user of authUsers) {
     await auth.createUser({ uid: user.uid, email: user.email, password: user.password });
     console.log(`Auth: tạo ${user.loginId}`);
   } catch (error) {
-    if (error.code !== 'auth/uid-already-exists' && error.code !== 'auth/email-already-exists') throw error;
-    await auth.updateUser(user.uid, { email: user.email, password: user.password });
-    console.log(`Auth: đã có ${user.loginId}, đặt lại mật khẩu mẫu`);
+    if (error.code === 'auth/uid-already-exists') {
+      await auth.updateUser(user.uid, { email: user.email, password: user.password });
+      console.log(`Auth: đã có ${user.loginId}, đặt lại mật khẩu mẫu`);
+    } else if (error.code === 'auth/email-already-exists') {
+      // Email đã tồn tại nhưng với UID khác — xóa và tạo lại với UID chuẩn
+      const existing = await auth.getUserByEmail(user.email);
+      await auth.deleteUser(existing.uid);
+      await auth.createUser({ uid: user.uid, email: user.email, password: user.password });
+      console.log(`Auth: tạo lại ${user.loginId} với uid chuẩn (uid cũ: ${existing.uid})`);
+    } else {
+      throw error;
+    }
   }
 }
 

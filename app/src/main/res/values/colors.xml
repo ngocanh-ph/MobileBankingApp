@@ -5,8 +5,8 @@
     <color name="prim_ink_950">#12052B</color>
     <color name="prim_ink_900">#1A0833</color>
     <color name="prim_ink_800">#2A0F5C</color>
-    <color name="prim_violet_800">#3D0CA6</color>
-    <color name="prim_violet_600">#6D2FE8</color>
+    <color name="prim_violet_800">#19004F</color>
+    <color name="prim_violet_600">#3A1494</color>
     <color name="prim_violet_300">#B79BFF</color>
     <color name="prim_violet_50">#F7F3FF</color>
     <color name="prim_violet_100">#EFE8FF</color>
@@ -92,7 +92,7 @@
 
     <!-- Primitives bổ sung cho gradient / overlay / glow (Figma: gradient không bind biến) -->
     <color name="prim_violet_400">#9B6BFF</color>
-    <color name="prim_violet_700">#5B21C8</color>
+    <color name="prim_violet_700">#2F0D80</color>
     <color name="prim_cyan_halo">#3319B6D2</color>
     <color name="prim_white_a10">#1AFFFFFF</color>
     <color name="prim_white_a12">#1FFFFFFF</color>
@@ -105,13 +105,13 @@
     <color name="prim_white_a00">#00FFFFFF</color>
     <color name="prim_pink_400_a70">#B3E879F9</color>
     <color name="prim_pink_400_a00">#00E879F9</color>
-    <color name="prim_violet_600_a90">#E66D2FE8</color>
+    <color name="prim_violet_600_a90">#E63A1494</color>
     <!-- Toast/Snackbar toàn app: khung tím mờ, chữ trắng -->
     <color name="mav_bg_toast">@color/prim_violet_600_a90</color>
-    <color name="prim_violet_600_a60">#996D2FE8</color>
-    <color name="prim_violet_600_a00">#006D2FE8</color>
+    <color name="prim_violet_600_a60">#993A1494</color>
+    <color name="prim_violet_600_a00">#003A1494</color>
     <color name="prim_ink_900_a18">#2E1A0833</color>
-    <color name="prim_violet_600_a35">#596D2FE8</color>
+    <color name="prim_violet_600_a35">#593A1494</color>
 
     <!-- Semantic: overlay trên nền tím / thẻ -->
     <color name="mav_text_on_brand_soft">@color/prim_white_a90</color>
@@ -122,8 +122,8 @@
     <color name="mav_overlay_on_brand_border">@color/prim_white_a24</color>
     <color name="mav_overlay_decor">@color/prim_white_a10</color>
     <!-- Lớp phủ tím trên banner khách sạn: đậm ở trên, mờ dần xuống dưới -->
-    <color name="prim_violet_800_a55">#8C3D0CA6</color>
-    <color name="prim_violet_800_a15">#263D0CA6</color>
+    <color name="prim_violet_800_a55">#8C19004F</color>
+    <color name="prim_violet_800_a15">#2619004F</color>
     <color name="mav_overlay_banner_start">@color/prim_violet_800_a55</color>
     <color name="mav_overlay_banner_end">@color/prim_violet_800_a15</color>
     <!-- gradient -->
@@ -149,7 +149,7 @@
     <color name="prim_pink_400_a35">#59E879F9</color>
     <color name="mav_glow_soft_pink">@color/prim_pink_400_a35</color>
 
-    <!-- Shadow/Card (Figma: #3D0DA61A) -->
-    <color name="prim_violet_800_a10">#1A3D0DA6</color>
+    <!-- Shadow/Card (Figma: #19004F1A) -->
+    <color name="prim_violet_800_a10">#1A19004F</color>
     <color name="mav_shadow_card">@color/prim_violet_800_a10</color>
 </resources>
