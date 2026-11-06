@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
@@ -41,8 +43,21 @@ public class HomeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentHomeBinding.inflate(inflater, container, false);
-        // Ảnh hero tràn lên status bar nên chỉ nội dung hero nhận inset trên; thân trang nhận inset dưới
-        SystemBars.applyInsetsPadding(binding.heroContent, true, false);
+        // Hero nằm dưới status bar: inset trên được cộng vào margin của thẻ hero (không đè lên giờ, pin, wifi)
+        final ViewGroup.MarginLayoutParams heroLp = (ViewGroup.MarginLayoutParams) binding.hero.getLayoutParams();
+        final int heroBaseTop = heroLp.topMargin;
+        ViewCompat.setOnApplyWindowInsetsListener(binding.hero, (v, insets) -> {
+            int statusTop = insets.getInsets(
+                    WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            if (lp.topMargin != heroBaseTop + statusTop) {
+                lp.topMargin = heroBaseTop + statusTop;
+                v.setLayoutParams(lp);
+            }
+            return insets;
+        });
+        // Nội dung trong hero chỉ cần inset hai bên; thân trang nhận inset dưới
+        SystemBars.applyInsetsPadding(binding.heroContent, false, false);
         SystemBars.applyInsetsPadding(binding.homeBody, false, true);
         return binding.getRoot();
     }
@@ -96,8 +111,8 @@ public class HomeFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
-        // Ảnh hero tối ở phía trên: icon status bar màu sáng
-        SystemBars.setLightStatusBar(requireActivity(), false);
+        // Hero đã nằm dưới status bar, phía trên là nền sáng: icon status bar màu tối
+        SystemBars.setLightStatusBar(requireActivity(), true);
         // Ảnh đại diện có thể vừa đổi ở màn Cá nhân: đọc lại mỗi lần vào Trang chủ
         User user = viewModel == null ? null : viewModel.getUser();
         if (user != null && binding != null) {
