@@ -66,6 +66,9 @@
                 android:id="@+id/action_officer_home_to_open_account"
                 app:destination="@id/openAccountFragment" />
             <action
+                android:id="@+id/action_officer_home_to_cash_deposit"
+                app:destination="@id/cashDepositFragment" />
+            <action
                 android:id="@+id/action_officer_home_to_mortgage"
                 app:destination="@id/mortgageFragment" />
             <action
@@ -107,6 +110,11 @@
                 android:id="@+id/action_edit_customer_to_manage_accounts"
                 app:destination="@id/manageAccountsFragment" />
         </fragment>
+        <fragment
+            android:id="@+id/cashDepositFragment"
+            android:name="com.example.mobilebanking.feature.officer.CashDepositFragment"
+            android:label="CashDepositFragment"
+            tools:layout="@layout/fragment_cash_deposit" />
         <fragment
             android:id="@+id/manageAccountsFragment"
             android:name="com.example.mobilebanking.feature.officer.ManageAccountsFragment"

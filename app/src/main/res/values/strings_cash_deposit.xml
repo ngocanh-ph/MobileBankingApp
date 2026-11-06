@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cán bộ · Nạp tiền mặt tại quầy (Figma V3 · 06: Nạp / rút tiền tại quầy, tab Nạp tiền) -->
+    <string name="cd_title">Nạp tiền tại quầy</string>
+    <string name="cd_customer_label">Khách hàng (bấm để chọn)</string>
+    <string name="cd_customer_note">Chỉ nạp khi đã đối chiếu CCCD của khách tại quầy.</string>
+    <string name="cd_account_label">Tài khoản của khách</string>
+    <string name="cd_account_hint">Chọn tài khoản thanh toán</string>
+    <string name="cd_account_value">%1$s · %2$s</string>
+    <string name="cd_account_balance">Số dư %1$s</string>
+    <string name="cd_amount_label">Số tiền</string>
+    <string name="cd_amount_hint">0</string>
+    <string name="cd_amount_helper">Tiền mặt khách đưa tại quầy, không giới hạn số tiền và không cần Smart OTP.</string>
+    <string name="cd_row_current">Số dư hiện tại</string>
+    <string name="cd_row_amount">Số tiền nạp</string>
+    <string name="cd_row_after">Số dư sau giao dịch</string>
+    <string name="cd_confirm">Xác nhận nạp tiền</string>
+    <string name="cd_dialog_title">Xác nhận nạp tiền mặt</string>
+    <string name="cd_dialog_message">Nạp %1$s vào tài khoản %2$s của %3$s? Giao dịch không thể hoàn tác.</string>
+    <string name="cd_dialog_confirm">Nạp tiền</string>
+    <string name="cd_no_customer">Chọn khách hàng trước.</string>
+    <string name="cd_no_account">Khách chưa có tài khoản thanh toán đang hoạt động.</string>
+    <string name="cd_done">Đã nạp %1$s vào tài khoản %2$s.</string>
+    <string name="cd_err_account_not_active">Tài khoản không còn hoạt động nên không nhận được tiền.</string>
+    <string name="cd_err_amount">Số tiền không hợp lệ.</string>
+    <string name="cd_err_generic">Không nạp được tiền. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="officer_row_cash_title">Nạp tiền tại quầy</string>
+</resources>

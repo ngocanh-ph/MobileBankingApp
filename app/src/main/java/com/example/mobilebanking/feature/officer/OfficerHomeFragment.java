@@ -65,6 +65,10 @@ public class OfficerHomeFragment extends OfficerFragment {
             viewModel.selectCustomer(null);
             nav.navigate(R.id.action_officer_home_to_open_account);
         });
+        addTile(R.drawable.ic_receive, R.string.officer_row_cash_title, () -> {
+            viewModel.selectCustomer(null);
+            nav.navigate(R.id.action_officer_home_to_cash_deposit);
+        });
         addTile(R.drawable.ic_building, R.string.officer_row_loan_title, () -> {
             viewModel.selectCustomer(null);
             nav.navigate(R.id.action_officer_home_to_mortgage);

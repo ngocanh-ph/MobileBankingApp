@@ -179,6 +179,7 @@ public final class ServiceLocator {
     private static com.example.mobilebanking.domain.usecase.LockCustomerUseCase lockCustomerUseCase;
     private static RemoveDeviceUseCase removeDeviceUseCase;
     private static com.example.mobilebanking.domain.usecase.ManageAccountUseCase manageAccountUseCase;
+    private static com.example.mobilebanking.domain.usecase.CashDepositUseCase cashDepositUseCase;
 
     private ServiceLocator() {
     }
@@ -396,6 +397,14 @@ public final class ServiceLocator {
                     accountRepository(), auditLogRepository(), Clock.systemUTC(), securityNotifier());
         }
         return manageAccountUseCase;
+    }
+
+    public static synchronized com.example.mobilebanking.domain.usecase.CashDepositUseCase cashDepositUseCase() {
+        if (cashDepositUseCase == null) {
+            cashDepositUseCase = new com.example.mobilebanking.domain.usecase.CashDepositUseCase(
+                    accountRepository(), transactionService(), auditLogRepository(), Clock.systemUTC());
+        }
+        return cashDepositUseCase;
     }
 
     private static com.example.mobilebanking.domain.repository.KycRepository kycRepository;
@@ -876,6 +885,9 @@ public final class ServiceLocator {
         suppliers.put(com.example.mobilebanking.feature.officer.ManageAccountsViewModel.class,
                 () -> new com.example.mobilebanking.feature.officer.ManageAccountsViewModel(authRepository(),
                         accountRepository(), manageAccountUseCase()));
+        suppliers.put(com.example.mobilebanking.feature.officer.CashDepositViewModel.class,
+                () -> new com.example.mobilebanking.feature.officer.CashDepositViewModel(authRepository(),
+                        accountRepository(), cashDepositUseCase()));
         suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollViewModel.class,
                 () -> new com.example.mobilebanking.feature.face.FaceEnrollViewModel(authRepository(),
                         selfEnrollFaceUseCase()));
