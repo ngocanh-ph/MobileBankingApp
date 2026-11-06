@@ -5,6 +5,8 @@
 # khi chuyển sang VNPay sandbox thật dùng tmnCode và hashSecret do VNPay cấp.
 VNPAY_TMN_CODE=MAVSBX01
 VNPAY_HASH_SECRET=thay-bang-chuoi-bi-mat-bat-ky
+# Đặt true để dùng cổng VNPay sandbox thật (cần TMN code và hash secret do VNPay cấp); thiếu hoặc false thì dùng trang giả lập
+#USE_VNPAY_SANDBOX=true
 
 # OpenRouteService (chỉ đường đi bộ ở Khối 7). Đăng ký miễn phí tại https://openrouteservice.org/dev/#/signup
 # Để trống hoặc giữ giá trị giả thì app tự dùng đường thẳng ước tính (khoảng cách x 1,3, đi bộ 5 km/h).
