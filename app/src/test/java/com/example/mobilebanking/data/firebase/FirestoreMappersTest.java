@@ -225,6 +225,17 @@ public class FirestoreMappersTest {
     }
 
     @Test
+    public void lockCustomerAuditRoleDependsOnWhoWroteIt() {
+        Map<String, String> none = Collections.<String, String>emptyMap();
+        // Cán bộ khóa khách theo yêu cầu: người ghi khác đối tượng
+        AuditLog byOfficer = new AuditLog("l1", "off-1", AuditAction.LOCK_CUSTOMER, "uid-1", none, none, NOW);
+        assertEquals("OFFICER", FirestoreMappers.auditDoc(byOfficer, "d").get("actorRole"));
+        // Khách tự bị khóa vì sai PIN quá nhiều: người ghi chính là đối tượng
+        AuditLog byLockout = new AuditLog("l2", "uid-1", AuditAction.LOCK_CUSTOMER, "uid-1", none, none, NOW);
+        assertEquals("CUSTOMER", FirestoreMappers.auditDoc(byLockout, "d").get("actorRole"));
+    }
+
+    @Test
     public void auditDocMarksActorRoleAndTarget() {
         Map<String, String> before = new LinkedHashMap<>();
         before.put("phone", "0901234567");

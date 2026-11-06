@@ -641,7 +641,7 @@ public final class FirestoreMappers {
     public static Map<String, Object> auditDoc(@NonNull AuditLog log, @NonNull String deviceId) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("actorUid", log.getActorUid());
-        data.put("actorRole", (OFFICER_ACTIONS.contains(log.getAction()) ? Role.OFFICER : Role.CUSTOMER).name());
+        data.put("actorRole", (isOfficerActor(log) ? Role.OFFICER : Role.CUSTOMER).name());
         data.put("action", log.getAction().name());
         data.put("targetType", targetType(log.getAction()));
         data.put("targetId", log.getTargetId());
@@ -650,6 +650,18 @@ public final class FirestoreMappers {
         data.put("deviceId", deviceId);
         data.put("at", timestamp(log.getAt()));
         return data;
+    }
+
+    /**
+     * Vai trò người ghi log, phải khớp {@code isOfficer()} trong Security Rules. LOCK_CUSTOMER do cả hai bên ghi: khách bị
+     * khóa tự động vì nhập sai PIN (người ghi chính là đối tượng, SmartOtpManager) hoặc cán bộ khóa theo yêu cầu (người ghi
+     * khác đối tượng), nên phân biệt bằng việc người ghi có phải đối tượng hay không.
+     */
+    private static boolean isOfficerActor(@NonNull AuditLog log) {
+        if (log.getAction() == AuditAction.LOCK_CUSTOMER) {
+            return !log.getActorUid().equals(log.getTargetId());
+        }
+        return OFFICER_ACTIONS.contains(log.getAction());
     }
 
     @NonNull
