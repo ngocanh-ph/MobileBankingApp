@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.officer;
 
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +17,9 @@ import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentOfficerProfileBinding;
 import com.example.mobilebanking.domain.model.OfficerProfile;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.feature.profile.AvatarController;
+import com.example.mobilebanking.feature.profile.AvatarStore;
 import com.example.mobilebanking.domain.usecase.OfficerSelfEditUseCase;
 import com.example.mobilebanking.ui.components.InfoRowView;
 import com.example.mobilebanking.ui.dialog.ContactEditSheets;
@@ -30,6 +34,14 @@ public class OfficerProfileFragment extends Fragment {
 
     private FragmentOfficerProfileBinding binding;
     private OfficerProfileViewModel viewModel;
+    private AvatarController avatar;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        avatar = new AvatarController(this, OfficerProfileFragment::currentUid, this::onAvatarSaved,
+                this::onAvatarRemoved);
+    }
 
     @Nullable
     @Override
@@ -44,6 +56,11 @@ public class OfficerProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(OfficerProfileViewModel.class);
+        String uid = currentUid();
+        if (uid != null) {
+            AvatarStore.load(requireContext(), uid, this::onAvatarSaved);
+        }
+        binding.btnChangeAvatar.setOnClickListener(v -> avatar.showSheet());
         binding.rowChangePassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.changePasswordFragment));
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
@@ -65,6 +82,24 @@ public class OfficerProfileFragment extends Fragment {
                     : messageOf(result.getError()), Snackbar.LENGTH_LONG).show();
         });
         viewModel.load();
+    }
+
+    @Nullable
+    private static String currentUid() {
+        User user = ServiceLocator.authRepository().getCurrentUser();
+        return user == null ? null : user.getId();
+    }
+
+    private void onAvatarSaved(@Nullable Bitmap bitmap) {
+        if (binding != null && bitmap != null) {
+            binding.ivAvatar.setImageDrawable(AvatarStore.circle(requireContext(), bitmap));
+        }
+    }
+
+    private void onAvatarRemoved() {
+        if (binding != null) {
+            binding.ivAvatar.setImageResource(R.drawable.ic_avatar_default);
+        }
     }
 
     private void render(@Nullable OfficerProfile profile) {

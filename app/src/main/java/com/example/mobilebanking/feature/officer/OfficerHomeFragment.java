@@ -136,6 +136,12 @@ public class OfficerHomeFragment extends OfficerFragment {
         super.onStart();
         // Header tím đậm: icon status bar màu sáng
         SystemBars.setLightStatusBar(requireActivity(), false);
+        // Ảnh đại diện có thể vừa đổi ở Hồ sơ của tôi: đọc lại mỗi lần vào Tổng quan
+        User officer = ServiceLocator.authRepository().getCurrentUser();
+        if (officer != null && binding != null) {
+            com.example.mobilebanking.feature.profile.AvatarStore.bind(requireContext(), officer.getId(),
+                    new java.lang.ref.WeakReference<>(binding.ivAvatar));
+        }
     }
 
     @Override

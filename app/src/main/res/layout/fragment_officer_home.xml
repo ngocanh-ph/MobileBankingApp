@@ -64,6 +64,7 @@
                     android:padding="@dimen/mav_space_md">
 
                     <ImageView
+                        android:id="@+id/ivAvatar"
                         android:layout_width="@dimen/mav_size_avatar_officer"
                         android:layout_height="@dimen/mav_size_avatar_officer"
                         android:importantForAccessibility="no"

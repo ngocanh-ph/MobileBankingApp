@@ -10,6 +10,7 @@ import com.example.mobilebanking.domain.model.AuditAction;
 import com.example.mobilebanking.domain.model.AuthMethod;
 import com.example.mobilebanking.domain.model.Customer;
 import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.SavingTerms;
 import com.example.mobilebanking.domain.model.Transaction;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.domain.repository.AccountRepository;
@@ -144,11 +145,13 @@ public class OpenAccountUseCase {
         for (int attempt = 0; attempt < NUMBER_RETRIES; attempt++) {
             String number = AccountNumberGenerator.generate(random, n -> accounts.findAccountNow(n) != null);
             // Tạo với số dư 0; tiền nạp ban đầu vào bằng giao dịch DEPOSIT để có lịch sử và dấu vết
+            // Sổ tiết kiệm tạo với số dư 0 nhưng ghi sẵn gốc ban đầu, để sổ đã tất toán vẫn biết đã gửi bao nhiêu
             Account account = rate == null
                     ? Account.checking(number, customer.getUid(), name, 0)
                     : Account.saving(number, customer.getUid(), name, 0,
                             rate.getAnnualRatePercent(), request.getTermMonths(),
-                            SavingInterestRule.maturityDate(today, request.getTermMonths()));
+                            SavingInterestRule.maturityDate(today, request.getTermMonths()),
+                            new SavingTerms(today, null, request.getInitialAmount(), false));
             if (accounts.createAccount(account)) {
                 audit.recordCreate(actor.getId(), AuditAction.CREATE_ACCOUNT, number, after);
                 if (request.getInitialAmount() > 0) {

@@ -49,32 +49,12 @@ public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private SelfEditViewModel editViewModel;
     private String uid;
-    private ActivityResultLauncher<PickVisualMediaRequest> avatarPicker;
-    private ActivityResultLauncher<Uri> cameraLauncher;
-    private ActivityResultLauncher<String> cameraPermission;
-    private Uri cameraUri;
+    private AvatarController avatar;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        avatarPicker = registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
-            if (uri == null || uid == null || getContext() == null) {
-                return;
-            }
-            AvatarStore.save(requireContext(), uid, uri, this::onAvatarSaved);
-        });
-        cameraLauncher = registerForActivityResult(new ActivityResultContracts.TakePicture(), taken -> {
-            if (taken && cameraUri != null && uid != null && getContext() != null) {
-                AvatarStore.save(requireContext(), uid, cameraUri, this::onAvatarSaved);
-            }
-        });
-        cameraPermission = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-            if (granted) {
-                launchCamera();
-            } else if (binding != null) {
-                Snackbar.make(binding.getRoot(), R.string.avatar_camera_denied, Snackbar.LENGTH_LONG).show();
-            }
-        });
+        avatar = new AvatarController(this, () -> uid, this::onAvatarSaved, this::onAvatarRemoved);
     }
 
     @Nullable
@@ -100,7 +80,7 @@ public class ProfileFragment extends Fragment {
         }
         uid = user.getId();
         AvatarStore.load(requireContext(), uid, this::onAvatarSaved);
-        binding.btnChangeAvatar.setOnClickListener(v -> showAvatarSheet());
+        binding.btnChangeAvatar.setOnClickListener(v -> avatar.showSheet());
         binding.rowChangePassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.changePasswordFragment));
         binding.rowTxnAuth.setOnClickListener(v -> NavHostFragment.findNavController(this)
@@ -159,47 +139,10 @@ public class ProfileFragment extends Fragment {
         NavHostFragment.findNavController(this).navigate(R.id.action_profile_to_smart_otp);
     }
 
-    /** Bottom sheet "Ảnh đại diện": chụp ảnh mới, chọn từ thư viện, xóa ảnh hiện tại. */
-    private void showAvatarSheet() {
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
-        DialogAvatarOptionsBinding sheet = DialogAvatarOptionsBinding.inflate(getLayoutInflater());
-        dialog.setContentView(sheet.getRoot());
-        sheet.optCamera.setOnClickListener(v -> {
-            dialog.dismiss();
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
-                    == PackageManager.PERMISSION_GRANTED) {
-                launchCamera();
-            } else {
-                cameraPermission.launch(Manifest.permission.CAMERA);
-            }
-        });
-        sheet.optGallery.setOnClickListener(v -> {
-            dialog.dismiss();
-            avatarPicker.launch(new PickVisualMediaRequest.Builder()
-                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
-        });
-        sheet.optRemove.setOnClickListener(v -> {
-            dialog.dismiss();
-            if (uid != null) {
-                AvatarStore.delete(requireContext(), uid, () -> {
-                    if (binding != null) {
-                        binding.ivAvatar.setImageResource(R.drawable.ic_avatar_default);
-                    }
-                });
-            }
-        });
-        sheet.btnCancel.setOnClickListener(v -> dialog.dismiss());
-        dialog.show();
-    }
-
-    private void launchCamera() {
-        File dir = new File(requireContext().getCacheDir(), "avatar");
-        if (!dir.exists() && !dir.mkdirs()) {
-            return;
+    private void onAvatarRemoved() {
+        if (binding != null) {
+            binding.ivAvatar.setImageResource(R.drawable.ic_avatar_default);
         }
-        cameraUri = FileProvider.getUriForFile(requireContext(),
-                requireContext().getPackageName() + ".fileprovider", new File(dir, "capture.jpg"));
-        cameraLauncher.launch(cameraUri);
     }
 
     private void onAvatarSaved(@Nullable Bitmap bitmap) {
@@ -207,7 +150,7 @@ public class ProfileFragment extends Fragment {
             return;
         }
         if (bitmap != null) {
-            binding.ivAvatar.setImageBitmap(bitmap);
+            binding.ivAvatar.setImageDrawable(AvatarStore.circle(requireContext(), bitmap));
         } else if (binding.ivAvatar.getDrawable() == null) {
             binding.ivAvatar.setImageResource(R.drawable.ic_avatar_default);
         }

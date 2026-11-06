@@ -30,12 +30,48 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_lg">
 
-            <ImageView
-                android:layout_width="@dimen/mav_size_avatar_profile"
-                android:layout_height="@dimen/mav_size_avatar_profile"
-                android:layout_gravity="center_horizontal"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_avatar_default" />
+            <!-- Ảnh đại diện + Đổi ảnh đại diện (giống khách) -->
+            <LinearLayout
+                android:id="@+id/btnChangeAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="@dimen/mav_size_avatar_profile"
+                    android:layout_height="@dimen/mav_size_avatar_profile">
+
+                    <ImageView
+                        android:id="@+id/ivAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_avatar_default" />
+
+                    <ImageView
+                        android:layout_width="@dimen/mav_size_avatar_badge"
+                        android:layout_height="@dimen/mav_size_avatar_badge"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/bg_avatar_badge"
+                        android:importantForAccessibility="no"
+                        android:padding="@dimen/mav_space_xs"
+                        android:src="@drawable/ic_camera"
+                        app:tint="@color/mav_text_on_brand" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/MAV.TextAppearance.BodyDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_xs"
+                    android:text="@string/pe_change_avatar"
+                    android:textColor="@color/mav_text_brand" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"

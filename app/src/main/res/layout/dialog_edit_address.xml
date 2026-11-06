@@ -104,13 +104,6 @@
             android:maxLength="100" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <TextView
-        style="@style/MAV.TextAppearance.CaptionDefault"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/mav_space_xs"
-        android:text="@string/pe_sheet_otp_note"
-        android:textColor="@color/mav_text_secondary" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSheetSave"

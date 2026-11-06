@@ -66,6 +66,35 @@ public final class AvatarStore {
         });
     }
 
+    /**
+     * Hiện ảnh đại diện đã lưu của người dùng vào {@code target} (cắt tròn); chưa có ảnh thì ảnh mặc định. An toàn khi
+     * view đã bị hủy trước lúc đọc xong.
+     */
+    public static void bind(@NonNull Context context, @NonNull String uid,
+                            @NonNull java.lang.ref.WeakReference<android.widget.ImageView> target) {
+        Context app = context.getApplicationContext();
+        load(app, uid, bitmap -> {
+            android.widget.ImageView view = target.get();
+            if (view == null) {
+                return;
+            }
+            if (bitmap != null) {
+                view.setImageDrawable(circle(app, bitmap));
+            } else {
+                view.setImageResource(com.example.mobilebanking.R.drawable.ic_avatar_default);
+            }
+        });
+    }
+
+    /** Ảnh đại diện cắt tròn để hiện ở Trang chủ, hồ sơ và hero cán bộ (ảnh lưu là hình vuông). */
+    @NonNull
+    public static android.graphics.drawable.Drawable circle(@NonNull Context context, @NonNull Bitmap bitmap) {
+        androidx.core.graphics.drawable.RoundedBitmapDrawable drawable =
+                androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(context.getResources(), bitmap);
+        drawable.setCircular(true);
+        return drawable;
+    }
+
     @Nullable
     private static Bitmap store(@NonNull Context context, @NonNull String uid, @NonNull Uri source) {
         try {

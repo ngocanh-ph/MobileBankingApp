@@ -308,7 +308,8 @@ public final class FirestoreMappers {
             case SAVING:
                 SavingTerms saving = account.getSavingTerms();
                 data.put("principal", account.getBalance());
-                data.put("originalPrincipal", account.getSavingPrincipal());
+                // Ghi đúng giá trị đã lưu, không phải gốc đang tính: Rules không cho đổi trường này khi nạp, rút hay tất toán
+                data.put("originalPrincipal", saving == null ? account.getBalance() : saving.getOriginalPrincipal());
                 data.put("termMonths", account.getTermMonths());
                 data.put("annualRate", account.getAnnualRatePercent());
                 data.put("startDate", account.getSavingStartDate() == null ? null

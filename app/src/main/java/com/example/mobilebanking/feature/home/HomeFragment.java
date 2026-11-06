@@ -98,6 +98,12 @@ public class HomeFragment extends Fragment {
         super.onStart();
         // Ảnh hero tối ở phía trên: icon status bar màu sáng
         SystemBars.setLightStatusBar(requireActivity(), false);
+        // Ảnh đại diện có thể vừa đổi ở màn Cá nhân: đọc lại mỗi lần vào Trang chủ
+        User user = viewModel == null ? null : viewModel.getUser();
+        if (user != null && binding != null) {
+            com.example.mobilebanking.feature.profile.AvatarStore.bind(requireContext(), user.getId(),
+                    new java.lang.ref.WeakReference<>(binding.ivAvatar));
+        }
     }
 
     @Override

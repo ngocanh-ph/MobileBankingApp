@@ -287,9 +287,13 @@ public final class Account {
         return maturityDate != null && termMonths != null ? maturityDate.minusMonths(termMonths) : null;
     }
 
-    /** Tiền gốc đã gửi: vẫn đọc được sau khi tất toán (khi đó số dư của sổ là 0). */
+    /**
+     * Tiền gốc dùng để tính lãi và hiển thị: sổ còn hiệu lực lấy đúng số dư hiện tại (gốc còn lại, đã trừ phần rút một
+     * phần; sổ do cán bộ mở có gốc ban đầu ghi 0 vì tiền vào sau bằng giao dịch nạp). Sổ đã tất toán số dư về 0 nên đọc
+     * gốc đã ghi trong {@link SavingTerms}.
+     */
     public long getSavingPrincipal() {
-        return savingTerms != null ? savingTerms.getOriginalPrincipal() : balance;
+        return isSettled() ? savingTerms.getOriginalPrincipal() : balance;
     }
 
     /** Sổ sau khi tất toán: số dư về 0, trạng thái CLOSED, đánh dấu đã tất toán. */
