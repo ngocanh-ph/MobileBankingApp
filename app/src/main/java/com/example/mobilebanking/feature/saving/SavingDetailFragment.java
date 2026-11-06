@@ -15,6 +15,8 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.DateUtils;
 import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.domain.rules.SavingInterestRule;
+import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import com.example.mobilebanking.core.Percent;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
@@ -105,19 +107,29 @@ public class SavingDetailFragment extends Fragment {
         com.example.mobilebanking.databinding.DialogSavingWithdrawBinding sheetBinding =
                 com.example.mobilebanking.databinding.DialogSavingWithdrawBinding.inflate(getLayoutInflater());
         sheet.setContentView(sheetBinding.getRoot());
-        sheetBinding.tvWithdrawHint.setText(getString(R.string.saving_partial_hint, Money.format(s.principal - 1)));
+        long principal = s.principal;
+        long max = SavingInterestRule.maxPartialWithdrawal(principal);
+        sheetBinding.tvWithdrawHint.setText(max > 0
+                ? getString(R.string.saving_partial_hint, Money.format(max), Money.format(SavingInterestRule.MIN_SAVING_BALANCE))
+                : getString(R.string.saving_partial_too_small, Money.format(SavingInterestRule.MIN_SAVING_BALANCE)));
+        sheetBinding.btnWithdrawContinue.setEnabled(false);
         sheetBinding.btnWithdrawCancel.setOnClickListener(v -> sheet.dismiss());
-        sheetBinding.btnWithdrawContinue.setOnClickListener(v -> {
-            String digits = String.valueOf(sheetBinding.etWithdrawAmount.getText()).replaceAll("\\D", "");
-            long amount;
-            try {
-                amount = digits.isEmpty() ? 0 : Long.parseLong(digits);
-            } catch (NumberFormatException e) {
-                amount = 0;
+        // Kiểm tra ngay khi gõ: lỗi hiện dưới ô nhập và nút Tiếp tục bị chặn đến khi hợp lệ
+        sheetBinding.etWithdrawAmount.addTextChangedListener(new MoneyTextWatcher(13, value -> {
+            String error = null;
+            if (value > 0) {
+                if (value >= principal) {
+                    error = getString(R.string.saving_partial_invalid, Money.format(principal));
+                } else if (!SavingInterestRule.leavesEnoughPrincipal(principal, value)) {
+                    error = getString(R.string.saving_partial_min_remaining, Money.format(SavingInterestRule.MIN_SAVING_BALANCE));
+                }
             }
-            if (amount <= 0 || amount >= s.principal) {
-                sheetBinding.tilWithdrawAmount.setError(getString(R.string.saving_partial_invalid,
-                        Money.format(s.principal)));
+            sheetBinding.tilWithdrawAmount.setError(error);
+            sheetBinding.btnWithdrawContinue.setEnabled(value > 0 && error == null);
+        }));
+        sheetBinding.btnWithdrawContinue.setOnClickListener(v -> {
+            long amount = MoneyTextWatcher.parse(sheetBinding.etWithdrawAmount.getText());
+            if (amount <= 0 || amount >= principal || !SavingInterestRule.leavesEnoughPrincipal(principal, amount)) {
                 return;
             }
             sheet.dismiss();

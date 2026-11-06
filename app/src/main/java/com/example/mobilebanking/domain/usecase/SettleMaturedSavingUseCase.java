@@ -67,6 +67,8 @@ public final class SettleMaturedSavingUseCase {
         NOT_FOUND, ALREADY_SETTLED, NO_PAYOUT_ACCOUNT, NOT_YOUR_ACCOUNT, OTP_REQUIRED,
         /** Rút một phần: số tiền phải dương và nhỏ hơn gốc còn lại. */
         INVALID_AMOUNT,
+        /** Rút một phần: gốc còn lại sẽ dưới mức tối thiểu để duy trì sổ ({@code MIN_SAVING_BALANCE}). */
+        BELOW_MIN_REMAINING,
         /** Sổ cái không phản hồi (mất mạng...): chưa có thay đổi nào, thử lại sau. */
         UNAVAILABLE
     }
@@ -180,6 +182,10 @@ public final class SettleMaturedSavingUseCase {
                 }
                 if (amount <= 0 || amount >= saving.getBalance()) {
                     return new EarlyResult(null, Error.INVALID_AMOUNT);
+                }
+                if (!com.example.mobilebanking.domain.rules.SavingInterestRule.leavesEnoughPrincipal(saving.getBalance(),
+                        amount)) {
+                    return new EarlyResult(null, Error.BELOW_MIN_REMAINING);
                 }
                 Account payout = payoutAccountFor(saving);
                 if (payout == null) {

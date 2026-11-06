@@ -30,7 +30,9 @@
     <string name="saving_partial">Rút một phần</string>
     <string name="saving_partial_title">Rút từ tiết kiệm</string>
     <string name="saving_partial_amount_label">Số tiền chuyển về</string>
-    <string name="saving_partial_hint">Tối đa %1$s (nhỏ hơn gốc, muốn rút hết hãy tất toán)</string>
+    <string name="saving_partial_hint">Tối đa %1$s (gốc còn lại tối thiểu %2$s, muốn rút hết hãy tất toán)</string>
+    <string name="saving_partial_too_small">Gốc hiện tại chưa đủ để rút một phần (phải còn lại tối thiểu %1$s). Muốn rút hãy chọn Tất toán.</string>
+    <string name="saving_partial_min_remaining">Số dư gốc còn lại sau khi rút phải tối thiểu từ %1$s. Nếu muốn rút số tiền này, vui lòng chọn tính năng Tất toán toàn bộ sổ.</string>
     <string name="saving_partial_note">Rút trước hạn có thể giảm lãi nhận</string>
     <string name="saving_partial_invalid">Số tiền phải lớn hơn 0 và nhỏ hơn gốc còn lại %1$s.</string>
     <string name="saving_partial_confirm_title">Rút một phần?</string>

@@ -17,6 +17,20 @@ public final class SavingInterestRule {
     /** Tiền gửi tối thiểu khi mở sổ tiết kiệm. */
     public static final long MIN_DEPOSIT = 1_000_000L;
 
+    /** Gốc tối thiểu phải còn lại để duy trì sổ sau khi rút một phần (rút hết thì dùng Tất toán). */
+    public static final long MIN_SAVING_BALANCE = 1_000_000L;
+
+    /** Rút {@code amount} từ gốc {@code principal} có để lại đủ gốc tối thiểu không (không để lại gì thì là tất toán, không tính ở đây). */
+    public static boolean leavesEnoughPrincipal(long principal, long amount) {
+        long remaining = principal - amount;
+        return remaining <= 0 || remaining >= MIN_SAVING_BALANCE;
+    }
+
+    /** Số tiền tối đa rút một phần được: gốc trừ phần phải giữ lại; 0 nghĩa là sổ chưa đủ gốc để rút một phần. */
+    public static long maxPartialWithdrawal(long principal) {
+        return Math.max(0, principal - MIN_SAVING_BALANCE);
+    }
+
     private static final BigDecimal DAYS_IN_YEAR = BigDecimal.valueOf(365);
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
     private static final MathContext PRECISION = new MathContext(30, RoundingMode.HALF_UP);

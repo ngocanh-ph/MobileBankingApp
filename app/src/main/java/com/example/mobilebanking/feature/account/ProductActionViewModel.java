@@ -164,7 +164,9 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         Account saving = accounts.findAccountNow(savingNumber);
         Policy current = policy.getValue();
         if (saving == null || saving.getType() != AccountType.SAVING || saving.isSettled() || current == null
-                || withdrawAmount <= 0 || withdrawAmount >= saving.getBalance()) {
+                || withdrawAmount <= 0 || withdrawAmount >= saving.getBalance()
+                || !com.example.mobilebanking.domain.rules.SavingInterestRule.leavesEnoughPrincipal(saving.getBalance(),
+                        withdrawAmount)) {
             return false;
         }
         kind = Kind.PARTIAL_WITHDRAW;

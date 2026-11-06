@@ -260,6 +260,23 @@ public class SavingAndLoanUseCasesTest {
     }
 
     @Test
+    public void partialWithdrawal_mustLeaveAtLeastMinimumPrincipal() {
+        init(LocalDate.of(2026, 7, 14));
+        seedSaving(LocalDate.of(2026, 4, 15), 6); // gốc 50.000.000
+        SettleMaturedSavingUseCase useCase = savingUseCase();
+
+        // Còn lại 500.000 (dưới 1.000.000): bị chặn, gốc giữ nguyên
+        assertEquals(SettleMaturedSavingUseCase.Error.BELOW_MIN_REMAINING,
+                useCase.withdrawPartial("m1", OWNER, SAVING, 49_500_000L, policy, true).getError());
+        assertEquals(SettleMaturedSavingUseCase.Error.BELOW_MIN_REMAINING,
+                useCase.withdrawPartial("m2", OWNER, SAVING, 49_999_999L, policy, true).getError());
+        assertEquals(50_000_000L, store.findAccount(SAVING).getBalance());
+        // Còn lại đúng 1.000.000: được
+        assertTrue(useCase.withdrawPartial("m3", OWNER, SAVING, 49_000_000L, policy, true).isSuccess());
+        assertEquals(1_000_000L, store.findAccount(SAVING).getBalance());
+    }
+
+    @Test
     public void earlySettlement_bigAmountNeedsOnlySmartOtp_notFace() {
         init(LocalDate.of(2026, 7, 14));
         seedSaving(LocalDate.of(2026, 4, 15), 6); // 50 triệu: vượt ngưỡng 10 triệu của BiometricRule
