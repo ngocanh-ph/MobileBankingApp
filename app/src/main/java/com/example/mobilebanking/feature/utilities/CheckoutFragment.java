@@ -63,7 +63,7 @@ public class CheckoutFragment extends UtilityFragment {
         viewModel.getCheckingAccounts().observe(getViewLifecycleOwner(), accounts -> renderPayment());
         binding.rowSource.setOnClickListener(v -> pickSource());
         binding.btnPay.setOnClickListener(v -> pay());
-        binding.btnBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        binding.btnCheckoutBack.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         viewModel.getLoadErrors().observe(getViewLifecycleOwner(), event -> {
             String message = event.getContentIfNotHandled();
             if (message != null) {
