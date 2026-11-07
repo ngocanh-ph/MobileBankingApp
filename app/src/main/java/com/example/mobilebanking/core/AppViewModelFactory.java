@@ -85,7 +85,7 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
             return (T) new AccountListViewModel(auth, accounts);
         }
         if (modelClass.isAssignableFrom(AccountDetailViewModel.class)) {
-            return (T) new AccountDetailViewModel(accounts, transactions);
+            return (T) new AccountDetailViewModel(accounts);
         }
         if (modelClass.isAssignableFrom(ProfileViewModel.class)) {
             return (T) new ProfileViewModel(auth);
