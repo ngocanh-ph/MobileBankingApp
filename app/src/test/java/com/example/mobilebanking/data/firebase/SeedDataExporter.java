@@ -70,6 +70,8 @@ public class SeedDataExporter {
 
     /** uid cố định để script tạo user Auth đúng uid này, nạp lại nhiều lần không lệch. */
     private static final String OFFICER_UID = "officer-officer01";
+    /** Chi nhánh mẫu cho officer và các tài khoản mở tại quầy. */
+    private static final String SEED_BRANCH_ID = "br-q1";
     private static final String ANH_UID = "cus-" + ANH_PHONE;
     private static final String KHOA_UID = "cus-" + KHOA_PHONE;
     private static final String MAI_UID = "cus-" + MAI_PHONE;
@@ -122,8 +124,9 @@ public class SeedDataExporter {
         Customer mai = new Customer(MAI_UID, "0012346", "Đỗ Thị Mai", "079300112233", MAI_PHONE,
                 LocalDate.of(2000, 1, 20), "8 Trần Hưng Đạo, Q.5, TP.HCM", "mai.do@email.com",
                 CustomerStatus.ACTIVE, KycStatus.ENROLLED, at(today, 10, 15), OFFICER_UID);
-        set(FirestoreMappers.USERS + "/" + OFFICER_UID,
-                FirestoreMappers.officerDoc("Trần Minh Quân", OFFICER_LOGIN, now));
+        Map<String, Object> officer = FirestoreMappers.officerDoc("Trần Minh Quân", OFFICER_LOGIN, now);
+        officer.put("branchId", SEED_BRANCH_ID);
+        set(FirestoreMappers.USERS + "/" + OFFICER_UID, officer);
         // Mọi khách mẫu đều dùng "mật khẩu tạm" như khách mới của ngân hàng: lần đăng nhập đầu phải đổi mật khẩu rồi tạo PIN
         for (Customer customer : new Customer[]{anh, khoa}) {
             set(FirestoreMappers.USERS + "/" + customer.getUid(), FirestoreMappers.customerDoc(customer, true));
@@ -160,7 +163,9 @@ public class SeedDataExporter {
         for (Account account : accounts) {
             String ownerName = TextNormalizer.removeDiacritics(ownerNameOf(account, anh, khoa, mai))
                     .toUpperCase(Locale.ROOT);
-            set(FirestoreMappers.ACCOUNTS + "/" + account.getNumber(), FirestoreMappers.accountDoc(account, now));
+            // Tài khoản mở tại chi nhánh Quận 1 (mẫu): màn chi tiết hiện chi nhánh mở
+            Account withBranch = account.withOpening(null, SEED_BRANCH_ID);
+            set(FirestoreMappers.ACCOUNTS + "/" + account.getNumber(), FirestoreMappers.accountDoc(withBranch, now));
             set(FirestoreMappers.ACCOUNT_DIRECTORY + "/" + account.getNumber(),
                     FirestoreMappers.directoryDoc(ownerName, account.getType(), account.getStatus(), "MAV"));
         }
