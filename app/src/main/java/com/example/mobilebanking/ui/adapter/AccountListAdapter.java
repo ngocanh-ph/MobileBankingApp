@@ -115,8 +115,6 @@ public class AccountListAdapter extends ListAdapter<Account, RecyclerView.ViewHo
             binding.dash.setBackgroundResource(primary ? R.drawable.bg_dash_on_dark : R.drawable.bg_dash_on_light);
             int circle = primary ? R.drawable.bg_circle_glass : R.drawable.bg_circle_brand_tint;
             binding.btnCopy.setBackgroundResource(circle);
-            binding.circleHistory.setBackgroundResource(circle);
-            binding.circleDetail.setBackgroundResource(circle);
             binding.tvNumber.setText(account.getFormattedNumber());
             binding.tvNumber.setTextColor(soft);
             binding.tvBalance.setText(Money.format(account.getBalance()));

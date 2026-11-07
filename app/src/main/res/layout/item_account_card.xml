@@ -94,10 +94,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_md"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/mav_space_lg"
-        android:paddingEnd="@dimen/mav_space_lg">
+        android:orientation="horizontal">
 
+        <!-- Lịch sử GD: icon và chữ nằm ngang, bắt đầu từ mép trái -->
         <LinearLayout
             android:id="@+id/btnHistory"
             android:layout_width="0dp"
@@ -106,32 +105,28 @@
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            android:gravity="center_vertical|start"
+            android:orientation="horizontal"
+            android:paddingTop="@dimen/mav_space_2xs"
+            android:paddingBottom="@dimen/mav_space_2xs">
 
-            <FrameLayout
-                android:id="@+id/circleHistory"
-                android:layout_width="@dimen/mav_size_list_icon"
-                android:layout_height="@dimen/mav_size_list_icon">
-
-                <ImageView
-                    android:id="@+id/ivHistory"
-                    android:layout_width="@dimen/mav_size_icon"
-                    android:layout_height="@dimen/mav_size_icon"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_clock" />
-            </FrameLayout>
+            <ImageView
+                android:id="@+id/ivHistory"
+                android:layout_width="@dimen/mav_size_icon"
+                android:layout_height="@dimen/mav_size_icon"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_clock" />
 
             <TextView
                 android:id="@+id/tvHistory"
-                style="@style/MAV.TextAppearance.CaptionDefault"
+                style="@style/MAV.TextAppearance.BodyDefault"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_2xs"
+                android:layout_marginStart="@dimen/mav_space_xs"
                 android:text="@string/accounts_action_history" />
         </LinearLayout>
 
+        <!-- Chi tiết: icon và chữ nằm ngang, căn về mép phải -->
         <LinearLayout
             android:id="@+id/btnDetail"
             android:layout_width="0dp"
@@ -140,29 +135,24 @@
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            android:gravity="center_vertical|end"
+            android:orientation="horizontal"
+            android:paddingTop="@dimen/mav_space_2xs"
+            android:paddingBottom="@dimen/mav_space_2xs">
 
-            <FrameLayout
-                android:id="@+id/circleDetail"
-                android:layout_width="@dimen/mav_size_list_icon"
-                android:layout_height="@dimen/mav_size_list_icon">
-
-                <ImageView
-                    android:id="@+id/ivDetail"
-                    android:layout_width="@dimen/mav_size_icon"
-                    android:layout_height="@dimen/mav_size_icon"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_file" />
-            </FrameLayout>
+            <ImageView
+                android:id="@+id/ivDetail"
+                android:layout_width="@dimen/mav_size_icon"
+                android:layout_height="@dimen/mav_size_icon"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_file" />
 
             <TextView
                 android:id="@+id/tvDetail"
-                style="@style/MAV.TextAppearance.CaptionDefault"
+                style="@style/MAV.TextAppearance.BodyDefault"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_2xs"
+                android:layout_marginStart="@dimen/mav_space_xs"
                 android:text="@string/accounts_action_detail" />
         </LinearLayout>
     </LinearLayout>
