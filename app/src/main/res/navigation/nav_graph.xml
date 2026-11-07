@@ -987,17 +987,6 @@
             app:popUpTo="@id/faceEnrollStatusFragment"
             app:popUpToInclusive="true" />
     </fragment>
-    <!-- Nhận tiền (Nạp tiền): tài khoản nhận và số tài khoản; mở từ Chi tiết tài khoản -->
-    <fragment
-        android:id="@+id/receiveMoneyFragment"
-        android:name="com.example.mobilebanking.feature.account.ReceiveMoneyFragment"
-        android:label="ReceiveMoneyFragment"
-        tools:layout="@layout/fragment_receive_money">
-        <argument
-            android:name="accountNumber"
-            android:defaultValue=""
-            app:argType="string" />
-    </fragment>
     <fragment
         android:id="@+id/changePasswordFragment"
         android:name="com.example.mobilebanking.feature.settings.ChangePasswordFragment"

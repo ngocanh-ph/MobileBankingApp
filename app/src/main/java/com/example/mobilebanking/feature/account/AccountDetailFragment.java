@@ -61,14 +61,6 @@ public class AccountDetailFragment extends Fragment {
         viewModel = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(AccountDetailViewModel.class);
         viewModel.load(accountNumber);
 
-        binding.btnDeposit.setOnClickListener(v -> {
-            android.os.Bundle receiveArgs = new android.os.Bundle();
-            receiveArgs.putString("accountNumber", accountNumber);
-            NavHostFragment.findNavController(this).navigate(R.id.receiveMoneyFragment, receiveArgs);
-        });
-        binding.btnHistory.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.historyFragment));
-
         viewModel.getAccount().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR) {
                 MavToast.show(requireContext(), R.string.account_detail_not_found);
@@ -91,15 +83,14 @@ public class AccountDetailFragment extends Fragment {
 
     private void bindAccount(@NonNull Account account) {
         String balance = Money.format(account.getBalance());
-        binding.tvSummaryNumber.setText(account.getFormattedNumber());
-        binding.tvSummaryBalance.setText(balance);
+        AccountCardBinder.bind(binding.accountCard, account);
+        binding.accountCard.setVisibility(View.VISIBLE);
         binding.tvBalance.setText(balance);
         binding.tvOpened.setText(account.getOpenedAt() == null ? "—"
                 : DATE_FORMAT.format(account.getOpenedAt().atZone(VIETNAM_ZONE)));
 
-        // Chỉ tài khoản thanh toán có nạp tiền và số dư khả dụng
+        // Chỉ tài khoản thanh toán có số dư khả dụng
         boolean checking = account.getType() == AccountType.CHECKING;
-        binding.rowActions.setVisibility(checking ? View.VISIBLE : View.GONE);
         binding.rowAvailable.setVisibility(checking ? View.VISIBLE : View.GONE);
         binding.dividerAvailable.setVisibility(checking ? View.VISIBLE : View.GONE);
         if (checking) {

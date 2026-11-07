@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Chi tiết tài khoản (theo mẫu tham khảo): thẻ tóm tắt tím có nút Lịch sử giao dịch, nút Nạp tiền (tài khoản thanh toán),
-     và khối thông tin dạng nhãn - giá trị trên thẻ trắng. -->
+<!-- Chi tiết tài khoản: thẻ ngân hàng (Figma) và khối thông tin dạng nhãn - giá trị trên thẻ trắng. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/detailRoot"
@@ -32,80 +31,13 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <!-- Thẻ tóm tắt: số tài khoản, số dư, nút Lịch sử giao dịch -->
-            <LinearLayout
-                android:id="@+id/summaryCard"
+            <!-- Thẻ ngân hàng (Figma: Chi tiết tài khoản thanh toán); ẩn đến khi tải xong tài khoản -->
+            <com.example.mobilebanking.ui.components.AccountCardView
+                android:id="@+id/accountCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_account_card_primary"
-                android:elevation="@dimen/mav_elevation_card"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/mav_space_md">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvSummaryNumber"
-                        style="@style/MAV.TextAppearance.BodyDefault"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.08"
-                        android:maxLines="1"
-                        android:textColor="@color/mav_text_on_brand_muted" />
-
-                    <TextView
-                        android:id="@+id/tvSummaryBalance"
-                        style="@style/MAV.TextAppearance.H2"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/mav_space_2xs"
-                        android:autoSizeMaxTextSize="28sp"
-                        android:autoSizeMinTextSize="18sp"
-                        android:autoSizeTextType="uniform"
-                        android:maxLines="1"
-                        android:textColor="@color/mav_text_on_brand" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/btnHistory"
-                    style="@style/MAV.TextAppearance.BodyDefault"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/mav_space_sm"
-                    android:background="@drawable/bg_glass_button"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:paddingStart="@dimen/mav_space_sm"
-                    android:paddingTop="@dimen/mav_space_xs"
-                    android:paddingEnd="@dimen/mav_space_sm"
-                    android:paddingBottom="@dimen/mav_space_xs"
-                    android:text="@string/account_detail_history"
-                    android:textColor="@color/mav_text_on_brand" />
-            </LinearLayout>
-
-            <!-- Nạp tiền (mở màn Nhận tiền): chỉ tài khoản thanh toán -->
-            <LinearLayout
-                android:id="@+id/rowActions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:orientation="horizontal"
-                android:visibility="gone">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDeposit"
-                    style="@style/MAV.Button.Primary.Large"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/home_deposit" />
-            </LinearLayout>
+                android:visibility="invisible"
+                app:mavAccountStyle="dark" />
 
             <!-- Khối thông tin: nhãn bên trái, giá trị bên phải -->
             <LinearLayout
