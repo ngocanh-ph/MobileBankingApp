@@ -72,6 +72,8 @@
 
     <declare-styleable name="MavOtpInputView">
         <attr name="mavOtpLength" format="integer" />
+        <!-- Nút ẩn/hiện mã nằm cùng hàng với các ô, bên phải, trong nền tròn -->
+        <attr name="mavOtpInlineToggle" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="MavPinDotsView">

@@ -6,8 +6,10 @@ import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -54,10 +56,12 @@ public class OtpInputView extends FrameLayout {
     public OtpInputView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         int len = DEFAULT_LENGTH;
+        boolean inlineToggle = false;
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.MavOtpInputView, defStyleAttr, 0);
             try {
                 len = a.getInt(R.styleable.MavOtpInputView_mavOtpLength, DEFAULT_LENGTH);
+                inlineToggle = a.getBoolean(R.styleable.MavOtpInputView_mavOtpInlineToggle, false);
             } finally {
                 a.recycle();
             }
@@ -97,6 +101,17 @@ public class OtpInputView extends FrameLayout {
         });
         binding.etOtpInput.setOnFocusChangeListener((v, hasFocus) -> render());
         binding.btnToggleVisibility.setOnClickListener(v -> setMasked(!masked));
+        if (inlineToggle) {
+            // Nút mắt nằm bên phải cùng hàng các ô, trong nền tròn; hàng ô chừa chỗ cho nút
+            int eye = getResources().getDimensionPixelSize(R.dimen.mav_size_icon_button);
+            ViewGroup.MarginLayoutParams boxesLp = (ViewGroup.MarginLayoutParams) binding.llBoxes.getLayoutParams();
+            boxesLp.bottomMargin = 0;
+            boxesLp.setMarginEnd(eye + gap);
+            FrameLayout.LayoutParams eyeLp = (FrameLayout.LayoutParams) binding.btnToggleVisibility.getLayoutParams();
+            eyeLp.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+            binding.btnToggleVisibility.setLayoutParams(eyeLp);
+            binding.btnToggleVisibility.setBackgroundResource(R.drawable.bg_circle_brand_tint);
+        }
         render();
     }
 

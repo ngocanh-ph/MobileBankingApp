@@ -14,7 +14,7 @@
     <string name="face_failed">Xác thực khuôn mặt không thành công. Vui lòng thử lại.</string>
     <string name="face_cd_camera">Khung camera xác thực khuôn mặt</string>
     <string name="transfer_otp_header">Xác thực OTP</string>
-    <string name="transfer_otp_sub">Nhập mã PIN 6 số của bạn</string>
+    <string name="transfer_otp_sub">Vui lòng nhập mã PIN Smart OTP của Quý khách để xác nhận giao dịch.</string>
     <string name="transfer_otp_confirm">Xác nhận</string>
     <string name="transfer_otp_title">Nhập mã Smart OTP</string>
     <string name="transfer_otp_body">Xác nhận chuyển %1$s cho %2$s.</string>
