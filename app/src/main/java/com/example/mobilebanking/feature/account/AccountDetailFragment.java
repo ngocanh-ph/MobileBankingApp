@@ -12,17 +12,22 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.Money;
 import com.example.mobilebanking.ui.util.MavToast;
 import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountDetailBinding;
+import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.ui.adapter.TransactionAdapter;
+import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.ui.adapter.AccountAdapter;
+
+import java.util.Locale;
 
 /**
- * Chi tiết tài khoản: thẻ, nút Nạp tiền và Rút tiền (tài khoản thanh toán) và giao dịch gần đây.
- * Nhận số tài khoản qua argument "accountNumber".
+ * Chi tiết tài khoản: thẻ tóm tắt (số tài khoản, số dư, nút Lịch sử giao dịch), nút Nạp tiền (tài khoản thanh toán)
+ * và khối thông tin tài khoản. Nhận số tài khoản qua argument "accountNumber".
  */
 public class AccountDetailFragment extends Fragment {
 
@@ -30,7 +35,6 @@ public class AccountDetailFragment extends Fragment {
 
     private FragmentAccountDetailBinding binding;
     private AccountDetailViewModel viewModel;
-    private final TransactionAdapter adapter = new TransactionAdapter();
 
     @Nullable
     @Override
@@ -51,14 +55,13 @@ public class AccountDetailFragment extends Fragment {
         }
         viewModel = new ViewModelProvider(this, ServiceLocator.viewModelFactory()).get(AccountDetailViewModel.class);
         viewModel.load(accountNumber);
-        binding.rvTransactions.setAdapter(adapter);
 
         binding.btnDeposit.setOnClickListener(v -> {
-            Bundle receiveArgs = new Bundle();
+            android.os.Bundle receiveArgs = new android.os.Bundle();
             receiveArgs.putString("accountNumber", accountNumber);
             NavHostFragment.findNavController(this).navigate(R.id.receiveMoneyFragment, receiveArgs);
         });
-        binding.sectionHistory.setOnActionClickListener(v ->
+        binding.btnHistory.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.historyFragment));
 
         viewModel.getAccount().observe(getViewLifecycleOwner(), resource -> {
@@ -66,20 +69,37 @@ public class AccountDetailFragment extends Fragment {
                 MavToast.show(requireContext(), R.string.account_detail_not_found);
                 NavHostFragment.findNavController(this).popBackStack();
             } else if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
-                AccountCardBinder.bind(binding.accountCard, resource.data);
-                binding.accountCard.setVisibility(View.VISIBLE);
-                boolean checking = resource.data.getType() == AccountType.CHECKING;
-                binding.rowActions.setVisibility(checking ? View.VISIBLE : View.GONE);
+                bindAccount(resource.data);
             }
         });
-        viewModel.getTransactions().observe(getViewLifecycleOwner(), resource -> {
-            if (resource.status == Resource.Status.SUCCESS) {
-                adapter.submitList(resource.data);
-                boolean empty = resource.data == null || resource.data.isEmpty();
-                binding.rvTransactions.setVisibility(empty ? View.GONE : View.VISIBLE);
-                binding.tvNoTransactions.setVisibility(empty ? View.VISIBLE : View.GONE);
-            }
-        });
+    }
+
+    private void bindAccount(@NonNull Account account) {
+        String balance = Money.format(account.getBalance());
+        binding.tvSummaryNumber.setText(account.getFormattedNumber());
+        binding.tvSummaryBalance.setText(balance);
+        binding.tvBalance.setText(balance);
+
+        // Chỉ tài khoản thanh toán có nạp tiền và số dư khả dụng
+        boolean checking = account.getType() == AccountType.CHECKING;
+        binding.rowActions.setVisibility(checking ? View.VISIBLE : View.GONE);
+        binding.rowAvailable.setVisibility(checking ? View.VISIBLE : View.GONE);
+        binding.dividerAvailable.setVisibility(checking ? View.VISIBLE : View.GONE);
+        if (checking) {
+            binding.tvAvailable.setText(balance);
+        }
+
+        // Lãi suất chỉ có ở sổ tiết kiệm và khoản vay có lãi
+        Double rate = account.getAnnualRatePercent();
+        boolean hasRate = rate != null;
+        binding.rowRate.setVisibility(hasRate ? View.VISIBLE : View.GONE);
+        binding.dividerRate.setVisibility(hasRate ? View.VISIBLE : View.GONE);
+        if (hasRate) {
+            binding.tvRate.setText(getString(R.string.account_detail_rate_value, AccountAdapter.formatRate(rate)));
+        }
+
+        User user = ServiceLocator.authRepository().getCurrentUser();
+        binding.tvOwner.setText(user == null ? "" : user.getDisplayName().toUpperCase(Locale.ROOT));
     }
 
     @Override
