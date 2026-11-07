@@ -20,18 +20,23 @@ import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountDetailBinding;
 import com.example.mobilebanking.domain.model.Account;
 import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.model.Branch;
 import com.example.mobilebanking.domain.model.User;
 import com.example.mobilebanking.ui.adapter.AccountAdapter;
 
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Chi tiết tài khoản: thẻ tóm tắt (số tài khoản, số dư, nút Lịch sử giao dịch), nút Nạp tiền (tài khoản thanh toán)
- * và khối thông tin tài khoản. Nhận số tài khoản qua argument "accountNumber".
+ * Chi tiết tài khoản: thẻ tóm tắt (số tài khoản, số dư, nút Lịch sử giao dịch), nút Nạp tiền (tài khoản thanh toán),
+ * khối thông tin tài khoản và khối chi nhánh mở. Nhận số tài khoản qua argument "accountNumber".
  */
 public class AccountDetailFragment extends Fragment {
 
     public static final String ARG_ACCOUNT_NUMBER = "accountNumber";
+    private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private FragmentAccountDetailBinding binding;
     private AccountDetailViewModel viewModel;
@@ -72,6 +77,16 @@ public class AccountDetailFragment extends Fragment {
                 bindAccount(resource.data);
             }
         });
+        viewModel.getOpenedBranch().observe(getViewLifecycleOwner(), this::bindBranch);
+    }
+
+    private void bindBranch(@Nullable Branch branch) {
+        binding.cardBranch.setVisibility(branch == null ? View.GONE : View.VISIBLE);
+        if (branch != null) {
+            binding.tvBranchName.setText(branch.getName());
+            binding.tvBranchPhone.setText(branch.getPhone());
+            binding.tvBranchAddress.setText(branch.getAddress());
+        }
     }
 
     private void bindAccount(@NonNull Account account) {
@@ -79,6 +94,8 @@ public class AccountDetailFragment extends Fragment {
         binding.tvSummaryNumber.setText(account.getFormattedNumber());
         binding.tvSummaryBalance.setText(balance);
         binding.tvBalance.setText(balance);
+        binding.tvOpened.setText(account.getOpenedAt() == null ? "—"
+                : DATE_FORMAT.format(account.getOpenedAt().atZone(VIETNAM_ZONE)));
 
         // Chỉ tài khoản thanh toán có nạp tiền và số dư khả dụng
         boolean checking = account.getType() == AccountType.CHECKING;

@@ -16,7 +16,6 @@ import com.example.mobilebanking.domain.usecase.TransferUseCase;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
-import com.example.mobilebanking.feature.account.AccountDetailViewModel;
 import com.example.mobilebanking.feature.account.AccountListViewModel;
 import com.example.mobilebanking.feature.auth.AuthViewModel;
 import com.example.mobilebanking.feature.chatbot.ChatViewModel;
@@ -83,9 +82,6 @@ public class AppViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(AccountListViewModel.class)) {
             return (T) new AccountListViewModel(auth, accounts);
-        }
-        if (modelClass.isAssignableFrom(AccountDetailViewModel.class)) {
-            return (T) new AccountDetailViewModel(accounts);
         }
         if (modelClass.isAssignableFrom(ProfileViewModel.class)) {
             return (T) new ProfileViewModel(auth);

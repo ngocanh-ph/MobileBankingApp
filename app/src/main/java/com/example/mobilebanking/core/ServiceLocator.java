@@ -916,6 +916,9 @@ public final class ServiceLocator {
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
                 catalogRepository(), topupProvider(), otpVerifier(), paymentGateway()));
+        suppliers.put(com.example.mobilebanking.feature.account.AccountDetailViewModel.class,
+                () -> new com.example.mobilebanking.feature.account.AccountDetailViewModel(accountRepository(),
+                        branchRepository()));
         suppliers.put(BranchMapViewModel.class,
                 () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC(),
                         routingService()));

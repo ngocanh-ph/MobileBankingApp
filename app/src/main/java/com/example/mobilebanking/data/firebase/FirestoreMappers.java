@@ -174,8 +174,10 @@ public final class FirestoreMappers {
         String cif = str(data, "cif");
         String employeeCode = str(data, "employeeCode");
         String branch = str(data, "branch");
+        String branchId = str(data, "branchId");
         return new User(uid, str(data, "fullName"), phone.isEmpty() ? null : phone, role, cif.isEmpty() ? null : cif,
-                employeeCode.isEmpty() ? null : employeeCode, branch.isEmpty() ? null : branch);
+                employeeCode.isEmpty() ? null : employeeCode, branch.isEmpty() ? null : branch,
+                branchId.isEmpty() ? null : branchId);
     }
 
     /** users/{uid} của khách. {@code mustChangePassword} true với mật khẩu tạm do cán bộ cấp. */
@@ -297,6 +299,9 @@ public final class FirestoreMappers {
         data.put("status", account.getStatus().name());
         data.put("name", account.getName());
         data.put("openedAt", timestamp(openedAt));
+        if (account.getOpenedBranchId() != null) {
+            data.put("openedBranchId", account.getOpenedBranchId());
+        }
         data.put("dailyUsed", account.getDailyUsed());
         data.put("dailyDate", account.getDailyDate() == null ? null : account.getDailyDate().toString());
         data.put("perTxnLimit", account.getPerTxnLimit());
@@ -374,6 +379,13 @@ public final class FirestoreMappers {
 
     @Nullable
     private static Account buildAccount(String number, Map<String, Object> data) {
+        Account account = buildAccountCore(number, data);
+        return account == null ? null
+                : account.withOpening(instant(data.get("openedAt")), strOrNull(data, "openedBranchId"));
+    }
+
+    @Nullable
+    private static Account buildAccountCore(String number, Map<String, Object> data) {
         AccountType type = enumOf(AccountType.class, data.get("type"));
         AccountStatus status = enumOf(AccountStatus.class, data.get("status"));
         String owner = str(data, "ownerUid");

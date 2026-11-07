@@ -146,12 +146,14 @@ public class OpenAccountUseCase {
             String number = AccountNumberGenerator.generate(random, n -> accounts.findAccountNow(n) != null);
             // Tạo với số dư 0; tiền nạp ban đầu vào bằng giao dịch DEPOSIT để có lịch sử và dấu vết
             // Sổ tiết kiệm tạo với số dư 0 nhưng ghi sẵn gốc ban đầu, để sổ đã tất toán vẫn biết đã gửi bao nhiêu
-            Account account = rate == null
+            Account opened = rate == null
                     ? Account.checking(number, customer.getUid(), name, 0)
                     : Account.saving(number, customer.getUid(), name, 0,
                             rate.getAnnualRatePercent(), request.getTermMonths(),
                             SavingInterestRule.maturityDate(today, request.getTermMonths()),
                             new SavingTerms(today, null, request.getInitialAmount(), false));
+            // Tài khoản mở tại quầy ghi nhận chi nhánh của cán bộ thực hiện
+            Account account = opened.withOpening(null, actor.getBranchId());
             if (accounts.createAccount(account)) {
                 audit.recordCreate(actor.getId(), AuditAction.CREATE_ACCOUNT, number, after);
                 if (request.getInitialAmount() > 0) {

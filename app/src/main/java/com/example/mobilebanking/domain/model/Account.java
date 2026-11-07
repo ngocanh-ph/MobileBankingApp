@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 /**
@@ -38,6 +39,10 @@ public final class Account {
     private final String repayAccount;
     private final SavingTerms savingTerms;
     private final LoanStatus loanStatus;
+    @Nullable
+    private final Instant openedAt;
+    @Nullable
+    private final String openedBranchId;
 
     private Account(@NonNull String number, @NonNull String ownerUid, @NonNull AccountType type,
                     @NonNull String name, long balance, @Nullable Double annualRatePercent,
@@ -46,7 +51,8 @@ public final class Account {
                     @NonNull AccountStatus status, long perTxnLimit, long dailyLimit, long dailyUsed,
                     @Nullable LocalDate dailyDate, @Nullable LoanTerms loanTerms,
                     @Nullable String repayAccount, @Nullable SavingTerms savingTerms,
-                    @Nullable LoanStatus loanStatus) {
+                    @Nullable LoanStatus loanStatus, @Nullable Instant openedAt,
+                    @Nullable String openedBranchId) {
         if (!AccountNumberRule.isValidInternal(number)) {
             throw new IllegalArgumentException("Số tài khoản nội bộ phải đúng 10 chữ số: " + number);
         }
@@ -69,6 +75,28 @@ public final class Account {
         this.repayAccount = repayAccount;
         this.savingTerms = savingTerms;
         this.loanStatus = loanStatus;
+        this.openedAt = openedAt;
+        this.openedBranchId = openedBranchId;
+    }
+
+    /** Ngày giờ mở tài khoản; null nếu dữ liệu cũ chưa có. */
+    @Nullable
+    public Instant getOpenedAt() {
+        return openedAt;
+    }
+
+    /** Mã chi nhánh nơi tài khoản được mở; null nếu chưa ghi nhận. */
+    @Nullable
+    public String getOpenedBranchId() {
+        return openedBranchId;
+    }
+
+    /** Bản sao có ngày mở và chi nhánh mở. */
+    @NonNull
+    public Account withOpening(@Nullable Instant newOpenedAt, @Nullable String newOpenedBranchId) {
+        return new Account(number, ownerUid, type, name, balance, annualRatePercent, termMonths, maturityDate,
+                nextDueDate, nextDueAmount, status, perTxnLimit, dailyLimit, dailyUsed, dailyDate, loanTerms,
+                repayAccount, savingTerms, loanStatus, newOpenedAt, newOpenedBranchId);
     }
 
     /** Tài khoản thanh toán với hạn mức mặc định, đang hoạt động, chưa dùng hạn mức ngày nào. */
@@ -86,7 +114,7 @@ public final class Account {
                                    long balance, @NonNull AccountStatus status, long perTxnLimit,
                                    long dailyLimit, long dailyUsed, @Nullable LocalDate dailyDate) {
         return new Account(number, ownerUid, AccountType.CHECKING, name, balance, null, null, null, null, null,
-                status, perTxnLimit, dailyLimit, dailyUsed, dailyDate, null, null, null, null);
+                status, perTxnLimit, dailyLimit, dailyUsed, dailyDate, null, null, null, null, null, null);
     }
 
     public static Account saving(@NonNull String number, @NonNull String ownerUid, @NonNull String name,
@@ -102,7 +130,7 @@ public final class Account {
                                  @NonNull LocalDate maturityDate, @NonNull SavingTerms terms) {
         return new Account(number, ownerUid, AccountType.SAVING, name, principal,
                 annualRatePercent, termMonths, maturityDate, null, null,
-                AccountStatus.ACTIVE, DEFAULT_PER_TXN_LIMIT, DEFAULT_DAILY_LIMIT, 0, null, null, null, terms, null);
+                AccountStatus.ACTIVE, DEFAULT_PER_TXN_LIMIT, DEFAULT_DAILY_LIMIT, 0, null, null, null, terms, null, null, null);
     }
 
     public static Account mortgage(@NonNull String number, @NonNull String ownerUid, @NonNull String name,
@@ -111,7 +139,7 @@ public final class Account {
         return new Account(number, ownerUid, AccountType.MORTGAGE, name, outstanding,
                 annualRatePercent, null, null, nextDueDate, nextDueAmount,
                 AccountStatus.ACTIVE, DEFAULT_PER_TXN_LIMIT, DEFAULT_DAILY_LIMIT, 0, null, null, null, null,
-                LoanStatus.CURRENT);
+                LoanStatus.CURRENT, null, null);
     }
 
     /**
@@ -124,7 +152,7 @@ public final class Account {
         return new Account(number, ownerUid, AccountType.MORTGAGE, name, terms.getPrincipal(),
                 terms.getAnnualRatePercent(), null, null, nextDueDate, nextDueAmount,
                 AccountStatus.ACTIVE, DEFAULT_PER_TXN_LIMIT, DEFAULT_DAILY_LIMIT, 0, null, terms, repayAccount, null,
-                LoanStatus.CURRENT);
+                LoanStatus.CURRENT, null, null);
     }
 
     @NonNull
@@ -246,7 +274,7 @@ public final class Account {
     private Account copy(long newBalance, long newDailyUsed, @Nullable LocalDate newDailyDate) {
         return new Account(number, ownerUid, type, name, newBalance, annualRatePercent, termMonths, maturityDate,
                 nextDueDate, nextDueAmount, status, perTxnLimit, dailyLimit, newDailyUsed, newDailyDate, loanTerms,
-                repayAccount, savingTerms, loanStatus);
+                repayAccount, savingTerms, loanStatus, openedAt, openedBranchId);
     }
 
     /** Tài khoản với hạn mức mới do khách tự đặt (số đã dùng trong ngày giữ nguyên). */
@@ -254,7 +282,7 @@ public final class Account {
     public Account withLimits(long newPerTxnLimit, long newDailyLimit) {
         return new Account(number, ownerUid, type, name, balance, annualRatePercent, termMonths, maturityDate,
                 nextDueDate, nextDueAmount, status, newPerTxnLimit, newDailyLimit, dailyUsed, dailyDate, loanTerms,
-                repayAccount, savingTerms, loanStatus);
+                repayAccount, savingTerms, loanStatus, openedAt, openedBranchId);
     }
 
     /** Tài khoản với trạng thái mới (cán bộ khóa, mở khóa hoặc đóng); mọi trường khác giữ nguyên. */
@@ -262,7 +290,7 @@ public final class Account {
     public Account withStatus(@NonNull AccountStatus newStatus) {
         return new Account(number, ownerUid, type, name, balance, annualRatePercent, termMonths, maturityDate,
                 nextDueDate, nextDueAmount, newStatus, perTxnLimit, dailyLimit, dailyUsed, dailyDate, loanTerms,
-                repayAccount, savingTerms, loanStatus);
+                repayAccount, savingTerms, loanStatus, openedAt, openedBranchId);
     }
 
     // ---- Sổ tiết kiệm ----
@@ -303,7 +331,7 @@ public final class Account {
                 : new SavingTerms(getSavingStartDate(), null, balance, true);
         return new Account(number, ownerUid, type, name, 0, annualRatePercent, termMonths, maturityDate,
                 nextDueDate, nextDueAmount, AccountStatus.CLOSED, perTxnLimit, dailyLimit, dailyUsed, dailyDate,
-                loanTerms, repayAccount, terms, loanStatus);
+                loanTerms, repayAccount, terms, loanStatus, openedAt, openedBranchId);
     }
 
     // ---- Khoản vay ----
@@ -324,7 +352,7 @@ public final class Account {
         return new Account(number, ownerUid, type, name, outstanding, annualRatePercent, termMonths, maturityDate,
                 newNextDueDate, newNextDueAmount,
                 newStatus == LoanStatus.PAID_OFF ? AccountStatus.CLOSED : status, perTxnLimit, dailyLimit, dailyUsed,
-                dailyDate, loanTerms, repayAccount, savingTerms, newStatus);
+                dailyDate, loanTerms, repayAccount, savingTerms, newStatus, openedAt, openedBranchId);
     }
 
     /** Số đã dùng trong ngày {@code today}: tự đặt lại về 0 khi {@code dailyDate} khác hôm nay. */

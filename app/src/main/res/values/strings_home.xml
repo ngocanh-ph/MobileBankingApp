@@ -46,6 +46,10 @@
     <string name="account_detail_row_available">Số dư khả dụng</string>
     <string name="account_detail_row_rate">Lãi suất</string>
     <string name="account_detail_row_currency">Loại tiền</string>
+    <string name="account_detail_row_opened">Ngày mở tài khoản</string>
+    <string name="account_detail_row_branch">Chi nhánh mở</string>
+    <string name="account_detail_row_branch_phone">Số điện thoại chi nhánh</string>
+    <string name="account_detail_row_branch_address">Địa chỉ chi nhánh</string>
     <string name="account_detail_rate_value">%1$s%%/năm</string>
     <string name="account_detail_currency_vnd">VND</string>
     <string name="profile_face_enroll">Đăng ký khuôn mặt</string>

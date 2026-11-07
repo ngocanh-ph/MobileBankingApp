@@ -148,6 +148,37 @@
                     android:layout_height="1dp"
                     android:background="@color/mav_border_default" />
 
+                <!-- Ngày mở tài khoản (openedAt trong Firestore) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/mav_space_2xs"
+                    android:paddingBottom="@dimen/mav_space_2xs">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyRegular"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/account_detail_row_opened"
+                        android:textColor="@color/mav_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvOpened"
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/mav_space_sm"
+                        android:textColor="@color/mav_text_primary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/mav_border_default" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -268,6 +299,106 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/mav_space_sm"
                         android:text="@string/account_detail_currency_vnd"
+                        android:textColor="@color/mav_text_primary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Chi nhánh nơi tài khoản được mở; ẩn nếu tài khoản chưa ghi chi nhánh -->
+            <LinearLayout
+                android:id="@+id/cardBranch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:background="@drawable/bg_card_surface_xl"
+                android:elevation="@dimen/mav_elevation_card"
+                android:orientation="vertical"
+                android:padding="@dimen/mav_space_md"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/mav_space_2xs"
+                    android:paddingBottom="@dimen/mav_space_2xs">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyRegular"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/account_detail_row_branch"
+                        android:textColor="@color/mav_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvBranchName"
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/mav_space_sm"
+                        android:gravity="end"
+                        android:textColor="@color/mav_text_primary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/mav_border_default" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/mav_space_2xs"
+                    android:paddingBottom="@dimen/mav_space_2xs">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyRegular"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/account_detail_row_branch_phone"
+                        android:textColor="@color/mav_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvBranchPhone"
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/mav_space_sm"
+                        android:gravity="end"
+                        android:textColor="@color/mav_text_primary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/mav_border_default" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/mav_space_2xs"
+                    android:paddingBottom="@dimen/mav_space_2xs">
+
+                    <TextView
+                        style="@style/MAV.TextAppearance.BodyRegular"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/account_detail_row_branch_address"
+                        android:textColor="@color/mav_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvBranchAddress"
+                        style="@style/MAV.TextAppearance.BodyDefault"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="2"
+                        android:gravity="end"
                         android:textColor="@color/mav_text_primary" />
                 </LinearLayout>
             </LinearLayout>

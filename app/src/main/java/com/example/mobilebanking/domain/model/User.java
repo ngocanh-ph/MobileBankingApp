@@ -13,17 +13,26 @@ public final class User {
     private final String customerCode;
     private final String employeeCode;
     private final String branchName;
+    private final String branchId;
 
     public User(@NonNull String id, @NonNull String displayName, @Nullable String phone, @NonNull Role role,
                 @Nullable String customerCode) {
-        this(id, displayName, phone, role, customerCode, null, null);
+        this(id, displayName, phone, role, customerCode, null, null, null);
     }
 
     /** {@code employeeCode} và {@code branchName} chỉ có ở cán bộ (Figma: "Mã nhân viên: 00128 · CN Tân Hưng"). */
     public User(@NonNull String id, @NonNull String displayName, @Nullable String phone, @NonNull Role role,
                 @Nullable String customerCode, @Nullable String employeeCode, @Nullable String branchName) {
+        this(id, displayName, phone, role, customerCode, employeeCode, branchName, null);
+    }
+
+    /** {@code branchId} là mã chi nhánh của cán bộ (khớp collection branches); null với khách. */
+    public User(@NonNull String id, @NonNull String displayName, @Nullable String phone, @NonNull Role role,
+                @Nullable String customerCode, @Nullable String employeeCode, @Nullable String branchName,
+                @Nullable String branchId) {
         this.employeeCode = employeeCode;
         this.branchName = branchName;
+        this.branchId = branchId;
         this.id = id;
         this.displayName = displayName;
         this.phone = phone;
@@ -41,6 +50,12 @@ public final class User {
     @Nullable
     public String getBranchName() {
         return branchName;
+    }
+
+    /** Mã chi nhánh của cán bộ; null với khách hoặc khi chưa gán. */
+    @Nullable
+    public String getBranchId() {
+        return branchId;
     }
 
     @NonNull
