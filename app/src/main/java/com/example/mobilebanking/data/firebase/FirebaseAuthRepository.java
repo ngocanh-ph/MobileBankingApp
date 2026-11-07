@@ -141,8 +141,10 @@ public class FirebaseAuthRepository implements AuthRepository {
                     // Thiết bị lạ: đánh dấu để bước tạo PIN ghi nhận thiết bị mới (audit, thông báo cho khách)
                     pendingNewDevice.add(user.getId());
                 }
-                result = new LoginResult(user, !trusted, !smartOtp.isActive(user.getId()),
-                        credentials.mustChangePassword(user.getId()));
+                // Đăng nhập lần đầu bằng mật khẩu tạm luôn phải tạo PIN Smart OTP mới, kể cả khi máy còn PIN cũ
+                // (cấp lại mật khẩu tạm): nếu bỏ qua bước này, Trang chủ chưa có phiên và đẩy khách về Đăng nhập
+                boolean mustChange = credentials.mustChangePassword(user.getId());
+                result = new LoginResult(user, !trusted, mustChange || !smartOtp.isActive(user.getId()), mustChange);
             }
             if (result.isComplete()) {
                 sessionUser = user;
