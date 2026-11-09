@@ -1,212 +1,143 @@
 # MAV Bank (Android)
 
-Ứng dụng ngân hàng số minh họa cho môn Mobile Apps Development, TDTU. Nhóm 3 người, hạn nộp 1/12/2026.
+Ứng dụng ngân hàng số cho môn Mobile Apps Development, TDTU. Nhóm 3 người, hạn nộp 1/12/2026.
 
-- Java 11, XML + ViewBinding, một Activity nhiều Fragment, Navigation Component, MVVM + UseCase + Repository.
-- Firebase Authentication + Firestore (gói Spark, **0 đồng**), bản đồ Google Maps SDK + Routes API, nhận diện khuôn mặt chạy trên máy (ML Kit + TensorFlow Lite).
-- Thiết kế chi tiết nằm trong thư mục `docs/`; đọc `docs/` trước khi làm tính năng mới.
-
-Tài liệu này dẫn từng bước để máy của bạn chạy được giống máy của chủ dự án. Làm lần lượt từ Bước 1; mỗi bước có cách kiểm tra xong chưa.
+- Java 11, XML + ViewBinding, một Activity nhiều Fragment, MVVM + UseCase + Repository.
+- Firebase Auth + Firestore (gói Spark, 0 đồng), Google Maps + Routes API, nhận diện khuôn mặt chạy trên máy.
+- Tài liệu thiết kế nằm trong `docs/`. Cấu trúc code: `docs/MAV Bank Architecture.md`, mục 9.
 
 ---
 
-## Bước 1. Cài công cụ
+## Chạy app trong 6 bước
 
-| Công cụ | Phiên bản | Dùng cho | Kiểm tra |
-|---|---|---|---|
-| Git | bản mới | lấy mã nguồn | `git --version` |
-| Android Studio | **bản mới nhất** (dự án dùng Android Gradle Plugin 9.3, Gradle 9.5) | build và chạy app | mở được, vào `Help > About` |
-| Android SDK | cài qua Android Studio, `minSdk 26`, `targetSdk 37` | chạy app | `Tools > SDK Manager` |
-| JDK | dùng **JDK đi kèm Android Studio** (thư mục `jbr`) | build bằng Gradle | xem Bước 3 |
-| Node.js | **20 trở lên** (chỉ khi nạp dữ liệu mẫu hoặc test Firestore Rules) | script trong `firebase/` | `node -v` |
+### Bước 1. Cài công cụ
+- **Git**.
+- **Android Studio** bản mới nhất (từ đây có cả Android SDK và JDK, không cần cài thêm Java).
+- **Node.js 20+**: chỉ cần khi nạp dữ liệu mẫu hoặc test Firestore Rules, bình thường bỏ qua.
 
-Gợi ý: để Gradle chạy ổn trên máy 8 GB RAM, đóng bớt ứng dụng nặng khi build lần đầu (lần đầu tải khoảng vài trăm MB thư viện).
-
-## Bước 2. Lấy mã nguồn
-
+### Bước 2. Lấy mã nguồn
 ```bash
 git clone https://github.com/ngocanh-ph/MobileBankingApp.git
 cd MobileBankingApp
-git checkout main
 ```
+Mở Android Studio, chọn **Open**, trỏ vào thư mục `MobileBankingApp` (thư mục có `settings.gradle.kts`). Chờ Gradle sync xong (thanh tiến trình góc dưới).
 
-Mở Android Studio, chọn `Open`, trỏ vào thư mục `MobileBankingApp` vừa clone (thư mục có file `settings.gradle.kts`), rồi **chờ Gradle sync xong** (thanh tiến trình ở góc dưới).
+### Bước 3. Chọn JDK cho Gradle (chỉ khi sync báo lỗi Java)
+`File > Settings > Build, Execution, Deployment > Build Tools > Gradle`, mục **Gradle JDK** chọn `jbr-21`, bấm `Apply`, rồi `File > Sync Project with Gradle Files`.
 
-## Bước 3. Chọn JDK cho Gradle
+### Bước 4. Kiểm tra file cấu hình
+Trong thư mục gốc phải có:
 
-Nếu sync báo lỗi về phiên bản Java:
+| File | Có sẵn trong Git? | Việc cần làm |
+|---|---|---|
+| `app/google-services.json` | Có | Không |
+| `team.properties` | Có | Không (chứa khóa Google Maps, Routes và VNPay sandbox của nhóm) |
+| `local.properties` | Không | Android Studio tự tạo khi mở dự án |
 
-1. `File > Settings > Build, Execution, Deployment > Build Tools > Gradle`.
-2. Mục **Gradle JDK**: chọn `jbr-21` (hoặc "Embedded JDK" / JetBrains Runtime đi kèm Android Studio).
-3. Bấm `Apply`, rồi `File > Sync Project with Gradle Files`.
+- Nếu thiếu `team.properties`, nhờ chủ dự án gửi file qua chat riêng rồi đặt vào thư mục gốc.
+- Muốn dùng khóa riêng của mình thì thêm vào cuối `local.properties` (khóa trùng tên sẽ ghi đè `team.properties`):
+  ```properties
+  MAPS_API_KEY=khoa-cua-ban
+  ROUTES_API_KEY=khoa-cua-ban
+  ```
+- Sửa khóa xong phải build lại: `Build > Rebuild Project`.
 
-Không cần cài JDK riêng. Mã nguồn dự án viết ở mức Java 11 nhưng công cụ build cần JDK mới hơn.
+### Bước 5. Tạo máy ảo
+`Tools > Device Manager > Create Device`. Mỗi màn hình phải đạt trên **3 cỡ máy**, chỉ chiều dọc:
 
-## Bước 4. Hai file bí mật (không có trong Git)
-
-`app/google-services.json` và `team.properties` (khóa Google Maps/Routes, VNPay sandbox) đã có sẵn trong Git cho cả nhóm. `local.properties` là của riêng từng máy, **không commit**, và ghi đè `team.properties` nếu trùng khóa.
-
-### 4.1. `app/google-services.json` (đã có sẵn, bỏ qua)
-
-Clone về là có. Chỉ khi cần tạo lại file (đổi Firebase project) mới làm theo các bước sau:
-
-1. Mở [Firebase Console](https://console.firebase.google.com) → chọn project **mav-bank**.
-2. `Project settings` (biểu tượng bánh răng) → tab **Your apps** → chọn app Android `com.example.mobilebanking`.
-3. Bấm **google-services.json** để tải về.
-4. Đặt file vào `app/google-services.json` (cùng thư mục với `app/build.gradle.kts`).
-
-> Nếu không thấy project trong Console, nhờ chủ dự án kiểm tra lại quyền.
-
-### 4.2. `local.properties`
-
-Android Studio tự tạo file này khi mở dự án (có dòng `sdk.dir=...`). **Không cần sửa gì để chạy được** vì khóa đã nằm trong `team.properties`. Chỉ thêm khi muốn dùng khóa riêng của mình:
-
-```properties
-MAPS_API_KEY=khoa-cua-ban
-ROUTES_API_KEY=khoa-cua-ban
-```
-
-Khóa Google gắn tài khoản Google Cloud có thẻ và bị giới hạn theo package + SHA-1: nếu bản đồ không hiện, nhờ chủ dự án thêm SHA-1 máy bạn (`gradlew signingReport`). **Không đưa khóa lên nơi công khai.** Xem thêm `local.properties.example`.
-
-**Sửa `local.properties` xong phải build lại:** `Build > Rebuild Project`.
-
-> `local.properties` nằm trong `.gitignore`. Trước khi commit luôn chạy `git status` để chắc không lộ file bí mật.
-
-Kiểm tra xong Bước 4: có `app/google-services.json`, `team.properties` và `local.properties` (có dòng `sdk.dir`).
-
-## Bước 5. Tạo máy ảo
-
-`Tools > Device Manager > Create Device`. Mỗi màn hình của dự án phải đạt trên **ba cỡ máy**, chỉ chiều dọc:
-
-| Máy ảo | Vai trò |
+| Máy ảo | Cỡ |
 |---|---|
-| Pixel 4a | màn nhỏ |
-| Medium Phone | màn trung bình |
-| Pixel 8 Pro | màn lớn |
+| Pixel 4a | nhỏ |
+| Medium Phone | vừa |
+| Pixel 8 Pro | lớn |
 
-- System image: chọn Android **API 34 trở lên**, loại có **Google APIs** (chọn bản "Recommended" tải về cho nhanh).
-- Muốn thử khuôn mặt: trong cấu hình máy ảo, `Show Advanced Settings`, mục Camera đặt **Front: Webcam0** (hoặc VirtualScene). Với máy ảo đã tạo: sửa trong `Device Manager > Edit`.
-- Có thể dùng **điện thoại thật** thay máy ảo: bật `Tùy chọn nhà phát triển > Gỡ lỗi USB`, cắm cáp, chọn máy trong thanh công cụ. Camera và GPS thật cho kết quả sát nhất khi thử khuôn mặt và bản đồ.
+- System image: Android **API 34 trở lên**, loại có **Google APIs**.
+- Thử khuôn mặt: mục Camera của máy ảo đặt **Front: Webcam0**.
+- Có thể dùng điện thoại thật: bật `Gỡ lỗi USB` rồi cắm cáp.
 
-## Bước 6. Chạy app
+### Bước 6. Chạy
+Chọn máy ảo, chọn cấu hình `app`, bấm nút **Run** (tam giác xanh). Lần đầu build mất vài phút. App mở ra màn Splash rồi màn Đăng nhập.
 
-1. Chọn máy ảo trong thanh công cụ, cấu hình chạy `app`.
-2. Bấm `Run` (nút tam giác xanh). Lần đầu build mất vài phút.
-3. App mở ra màn Splash rồi màn Đăng nhập.
+Build bằng dòng lệnh (PowerShell, thư mục gốc): `.\gradlew.bat assembleDebug`. APK ở `app\build\outputs\apk\debug\app-debug.apk`.
 
-Hoặc build từ dòng lệnh (PowerShell, ở thư mục gốc dự án):
+---
 
-```powershell
-.\gradlew.bat assembleDebug
-```
+## Đăng nhập thử
 
-APK nằm ở `app\build\outputs\apk\debug\app-debug.apk`.
-
-## Bước 7. Đăng nhập thử
-
-Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Khách đăng nhập bằng **số điện thoại**, cán bộ bằng **tên đăng nhập** (không dùng CCCD).
+Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Khách đăng nhập bằng **số điện thoại**, cán bộ bằng **tên đăng nhập**.
 
 | Vai trò | Đăng nhập | Họ tên | Ghi chú |
 |---|---|---|---|
-| Cán bộ | `officer01` | Trần Minh Quân | vào khu vực cán bộ (Tổng quan dạng lưới) |
+| Cán bộ | `officer01` | Trần Minh Quân | vào khu vực cán bộ |
 | Khách 1 | `0901234567` | Phạm Ngọc Anh | 3 tài khoản thanh toán, 1 sổ tiết kiệm, 1 khoản vay; tài khoản `5588776611` có 150 triệu để thử sinh trắc học |
-| Khách 2 | `0933221100` | Trần Minh Khoa | 1 tài khoản thanh toán, dùng làm người nhận |
+| Khách 2 | `0933221100` | Trần Minh Khoa | dùng làm người nhận |
 | Khách 3 | `0912345678` | Đỗ Thị Mai | chưa có khuôn mặt |
 
-Lưu ý quan trọng:
+Đăng nhập khách lần đầu:
+1. Đăng nhập bằng mật khẩu tạm `Mav@12345`.
+2. Màn **Đổi mật khẩu** bắt buộc (không hỏi mật khẩu cũ).
+3. Tạo **PIN Smart OTP 6 số** (không dùng PIN yếu như `111111`, `123456`).
+4. Vào Trang chủ.
 
-- **Mọi khách mẫu đều dùng mật khẩu tạm.** Lần đăng nhập đầu: Đăng nhập, bắt buộc **Đổi mật khẩu** (không hỏi mật khẩu cũ), xác thực thiết bị bằng vân tay, **tạo PIN Smart OTP 6 số** (PIN yếu như `111111`, `123456` bị từ chối), rồi vào Trang chủ.
-- Sau khi một người đổi mật khẩu, mật khẩu `Mav@12345` của khách đó **không còn dùng được** cho tới khi nạp lại dữ liệu mẫu (xem Bước 10). Vì project Firebase là dùng chung, hãy báo trong nhóm khi bạn đổi mật khẩu một khách mẫu.
-- Đăng nhập sai mật khẩu 5 lần thì bị chặn 15 phút trên máy đó (đếm trên thiết bị).
-- Smart OTP: mã sai nhiều lần sẽ khóa tài khoản khách; **cán bộ** mở khóa ở `Tra cứu & sửa thông tin > chọn khách > Mở khóa`.
-- Ở bản debug, nhập OTP có thể gợi ý mã giả lập `123456` cho luồng mock.
+Lưu ý:
+- Firebase là **dùng chung cả nhóm**. Ai đổi mật khẩu một khách mẫu thì mật khẩu `Mav@12345` của khách đó hết dùng; hãy báo trong nhóm.
+- Sai mật khẩu 5 lần bị chặn 15 phút trên máy đó.
+- Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở `Tra cứu & sửa thông tin > chọn khách > Mở khóa`.
+- Test cùng lúc: chạy 2 máy ảo, một máy cán bộ, một máy khách.
 
-Danh sách đầy đủ các màn cần thử nằm ở `docs/TEST_CHECKLIST.md` và `docs/HUONG_DAN_TU_TEST.md`.
+---
 
-## Bước 8. Thử luồng khách và cán bộ cùng lúc
+## Thử các tính năng cần cấu hình thêm
 
-Chạy **hai máy ảo cùng lúc** (hoặc một máy ảo và một điện thoại thật):
+- **Khuôn mặt** (giao dịch trên 10 triệu/lần, trên 20 triệu/ngày hoặc thiết bị mới): cần camera trước. Demo: cán bộ quét mặt của bạn cho Khách 1, đăng nhập Khách 1, chuyển 12.000.000 ₫ sang `1122334455`, quét đúng mặt đó. Chi tiết ở `docs/TEST_CHECKLIST.md`.
+- **Bản đồ và chỉ đường**: máy ảo `... > Location`, đặt tọa độ (ví dụ Quận 7, TP.HCM) rồi `Send`.
+- **Nạp tiền VNPay sandbox**: thêm `USE_VNPAY_SANDBOX=true` vào `local.properties`. Trên trang VNPay chọn ngân hàng **NCB**, thẻ test `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Mất mạng thì app tự dùng trang giả lập.
 
-1. Máy A đăng nhập `officer01`, máy B đăng nhập một khách.
-2. Ví dụ: ở máy A, cán bộ `Tạo khách hàng mới`, rồi `Đăng ký khuôn mặt > Khách tự đăng ký trên app`. Máy B (khách) nhận thông báo và bấm vào để quét khuôn mặt.
-3. Ví dụ khác: cán bộ `Nạp tiền tại quầy` vào tài khoản của khách, khách tải lại Trang chủ thấy số dư mới.
-
-## Bước 9. Thử các tính năng cần cấu hình thêm
-
-- **Khuôn mặt (giao dịch trên 10 triệu một lần, hoặc tổng trong ngày trên 20 triệu, hoặc thiết bị mới):** cần camera trước. Mô hình nhận diện nằm sẵn trong `app/src/main/assets/face/` nên không phải tải thêm.
-  Demo "Khớp": cán bộ quét khuôn mặt của chính bạn cho Khách 1 (xem mục "Khuôn mặt" ở `docs/TEST_CHECKLIST.md`), đăng nhập Khách 1, chuyển 12.000.000 ₫ sang `1122334455`, quét đúng mặt đó.
-- **Bản đồ và chỉ đường:** cần vị trí. Máy ảo: `... > Location`, đặt tọa độ (ví dụ Quận 7, TP.HCM) rồi `Send`. Cần `MAPS_API_KEY` để hiện bản đồ và `ROUTES_API_KEY` để có đường đi bộ chuẩn.
-- **Nạp tiền VNPay sandbox:** cần `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `USE_VNPAY_SANDBOX=true`. Trên trang VNPay chọn ngân hàng **NCB** và dùng thẻ test: số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Thiếu khóa hoặc mất mạng thì app tự dùng trang giả lập.
-
-## Bước 10. Nạp lại dữ liệu mẫu (chỉ chủ dự án làm)
-
-> **Thành viên nhóm bỏ qua bước này.** Dữ liệu mẫu đã có sẵn trên Firebase project chung.
-
-Chạy `npm run seed` khi: cần đặt lại mật khẩu mẫu về `Mav@12345`, hoặc ai đó làm hỏng dữ liệu. Lệnh này **ghi đè toàn bộ dữ liệu và mật khẩu** nên báo nhóm trước khi chạy.
-
-```powershell
-cd firebase\seed
-npm install
-npm run seed
-```
-
-Cần có `firebase/seed/service-account.json` (xin chủ dự án, **không commit**). Sau khi seed xong, vào `Firestore Database > Rules` và dán lại toàn bộ nội dung `firestore.rules` rồi `Publish`.
-
-Chi tiết: `firebase/seed/README.md`.
-
-## Bước 11. Kiểm tra trước khi commit
-
-Ở thư mục gốc dự án (PowerShell):
-
-```powershell
-.\gradlew.bat assembleDebug
-.\gradlew.bat lintDebug
-```
-
-Cả hai phải qua. Dự án không còn bộ unit test: kiểm tra bằng cách chạy thử tay theo `docs/TEST_CHECKLIST.md`.
-
-Kiểm tra Firestore Rules bằng Emulator (không đụng project thật, cần Node 20 và **JDK 21 trở lên**; Android Studio có sẵn ở `jbr`, thêm `<thư mục Android Studio>\jbr\bin` vào PATH):
-
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-$env:Path = "$env:JAVA_HOME\bin;" + $env:Path
-cd firebase\rules-test
-npm install
-npm test
-```
-
-Chi tiết: `firebase/rules-test/README.md`.
+---
 
 ## Sự cố thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Gradle sync báo lỗi Java, hoặc "Unsupported class file major version" | Chọn lại **Gradle JDK** như Bước 3 |
-| App mở lên báo thiếu `google-services.json` | File bị xóa hoặc sai chỗ: `git checkout app/google-services.json`, rồi `Build > Clean Project` và chạy lại |
-| Đăng nhập báo "Thông tin đăng nhập hoặc mật khẩu không đúng" dù đúng | Khách mẫu đã đổi mật khẩu trước đó; nhờ chủ dự án nạp lại dữ liệu mẫu (Bước 10) |
-| Đăng nhập báo "Bạn đã nhập sai quá nhiều lần" | Chờ hết thời gian chặn, hoặc xóa dữ liệu ứng dụng ở máy ảo |
-| Tài khoản khách bị khóa (nhập sai Smart OTP) | Đăng nhập `officer01`, Tra cứu & sửa thông tin, Mở khóa |
-| Bản đồ không có đường đi bộ | Thiếu `ROUTES_API_KEY`, app dùng đường thẳng ước tính (đúng thiết kế) |
-| Sửa `local.properties` mà app không đổi | Khóa chỉ đọc lúc build: `Build > Rebuild Project` |
-| `npm run seed` báo thiếu service account | Chưa có `firebase/seed/service-account.json` (Bước 10, mục 5) |
-| `npm test` ở `firebase/rules-test` báo JDK cũ | Đặt `JAVA_HOME` về `jbr` của Android Studio như Bước 11 |
-| Màn đen khi mở bản đồ trên máy ảo | Thử máy thật hoặc bật `Graphics: Hardware` trong cấu hình máy ảo |
+| Sync báo lỗi Java hoặc "Unsupported class file major version" | Chọn lại Gradle JDK (Bước 3) |
+| App báo thiếu `google-services.json` | `git checkout app/google-services.json`, rồi `Build > Clean Project` và chạy lại |
+| Đăng nhập báo sai dù đúng mật khẩu | Khách mẫu đã bị đổi mật khẩu; nhờ chủ dự án nạp lại dữ liệu mẫu |
+| "Bạn đã nhập sai quá nhiều lần" | Chờ hết thời gian chặn, hoặc xóa dữ liệu ứng dụng trên máy ảo |
+| Khách bị khóa do sai Smart OTP | Đăng nhập `officer01`, mở khóa |
+| Bản đồ trống hoặc không có đường đi bộ | Thiếu hoặc sai khóa Google, hoặc SHA-1 máy bạn chưa được thêm vào khóa; chỉ đường sẽ dùng đường thẳng ước tính |
+| Sửa khóa mà app không đổi | `Build > Rebuild Project` |
+| Màn đen khi mở bản đồ trên máy ảo | Dùng máy thật hoặc bật `Graphics: Hardware` |
+
+---
+
+## Việc của chủ dự án (thành viên khác bỏ qua)
+
+**Nạp lại dữ liệu mẫu** (ghi đè toàn bộ dữ liệu và mật khẩu trên Firebase chung, báo nhóm trước khi chạy):
+```powershell
+cd firebase\seed
+npm install
+npm run seed
+```
+Cần `firebase/seed/service-account.json` (khóa admin, **tuyệt đối không commit**). Seed xong, vào `Firestore Database > Rules`, dán lại `firestore.rules` rồi `Publish`. Chi tiết: `firebase/seed/README.md`.
+
+**Test Firestore Rules bằng Emulator** (cần Node 20, JDK 21+ là `jbr` của Android Studio): xem `firebase/rules-test/README.md`.
+
+---
 
 ## Quy ước làm việc nhóm
 
-- **Không commit** `local.properties`, `firebase/seed/service-account.json`, `firebase/seed/seed-data.json`. `app/google-services.json` và `team.properties` thì được commit (repo private).
-- Mỗi lần làm một màn hình: làm với dữ liệu mẫu, build kiểm tra, rồi mới sang màn tiếp. Message commit ngắn, một dòng, tiếng Việt.
-- Không hardcode màu và kích thước: dùng `colors.xml` (`mav_<nhóm>_<tên>`), `dimens.xml` (`mav_space_*`, `mav_radius_*`), style chữ `MAV.TextAppearance.*`. Layout phone dọc, dùng dp và sp, nội dung dài phải cuộn được.
-- Giao diện tiếng Việt, font Plus Jakarta Sans. Thiết kế Figma: https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank-UI
+- **Không commit**: `local.properties`, `firebase/seed/service-account.json`, `firebase/seed/seed-data.json`. Trước khi commit chạy `git status` để chắc không lộ file bí mật.
+- Mỗi lần làm một màn hình: làm với dữ liệu mẫu, build kiểm tra, rồi mới sang màn tiếp. Commit ngắn, một dòng, tiếng Việt.
+- Không hardcode màu và kích thước: dùng `colors.xml` (`mav_<nhóm>_<tên>`), `dimens.xml` (`mav_space_*`, `mav_radius_*`), style `MAV.TextAppearance.*`. Layout phone dọc, dùng dp và sp, nội dung dài phải cuộn được.
+- Giao diện tiếng Việt, font Plus Jakarta Sans. Figma: https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank-UI
 
 ## Tài liệu trong `docs/`
 
 | File | Nội dung |
 |---|---|
-| `MAV Bank Product Definition.md` | định nghĩa sản phẩm và nghiệp vụ |
-| `MAV Bank Architecture.md` | kiến trúc, lý do chọn công nghệ |
-| `MAV Bank Security and Data Model.md` | bảo mật và mô hình dữ liệu |
+| `MAV Bank Product Definition.md` | sản phẩm và nghiệp vụ |
+| `MAV Bank Architecture.md` | kiến trúc, cấu trúc thư mục |
+| `MAV Bank Security and Data Model.md` | bảo mật, mô hình dữ liệu |
 | `MAV Bank UI Design.md` | hệ thống thiết kế giao diện |
-| `TEST_CHECKLIST.md`, `HUONG_DAN_TU_TEST.md`, `KICH_BAN_TEST_HE_THONG.md` | tài khoản mẫu và các kịch bản thử |
-| `REVIEW_FIGMA_V3_VA_RUBRIC.md` | đối chiếu Figma, rubric chấm điểm, tiến độ từng bước |
-| `RUBRIC_AUDIT.md`, `BACKLOG.md`, `THIRD_PARTY.md` | rà soát rubric, việc tồn đọng, thư viện bên thứ ba |
+| `TEST_CHECKLIST.md`, `HUONG_DAN_TU_TEST.md`, `KICH_BAN_TEST_HE_THONG.md` | tài khoản mẫu, kịch bản thử |
+| `REVIEW_FIGMA_V3_VA_RUBRIC.md`, `RUBRIC_AUDIT.md`, `BACKLOG.md`, `THIRD_PARTY.md` | đối chiếu Figma, rubric, việc tồn đọng, thư viện bên thứ ba |
