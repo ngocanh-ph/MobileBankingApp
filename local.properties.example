@@ -15,3 +15,7 @@ ORS_API_KEY=thay-bang-key-openrouteservice
 #ORS_BASE_URL=https://api.heigit.org
 #ORS_LEGACY_BASE_URL=https://api.openrouteservice.org
 
+
+# Google Maps SDK for Android (bản đồ) và Routes API (chỉ đường): tạo key ở console.cloud.google.com, giới hạn theo package + SHA-1.
+MAPS_API_KEY=thay-bang-key-maps-sdk
+ROUTES_API_KEY=thay-bang-key-routes-api
