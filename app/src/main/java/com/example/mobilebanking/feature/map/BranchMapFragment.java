@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.map;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
@@ -188,7 +189,7 @@ public class BranchMapFragment extends Fragment {
 
     private void notice(int messageRes) {
         if (binding != null) {
-            Snackbar.make(binding.getRoot(), messageRes, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), messageRes, Snackbar.LENGTH_LONG).show();
         }
     }
 

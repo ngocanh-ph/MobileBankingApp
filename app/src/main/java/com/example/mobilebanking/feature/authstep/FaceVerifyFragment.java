@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.authstep;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -268,7 +269,7 @@ public class FaceVerifyFragment extends AuthStepFragment {
      */
     private void continueAfterMatch(boolean faceOnly) {
         if (!host.completeFaceVerification()) {
-            Snackbar.make(binding.getRoot(), R.string.face_failed, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), R.string.face_failed, Snackbar.LENGTH_LONG).show();
             return;
         }
         android.os.Bundle args = new android.os.Bundle();

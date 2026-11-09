@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -136,7 +137,7 @@ public class CccdCaptureFragment extends OfficerFragment {
 
     private void showError(@NonNull String message) {
         if (binding != null) {
-            Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.auth;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -127,10 +128,10 @@ public class SmartOtpSetupFragment extends AuthFragment {
         if (resource.status == Resource.Status.SUCCESS) {
             // Vào Trang chủ ngay, báo thành công bằng thông báo tự tắt; không chờ khách bấm gì
             NavHostFragment.findNavController(this).navigate(R.id.action_smart_otp_setup_to_home);
-            Snackbar.make(requireActivity().findViewById(android.R.id.content), R.string.pin_done_toast,
+            MavToast.make(requireActivity().findViewById(android.R.id.content), R.string.pin_done_toast,
                     Snackbar.LENGTH_LONG).show();
         } else if (resource.status == Resource.Status.ERROR && resource.message != null) {
-            Snackbar.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
         }
     }
 }

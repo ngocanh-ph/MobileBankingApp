@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.settings;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -62,7 +63,7 @@ public class SmartOtpSettingsFragment extends Fragment {
                 args.putBoolean("reset", false);
                 NavHostFragment.findNavController(this).navigate(R.id.action_smart_otp_settings_to_pin_set, args);
             } else {
-                Snackbar.make(binding.getRoot(), messageOf(result), Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), messageOf(result), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -70,7 +71,7 @@ public class SmartOtpSettingsFragment extends Fragment {
     /** Hộp thoại nhập PIN hiện tại; đúng mới sang màn đặt PIN mới. */
     private void askOldPin() {
         if (!pins.isActive()) {
-            Snackbar.make(binding.getRoot(), R.string.sotp_not_active, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), R.string.sotp_not_active, Snackbar.LENGTH_LONG).show();
             return;
         }
         DialogUnlockPinBinding dialogBinding = DialogUnlockPinBinding.inflate(getLayoutInflater());

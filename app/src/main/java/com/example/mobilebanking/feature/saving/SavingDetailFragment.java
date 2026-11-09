@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.saving;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -70,7 +71,7 @@ public class SavingDetailFragment extends Fragment {
 
     private void render(@NonNull Resource<SavingDetailViewModel.State> resource) {
         if (resource.status == Resource.Status.ERROR) {
-            Snackbar.make(binding.getRoot(), R.string.saving_not_found, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.saving_not_found, Snackbar.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).popBackStack();
             return;
         }
@@ -144,7 +145,7 @@ public class SavingDetailFragment extends Fragment {
             return;
         }
         if (!actions.preparePartialWithdrawal(accountNumber, amount)) {
-            Snackbar.make(binding.getRoot(), R.string.saving_not_found, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.saving_not_found, Snackbar.LENGTH_SHORT).show();
             return;
         }
         long total = actions.getAmount();
@@ -216,7 +217,7 @@ public class SavingDetailFragment extends Fragment {
 
     private void startAuthentication() {
         if (!actions.prepareEarlySettlement(accountNumber)) {
-            Snackbar.make(binding.getRoot(), R.string.saving_not_found, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.saving_not_found, Snackbar.LENGTH_SHORT).show();
             return;
         }
         AuthRequirement requirement = actions.authRequirement();

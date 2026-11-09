@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -125,7 +126,7 @@ public class MortgageFragment extends OfficerFragment {
             if (result.summary != null) {
                 NavHostFragment.findNavController(this).navigate(R.id.action_mortgage_to_success);
             } else if (result.error != null) {
-                Snackbar.make(binding.getRoot(), messageFor(result.error), Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), messageFor(result.error), Snackbar.LENGTH_LONG).show();
             }
         });
         recompute();
@@ -147,11 +148,11 @@ public class MortgageFragment extends OfficerFragment {
     private void pickRepayAccount() {
         List<Account> candidates = viewModel.getRepayCandidates().getValue();
         if (viewModel.getSelectedCustomer().getValue() == null) {
-            Snackbar.make(binding.getRoot(), R.string.officer_error_no_customer, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.officer_error_no_customer, Snackbar.LENGTH_SHORT).show();
             return;
         }
         if (candidates == null || candidates.isEmpty()) {
-            Snackbar.make(binding.getRoot(), R.string.mortgage_repay_none, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), R.string.mortgage_repay_none, Snackbar.LENGTH_LONG).show();
             return;
         }
         List<String> labels = new ArrayList<>();
@@ -211,7 +212,7 @@ public class MortgageFragment extends OfficerFragment {
     private void submit() {
         hideKeyboard();
         if (viewModel.getSelectedCustomer().getValue() == null) {
-            Snackbar.make(binding.getRoot(), R.string.officer_error_no_customer, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.officer_error_no_customer, Snackbar.LENGTH_SHORT).show();
             return;
         }
         OfficerViewModel.LoanFormErrors errors = viewModel.validateLoan(principal, years(), rate());

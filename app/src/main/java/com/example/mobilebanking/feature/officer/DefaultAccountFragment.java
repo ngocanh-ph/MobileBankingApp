@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -66,7 +67,7 @@ public class DefaultAccountFragment extends OfficerFragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_default_account_to_success);
             } else if (result.error != null) {
                 // Trùng số điện thoại hoặc CCCD: quay lại sửa thông tin
-                Snackbar.make(binding.getRoot(), messageFor(result.error), Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), messageFor(result.error), Snackbar.LENGTH_LONG).show();
                 NavHostFragment.findNavController(this).popBackStack(R.id.createCustomerFragment, false);
             }
         });

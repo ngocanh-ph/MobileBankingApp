@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.profile;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -112,12 +113,12 @@ public class ProfileFragment extends Fragment {
         editViewModel.getFailures().observe(getViewLifecycleOwner(), event -> {
             SelfEditProfileUseCase.Error error = event.getContentIfNotHandled();
             if (error != null) {
-                Snackbar.make(binding.getRoot(), messageFor(error), Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), messageFor(error), Snackbar.LENGTH_LONG).show();
             }
         });
         if (getArguments() != null && getArguments().getBoolean("edited", false)) {
             getArguments().putBoolean("edited", false);
-            Snackbar.make(binding.getRoot(), R.string.pe_done, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), R.string.pe_done, Snackbar.LENGTH_LONG).show();
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.transfer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -54,7 +55,7 @@ public class ConfirmFragment extends TransferFragment {
         // Kiểm tra lại lần cuối: trạng thái có thể đã đổi từ lúc nhập số tiền
         ValidationResult result = viewModel.validate(amount);
         if (result == null || !result.isValid()) {
-            Snackbar.make(requireActivity().findViewById(android.R.id.content), R.string.confirm_invalid,
+            MavToast.make(requireActivity().findViewById(android.R.id.content), R.string.confirm_invalid,
                     Snackbar.LENGTH_LONG).show();
             view.post(() -> NavHostFragment.findNavController(this).popBackStack());
             return;

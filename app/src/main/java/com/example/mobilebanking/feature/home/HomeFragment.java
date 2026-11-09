@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.home;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -91,7 +92,7 @@ public class HomeFragment extends Fragment {
 
         viewModel.getAccounts().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR && resource.message != null) {
-                Snackbar.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
             } else if (resource.status == Resource.Status.SUCCESS) {
                 List<Account> data = resource.data;
                 boolean empty = data == null || data.isEmpty();

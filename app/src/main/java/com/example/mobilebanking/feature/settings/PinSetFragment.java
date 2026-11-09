@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.settings;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -69,7 +70,7 @@ public class PinSetFragment extends Fragment {
             return;
         }
         if (result == PinSettingsViewModel.SaveResult.NOT_VERIFIED) {
-            Snackbar.make(binding.getRoot(), R.string.pinset_err_not_verified, Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), R.string.pinset_err_not_verified, Snackbar.LENGTH_LONG).show();
             NavHostFragment.findNavController(this).popBackStack(R.id.smartOtpSettingsFragment, false);
             return;
         }

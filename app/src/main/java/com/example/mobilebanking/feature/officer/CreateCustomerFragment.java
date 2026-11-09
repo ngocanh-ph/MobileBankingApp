@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -148,7 +149,7 @@ public class CreateCustomerFragment extends OfficerFragment {
 
     private void onDuplicateCheck(@NonNull OfficerViewModel.DuplicateCheck check) {
         if (check.error != null) {
-            Snackbar.make(binding.getRoot(), messageFor(check.error), Snackbar.LENGTH_LONG).show();
+            MavToast.make(binding.getRoot(), messageFor(check.error), Snackbar.LENGTH_LONG).show();
             return;
         }
         binding.tilPhone.setError(check.phoneTaken ? getString(R.string.officer_error_duplicate_phone) : null);

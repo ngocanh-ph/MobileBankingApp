@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.settings;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -75,7 +76,7 @@ public class LoginSettingsFragment extends Fragment {
                     if (binding == null) {
                         return;
                     }
-                    Snackbar.make(binding.getRoot(), R.string.login_bio_enable_failed, Snackbar.LENGTH_LONG).show();
+                    MavToast.make(binding.getRoot(), R.string.login_bio_enable_failed, Snackbar.LENGTH_LONG).show();
                     updatingBiometric = true;
                     toggle.setChecked(false);
                     updatingBiometric = false;

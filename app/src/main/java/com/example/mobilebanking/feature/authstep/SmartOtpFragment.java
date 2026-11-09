@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.authstep;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -124,7 +125,7 @@ public class SmartOtpFragment extends AuthStepFragment {
         }
         if (BuildConfig.DEBUG && savedInstanceState == null && !faceOnly
                 && ServiceLocator.debugSettings().isAllowFixedOtp()) {
-            Snackbar.make(binding.getRoot(),
+            MavToast.make(binding.getRoot(),
                     getString(R.string.transfer_otp_debug_hint, MockOtpVerifier.ACCEPTED_CODE),
                     Snackbar.LENGTH_INDEFINITE).setAction(android.R.string.ok, v -> { }).show();
         }
@@ -244,7 +245,7 @@ public class SmartOtpFragment extends AuthStepFragment {
                         ServiceLocator.smartOtpManager().clearBiometric(uid);
                         ServiceLocator.securityPreferences().setOtpBiometricEnabled(uid, false);
                         if (binding != null) {
-                            Snackbar.make(binding.getRoot(), R.string.transfer_otp_bio_invalidated,
+                            MavToast.make(binding.getRoot(), R.string.transfer_otp_bio_invalidated,
                                     Snackbar.LENGTH_LONG).show();
                         }
                     }

@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.face;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -72,7 +73,7 @@ public class FaceEnrollScanFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_face_scan_to_status);
             } else {
                 // Lưu lỗi (mất mạng hoặc quyền vừa bị đóng): cho quét lại
-                Snackbar.make(binding.getRoot(), R.string.face_enroll_save_failed, Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), R.string.face_enroll_save_failed, Snackbar.LENGTH_LONG).show();
                 saving = false;
                 scan.restart();
             }

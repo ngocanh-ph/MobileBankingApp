@@ -92,7 +92,7 @@ public class AccountListFragment extends Fragment {
 
         viewModel.getAccounts().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR && resource.message != null) {
-                Snackbar.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
             }
         });
         viewModel.getVisibleAccounts().observe(getViewLifecycleOwner(), accounts -> {

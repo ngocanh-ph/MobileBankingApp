@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.ekyc;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.content.Context;
 import android.util.Log;
 import android.view.View;
@@ -95,7 +96,7 @@ public final class CameraBinder {
         if (root == null) {
             return;
         }
-        Snackbar bar = Snackbar.make(root, message, Snackbar.LENGTH_INDEFINITE);
+        Snackbar bar = MavToast.make(root, message, Snackbar.LENGTH_INDEFINITE);
         if (retry != null) {
             bar.setAction(R.string.camera_retry, v -> retry.run());
         }

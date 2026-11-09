@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.transfer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -310,7 +311,7 @@ public class TransferRecipientFragment extends TransferFragment {
             }
         }
         if (recipient == null) {
-            Snackbar.make(binding.getRoot(), R.string.new_account_not_found, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.new_account_not_found, Snackbar.LENGTH_SHORT).show();
             return;
         }
         NavHostFragment.findNavController(this).navigate(R.id.action_recipient_to_info);

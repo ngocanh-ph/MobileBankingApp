@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.notification;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -47,7 +48,7 @@ public class NotificationsFragment extends Fragment {
         binding.rvNotifications.setAdapter(adapter);
         viewModel.getNotifications().observe(getViewLifecycleOwner(), resource -> {
             if (resource.status == Resource.Status.ERROR) {
-                Snackbar.make(binding.getRoot(), R.string.notif_error, Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), R.string.notif_error, Snackbar.LENGTH_LONG).show();
             } else if (resource.status == Resource.Status.SUCCESS && resource.data != null) {
                 adapter.submitList(resource.data);
                 binding.tvNotificationsEmpty.setVisibility(resource.data.isEmpty() ? View.VISIBLE : View.GONE);

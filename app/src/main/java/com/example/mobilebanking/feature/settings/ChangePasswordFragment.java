@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.settings;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -256,7 +257,7 @@ public class ChangePasswordFragment extends Fragment {
 
     private void onChanged(@NonNull NavController nav, @NonNull String userId) {
         if (!forced) {
-            com.google.android.material.snackbar.Snackbar.make(requireActivity().findViewById(android.R.id.content),
+            MavToast.make(requireActivity().findViewById(android.R.id.content),
                     R.string.pw_done, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
             nav.popBackStack();
             return;

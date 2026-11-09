@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.loan;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -81,7 +82,7 @@ public class LoanDetailFragment extends Fragment {
 
     private void render(@NonNull Resource<LoanDetailViewModel.State> resource) {
         if (resource.status == Resource.Status.ERROR) {
-            Snackbar.make(binding.getRoot(), R.string.loan_not_found, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.loan_not_found, Snackbar.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).popBackStack();
             return;
         }
@@ -177,7 +178,7 @@ public class LoanDetailFragment extends Fragment {
 
     private void startRepayment() {
         if (!actions.prepareRepayment(accountNumber)) {
-            Snackbar.make(binding.getRoot(), R.string.loan_not_found, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.loan_not_found, Snackbar.LENGTH_SHORT).show();
             return;
         }
         AuthRequirement requirement = actions.authRequirement();

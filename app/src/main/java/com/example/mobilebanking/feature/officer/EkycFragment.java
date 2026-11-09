@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -68,7 +69,7 @@ public class EkycFragment extends OfficerFragment {
 
     private void finish() {
         if (!officer.isCccdComplete()) {
-            Snackbar.make(binding.getRoot(), R.string.ekyc_need_cccd, Snackbar.LENGTH_SHORT).show();
+            MavToast.make(binding.getRoot(), R.string.ekyc_need_cccd, Snackbar.LENGTH_SHORT).show();
             return;
         }
         NavHostFragment.findNavController(this).navigate(R.id.action_ekyc_to_default_account);

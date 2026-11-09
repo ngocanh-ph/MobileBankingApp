@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.utilities;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.content.Context;
 import android.view.View;
 
@@ -41,7 +42,7 @@ public abstract class UtilityFragment extends Fragment {
     }
 
     protected void snack(@NonNull View anchor, @NonNull String message) {
-        Snackbar.make(anchor, message, Snackbar.LENGTH_LONG).show();
+        MavToast.make(anchor, message, Snackbar.LENGTH_LONG).show();
     }
 
     /** "Thứ 6, 16/10". */

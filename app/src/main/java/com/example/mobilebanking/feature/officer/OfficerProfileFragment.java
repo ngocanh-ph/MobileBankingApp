@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.ui.util.MavToast;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -70,7 +71,7 @@ public class OfficerProfileFragment extends Fragment {
         viewModel.getProfile().observe(getViewLifecycleOwner(), this::render);
         viewModel.getLoadFailed().observe(getViewLifecycleOwner(), failed -> {
             if (Boolean.TRUE.equals(failed)) {
-                Snackbar.make(binding.getRoot(), R.string.op_load_failed, Snackbar.LENGTH_LONG).show();
+                MavToast.make(binding.getRoot(), R.string.op_load_failed, Snackbar.LENGTH_LONG).show();
             }
         });
         viewModel.getSaveEvents().observe(getViewLifecycleOwner(), event -> {
@@ -78,7 +79,7 @@ public class OfficerProfileFragment extends Fragment {
             if (result == null || binding == null) {
                 return;
             }
-            Snackbar.make(binding.getRoot(), result.isSuccess() ? getString(R.string.op_saved)
+            MavToast.make(binding.getRoot(), result.isSuccess() ? getString(R.string.op_saved)
                     : messageOf(result.getError()), Snackbar.LENGTH_LONG).show();
         });
         viewModel.load();
