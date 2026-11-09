@@ -3,9 +3,9 @@ package com.example.mobilebanking.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.MonthlySummary;
-import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.transaction.MonthlySummary;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
 
 import java.util.Collection;
 import java.util.List;

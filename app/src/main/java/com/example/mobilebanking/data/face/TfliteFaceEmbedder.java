@@ -7,11 +7,11 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.example.mobilebanking.BuildConfig;
-import com.example.mobilebanking.domain.face.FaceEmbedder;
-import com.example.mobilebanking.domain.face.FaceMath;
-import com.example.mobilebanking.domain.face.ImageNormalization;
-import com.example.mobilebanking.domain.face.ModelLayout;
-import com.example.mobilebanking.domain.face.TensorPacker;
+import com.example.mobilebanking.domain.port.FaceEmbedder;
+import com.example.mobilebanking.domain.service.face.FaceMath;
+import com.example.mobilebanking.domain.service.face.ImageNormalization;
+import com.example.mobilebanking.domain.service.face.ModelLayout;
+import com.example.mobilebanking.domain.service.face.TensorPacker;
 
 import org.tensorflow.lite.DataType;
 import org.tensorflow.lite.Interpreter;

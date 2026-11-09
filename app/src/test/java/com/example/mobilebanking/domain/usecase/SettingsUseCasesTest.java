@@ -8,20 +8,24 @@ import static org.junit.Assert.assertTrue;
 
 import com.example.mobilebanking.data.InMemoryCredentialStore;
 import com.example.mobilebanking.data.InMemoryDeviceRepository;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.Beneficiary;
-import com.example.mobilebanking.domain.model.BeneficiaryBook;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.Device;
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.Beneficiary;
+import com.example.mobilebanking.domain.model.account.BeneficiaryBook;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.Device;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
+import com.example.mobilebanking.domain.model.system.Policy;
 import com.example.mobilebanking.domain.repository.DeviceRepository;
 import com.example.mobilebanking.domain.rules.LimitPolicy;
 import com.example.mobilebanking.domain.rules.PasswordPolicy;
 import com.example.mobilebanking.domain.rules.SecretHasher;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
+import com.example.mobilebanking.domain.usecase.account.UpdateLimitsUseCase;
+import com.example.mobilebanking.domain.usecase.customer.UpdateProfileUseCase;
+import com.example.mobilebanking.domain.usecase.security.ChangePasswordUseCase;
+import com.example.mobilebanking.domain.usecase.security.RemoveDeviceUseCase;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -383,8 +387,8 @@ public class SettingsUseCasesTest {
         Fakes.FakeCustomers repo = new Fakes.FakeCustomers();
         repo.list.add(new Customer(UID, "0012345", "Phạm Ngọc Anh", "079201001234", "0901234567",
                 java.time.LocalDate.of(2005, 11, 25), "Quận 7, TP.HCM", "anh.pham@email.com",
-                com.example.mobilebanking.domain.model.CustomerStatus.ACTIVE,
-                com.example.mobilebanking.domain.model.KycStatus.ENROLLED, NOW, "off-officer01"));
+                com.example.mobilebanking.domain.model.customer.CustomerStatus.ACTIVE,
+                com.example.mobilebanking.domain.model.customer.KycStatus.ENROLLED, NOW, "off-officer01"));
         return repo;
     }
 
@@ -508,8 +512,8 @@ public class SettingsUseCasesTest {
     public void profile_rejectsBadInputDuplicatePhoneAndNoChange() {
         Fakes.FakeCustomers repo = customers();
         repo.list.add(Fakes.customer("cus-other", "0922222222", "079305007777",
-                com.example.mobilebanking.domain.model.CustomerStatus.ACTIVE,
-                com.example.mobilebanking.domain.model.KycStatus.ENROLLED));
+                com.example.mobilebanking.domain.model.customer.CustomerStatus.ACTIVE,
+                com.example.mobilebanking.domain.model.customer.KycStatus.ENROLLED));
         UpdateProfileUseCase useCase = new UpdateProfileUseCase(repo, audit, Fakes.CLOCK);
         assertEquals(UpdateProfileUseCase.Error.INVALID_PHONE,
                 useCase.execute(Fakes.OFFICER, UID, "123", "a@b.co", "x", "Lý do").getError());

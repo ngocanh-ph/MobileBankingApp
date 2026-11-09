@@ -2,7 +2,7 @@ package com.example.mobilebanking.data.firebase;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.security.CredentialStore;
+import com.example.mobilebanking.domain.port.CredentialStore;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;

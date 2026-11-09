@@ -6,12 +6,16 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.CustomerStatus;
-import com.example.mobilebanking.domain.model.FaceCapture;
-import com.example.mobilebanking.domain.model.KycRecord;
-import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.domain.model.customer.CustomerStatus;
+import com.example.mobilebanking.domain.model.customer.FaceCapture;
+import com.example.mobilebanking.domain.model.customer.KycRecord;
+import com.example.mobilebanking.domain.model.customer.KycStatus;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
+import com.example.mobilebanking.domain.model.system.OfficerError;
+import com.example.mobilebanking.domain.model.system.OfficerResult;
+import com.example.mobilebanking.domain.usecase.face.FaceEnrollmentPermissionUseCase;
+import com.example.mobilebanking.domain.usecase.face.SelfEnrollFaceUseCase;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -25,26 +29,26 @@ public class FaceSelfEnrollTest {
     private Fakes.FakeCustomers customers;
     private Fakes.FakeAudit audit;
     private Fakes.FakeKyc kyc;
-    private final java.util.List<com.example.mobilebanking.domain.model.Notification> sent = new java.util.ArrayList<>();
+    private final java.util.List<com.example.mobilebanking.domain.model.system.Notification> sent = new java.util.ArrayList<>();
     private final com.example.mobilebanking.domain.repository.NotificationRepository notifications =
             new com.example.mobilebanking.domain.repository.NotificationRepository() {
                 @androidx.annotation.NonNull
                 @Override
-                public androidx.lifecycle.LiveData<com.example.mobilebanking.core.Resource<
-                        java.util.List<com.example.mobilebanking.domain.model.Notification>>> getNotifications(
+                public androidx.lifecycle.LiveData<com.example.mobilebanking.common.Resource<
+                        java.util.List<com.example.mobilebanking.domain.model.system.Notification>>> getNotifications(
                         @androidx.annotation.NonNull String ownerUid) {
                     throw new UnsupportedOperationException();
                 }
 
                 @Override
                 public void add(@androidx.annotation.NonNull String ownerUid,
-                                @androidx.annotation.NonNull com.example.mobilebanking.domain.model.Notification n) {
+                                @androidx.annotation.NonNull com.example.mobilebanking.domain.model.system.Notification n) {
                     sent.add(n);
                 }
 
                 @androidx.annotation.NonNull
                 @Override
-                public androidx.lifecycle.LiveData<com.example.mobilebanking.core.Resource<Boolean>> markAsRead(
+                public androidx.lifecycle.LiveData<com.example.mobilebanking.common.Resource<Boolean>> markAsRead(
                         @androidx.annotation.NonNull String ownerUid, @androidx.annotation.NonNull String id) {
                     throw new UnsupportedOperationException();
                 }

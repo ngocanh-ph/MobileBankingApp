@@ -6,12 +6,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.face.FaceMatcher;
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.CustomerStatus;
-import com.example.mobilebanking.domain.model.KycRecord;
-import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.domain.model.customer.CustomerStatus;
+import com.example.mobilebanking.domain.model.customer.KycRecord;
+import com.example.mobilebanking.domain.model.customer.KycStatus;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
+import com.example.mobilebanking.domain.service.face.FaceMatcher;
+import com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase;
 
 import org.junit.Before;
 import org.junit.Test;

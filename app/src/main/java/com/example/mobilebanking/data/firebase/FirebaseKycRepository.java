@@ -3,7 +3,7 @@ package com.example.mobilebanking.data.firebase;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.KycRecord;
+import com.example.mobilebanking.domain.model.customer.KycRecord;
 import com.example.mobilebanking.domain.repository.KycRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

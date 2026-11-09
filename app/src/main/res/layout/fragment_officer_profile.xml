@@ -8,7 +8,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -89,22 +89,22 @@
                     android:text="@string/pe_managed_label"
                     android:textColor="@color/mav_text_secondary" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowCode"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowBranch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
@@ -132,7 +132,7 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.example.mobilebanking.ui.components.InfoRowView
+                    <com.example.mobilebanking.presentation.common.component.InfoRowView
                         android:id="@+id/rowEmail"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -155,7 +155,7 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.example.mobilebanking.ui.components.InfoRowView
+                    <com.example.mobilebanking.presentation.common.component.InfoRowView
                         android:id="@+id/rowAddress"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -197,7 +197,7 @@
                     android:text="@string/op_security"
                     android:textColor="@color/mav_text_primary" />
 
-                <com.example.mobilebanking.ui.components.SettingsRowView
+                <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowChangePassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

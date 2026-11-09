@@ -94,11 +94,21 @@ Nguyên tắc:
 ```
 MobileBankingApp/
   app/src/main/java/com/example/mobilebanking/
-    core/ (Money, DateUtils, Resource<T>, Event<T>, ServiceLocator, security/ SmartOtp, KeystoreManager, DeviceId, ui/ SystemBars, SecureWindow)
-    domain/ (model, rules, repository, usecase)
-    data/ (firebase, provider, payment, mock)
-    feature/ auth, ekyc, account, transfer, utilities, map, chatbot, officer, profile
-    ui/components/ (custom view dùng chung của Design System)
+    app/ (MainActivity, GalleryActivity, MavApplication, ServiceLocator, AppViewModelFactory)
+    common/ (Money, DateUtils, Percent, MavLock, Resource<T>: dùng xuyên tầng)
+    presentation/
+      common/ component, adapter, dialog, util (custom view, SystemBars, Event<T>...)
+      feature/ auth (+step), account, home, history, loan, saving, notification, profile, settings,
+               chatbot, map, transfer, ekyc, face, utilities (bill, topup, movie, hotel, flight, vnpay),
+               officer (customer, account, cashdeposit, face, rates)
+    domain/ (Java thuần, không phụ thuộc data/presentation)
+      model/ (account, customer, transaction, loan, utility, branch, stats, system)
+      repository/ (interface đọc ghi dữ liệu)
+      port/ (interface gateway, routing, OTP, provider, secret store, face embedder)
+      usecase/ (transaction, account, loan, customer, face, security, stats)
+      rules/ (quy tắc và validator)
+      service/ (logic thuần: loan, face, map, chatbot, statement, history, audit, ...)
+    data/ (firebase, local, mock, payment, map, face, chatbot: cài đặt Repository và port)
   app/src/main/res/ (layout XML, drawable, theme)
   app/src/test/ (unit test domain/rules)
   firebase/ (firestore.rules, seed data)

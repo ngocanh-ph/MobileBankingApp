@@ -3,7 +3,7 @@ package com.example.mobilebanking.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.domain.model.AuditLog;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 
 import java.util.List;
 

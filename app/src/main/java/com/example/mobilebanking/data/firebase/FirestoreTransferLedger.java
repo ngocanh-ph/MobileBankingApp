@@ -3,16 +3,16 @@ package com.example.mobilebanking.data.firebase;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.Installment;
-import com.example.mobilebanking.domain.model.InstallmentStatus;
-import com.example.mobilebanking.domain.model.Notification;
-import com.example.mobilebanking.domain.model.Role;
-import com.example.mobilebanking.domain.model.Transaction;
-import com.example.mobilebanking.domain.model.TransferResult;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.customer.Role;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.model.loan.Installment;
+import com.example.mobilebanking.domain.model.loan.InstallmentStatus;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
+import com.example.mobilebanking.domain.model.system.Notification;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
+import com.example.mobilebanking.domain.model.transaction.TransferResult;
 import com.example.mobilebanking.domain.repository.TransferLedger;
 
 import java.nio.charset.StandardCharsets;

@@ -2,8 +2,8 @@ package com.example.mobilebanking.domain.rules;
 
 import static org.junit.Assert.assertEquals;
 
-import com.example.mobilebanking.domain.model.FeeTable;
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.system.Policy;
+import com.example.mobilebanking.domain.model.transaction.FeeTable;
 
 import org.junit.Test;
 

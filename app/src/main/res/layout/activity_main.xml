@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/mav_bg_app"
-    tools:context=".MainActivity">
+    tools:context=".app.MainActivity">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/nav_host_fragment"
@@ -16,7 +16,7 @@
         app:navGraph="@navigation/nav_graph" />
 
     <!-- Thanh điều hướng nổi dùng chung, chỉ hiện ở 4 màn tab (xem MainActivity) -->
-    <com.example.mobilebanking.ui.components.BottomNavView
+    <com.example.mobilebanking.presentation.common.component.BottomNavView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

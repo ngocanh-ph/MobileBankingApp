@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 
 import java.util.List;
 

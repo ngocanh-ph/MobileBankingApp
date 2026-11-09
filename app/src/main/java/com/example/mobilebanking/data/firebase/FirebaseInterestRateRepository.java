@@ -7,7 +7,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
-import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.account.InterestRate;
 import com.example.mobilebanking.domain.repository.InterestRateRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

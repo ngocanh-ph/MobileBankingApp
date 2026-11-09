@@ -8,10 +8,11 @@ import static org.junit.Assert.assertTrue;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.OfficerProfile;
+import com.example.mobilebanking.domain.model.customer.OfficerProfile;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 import com.example.mobilebanking.domain.repository.OfficerProfileRepository;
+import com.example.mobilebanking.domain.usecase.customer.OfficerSelfEditUseCase;
 
 import org.junit.Before;
 import org.junit.Test;

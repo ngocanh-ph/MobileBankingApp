@@ -3,11 +3,11 @@ package com.example.mobilebanking.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Installment;
-import com.example.mobilebanking.domain.model.Notification;
-import com.example.mobilebanking.domain.model.Transaction;
-import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.loan.Installment;
+import com.example.mobilebanking.domain.model.system.Notification;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
+import com.example.mobilebanking.domain.model.transaction.TransferResult;
 
 import java.time.LocalDate;
 import java.util.List;

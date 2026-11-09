@@ -4,13 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountStatus;
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.LoanTerms;
-import com.example.mobilebanking.domain.model.RepaymentFrequency;
-import com.example.mobilebanking.domain.model.RepaymentMethod;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountStatus;
+import com.example.mobilebanking.domain.model.loan.LoanTerms;
+import com.example.mobilebanking.domain.model.loan.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.loan.RepaymentMethod;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
+import com.example.mobilebanking.domain.usecase.account.ManageAccountUseCase;
 
 import org.junit.Before;
 import org.junit.Test;

@@ -8,7 +8,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -91,49 +91,49 @@
                     android:text="@string/confirm_card_title"
                     android:textColor="@color/mav_text_primary" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowSource"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/transfer_source_label" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowRecipient"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_recipient" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowAccountNumber"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_account_number" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowBank"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_bank" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowMethod"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_method" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowFee"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_fee_label" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/confirm_amount_row" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowNote"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

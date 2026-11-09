@@ -7,8 +7,8 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
-import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.domain.model.AuditLog;
+import com.example.mobilebanking.data.local.DeviceId;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

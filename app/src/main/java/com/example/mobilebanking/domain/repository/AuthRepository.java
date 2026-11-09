@@ -4,9 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.LoginResult;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.customer.LoginResult;
+import com.example.mobilebanking.domain.model.customer.User;
 
 /**
  * Hợp đồng xác thực. Mỗi hàm bất đồng bộ trả LiveData phát LOADING rồi SUCCESS hoặc ERROR.

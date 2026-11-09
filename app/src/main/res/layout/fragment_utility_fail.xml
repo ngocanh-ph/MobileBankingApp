@@ -83,19 +83,19 @@
             android:paddingEnd="@dimen/mav_space_md"
             android:paddingBottom="@dimen/mav_space_2xs">
 
-            <com.example.mobilebanking.ui.components.InfoRowView
+            <com.example.mobilebanking.presentation.common.component.InfoRowView
                 android:id="@+id/rowRef"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:mavInfoLabel="@string/fail_ref" />
 
-            <com.example.mobilebanking.ui.components.InfoRowView
+            <com.example.mobilebanking.presentation.common.component.InfoRowView
                 android:id="@+id/rowService"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:mavInfoLabel="@string/util_fail_service" />
 
-            <com.example.mobilebanking.ui.components.InfoRowView
+            <com.example.mobilebanking.presentation.common.component.InfoRowView
                 android:id="@+id/rowReason"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -2,7 +2,7 @@ package com.example.mobilebanking.domain.repository;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.model.Device;
+import com.example.mobilebanking.domain.model.customer.Device;
 
 import java.util.List;
 

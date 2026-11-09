@@ -4,9 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountStatus;
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountStatus;
+import com.example.mobilebanking.domain.model.system.Policy;
 
 import org.junit.Test;
 

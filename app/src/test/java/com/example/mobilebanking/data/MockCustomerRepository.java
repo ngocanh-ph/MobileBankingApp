@@ -5,11 +5,11 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.CustomerStatus;
-import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.CustomerStatus;
+import com.example.mobilebanking.domain.model.customer.KycStatus;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 import com.example.mobilebanking.domain.repository.AuditLogRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 import com.example.mobilebanking.domain.rules.CustomerValidator;

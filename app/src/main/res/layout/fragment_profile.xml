@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderShowBack="false"
@@ -92,22 +92,22 @@
                     android:text="@string/pe_managed_label"
                     android:textColor="@color/mav_text_secondary" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowCccd"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowDob"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
@@ -137,7 +137,7 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.example.mobilebanking.ui.components.InfoRowView
+                    <com.example.mobilebanking.presentation.common.component.InfoRowView
                         android:id="@+id/rowEmail"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -160,7 +160,7 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <com.example.mobilebanking.ui.components.InfoRowView
+                    <com.example.mobilebanking.presentation.common.component.InfoRowView
                         android:id="@+id/rowAddress"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -195,21 +195,21 @@
                     android:text="@string/pe_security_title"
                     android:textColor="@color/mav_text_primary" />
 
-                <com.example.mobilebanking.ui.components.SettingsRowView
+                <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowChangePassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavRowIcon="@drawable/ic_lock"
                     app:mavRowTitle="@string/profile_change_password" />
 
-                <com.example.mobilebanking.ui.components.SettingsRowView
+                <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowTxnAuth"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavRowIcon="@drawable/ic_shield"
                     app:mavRowTitle="@string/pe_txn_auth" />
 
-                <com.example.mobilebanking.ui.components.SettingsRowView
+                <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowLoginSettings"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

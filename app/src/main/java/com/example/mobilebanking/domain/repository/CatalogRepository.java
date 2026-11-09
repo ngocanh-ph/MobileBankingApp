@@ -2,8 +2,8 @@ package com.example.mobilebanking.domain.repository;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.model.CatalogItem;
-import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.utility.CatalogItem;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
 
 import java.util.List;
 import java.util.Set;

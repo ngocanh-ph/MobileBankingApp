@@ -9,7 +9,7 @@ import android.graphics.Rect;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.face.FaceGeometry;
+import com.example.mobilebanking.domain.service.face.FaceGeometry;
 import com.google.mlkit.vision.face.Face;
 import com.google.mlkit.vision.face.FaceLandmark;
 

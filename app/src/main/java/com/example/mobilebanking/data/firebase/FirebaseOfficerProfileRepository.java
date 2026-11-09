@@ -5,9 +5,9 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.OfficerProfile;
+import com.example.mobilebanking.data.local.DeviceId;
+import com.example.mobilebanking.domain.model.customer.OfficerProfile;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 import com.example.mobilebanking.domain.repository.OfficerProfileRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

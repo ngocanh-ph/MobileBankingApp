@@ -2,9 +2,9 @@ package com.example.mobilebanking.domain.rules;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountStatus;
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountStatus;
+import com.example.mobilebanking.domain.model.system.Policy;
 
 import java.time.LocalDate;
 

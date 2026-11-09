@@ -3,7 +3,7 @@ package com.example.mobilebanking.domain.rules;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.system.Policy;
 
 /**
  * Hạn mức do khách tự đặt cho từng tài khoản (Product Definition mục 5): phải dương, không thấp hơn mức tối thiểu,

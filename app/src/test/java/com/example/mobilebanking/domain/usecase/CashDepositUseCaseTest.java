@@ -3,13 +3,15 @@ package com.example.mobilebanking.domain.usecase;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountStatus;
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuthMethod;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountStatus;
+import com.example.mobilebanking.domain.model.customer.AuthMethod;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
+import com.example.mobilebanking.domain.model.system.Policy;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
+import com.example.mobilebanking.domain.service.transaction.TransactionService;
+import com.example.mobilebanking.domain.usecase.transaction.CashDepositUseCase;
 
 import org.junit.Before;
 import org.junit.Test;
