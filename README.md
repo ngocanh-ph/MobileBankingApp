@@ -1,143 +1,95 @@
-# MAV Bank (Android)
+# MAV Bank
 
-Ứng dụng ngân hàng số cho môn Mobile Apps Development, TDTU. Nhóm 3 người, hạn nộp 1/12/2026.
+Ứng dụng ngân hàng trên Android.
 
-- Java 11, XML + ViewBinding, một Activity nhiều Fragment, MVVM + UseCase + Repository.
-- Firebase Auth + Firestore (gói Spark, 0 đồng), Google Maps + Routes API, nhận diện khuôn mặt chạy trên máy.
-- Tài liệu thiết kế nằm trong `docs/`. Cấu trúc code: `docs/MAV Bank Architecture.md`, mục 9.
+## Cách chạy
 
----
+1. **Cài Android Studio** và mở thư mục dự án `MobileBankingApp` (thư mục có file `settings.gradle.kts`).
+2. **Chờ Android Studio tải và đồng bộ Gradle.** Nếu được hỏi, hãy cài Android SDK còn thiếu. Nếu báo lỗi Java, vào **Settings → Build, Execution, Deployment → Build Tools → Gradle** và chọn **Gradle JDK** đi kèm Android Studio (`jbr-21`), rồi đồng bộ lại.
+3. **Kiểm tra cấu hình:** dự án cần có `app/google-services.json` và `team.properties` (đã có trong Git). Android Studio sẽ tự tạo `local.properties` để trỏ đến Android SDK. Cần có Internet để đăng nhập và dùng dữ liệu Firebase.
+4. **Chọn thiết bị:** vào **Tools → Device Manager** để tạo máy ảo Android có Google APIs (API 34 trở lên), hoặc cắm điện thoại đã bật **Gỡ lỗi USB**.
+5. **Chạy ứng dụng:** chọn thiết bị, chọn cấu hình **app**, rồi bấm **Run ▶**. Lần chạy đầu có thể mất vài phút.
 
-## Chạy app trong 6 bước
+## Tài khoản test
 
-### Bước 1. Cài công cụ
-- **Git**.
-- **Android Studio** bản mới nhất (từ đây có cả Android SDK và JDK, không cần cài thêm Java).
-- **Node.js 20+**: chỉ cần khi nạp dữ liệu mẫu hoặc test Firestore Rules, bình thường bỏ qua.
+Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập bằng **số điện thoại**, cán bộ bằng **tên đăng nhập**.
 
-### Bước 2. Lấy mã nguồn
-```bash
-git clone https://github.com/ngocanh-ph/MobileBankingApp.git
-cd MobileBankingApp
-```
-Mở Android Studio, chọn **Open**, trỏ vào thư mục `MobileBankingApp` (thư mục có `settings.gradle.kts`). Chờ Gradle sync xong (thanh tiến trình góc dưới).
-
-### Bước 3. Chọn JDK cho Gradle (chỉ khi sync báo lỗi Java)
-`File > Settings > Build, Execution, Deployment > Build Tools > Gradle`, mục **Gradle JDK** chọn `jbr-21`, bấm `Apply`, rồi `File > Sync Project with Gradle Files`.
-
-### Bước 4. Kiểm tra file cấu hình
-Trong thư mục gốc phải có:
-
-| File | Có sẵn trong Git? | Việc cần làm |
-|---|---|---|
-| `app/google-services.json` | Có | Không |
-| `team.properties` | Có | Không (chứa khóa Google Maps, Routes và VNPay sandbox của nhóm) |
-| `local.properties` | Không | Android Studio tự tạo khi mở dự án |
-
-- Nếu thiếu `team.properties`, nhờ chủ dự án gửi file qua chat riêng rồi đặt vào thư mục gốc.
-- Muốn dùng khóa riêng của mình thì thêm vào cuối `local.properties` (khóa trùng tên sẽ ghi đè `team.properties`):
-  ```properties
-  MAPS_API_KEY=khoa-cua-ban
-  ROUTES_API_KEY=khoa-cua-ban
-  ```
-- Sửa khóa xong phải build lại: `Build > Rebuild Project`.
-
-### Bước 5. Tạo máy ảo
-`Tools > Device Manager > Create Device`. Mỗi màn hình phải đạt trên **3 cỡ máy**, chỉ chiều dọc:
-
-| Máy ảo | Cỡ |
-|---|---|
-| Pixel 4a | nhỏ |
-| Medium Phone | vừa |
-| Pixel 8 Pro | lớn |
-
-- System image: Android **API 34 trở lên**, loại có **Google APIs**.
-- Thử khuôn mặt: mục Camera của máy ảo đặt **Front: Webcam0**.
-- Có thể dùng điện thoại thật: bật `Gỡ lỗi USB` rồi cắm cáp.
-
-### Bước 6. Chạy
-Chọn máy ảo, chọn cấu hình `app`, bấm nút **Run** (tam giác xanh). Lần đầu build mất vài phút. App mở ra màn Splash rồi màn Đăng nhập.
-
-Build bằng dòng lệnh (PowerShell, thư mục gốc): `.\gradlew.bat assembleDebug`. APK ở `app\build\outputs\apk\debug\app-debug.apk`.
-
----
-
-## Đăng nhập thử
-
-Mật khẩu chung của mọi tài khoản mẫu: `Mav@12345`. Khách đăng nhập bằng **số điện thoại**, cán bộ bằng **tên đăng nhập**.
-
-| Vai trò | Đăng nhập | Họ tên | Ghi chú |
+| Vai trò | Đăng nhập | Họ tên | Tài khoản và ghi chú |
 |---|---|---|---|
-| Cán bộ | `officer01` | Trần Minh Quân | vào khu vực cán bộ |
-| Khách 1 | `0901234567` | Phạm Ngọc Anh | 3 tài khoản thanh toán, 1 sổ tiết kiệm, 1 khoản vay; tài khoản `5588776611` có 150 triệu để thử sinh trắc học |
-| Khách 2 | `0933221100` | Trần Minh Khoa | dùng làm người nhận |
-| Khách 3 | `0912345678` | Đỗ Thị Mai | chưa có khuôn mặt |
+| Cán bộ | `officer01` | Trần Minh Quân | Khu vực cán bộ: tạo khách, nạp tiền tại quầy, mở khóa |
+| Khách 1 | `0901234567` | Phạm Ngọc Anh | Thanh toán `3344345334` (4.055.000 ₫), `7788120944` (1.200.000 ₫), `5588776611` (150.000.000 ₫, để thử giao dịch lớn); tiết kiệm `5566001122`; khoản vay `9900112233` |
+| Khách 2 | `0933221100` | Trần Minh Khoa | Thanh toán `1122334455` (8.500.000 ₫), dùng làm người nhận |
+| Khách 3 | `0912345678` | Đỗ Thị Mai | Thanh toán `6677889900` (0 ₫), chưa có khuôn mặt |
 
-Đăng nhập khách lần đầu:
+**Đăng nhập khách lần đầu:**
 1. Đăng nhập bằng mật khẩu tạm `Mav@12345`.
 2. Màn **Đổi mật khẩu** bắt buộc (không hỏi mật khẩu cũ).
 3. Tạo **PIN Smart OTP 6 số** (không dùng PIN yếu như `111111`, `123456`).
 4. Vào Trang chủ.
 
-Lưu ý:
-- Firebase là **dùng chung cả nhóm**. Ai đổi mật khẩu một khách mẫu thì mật khẩu `Mav@12345` của khách đó hết dùng; hãy báo trong nhóm.
-- Sai mật khẩu 5 lần bị chặn 15 phút trên máy đó.
-- Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở `Tra cứu & sửa thông tin > chọn khách > Mở khóa`.
-- Test cùng lúc: chạy 2 máy ảo, một máy cán bộ, một máy khách.
+**Lưu ý:**
+- Firebase **dùng chung cả nhóm**. Ai đổi mật khẩu một khách thì mật khẩu `Mav@12345` của khách đó hết dùng; hãy báo trong nhóm. Khi đó nhờ chủ dự án nạp lại dữ liệu mẫu.
+- Sai mật khẩu 5 lần bị chặn 15 phút trên máy đó. Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở `Tra cứu & sửa thông tin > chọn khách > Mở khóa`.
+- Muốn thử cùng lúc cán bộ và khách: chạy 2 máy ảo.
 
----
+## Chuyển tiền
 
-## Thử các tính năng cần cấu hình thêm
+- **Nội bộ MAV:** nhập số tài khoản nhận, ví dụ Khách 1 chuyển sang `1122334455` (Trần Minh Khoa).
+- **Liên ngân hàng (mô phỏng Napas, chỉ trừ tiền bên gửi, có phí):**
 
-- **Khuôn mặt** (giao dịch trên 10 triệu/lần, trên 20 triệu/ngày hoặc thiết bị mới): cần camera trước. Demo: cán bộ quét mặt của bạn cho Khách 1, đăng nhập Khách 1, chuyển 12.000.000 ₫ sang `1122334455`, quét đúng mặt đó. Chi tiết ở `docs/TEST_CHECKLIST.md`.
-- **Bản đồ và chỉ đường**: máy ảo `... > Location`, đặt tọa độ (ví dụ Quận 7, TP.HCM) rồi `Send`.
-- **Nạp tiền VNPay sandbox**: thêm `USE_VNPAY_SANDBOX=true` vào `local.properties`. Trên trang VNPay chọn ngân hàng **NCB**, thẻ test `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Mất mạng thì app tự dùng trang giả lập.
+| Ngân hàng | Số tài khoản | Chủ tài khoản |
+|---|---|---|
+| Vietcombank (VCB) | `998877665544` | LE THU HA |
+| Vietcombank (VCB) | `007100123456` | TRAN THI BINH |
+| Techcombank (TCB) | `01234567890` | NGUYEN VAN NAM |
+| MB Bank (MB) | `556677889900` | PHAM KHANH LINH |
 
----
+- Số tài khoản không có trong danh sách trên báo "Không tìm thấy tài khoản".
+- **Cần quét khuôn mặt:** chuyển trên 10 triệu một lần, hoặc tổng trên 20 triệu một ngày, hoặc thiết bị mới. Dùng tài khoản `5588776611` (150 triệu) của Khách 1 để thử. Khuôn mặt mẫu chưa khớp ai, nên trước đó cán bộ phải đăng ký mặt của bạn cho Khách 1 (`Tra cứu khách > Đăng ký lại khuôn mặt`).
 
-## Sự cố thường gặp
+## Thanh toán hóa đơn điện, nước
 
-| Hiện tượng | Cách xử lý |
-|---|---|
-| Sync báo lỗi Java hoặc "Unsupported class file major version" | Chọn lại Gradle JDK (Bước 3) |
-| App báo thiếu `google-services.json` | `git checkout app/google-services.json`, rồi `Build > Clean Project` và chạy lại |
-| Đăng nhập báo sai dù đúng mật khẩu | Khách mẫu đã bị đổi mật khẩu; nhờ chủ dự án nạp lại dữ liệu mẫu |
-| "Bạn đã nhập sai quá nhiều lần" | Chờ hết thời gian chặn, hoặc xóa dữ liệu ứng dụng trên máy ảo |
-| Khách bị khóa do sai Smart OTP | Đăng nhập `officer01`, mở khóa |
-| Bản đồ trống hoặc không có đường đi bộ | Thiếu hoặc sai khóa Google, hoặc SHA-1 máy bạn chưa được thêm vào khóa; chỉ đường sẽ dùng đường thẳng ước tính |
-| Sửa khóa mà app không đổi | `Build > Rebuild Project` |
-| Màn đen khi mở bản đồ trên máy ảo | Dùng máy thật hoặc bật `Graphics: Hardware` |
+`Tiện ích > Điện` hoặc `Nước`, nhập **mã khách hàng**, tra cứu rồi thanh toán bằng Smart OTP. Mỗi mã chỉ thanh toán được một lần, lần hai báo "đã thanh toán".
 
----
+| Loại | Mã khách hàng | Khách | Kỳ | Số tiền |
+|---|---|---|---|---|
+| Điện (EVN) | `PE0123456789` | Phạm Ngọc Anh | 09/2026 | 842.000 ₫ |
+| Điện (EVN) | `PE0987654321` | Trần Minh Khoa | 09/2026 | 1.260.500 ₫ |
+| Điện (EVN) | `PE0555000111` | Đỗ Thị Mai | 09/2026 | 478.300 ₫ |
+| Nước (SAWACO) | `WA0123456789` | Phạm Ngọc Anh | 09/2026 | 215.000 ₫ |
+| Nước (SAWACO) | `WA0777888999` | Võ Quốc Bảo | 09/2026 | 138.600 ₫ |
 
-## Việc của chủ dự án (thành viên khác bỏ qua)
+Mã lạ báo "không tìm thấy". Chọn nhầm loại (mã điện ở màn nước) cũng báo không tìm thấy.
 
-**Nạp lại dữ liệu mẫu** (ghi đè toàn bộ dữ liệu và mật khẩu trên Firebase chung, báo nhóm trước khi chạy):
+## Các tiện ích khác
+
+**Nạp điện thoại:** chọn nhà mạng (Viettel, Vinaphone, Mobifone), nhập số điện thoại 10 số bắt đầu bằng `0` (ví dụ `0901234567`), chọn mệnh giá 10.000 / 20.000 / 50.000 / 100.000 / 200.000 / 500.000 ₫.
+
+**Thanh toán đơn hàng mua sắm:** chọn đúng sàn rồi nhập mã đơn. Mỗi mã thanh toán một lần.
+
+| Sàn | Mã đơn | Người bán | Số tiền |
+|---|---|---|---|
+| Shopee | `SPX2610278841` | ABC Store | 590.000 ₫ |
+| Shopee | `SPX2610270002` | Fashion House | 349.000 ₫ |
+| Lazada | `LZD8800123456` | Gia Dụng Xanh | 1.250.000 ₫ |
+| Lazada | `LZD8800654321` | Tech Zone | 2.490.000 ₫ |
+| Tiki | `TKI7700112233` | Nhà Sách Phương Nam | 215.000 ₫ |
+| Tiki | `TKI7700445566` | Tiki Trading | 830.000 ₫ |
+
+**Vé xem phim, vé máy bay, khách sạn:** không cần mã, chọn phim / chuyến bay / khách sạn có sẵn trong app (phim: chọn suất và ghế liên tiếp). Màn thành công hiện mã vé hoặc mã đơn.
+
+**Nạp tiền vào tài khoản (VNPay):**
+- Mặc định dùng trang thanh toán giả lập: nhập số tiền, qua Smart OTP, trang giả lập hiện ra, nhập OTP `123456`, quay về app thấy tiền được cộng. Đóng trang giữa chừng thì không cộng.
+- Muốn thử VNPay sandbox thật: thêm dòng `USE_VNPAY_SANDBOX=true` vào `local.properties`, build lại. Trên trang VNPay chọn ngân hàng **NCB**, số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Mất mạng thì app tự quay về trang giả lập.
+
+Danh sách đầy đủ các kịch bản thử nằm ở `docs/TEST_CHECKLIST.md`.
+
+## Tạo APK (tùy chọn)
+
+Trong PowerShell, tại thư mục dự án, chạy:
+
 ```powershell
-cd firebase\seed
-npm install
-npm run seed
+.\gradlew.bat assembleDebug
 ```
-Cần `firebase/seed/service-account.json` (khóa admin, **tuyệt đối không commit**). Seed xong, vào `Firestore Database > Rules`, dán lại `firestore.rules` rồi `Publish`. Chi tiết: `firebase/seed/README.md`.
 
-**Test Firestore Rules bằng Emulator** (cần Node 20, JDK 21+ là `jbr` của Android Studio): xem `firebase/rules-test/README.md`.
-
----
-
-## Quy ước làm việc nhóm
-
-- **Không commit**: `local.properties`, `firebase/seed/service-account.json`, `firebase/seed/seed-data.json`. Trước khi commit chạy `git status` để chắc không lộ file bí mật.
-- Mỗi lần làm một màn hình: làm với dữ liệu mẫu, build kiểm tra, rồi mới sang màn tiếp. Commit ngắn, một dòng, tiếng Việt.
-- Không hardcode màu và kích thước: dùng `colors.xml` (`mav_<nhóm>_<tên>`), `dimens.xml` (`mav_space_*`, `mav_radius_*`), style `MAV.TextAppearance.*`. Layout phone dọc, dùng dp và sp, nội dung dài phải cuộn được.
-- Giao diện tiếng Việt, font Plus Jakarta Sans. Figma: https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank-UI
-
-## Tài liệu trong `docs/`
-
-| File | Nội dung |
-|---|---|
-| `MAV Bank Product Definition.md` | sản phẩm và nghiệp vụ |
-| `MAV Bank Architecture.md` | kiến trúc, cấu trúc thư mục |
-| `MAV Bank Security and Data Model.md` | bảo mật, mô hình dữ liệu |
-| `MAV Bank UI Design.md` | hệ thống thiết kế giao diện |
-| `TEST_CHECKLIST.md`, `HUONG_DAN_TU_TEST.md`, `KICH_BAN_TEST_HE_THONG.md` | tài khoản mẫu, kịch bản thử |
-| `REVIEW_FIGMA_V3_VA_RUBRIC.md`, `RUBRIC_AUDIT.md`, `BACKLOG.md`, `THIRD_PARTY.md` | đối chiếu Figma, rubric, việc tồn đọng, thư viện bên thứ ba |
+File APK nằm tại `app\build\outputs\apk\debug\app-debug.apk`.
