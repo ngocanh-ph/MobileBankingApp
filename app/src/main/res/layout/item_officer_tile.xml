@@ -30,10 +30,10 @@
         android:id="@+id/tvTitle"
         style="@style/MAV.TextAppearance.BodyDefault"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_xs"
-        android:layout_weight="1"
         android:gravity="center_horizontal"
         android:maxLines="3"
+        android:minLines="2"
         android:textColor="@color/mav_text_primary" />
 </LinearLayout>
