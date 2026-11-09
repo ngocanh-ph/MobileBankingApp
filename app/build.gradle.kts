@@ -9,7 +9,7 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-// Khóa dịch vụ ngoài (VNPay mock, Google Maps) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
+// Khóa dịch vụ ngoài (VNPay mock, Google Maps) đọc từ local.properties, KHÔNG commit. VNPay thiếu thì dùng giá trị mock mặc định (cổng giả lập chạy ngay).
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) {
@@ -35,8 +35,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "VNPAY_TMN_CODE", "\"${localProperty("VNPAY_TMN_CODE")}\"")
-        buildConfigField("String", "VNPAY_HASH_SECRET", "\"${localProperty("VNPAY_HASH_SECRET")}\"")
+        buildConfigField("String", "VNPAY_TMN_CODE", "\"${localProperty("VNPAY_TMN_CODE").ifEmpty { "MAVSBX01" }}\"")
+        buildConfigField("String", "VNPAY_HASH_SECRET", "\"${localProperty("VNPAY_HASH_SECRET").ifEmpty { "mav-mock-secret" }}\"")
         // Google Maps: MAPS_API_KEY cho Maps SDK (vào AndroidManifest qua manifestPlaceholders), ROUTES_API_KEY cho Routes API
         // (gọi từ app, gửi trong header). Cả hai đọc từ local.properties, KHÔNG commit; thiếu thì bản đồ trống và chỉ đường dùng ước tính.
         manifestPlaceholders["MAPS_API_KEY"] = (localProperties.getProperty("MAPS_API_KEY") ?: "").trim()

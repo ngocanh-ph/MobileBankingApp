@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "50027615062",
+    "project_id": "mav-bank",
+    "storage_bucket": "mav-bank.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:50027615062:android:ac2115674ca8db919ebcf7",
+        "android_client_info": {
+          "package_name": "com.example.mobilebanking"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD49x8mL-bTZ1D3QkuVC878J4-zzHbCrXA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

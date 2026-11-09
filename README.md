@@ -44,11 +44,11 @@ Không cần cài JDK riêng. Mã nguồn dự án viết ở mức Java 11 như
 
 ## Bước 4. Hai file bí mật (không có trong Git)
 
-Hai file này **không được commit**. Làm một lần, không cần lặp lại.
+`app/google-services.json` đã có sẵn trong Git (cấu hình Firebase phía client, không phải khóa admin). Chỉ `local.properties` là của riêng từng máy và **không được commit**.
 
-### 4.1. `app/google-services.json`
+### 4.1. `app/google-services.json` (đã có sẵn, bỏ qua)
 
-Bạn đã được thêm vào Firebase project của nhóm. Tự tải file về:
+Clone về là có. Chỉ khi cần tạo lại file (đổi Firebase project) mới làm theo các bước sau:
 
 1. Mở [Firebase Console](https://console.firebase.google.com) → chọn project **mav-bank**.
 2. `Project settings` (biểu tượng bánh răng) → tab **Your apps** → chọn app Android `com.example.mobilebanking`.
@@ -59,22 +59,20 @@ Bạn đã được thêm vào Firebase project của nhóm. Tự tải file v�
 
 ### 4.2. `local.properties`
 
-Android Studio tự tạo file này khi mở dự án (có dòng `sdk.dir=...`). Chỉ cần thêm vào cuối:
+Android Studio tự tạo file này khi mở dự án (có dòng `sdk.dir=...`). **Không cần sửa gì để chạy được**: nạp tiền VNPay dùng cổng giả lập mặc định, bản đồ và chỉ đường chạy ở chế độ dự phòng. Chỉ khi cần bản đồ và chỉ đường thật thì thêm vào cuối:
 
 ```properties
-VNPAY_TMN_CODE=MAVSBX01
-VNPAY_HASH_SECRET=thay-bang-chuoi-bi-mat-bat-ky
 MAPS_API_KEY=xin-chu-du-an-qua-chat-rieng
 ROUTES_API_KEY=xin-chu-du-an-qua-chat-rieng
 ```
 
-Hai dòng `VNPAY_*` dùng cho màn Nạp tiền (cổng giả lập, nhập gì cũng được). Hai dòng `MAPS_API_KEY` và `ROUTES_API_KEY` là khóa Google Maps và Routes API: **xin chủ dự án qua tin nhắn riêng, không ghi vào README hay commit** (khóa gắn tài khoản Google Cloud có thẻ). Thiếu khóa thì bản đồ không hiện hoặc chỉ đường dùng đường thẳng ước tính. Xem thêm `local.properties.example`.
+Hai dòng `MAPS_API_KEY` và `ROUTES_API_KEY` là khóa Google Maps và Routes API: **xin chủ dự án qua tin nhắn riêng, không ghi vào README hay commit** (khóa gắn tài khoản Google Cloud có thẻ). Thiếu khóa thì bản đồ không hiện hoặc chỉ đường dùng đường thẳng ước tính. Xem thêm `local.properties.example`.
 
 **Sửa `local.properties` xong phải build lại:** `Build > Rebuild Project`.
 
-> Cả hai file đã nằm trong `.gitignore`. Trước khi commit luôn chạy `git status` để chắc không lộ file bí mật.
+> `local.properties` nằm trong `.gitignore`. Trước khi commit luôn chạy `git status` để chắc không lộ file bí mật.
 
-Kiểm tra xong Bước 4: có đủ `app/google-services.json` và `local.properties` (có dòng `sdk.dir`, hai dòng `VNPAY_*` và hai khóa Google).
+Kiểm tra xong Bước 4: có `app/google-services.json` và `local.properties` (có dòng `sdk.dir`).
 
 ## Bước 5. Tạo máy ảo
 
@@ -184,12 +182,11 @@ Chi tiết: `firebase/rules-test/README.md`.
 | Hiện tượng | Cách xử lý |
 |---|---|
 | Gradle sync báo lỗi Java, hoặc "Unsupported class file major version" | Chọn lại **Gradle JDK** như Bước 3 |
-| App mở lên báo thiếu `google-services.json` | Chưa đặt `app/google-services.json` (Bước 4.1); sau khi đặt hãy `Build > Clean Project` rồi chạy lại |
+| App mở lên báo thiếu `google-services.json` | File bị xóa hoặc sai chỗ: `git checkout app/google-services.json`, rồi `Build > Clean Project` và chạy lại |
 | Đăng nhập báo "Thông tin đăng nhập hoặc mật khẩu không đúng" dù đúng | Khách mẫu đã đổi mật khẩu trước đó; nhờ chủ dự án nạp lại dữ liệu mẫu (Bước 10) |
 | Đăng nhập báo "Bạn đã nhập sai quá nhiều lần" | Chờ hết thời gian chặn, hoặc xóa dữ liệu ứng dụng ở máy ảo |
 | Tài khoản khách bị khóa (nhập sai Smart OTP) | Đăng nhập `officer01`, Tra cứu & sửa thông tin, Mở khóa |
 | Bản đồ không có đường đi bộ | Thiếu `ROUTES_API_KEY`, app dùng đường thẳng ước tính (đúng thiết kế) |
-| Nạp VNPay báo chưa cấu hình | Thiếu `VNPAY_TMN_CODE` hoặc `VNPAY_HASH_SECRET` trong `local.properties`, rồi build lại |
 | Sửa `local.properties` mà app không đổi | Khóa chỉ đọc lúc build: `Build > Rebuild Project` |
 | `npm run seed` báo thiếu service account | Chưa có `firebase/seed/service-account.json` (Bước 10, mục 5) |
 | `npm test` ở `firebase/rules-test` báo JDK cũ | Đặt `JAVA_HOME` về `jbr` của Android Studio như Bước 11 |
@@ -197,7 +194,7 @@ Chi tiết: `firebase/rules-test/README.md`.
 
 ## Quy ước làm việc nhóm
 
-- **Không commit** `local.properties`, `app/google-services.json`, `firebase/seed/service-account.json`, `firebase/seed/seed-data.json` (đều đã nằm trong `.gitignore`).
+- **Không commit** `local.properties`, `firebase/seed/service-account.json`, `firebase/seed/seed-data.json`, khóa Google Maps/Routes (đều nằm trong `.gitignore` hoặc `local.properties`). `app/google-services.json` thì được commit.
 - Mỗi lần làm một màn hình: làm với dữ liệu mẫu, build kiểm tra, rồi mới sang màn tiếp. Message commit ngắn, một dòng, tiếng Việt.
 - Không hardcode màu và kích thước: dùng `colors.xml` (`mav_<nhóm>_<tên>`), `dimens.xml` (`mav_space_*`, `mav_radius_*`), style chữ `MAV.TextAppearance.*`. Layout phone dọc, dùng dp và sp, nội dung dài phải cuộn được.
 - Giao diện tiếng Việt, font Plus Jakarta Sans. Thiết kế Figma: https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank-UI
