@@ -11,11 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ActivityGalleryBinding;
 
-/**
- * Màn xem trước mọi component và biến thể của Design System (chỉ dùng khi phát triển).
- * Chưa đặt làm launcher: mở bằng "adb shell am start -n com.example.mobilebanking/.GalleryActivity"
- * hoặc Run Configuration chọn GalleryActivity.
- */
+
 public class GalleryActivity extends AppCompatActivity {
 
     @Override
@@ -30,7 +26,6 @@ public class GalleryActivity extends AppCompatActivity {
             return insets;
         });
 
-        // Biến thể Error: viền đỏ + gợi ý đỏ. Biến thể Focused: viền tím khi có focus.
         binding.tilError.setError(getString(R.string.gallery_input_hint));
         binding.tilFocused.requestFocus();
     }

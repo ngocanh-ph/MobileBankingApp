@@ -119,11 +119,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Nơi duy nhất tạo và cấp phát các phụ thuộc (thay cho Hilt). App chạy hoàn toàn trên Firebase Spark (Auth + Firestore),
- * cần app/google-services.json. Dữ liệu giả lập chỉ còn ở nhà cung cấp tiện ích (phim, khách sạn, vé máy bay, hóa đơn,
- * cổng VNPay mô phỏng).
- */
+
 public final class ServiceLocator {
 
     private static Application application;
@@ -212,7 +208,6 @@ public final class ServiceLocator {
         return credentialStore;
     }
 
-    /** Smart OTP mức mock: PIN băm có salt trong SharedPreferences, đổi PIN, hủy kích hoạt. */
     @NonNull
     public static synchronized SmartOtpManager smartOtpManager() {
         if (smartOtpManager == null) {
@@ -223,7 +218,6 @@ public final class ServiceLocator {
         return smartOtpManager;
     }
 
-    /** Hộp khóa Keystore bọc secret Smart OTP và bộ đếm sai. */
     @NonNull
     public static synchronized SecretVault secretVault() {
         if (secretVault == null) {
@@ -240,7 +234,7 @@ public final class ServiceLocator {
         return secretStore;
     }
 
-    /** Bản sao bộ đếm sai trên users/{uid} (Firebase) hoặc không đồng bộ gì (mock). */
+
     @NonNull
     public static synchronized AuthLockRepository authLockRepository() {
         if (authLockRepository == null) {
@@ -249,10 +243,7 @@ public final class ServiceLocator {
         return authLockRepository;
     }
 
-    /**
-     * Ngưỡng khóa lấy từ policy/main (otpMaxAttempts, lockMinutes). Chưa tải được, hoặc giá trị không hợp lệ (0, âm, quá
-     * lớn) thì dùng mặc định 5 lần / 15 phút; nguồn được ghi vào log MAV_LOCK.
-     */
+
     @NonNull
     public static LockoutPolicy lockoutPolicy() {
         if (!lockPolicyLoaded) {
@@ -263,7 +254,7 @@ public final class ServiceLocator {
         return LockoutPolicy.fromPolicyValues(policy.getOtpMaxAttempts(), policy.getLockMinutes());
     }
 
-    /** Nạp policy/main để lấy ngưỡng khóa; gọi sau khi đăng nhập (cần quyền đọc). An toàn khi gọi nhiều lần. */
+
     public static void refreshLockPolicy() {
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
             androidx.lifecycle.LiveData<com.example.mobilebanking.common.Resource<Policy>> source =
@@ -301,7 +292,7 @@ public final class ServiceLocator {
         return deviceRepository;
     }
 
-    /** Cảnh báo SECURITY_ALERT cho khách: ghi vào notifications của khách qua sổ cái. */
+
     @NonNull
     public static synchronized SecurityNotifier securityNotifier() {
         if (securityNotifier == null) {
@@ -340,7 +331,7 @@ public final class ServiceLocator {
     private static com.example.mobilebanking.domain.repository.OfficerProfileRepository officerProfileRepository;
     private static com.example.mobilebanking.domain.usecase.customer.OfficerSelfEditUseCase officerSelfEditUseCase;
 
-    /** Hồ sơ cán bộ (users/{uid}). */
+    /** Hồ sơ cán bộ */
     @NonNull
     public static synchronized com.example.mobilebanking.domain.repository.OfficerProfileRepository
             officerProfileRepository() {
@@ -423,7 +414,7 @@ public final class ServiceLocator {
     private static com.example.mobilebanking.domain.repository.KycRepository kycRepository;
     private static com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase faceVerifyUseCase;
 
-    /** Hồ sơ khuôn mặt kyc/{uid}: Firestore khi USE_FIREBASE, ngược lại bản rỗng trong bộ nhớ. */
+    /** Hồ sơ khuôn mặt kyc */
     @NonNull
     public static synchronized com.example.mobilebanking.domain.repository.KycRepository kycRepository() {
         if (kycRepository == null) {

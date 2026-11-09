@@ -23,12 +23,6 @@ import com.example.mobilebanking.domain.rules.RoleGuard;
 import com.example.mobilebanking.presentation.common.component.BottomNavView;
 import com.example.mobilebanking.presentation.feature.auth.AppLock;
 
-/**
- * Single Activity: NavHostFragment (res/navigation/nav_graph.xml) và thanh BottomNav dùng chung.
- * Thanh nav chỉ hiện ở 4 màn tab (Trang chủ, Tài khoản, Thống kê, Cá nhân). Mỗi tab là một nested
- * graph nên Navigation Component giữ riêng back stack và trạng thái từng tab khi chuyển qua lại.
- * Mỗi Fragment tự xử lý inset của thanh hệ thống (core/ui/SystemBars).
- */
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
@@ -49,7 +43,6 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Thanh nav dính đáy, nền tím kéo xuống dưới thanh điều hướng hệ thống
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(0, 0, 0, bars.bottom);
@@ -58,7 +51,6 @@ public class MainActivity extends AppCompatActivity {
 
         NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         navController = host.getNavController();
-        // Back ở gốc một tab khác Trang chủ thì về Trang chủ (ở Trang chủ thì thoát app như mặc định)
         getOnBackPressedDispatcher().addCallback(this, backToHome);
         backToHome.setEnabled(false);
         navController.addOnDestinationChangedListener((controller, destination, arguments) ->
@@ -66,7 +58,6 @@ public class MainActivity extends AppCompatActivity {
 
         appLock = new AppLock(this, binding.getRoot(), () -> navController.navigate(R.id.action_global_logout));
         binding.bottomNav.setOnTabSelectedListener(this::onTabSelected);
-        // Nút giữa: nạp tiền qua VNPay (deep link nội bộ vì màn nằm trong utilities_graph)
         binding.bottomNav.setOnVnPayClickListener(v -> navController.navigate(Uri.parse("mavbank://utilities/vnpay")));
     }
 
@@ -83,7 +74,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void onDestinationChanged(@NonNull NavDestination destination) {
-        // Customer (hoặc phiên đã mất) không được ở lại khu vực cán bộ: đưa về Home khách hoặc Login
         if (isInOfficerGraph(destination) && !RoleGuard.canAccessOfficer(ServiceLocator.authRepository().getCurrentUser())) {
             redirectFromOfficerArea();
             return;
@@ -112,7 +102,6 @@ public class MainActivity extends AppCompatActivity {
         navController.navigate(signedIn ? R.id.tab_home : R.id.loginFragment, null, options);
     }
 
-    /** Chỉ 4 màn gốc của tab mới hiện thanh nav (khớp Figma: màn chi tiết, thông báo không có nav). */
     private static boolean isTabRoot(int destinationId) {
         return destinationId == R.id.homeFragment || destinationId == R.id.accountListFragment
                 || destinationId == R.id.utilitiesFragment || destinationId == R.id.profileFragment;
@@ -154,8 +143,6 @@ public class MainActivity extends AppCompatActivity {
         if (currentTab == tab) {
             return;
         }
-        // Chỉ giữ một tab trong back stack: lưu trạng thái tab đang rời (pop cả graph của nó) và khôi phục tab sắp tới.
-        // Không pop về tab_home vì khi đang ở tab khác thì Trang chủ không còn trong stack.
         NavOptions.Builder options = new NavOptions.Builder()
                 .setLaunchSingleTop(true)
                 .setRestoreState(true);

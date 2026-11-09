@@ -30,7 +30,6 @@ import com.example.mobilebanking.presentation.feature.utilities.UtilitiesViewMod
 import java.util.Map;
 import java.util.function.Supplier;
 
-/** Factory duy nhất cho mọi ViewModel của app (ServiceLocator cấp các repository). */
 public class AppViewModelFactory implements ViewModelProvider.Factory {
 
     private final AuthRepository auth;
