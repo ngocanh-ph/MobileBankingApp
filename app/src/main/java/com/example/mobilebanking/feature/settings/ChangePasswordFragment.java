@@ -265,8 +265,6 @@ public class ChangePasswordFragment extends Fragment {
         LoginResult next = authViewModel(nav).onPasswordChanged();
         if (next == null) {
             nav.navigate(R.id.action_global_logout);
-        } else if (next.requiresDeviceVerification()) {
-            nav.navigate(R.id.action_forced_pw_to_new_device);
         } else if (next.requiresSmartOtpSetup()) {
             nav.navigate(R.id.action_forced_pw_to_smart_otp_setup);
         } else {

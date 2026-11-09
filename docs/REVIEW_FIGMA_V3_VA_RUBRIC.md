@@ -392,7 +392,7 @@ Còn lại sau bước 7: chưa chạy thử trên máy/emulator; các mục ở
 
 - `ChangePasswordUseCase.executeForced`: chỉ chạy khi tài khoản còn cờ "phải đổi"; từ chối mật khẩu yếu và mật khẩu trùng mật khẩu tạm (kiểm bằng xác thực thử); ghi audit CHANGE_PASSWORD. Có test (2 ca).
 - Đổi mật khẩu bắt buộc coi là lần đăng nhập đầu trên thiết bị đầu tiên: mật khẩu tạm vừa nhập đã xác thực thiết bị nên bỏ bước vân tay thiết bị mới (`LoginResult.afterPasswordChanged`). Khi đăng nhập trên thiết bị lạ, repository đánh dấu thiết bị mới để bước tạo PIN ghi audit TRUST_DEVICE và thông báo cho khách.
-- Đăng nhập lại trên thiết bị lạ sau khi khách đã hoàn tất lần đầu: vẫn xác thực bằng vân tay rồi tạo PIN như trước.
+- Đăng nhập lại trên thiết bị lạ sau khi khách đã hoàn tất lần đầu: chỉ tạo lại PIN Smart OTP (đã bỏ màn xác thực vân tay 09/11/2026).
 - Dữ liệu mẫu: cả ba khách mẫu đều là mật khẩu tạm (`SeedDataExporter`), cần chạy `npm run seed` để áp lên Firebase.
 - Chưa làm: ô CMND/CCCD điền sẵn như màn mẫu; chưa chạy trên máy/emulator.
 

@@ -23,7 +23,7 @@ Cách ghi kết quả: mỗi dòng ghi **Đạt**, **Lỗi** (kèm ảnh chụp 
 | # | Thao tác | Kết quả đúng |
 |---|---|---|
 | 1.1 | Đăng nhập sai mật khẩu | Báo lỗi, không vào Trang chủ |
-| 1.2 | Đăng nhập lại trên máy mới sau khi khách đã hoàn tất lần đầu (xóa dữ liệu app) | Màn "Xác thực thiết bị" bằng vân tay, rồi tạo PIN 6 số, rồi vào Trang chủ |
+| 1.2 | Đăng nhập lại trên máy mới sau khi khách đã hoàn tất lần đầu (xóa dữ liệu app) | Tạo PIN 6 số ngay sau đăng nhập (không còn màn xác thực vân tay, đã bỏ 09/11/2026), rồi vào Trang chủ |
 | 1.3 | Tạo PIN yếu (111111, 123456) | Bị từ chối |
 | 1.4 | Đăng nhập khách lần đầu (Khách 1, 2, 3 và khách mới do cán bộ tạo đều là mật khẩu tạm) | Vào thẳng màn "Đổi mật khẩu lần đầu", **không có ô mật khẩu cũ**, không có bước SMS hay vân tay. Màn có: Mật khẩu mới (tick các điều kiện, thanh độ mạnh), Nhập lại mật khẩu, nút "Hoàn tất". Mật khẩu yếu, nhập lại không khớp, trùng mật khẩu tạm đều báo lỗi đúng ô. Nút Back không thoát được. Hoàn tất thì sang thiết lập PIN; tạo PIN xong **tự vào Trang chủ và hiện thông báo "Thiết lập mã PIN thành công" tự tắt**, không có nút nào phải bấm |
 | 1.5 | Đổi mật khẩu | Sai mật khẩu cũ báo lỗi; mật khẩu yếu báo thiếu điều kiện; thanh độ mạnh đổi màu |

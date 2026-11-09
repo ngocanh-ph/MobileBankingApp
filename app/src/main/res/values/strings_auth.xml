@@ -13,13 +13,6 @@
     <string name="login_face">Đăng nhập bằng khuôn mặt</string>
     <string name="login_show_password">Hiện mật khẩu</string>
     <string name="login_hide_password">Ẩn mật khẩu</string>
-    <string name="new_device_header">Xác thực thiết bị</string>
-    <string name="new_device_title">Thiết bị mới</string>
-    <string name="new_device_body">Bạn đang đăng nhập trên một thiết bị lạ. Hãy xác thực bằng vân tay, sau đó tạo mã PIN Smart OTP mới cho thiết bị này.</string>
-    <string name="new_device_confirm">Xác thực bằng vân tay</string>
-    <string name="new_device_no_fingerprint">Máy chưa đăng ký vân tay. Hãy thêm vân tay trong Cài đặt của máy rồi thử lại.</string>
-    <string name="bio_prompt_new_device">Xác thực thiết bị mới</string>
-    <string name="new_device_cancel">Không phải tôi, hủy đăng nhập</string>
     <string name="smart_otp_header">Thiết lập Smart OTP</string>
     <string name="smart_otp_title_enter">Tạo mã PIN Smart OTP</string>
     <string name="smart_otp_title_confirm">Nhập lại mã PIN để xác nhận</string>

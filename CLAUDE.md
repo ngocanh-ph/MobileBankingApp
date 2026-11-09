@@ -29,7 +29,7 @@
 - Mỗi màn hình phải test trên 3 cỡ: Pixel 4a (nhỏ), Medium Phone, Pixel 8 Pro (lớn).
 
 ## Business rule quan trọng
-- Cần sinh trắc học khi: > 10 triệu/lần, > 20 triệu/ngày, hoặc thiết bị mới.
+- Cần sinh trắc học khi giao dịch: > 10 triệu/lần, > 20 triệu/ngày, hoặc thiết bị mới. Đăng nhập trên thiết bị lạ không có màn vân tay riêng (đã bỏ 09/11/2026), chỉ tạo lại PIN Smart OTP.
 - Chuyển liên ngân hàng (kiểu Napas) là mô phỏng, chỉ trừ tiền bên gửi.
 - Khách hàng không tự đăng ký, tài khoản do cán bộ tạo ở quầy.
 

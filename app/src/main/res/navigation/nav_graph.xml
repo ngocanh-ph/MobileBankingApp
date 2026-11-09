@@ -5,7 +5,7 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/splashFragment">
 
-    <!-- Toàn bộ app đi qua đây: Splash -> Login -> (NewDevice -> SmartOtpSetup) -> tab_home (khách) / officer_graph (cán bộ) -->
+    <!-- Toàn bộ app đi qua đây: Splash -> Login -> (đổi mật khẩu lần đầu) -> (SmartOtpSetup) -> tab_home (khách) / officer_graph (cán bộ) -->
 
     <!-- Splash: tự chuyển sau ~2s hoặc bấm "Bắt đầu" -->
     <fragment
@@ -29,9 +29,6 @@
         <action
             android:id="@+id/action_login_to_forced_password"
             app:destination="@id/forcedChangePasswordFragment" />
-        <action
-            android:id="@+id/action_login_to_new_device"
-            app:destination="@id/newDeviceFragment" />
         <action
             android:id="@+id/action_login_to_smart_otp_setup"
             app:destination="@id/smartOtpSetupFragment" />
@@ -226,24 +223,6 @@
             android:label="FaceRequestSentFragment"
             tools:layout="@layout/fragment_face_request_sent" />
     </navigation>
-
-    <!-- Thiết bị mới (OTP): xong thì thiết lập Smart OTP (hoặc vào Home nếu đã có PIN) -->
-    <fragment
-        android:id="@+id/newDeviceFragment"
-        android:name="com.example.mobilebanking.feature.auth.NewDeviceFragment"
-        android:label="NewDeviceFragment"
-        tools:layout="@layout/fragment_new_device">
-        <action
-            android:id="@+id/action_new_device_to_smart_otp_setup"
-            app:destination="@id/smartOtpSetupFragment"
-            app:popUpTo="@id/newDeviceFragment"
-            app:popUpToInclusive="true" />
-        <action
-            android:id="@+id/action_new_device_to_home"
-            app:destination="@id/tab_home"
-            app:popUpTo="@id/loginFragment"
-            app:popUpToInclusive="true" />
-    </fragment>
 
     <!-- Smart OTP (tạo PIN): xong thì vào Home và xóa toàn bộ luồng Auth khỏi back stack -->
     <fragment
@@ -938,7 +917,7 @@
 
     <!--
         Khối 8b. Cá nhân và cài đặt. forcedChangePasswordFragment là bước BẮT BUỘC ở lần đăng nhập đầu của khách dùng mật
-        khẩu tạm (không có Back, đổi xong mới sang thiết bị mới, Smart OTP hoặc Home); changePasswordFragment là bản đổi
+        khẩu tạm (không có Back, đổi xong mới sang Smart OTP hoặc Home); changePasswordFragment là bản đổi
         mật khẩu thường dùng cùng màn hình.
     -->
     <fragment
@@ -950,11 +929,6 @@
             android:name="forced"
             android:defaultValue="true"
             app:argType="boolean" />
-        <action
-            android:id="@+id/action_forced_pw_to_new_device"
-            app:destination="@id/newDeviceFragment"
-            app:popUpTo="@id/forcedChangePasswordFragment"
-            app:popUpToInclusive="true" />
         <action
             android:id="@+id/action_forced_pw_to_smart_otp_setup"
             app:destination="@id/smartOtpSetupFragment"

@@ -18,7 +18,7 @@ Frame chuẩn: 360 x 800. Ngôn ngữ UI: tiếng Việt. Font: Plus Jakarta San
 ## Màn hình theo nhóm (V3)
 | Nhóm | Màn hình |
 |---|---|
-| Auth | Splash, Đăng nhập (kèm sinh trắc học), Quên mật khẩu, Xác thực thiết bị mới, Thiết lập Smart OTP (PIN 6 ô), Đổi mật khẩu |
+| Auth | Splash, Đăng nhập (kèm sinh trắc học), Quên mật khẩu, Thiết lập Smart OTP (PIN 6 ô), Đổi mật khẩu |
 | Trang chủ và tài khoản | Home, Danh sách tài khoản, Chi tiết tài khoản, Thông báo |
 | Cá nhân | Thông tin cá nhân (gộp một màn, có ảnh đại diện và đổi ảnh bằng bottom sheet), thẻ bảo mật (bật/tắt sinh trắc học), Đổi mật khẩu |
 | Giao dịch | Chuyển tiền (tab Cùng ngân hàng, Liên ngân hàng; không có danh bạ), Nạp tiền (VNPay), Rút tiền, Xác thực khuôn mặt, Smart OTP, Thành công, Thất bại |

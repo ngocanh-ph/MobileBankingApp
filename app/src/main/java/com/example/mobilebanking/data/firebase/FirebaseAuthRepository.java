@@ -134,17 +134,18 @@ public class FirebaseAuthRepository implements AuthRepository {
             }
             LoginResult result;
             if (user.getRole() == Role.OFFICER) {
-                result = new LoginResult(user, false, false);
+                result = new LoginResult(user, false);
             } else {
                 boolean trusted = devices.isTrusted(user.getId(), DeviceId.get(context));
                 if (!trusted) {
                     // Thiết bị lạ: đánh dấu để bước tạo PIN ghi nhận thiết bị mới (audit, thông báo cho khách)
                     pendingNewDevice.add(user.getId());
                 }
-                // Đăng nhập lần đầu bằng mật khẩu tạm luôn phải tạo PIN Smart OTP mới, kể cả khi máy còn PIN cũ
+                // Mật khẩu tạm hoặc thiết bị chưa tin cậy: phải (tạo lại) PIN Smart OTP, không còn màn xác thực vân tay.
+                // Lần đầu bằng mật khẩu tạm luôn tạo PIN mới, kể cả khi máy còn PIN cũ
                 // (cấp lại mật khẩu tạm): nếu bỏ qua bước này, Trang chủ chưa có phiên và đẩy khách về Đăng nhập
                 boolean mustChange = credentials.mustChangePassword(user.getId());
-                result = new LoginResult(user, !trusted, mustChange || !smartOtp.isActive(user.getId()), mustChange);
+                result = new LoginResult(user, mustChange || !trusted || !smartOtp.isActive(user.getId()), mustChange);
             }
             if (result.isComplete()) {
                 sessionUser = user;
@@ -161,31 +162,6 @@ public class FirebaseAuthRepository implements AuthRepository {
         return async(() -> AuthValidator.validatePhone(phone) == null
                 ? Resource.success(true)
                 : Resource.error("Số điện thoại không hợp lệ."));
-    }
-
-    /**
-     * Thiết bị lạ: vân tay đã được hệ điều hành xác minh. Khách chưa được tin cậy cho tới khi tạo PIN Smart OTP mới ở
-     * bước kế tiếp; Smart OTP cũ còn trên máy (thiết bị từng bị thu hồi) bị hủy để buộc tạo lại secret và PIN.
-     */
-    @NonNull
-    @Override
-    public LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String userId) {
-        return async(() -> {
-            User user = findUser(userId);
-            if (user == null) {
-                return Resource.error(MSG_UNKNOWN_USER);
-            }
-            if (credentials.mustChangePassword(userId)) {
-                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
-            }
-            if (smartOtp.isActive(userId)) {
-                smartOtp.deactivate(userId, true);
-                SmartOtpBiometrics.deleteKey(context, userId);
-                security.setOtpBiometricEnabled(userId, false);
-            }
-            pendingNewDevice.add(userId);
-            return Resource.success(new LoginResult(user, false, true));
-        });
     }
 
     @NonNull
@@ -243,7 +219,7 @@ public class FirebaseAuthRepository implements AuthRepository {
                 return Resource.error(MSG_BIOMETRIC_UNAVAILABLE);
             }
             sessionUser = user;
-            return Resource.success(new LoginResult(user, false, false, false));
+            return Resource.success(new LoginResult(user, false, false));
         });
     }
 

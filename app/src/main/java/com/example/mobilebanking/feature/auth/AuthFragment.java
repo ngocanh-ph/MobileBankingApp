@@ -13,7 +13,7 @@ import com.example.mobilebanking.domain.rules.ValidationError;
 
 /**
  * Lớp cơ sở cho các màn Auth: cấp AuthViewModel dùng chung (gắn với nav_graph để giữ trạng thái
- * giữa Login, NewDevice và SmartOtpSetup) và ánh xạ lỗi kiểm tra sang chuỗi tiếng Việt.
+ * giữa Login và SmartOtpSetup) và ánh xạ lỗi kiểm tra sang chuỗi tiếng Việt.
  */
 public abstract class AuthFragment extends Fragment {
 

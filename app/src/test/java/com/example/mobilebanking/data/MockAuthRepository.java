@@ -98,10 +98,11 @@ public class MockAuthRepository implements AuthRepository {
             }
             LoginResult result;
             if (user.getRole() == Role.OFFICER) {
-                result = new LoginResult(user, false, false);
+                result = new LoginResult(user, false);
             } else {
-                result = new LoginResult(user, !isTrustedDevice(user.getId()), !hasSmartOtp(user.getId()),
-                        credentials.mustChangePassword(user.getId()));
+                boolean mustChange = credentials.mustChangePassword(user.getId());
+                result = new LoginResult(user, mustChange || !isTrustedDevice(user.getId()) || !hasSmartOtp(user.getId()),
+                        mustChange);
             }
             if (result.isComplete()) {
                 sessionUser = user;
@@ -117,26 +118,6 @@ public class MockAuthRepository implements AuthRepository {
         return async(() -> AuthValidator.validatePhone(phone) == null
                 ? Resource.success(true)
                 : Resource.error("Số điện thoại không hợp lệ."));
-    }
-
-    @NonNull
-    @Override
-    public LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String userId) {
-        return async(() -> {
-            User user = findUser(userId);
-            if (user == null) {
-                return Resource.error(MSG_UNKNOWN_USER);
-            }
-            if (credentials.mustChangePassword(userId)) {
-                return Resource.error(MSG_MUST_CHANGE_PASSWORD);
-            }
-            trustDevice(userId);
-            LoginResult result = new LoginResult(user, false, !hasSmartOtp(userId));
-            if (result.isComplete()) {
-                sessionUser = user;
-            }
-            return Resource.success(result);
-        });
     }
 
     @NonNull
@@ -173,7 +154,7 @@ public class MockAuthRepository implements AuthRepository {
                 return Resource.error(MSG_BIOMETRIC_UNAVAILABLE);
             }
             sessionUser = user;
-            return Resource.success(new LoginResult(user, false, false, false));
+            return Resource.success(new LoginResult(user, false, false));
         });
     }
 

@@ -177,7 +177,7 @@ public class LoginFragment extends AuthFragment {
     }
 
     /**
-     * Thiết bị mới thì xác thực OTP trước, chưa có PIN thì thiết lập Smart OTP; xong thì khách hàng vào
+     * Mật khẩu tạm thì đổi mật khẩu trước, chưa có PIN hoặc thiết bị chưa tin cậy thì thiết lập Smart OTP; xong thì khách hàng vào
      * Home, cán bộ vào trang cán bộ.
      */
     private void navigateAfterLogin(@Nullable LoginResult result) {
@@ -191,8 +191,6 @@ public class LoginFragment extends AuthFragment {
         if (result.requiresPasswordChange()) {
             // Khách dùng mật khẩu tạm: BẮT BUỘC đổi mật khẩu trước mọi bước khác, không vào được Home khi chưa đổi
             action = R.id.action_login_to_forced_password;
-        } else if (result.requiresDeviceVerification()) {
-            action = R.id.action_login_to_new_device;
         } else if (result.requiresSmartOtpSetup()) {
             action = R.id.action_login_to_smart_otp_setup;
         } else if (result.getUser().getRole() == Role.OFFICER) {

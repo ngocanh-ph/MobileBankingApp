@@ -28,14 +28,6 @@ public interface AuthRepository {
     @NonNull
     LiveData<Resource<Boolean>> requestPasswordReset(@NonNull String phone);
 
-    /**
-     * Xác thực thiết bị mới bằng sinh trắc học (vân tay; hệ điều hành đã xác minh ở màn hình trước khi gọi). Thiết bị này
-     * chưa nằm trong users/{uid}/devices nên SAU bước này khách vẫn phải tạo PIN Smart OTP mới ({@link #setupSmartOtp}),
-     * lúc đó thiết bị mới được đánh dấu tin cậy và khách nhận cảnh báo SECURITY_ALERT.
-     */
-    @NonNull
-    LiveData<Resource<LoginResult>> verifyDeviceBiometric(@NonNull String userId);
-
     /** Còn token đăng nhập lưu trên máy (khách đã bật đăng nhập sinh trắc) dù app vừa được mở lại. */
     default boolean hasResumableSession() {
         return false;

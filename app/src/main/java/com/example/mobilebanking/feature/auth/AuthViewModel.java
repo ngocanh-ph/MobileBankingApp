@@ -22,7 +22,7 @@ import java.util.function.Consumer;
 
 /**
  * ViewModel dùng chung cho cả luồng Auth (gắn với nav_graph) để giữ trạng thái giữa các màn:
- * Login -> NewDevice -> SmartOtpSetup. Kết quả tác vụ phát qua Event để chỉ xử lý một lần.
+ * Login -> (đổi mật khẩu lần đầu) -> SmartOtpSetup. Kết quả tác vụ phát qua Event để chỉ xử lý một lần.
  */
 public class AuthViewModel extends ViewModel {
 
@@ -57,8 +57,6 @@ public class AuthViewModel extends ViewModel {
 
     private final MutableLiveData<ValidationError> forgotPhoneError = new MutableLiveData<>();
     private final MediatorLiveData<Event<Resource<Boolean>>> resetEvents = new MediatorLiveData<>();
-
-    private final MediatorLiveData<Event<Resource<LoginResult>>> deviceEvents = new MediatorLiveData<>();
 
     private final MutableLiveData<PinState> pinState = new MutableLiveData<>(new PinState(PinStep.ENTER, 0));
     private final MutableLiveData<Event<Boolean>> pinMismatch = new MutableLiveData<>();
@@ -224,34 +222,6 @@ public class AuthViewModel extends ViewModel {
             return;
         }
         execute(resetEvents, repository.requestPasswordReset(normalized), null);
-    }
-
-    // ---- Thiết bị mới (OTP) ----
-
-    public LiveData<Event<Resource<LoginResult>>> getDeviceEvents() {
-        return deviceEvents;
-    }
-
-    /** 3 số cuối số điện thoại để che trong nội dung "đã gửi đến số ••• ••• 567". */
-    @NonNull
-    public String getPendingPhoneSuffix() {
-        String phone = pendingLogin == null ? null : pendingLogin.getUser().getPhone();
-        if (phone == null || phone.length() < 3) {
-            return "";
-        }
-        return phone.substring(phone.length() - 3);
-    }
-
-    /** Thiết bị mới: vân tay đã được hệ điều hành xác minh; kế tiếp khách tạo PIN Smart OTP mới. */
-    public void verifyDeviceBiometric() {
-        if (pendingLogin == null || isLoading()) {
-            return;
-        }
-        execute(deviceEvents, repository.verifyDeviceBiometric(pendingLogin.getUser().getId()), resource -> {
-            if (resource.status == Resource.Status.SUCCESS) {
-                pendingLogin = resource.data;
-            }
-        });
     }
 
     // ---- Smart OTP: tạo PIN 6 số, nhập hai lần phải khớp ----
