@@ -1,34 +1,5 @@
 rules_version = '2';
 
-// MAV Bank: Firestore Security Rules v3.2 (Khối 13B).
-// Dán nguyên file này vào Firebase console, Firestore Database, tab Rules, rồi Publish.
-// Đối chiếu: docs/MAV Bank Security and Data Model.md (Phần A threat model, Phần B data model, mục G Rules v2 và v3).
-//
-// Nguyên tắc:
-//  - Không có server nên Rules là lớp bảo vệ chính: mọi kiểm tra có thể suy ra từ dữ liệu đều nằm ở đây.
-//  - Customer chỉ đọc dữ liệu của mình. Officer đọc và sửa theo quyền.
-//  - Không ai ghi tiền trực tiếp (T1): số dư (balance, principal, outstanding) chỉ đổi khi CÙNG batch tạo document
-//    transactions/{txnId} hợp lệ. accounts trỏ về giao dịch bằng lastTxnId; Rules đối chiếu bằng getAfter():
-//    tổng tiền ra = tổng tiền vào + phí, số dư mới = số dư cũ ± số tiền, không âm, người ghi là participant,
-//    hạn mức giao dịch và hạn mức ngày (T5), phí đúng bảng trong policy.
-//  - Giao dịch idempotent (T3): transactions/{txnId} chỉ create, id đã tồn tại thì mọi lần ghi đè bị từ chối, nên cùng
-//    một giao dịch không cộng/trừ tiền hai lần. refCodes/{mã} chỉ create nên mã tham chiếu không trùng.
-//  - transactions và auditLogs chỉ create (T8). accountDirectory chỉ get, cấm list (T14).
-//  - Officer đầu tiên tạo thủ công trong console (T2).
-//  - Rules v3 (Khối 11, Smart OTP thật): chủ tài khoản chỉ được tăng failedAuthCount đúng 1 mỗi lần (hoặc về 0) và đặt
-//    lockedUntil trong 24 giờ tới, tự chuyển status ACTIVE sang LOCKED (không tự mở). Cán bộ đổi status ACTIVE/LOCKED và
-//    đặt lại hai trường đếm. devices chỉ nhận đúng các field hợp lệ; cán bộ chỉ thu hồi tin cậy (trusted=false).
-//  - Rules v3.1: users.unlockedAt là dấu "cán bộ đã mở khóa" mà app dùng để biết bộ đếm cục bộ được phép xóa. CHỈ cán bộ
-//    ghi được, và phải đúng bằng request.time (serverTimestamp, không giả được thời điểm). Chuyển LOCKED sang ACTIVE bắt buộc
-//    kèm unlockedAt. Chủ tài khoản không ghi được unlockedAt (không nằm trong hasOnly của luật chủ tài khoản).
-//  - Rules v3.2 (Khối 13B): khách tự sửa ĐÚNG hai trường email, address của chính mình (users, selfEditOk), bắt buộc kèm
-//    auditLogs CUSTOMER_SELF_EDIT cùng batch (before/after khớp hồ sơ, id cố định theo cặp trước/sau); phone, tên, CCCD,
-//    ngày sinh, role, status vẫn đóng. Chủ tài khoản thanh toán tự rút tiền mặt (transactions WITHDRAW authMethod OTP hoặc
-//    OTP_FACE): trừ đúng số tiền, không âm, tính vào perTxnLimit và dailyLimit như chuyển khoản; cán bộ rút tại quầy giữ nguyên.
-//  - GIỚI HẠN CÒN LẠI (T6): Rules không phân biệt được "khách tự đặt lại bộ đếm về 0" với "app đặt lại sau PIN đúng", nên kẻ
-//    sửa APK vẫn xóa được bộ đếm trên server. Lớp chống chính là PBKDF2 + Keystore + khóa tạm cục bộ; xem Security and Data Model.
-//  - GIỚI HẠN CÒN LẠI: không có server nên không kiểm chứng được OTP/sinh trắc (authMethod là trường tự khai, T12),
-//    và nạp tiền qua cổng thanh toán (DEPOSIT của khách, tối đa 50 triệu mỗi lần) dựa vào kết quả cổng kiểm ở client (T13).
 service cloud.firestore {
   match /databases/{database}/documents {
 
