@@ -28,7 +28,7 @@ Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập b
 4. Vào Trang chủ.
 
 **Lưu ý:**
-- Firebase **dùng chung cả nhóm**. Ai đổi mật khẩu một khách thì mật khẩu `Mav@12345` của khách đó hết dùng; hãy báo trong nhóm. Khi đó nhờ chủ dự án nạp lại dữ liệu mẫu.
+- Firebase **dùng chung cả nhóm**. Ai đổi mật khẩu một khách thì mật khẩu `Mav@12345` của khách đó hết dùng; hãy báo trong nhóm. 
 - Sai mật khẩu 5 lần bị chặn 15 phút trên máy đó. Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở `Tra cứu & sửa thông tin > chọn khách > Mở khóa`.
 - Muốn thử cùng lúc cán bộ và khách: chạy 2 máy ảo.
 
