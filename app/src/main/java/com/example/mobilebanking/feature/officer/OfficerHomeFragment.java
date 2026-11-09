@@ -37,7 +37,8 @@ public class OfficerHomeFragment extends OfficerFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentOfficerHomeBinding.inflate(inflater, container, false);
-        // Hero tràn qua status bar nên chỉ phần thân nhận inset dưới
+        // Hero nằm dưới status bar (inset trên cộng vào padding của khung hero); thân trang nhận inset dưới
+        SystemBars.applyInsetsPadding(binding.header, true, false);
         SystemBars.applyInsetsPadding(binding.officerBody, false, true);
         return binding.getRoot();
     }
@@ -91,8 +92,9 @@ public class OfficerHomeFragment extends OfficerFragment {
             tileRow = new LinearLayout(requireContext());
             tileRow.setOrientation(LinearLayout.HORIZONTAL);
             tileRow.setBaselineAligned(false);
+            // Mỗi hàng chia đều chiều cao còn lại của màn hình (có chiều cao tối thiểu để nhỏ thì cuộn)
             LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
             rowParams.topMargin = binding.listActions.getChildCount() == 0 ? 0
                     : getResources().getDimensionPixelSize(R.dimen.mav_space_md);
             binding.listActions.addView(tileRow, rowParams);
@@ -134,8 +136,8 @@ public class OfficerHomeFragment extends OfficerFragment {
     @Override
     public void onStart() {
         super.onStart();
-        // Header tím đậm: icon status bar màu sáng
-        SystemBars.setLightStatusBar(requireActivity(), false);
+        // Hero nằm dưới status bar, phía trên là nền sáng: icon status bar màu tối
+        SystemBars.setLightStatusBar(requireActivity(), true);
         // Ảnh đại diện có thể vừa đổi ở Hồ sơ của tôi: đọc lại mỗi lần vào Tổng quan
         User officer = ServiceLocator.authRepository().getCurrentUser();
         if (officer != null && binding != null) {

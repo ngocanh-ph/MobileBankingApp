@@ -163,6 +163,7 @@
     <dimen name="mav_size_photo_card">112dp</dimen>
     <dimen name="mav_size_ekyc_slot">76dp</dimen>
     <dimen name="mav_size_officer_hero">250dp</dimen>
+    <dimen name="mav_size_officer_tile_min_height">104dp</dimen>
     <dimen name="mav_size_avatar_officer">56dp</dimen>
     <dimen name="mav_size_poster_width">84dp</dimen>
     <dimen name="mav_size_poster_height">118dp</dimen>

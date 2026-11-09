@@ -7,7 +7,6 @@
     android:layout_marginTop="@dimen/mav_space_md"
     android:background="@drawable/bg_officer_profile_bar"
     android:clickable="true"
-    android:elevation="@dimen/mav_elevation_card"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
