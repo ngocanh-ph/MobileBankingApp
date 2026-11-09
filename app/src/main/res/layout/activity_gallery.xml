@@ -363,7 +363,7 @@
             android:text="@string/gallery_title_account_card"
             android:textColor="@color/mav_text_primary" />
 
-    <com.example.mobilebanking.ui.components.AccountCardView
+    <com.example.mobilebanking.presentation.common.component.AccountCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavAccountNumber="@string/gallery_account_number"
@@ -371,7 +371,7 @@
         app:mavAccountType="@string/gallery_account_type"
         app:mavBalance="@string/gallery_account_balance" />
 
-    <com.example.mobilebanking.ui.components.AccountCardView
+    <com.example.mobilebanking.presentation.common.component.AccountCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_md"
@@ -394,7 +394,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <com.example.mobilebanking.ui.components.StatCardView
+        <com.example.mobilebanking.presentation.common.component.StatCardView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/mav_space_sm"
@@ -403,7 +403,7 @@
             app:mavStatKind="income"
             app:mavStatLabel="@string/gallery_stat_income_label" />
 
-        <com.example.mobilebanking.ui.components.StatCardView
+        <com.example.mobilebanking.presentation.common.component.StatCardView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -431,43 +431,43 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <com.example.mobilebanking.ui.components.IconTileView
+            <com.example.mobilebanking.presentation.common.component.IconTileView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/mav_space_xs"
                 app:mavTileCategory="electric" />
 
-            <com.example.mobilebanking.ui.components.IconTileView
+            <com.example.mobilebanking.presentation.common.component.IconTileView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/mav_space_xs"
                 app:mavTileCategory="water" />
 
-            <com.example.mobilebanking.ui.components.IconTileView
+            <com.example.mobilebanking.presentation.common.component.IconTileView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/mav_space_xs"
                 app:mavTileCategory="phone" />
 
-            <com.example.mobilebanking.ui.components.IconTileView
+            <com.example.mobilebanking.presentation.common.component.IconTileView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/mav_space_xs"
                 app:mavTileCategory="flight" />
 
-            <com.example.mobilebanking.ui.components.IconTileView
+            <com.example.mobilebanking.presentation.common.component.IconTileView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/mav_space_xs"
                 app:mavTileCategory="movie" />
 
-            <com.example.mobilebanking.ui.components.IconTileView
+            <com.example.mobilebanking.presentation.common.component.IconTileView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/mav_space_xs"
                 app:mavTileCategory="hotel" />
 
-            <com.example.mobilebanking.ui.components.IconTileView
+            <com.example.mobilebanking.presentation.common.component.IconTileView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/mav_space_xs"
@@ -485,7 +485,7 @@
             android:text="@string/gallery_title_transaction_row"
             android:textColor="@color/mav_text_primary" />
 
-    <com.example.mobilebanking.ui.components.TransactionRowView
+    <com.example.mobilebanking.presentation.common.component.TransactionRowView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavTxAmount="@string/gallery_tx_out_amount"
@@ -494,7 +494,7 @@
         app:mavTxTime="@string/gallery_tx_time"
         app:mavTxTitle="@string/gallery_tx_out_title" />
 
-    <com.example.mobilebanking.ui.components.TransactionRowView
+    <com.example.mobilebanking.presentation.common.component.TransactionRowView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_xs"
@@ -513,13 +513,13 @@
             android:text="@string/gallery_title_page_header"
             android:textColor="@color/mav_text_primary" />
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
         app:mavHeaderTitle="@string/gallery_header_title" />
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_sm"
@@ -535,7 +535,7 @@
             android:text="@string/gallery_title_section_header"
             android:textColor="@color/mav_text_primary" />
 
-    <com.example.mobilebanking.ui.components.SectionHeaderView
+    <com.example.mobilebanking.presentation.common.component.SectionHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavSectionAction="@string/gallery_section_action"
@@ -550,24 +550,24 @@
             android:text="@string/gallery_title_bottom_nav"
             android:textColor="@color/mav_text_primary" />
 
-    <com.example.mobilebanking.ui.components.BottomNavView
+    <com.example.mobilebanking.presentation.common.component.BottomNavView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavActiveTab="home" />
 
-    <com.example.mobilebanking.ui.components.BottomNavView
+    <com.example.mobilebanking.presentation.common.component.BottomNavView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_md"
         app:mavActiveTab="accounts" />
 
-    <com.example.mobilebanking.ui.components.BottomNavView
+    <com.example.mobilebanking.presentation.common.component.BottomNavView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_md"
         app:mavActiveTab="utilities" />
 
-    <com.example.mobilebanking.ui.components.BottomNavView
+    <com.example.mobilebanking.presentation.common.component.BottomNavView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_md"

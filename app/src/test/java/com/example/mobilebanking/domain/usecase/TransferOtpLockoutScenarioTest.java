@@ -34,8 +34,8 @@ import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 import com.example.mobilebanking.domain.rules.PinHasher;
 import com.example.mobilebanking.domain.usecase.security.SmartOtpManager;
-import com.example.mobilebanking.feature.authstep.AuthStepHost.OtpOutcome;
-import com.example.mobilebanking.feature.transfer.TransferViewModel;
+import com.example.mobilebanking.presentation.feature.auth.step.AuthStepHost.OtpOutcome;
+import com.example.mobilebanking.presentation.feature.transfer.TransferViewModel;
 
 import org.junit.After;
 import org.junit.Before;

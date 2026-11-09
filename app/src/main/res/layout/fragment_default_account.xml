@@ -8,7 +8,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -49,25 +49,25 @@
                 android:paddingEnd="@dimen/mav_space_md"
                 android:paddingBottom="@dimen/mav_space_2xs">
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowType"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/da_type_label" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowNumber"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/da_number_label" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowLimit"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:mavInfoLabel="@string/da_limit_label" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

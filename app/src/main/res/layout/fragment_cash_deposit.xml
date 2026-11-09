@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/cd_customer_label" />
 
-            <com.example.mobilebanking.ui.components.OfficerCustomerCardView
+            <com.example.mobilebanking.presentation.common.component.OfficerCustomerCardView
                 android:id="@+id/cardCustomer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

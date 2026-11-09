@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:id="@+id/header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,7 +30,7 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <com.example.mobilebanking.ui.components.AccountCardView
+            <com.example.mobilebanking.presentation.common.component.AccountCardView
                 android:id="@+id/accountCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -48,22 +48,22 @@
                 android:paddingEnd="@dimen/mav_space_md"
                 android:paddingBottom="@dimen/mav_space_2xs">
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowRate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowTerm"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowMaturity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
@@ -75,7 +75,7 @@
                     android:layout_marginBottom="@dimen/mav_space_2xs"
                     android:background="@color/mav_border_default" />
 
-                <com.example.mobilebanking.ui.components.InfoRowView
+                <com.example.mobilebanking.presentation.common.component.InfoRowView
                     android:id="@+id/rowMonthly"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />

@@ -8,7 +8,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -32,7 +32,7 @@
             android:paddingBottom="@dimen/mav_space_xl">
 
             <!-- Thẻ ngân hàng (Figma: Chi tiết tài khoản thanh toán); ẩn đến khi tải xong tài khoản -->
-            <com.example.mobilebanking.ui.components.AccountCardView
+            <com.example.mobilebanking.presentation.common.component.AccountCardView
                 android:id="@+id/accountCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

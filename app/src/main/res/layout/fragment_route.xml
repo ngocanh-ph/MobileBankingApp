@@ -7,7 +7,7 @@
     android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
-    <com.example.mobilebanking.ui.components.PageHeaderView
+    <com.example.mobilebanking.presentation.common.component.PageHeaderView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:mavHeaderStyle="light"
@@ -82,19 +82,19 @@
                     android:paddingEnd="@dimen/mav_space_md"
                     android:paddingBottom="@dimen/mav_space_2xs">
 
-                    <com.example.mobilebanking.ui.components.InfoRowView
+                    <com.example.mobilebanking.presentation.common.component.InfoRowView
                         android:id="@+id/rowDistance"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:mavInfoLabel="@string/route_row_distance" />
 
-                    <com.example.mobilebanking.ui.components.InfoRowView
+                    <com.example.mobilebanking.presentation.common.component.InfoRowView
                         android:id="@+id/rowDuration"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         app:mavInfoLabel="@string/route_row_duration" />
 
-                    <com.example.mobilebanking.ui.components.InfoRowView
+                    <com.example.mobilebanking.presentation.common.component.InfoRowView
                         android:id="@+id/rowHours"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

@@ -20,8 +20,8 @@ import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 import com.example.mobilebanking.domain.rules.PinHasher;
 import com.example.mobilebanking.domain.usecase.security.SmartOtpManager;
-import com.example.mobilebanking.feature.authstep.AuthStepHost;
-import com.example.mobilebanking.feature.authstep.OtpAttempts;
+import com.example.mobilebanking.presentation.feature.auth.step.AuthStepHost;
+import com.example.mobilebanking.presentation.feature.auth.step.OtpAttempts;
 
 import org.junit.Before;
 import org.junit.Test;

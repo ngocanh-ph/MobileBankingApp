@@ -103,16 +103,16 @@ import com.example.mobilebanking.domain.usecase.stats.StatsUseCase;
 import com.example.mobilebanking.domain.usecase.transaction.GatewayDepositUseCase;
 import com.example.mobilebanking.domain.usecase.transaction.PayUtilityUseCase;
 import com.example.mobilebanking.domain.usecase.transaction.TransferUseCase;
-import com.example.mobilebanking.feature.account.ProductActionViewModel;
-import com.example.mobilebanking.feature.chatbot.ChatViewModel;
-import com.example.mobilebanking.feature.history.HistoryViewModel;
-import com.example.mobilebanking.feature.loan.LoanDetailViewModel;
-import com.example.mobilebanking.feature.map.BranchMapViewModel;
-import com.example.mobilebanking.feature.map.RouteViewModel;
-import com.example.mobilebanking.feature.officer.OfficerViewModel;
-import com.example.mobilebanking.feature.profile.SelfEditViewModel;
-import com.example.mobilebanking.feature.saving.SavingDetailViewModel;
-import com.example.mobilebanking.feature.utilities.UtilitiesViewModel;
+import com.example.mobilebanking.presentation.feature.account.ProductActionViewModel;
+import com.example.mobilebanking.presentation.feature.chatbot.ChatViewModel;
+import com.example.mobilebanking.presentation.feature.history.HistoryViewModel;
+import com.example.mobilebanking.presentation.feature.loan.LoanDetailViewModel;
+import com.example.mobilebanking.presentation.feature.map.BranchMapViewModel;
+import com.example.mobilebanking.presentation.feature.map.RouteViewModel;
+import com.example.mobilebanking.presentation.feature.officer.OfficerViewModel;
+import com.example.mobilebanking.presentation.feature.profile.SelfEditViewModel;
+import com.example.mobilebanking.presentation.feature.saving.SavingDetailViewModel;
+import com.example.mobilebanking.presentation.feature.utilities.UtilitiesViewModel;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.HashMap;
@@ -897,32 +897,32 @@ public final class ServiceLocator {
                 accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
                 openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase(),
                 unlockCustomerUseCase(), lockCustomerUseCase(), faceEnrollmentPermissionUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.settings.PinSettingsViewModel.class,
-                () -> new com.example.mobilebanking.feature.settings.PinSettingsViewModel(authRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.settings.PinSettingsViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.settings.PinSettingsViewModel(authRepository(),
                         customerRepository(), smartOtpManager()));
-        suppliers.put(com.example.mobilebanking.feature.notification.NotificationsViewModel.class,
-                () -> new com.example.mobilebanking.feature.notification.NotificationsViewModel(authRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.notification.NotificationsViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.notification.NotificationsViewModel(authRepository(),
                         notificationRepository()));
-        suppliers.put(com.example.mobilebanking.feature.officer.OfficerProfileViewModel.class,
-                () -> new com.example.mobilebanking.feature.officer.OfficerProfileViewModel(authRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.officer.OfficerProfileViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.officer.OfficerProfileViewModel(authRepository(),
                         officerProfileRepository(), officerSelfEditUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.officer.ManageAccountsViewModel.class,
-                () -> new com.example.mobilebanking.feature.officer.ManageAccountsViewModel(authRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.officer.account.ManageAccountsViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.officer.account.ManageAccountsViewModel(authRepository(),
                         accountRepository(), manageAccountUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.officer.CashDepositViewModel.class,
-                () -> new com.example.mobilebanking.feature.officer.CashDepositViewModel(authRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.officer.cashdeposit.CashDepositViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.officer.cashdeposit.CashDepositViewModel(authRepository(),
                         accountRepository(), cashDepositUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.officer.CounterFaceViewModel.class,
-                () -> new com.example.mobilebanking.feature.officer.CounterFaceViewModel(authRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.officer.face.CounterFaceViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.officer.face.CounterFaceViewModel(authRepository(),
                         enrollFaceAtCounterUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollViewModel.class,
-                () -> new com.example.mobilebanking.feature.face.FaceEnrollViewModel(authRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.face.FaceEnrollViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.face.FaceEnrollViewModel(authRepository(),
                         selfEnrollFaceUseCase()));
         suppliers.put(UtilitiesViewModel.class, () -> new UtilitiesViewModel(authRepository(), accountRepository(),
                 policyRepository(), transferDeviceRepository(), payUtilityUseCase(), gatewayDepositUseCase(),
                 catalogRepository(), topupProvider(), otpVerifier(), paymentGateway()));
-        suppliers.put(com.example.mobilebanking.feature.account.AccountDetailViewModel.class,
-                () -> new com.example.mobilebanking.feature.account.AccountDetailViewModel(accountRepository(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.account.AccountDetailViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.account.AccountDetailViewModel(accountRepository(),
                         branchRepository()));
         suppliers.put(BranchMapViewModel.class,
                 () -> new BranchMapViewModel(branchRepository(), userLocationHolder(), Clock.systemUTC(),
@@ -950,11 +950,11 @@ public final class ServiceLocator {
                 transactionRepository(), Clock.systemUTC(), statsUseCase()));
         suppliers.put(SelfEditViewModel.class, () -> new SelfEditViewModel(authRepository(), customerRepository(),
                 otpVerifier(), selfEditProfileUseCase()));
-        suppliers.put(com.example.mobilebanking.feature.face.FaceEnrollScanViewModel.class,
-                () -> new com.example.mobilebanking.feature.face.FaceEnrollScanViewModel(facePipeline(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.face.FaceEnrollScanViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.face.FaceEnrollScanViewModel(facePipeline(),
                         new com.example.mobilebanking.data.face.MlKitFaceDetector(false)));
-        suppliers.put(com.example.mobilebanking.feature.authstep.FaceVerifyViewModel.class,
-                () -> new com.example.mobilebanking.feature.authstep.FaceVerifyViewModel(facePipeline(),
+        suppliers.put(com.example.mobilebanking.presentation.feature.auth.step.FaceVerifyViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.auth.step.FaceVerifyViewModel(facePipeline(),
                         new com.example.mobilebanking.data.face.MlKitFaceDetector(false), faceVerifyUseCase(),
                         faceMatchThreshold()));
     }
