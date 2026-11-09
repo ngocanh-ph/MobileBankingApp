@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tấm đăng nhập: gradient tím nhạt xuống trắng, bo hai góc trên -->
+<!-- Tấm đăng nhập kính mờ (Figma V3 · 01): tím nhạt xuống trắng, hơi trong, bo bốn góc lớn -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
         android:angle="270"
-        android:endColor="@color/mav_bg_surface"
-        android:startColor="@color/mav_bg_brand_tint" />
-    <corners
-        android:topLeftRadius="@dimen/mav_radius_sheet"
-        android:topRightRadius="@dimen/mav_radius_sheet" />
+        android:centerColor="@color/mav_login_sheet_mid"
+        android:centerY="0.45"
+        android:endColor="@color/mav_login_sheet_end"
+        android:startColor="@color/mav_login_sheet_start" />
+    <corners android:radius="@dimen/mav_radius_login_sheet" />
 </shape>

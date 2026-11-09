@@ -155,4 +155,11 @@
     <!-- Bản đồ: xanh dương như Google Maps cho đường đi bộ -->
     <color name="prim_google_blue">#4285F4</color>
     <color name="mav_map_route">@color/prim_google_blue</color>
+    <!-- Tấm đăng nhập kính mờ (Figma V3 · 01): tím nhạt xuống trắng, độ trong khoảng 77% -->
+    <color name="prim_login_sheet_start">#C4EFE8FF</color>
+    <color name="prim_login_sheet_mid">#C4F7F3FF</color>
+    <color name="prim_login_sheet_end">#C4FFFFFF</color>
+    <color name="mav_login_sheet_start">@color/prim_login_sheet_start</color>
+    <color name="mav_login_sheet_mid">@color/prim_login_sheet_mid</color>
+    <color name="mav_login_sheet_end">@color/prim_login_sheet_end</color>
 </resources>

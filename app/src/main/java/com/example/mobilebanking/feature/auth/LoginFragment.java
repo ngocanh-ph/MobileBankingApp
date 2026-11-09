@@ -11,6 +11,7 @@ import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.fragment.NavHostFragment;
@@ -22,7 +23,6 @@ import com.example.mobilebanking.core.Resource;
 import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.ButtonLoading;
 import com.example.mobilebanking.data.LoginPreferences;
-import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
 import com.example.mobilebanking.core.security.LoginGate;
 import com.example.mobilebanking.domain.model.LoginResult;
@@ -34,6 +34,12 @@ import com.example.mobilebanking.domain.model.Role;
  */
 public class LoginFragment extends AuthFragment {
 
+    // Tỉ lệ trên khung Figma 360x800: đỉnh tấm 159/800 và 143/800, cao 482/800 và 486/800
+    private static final float SHEET_TOP_FIRST = 0.199f;
+    private static final float SHEET_TOP_REMEMBERED = 0.179f;
+    private static final float SHEET_HEIGHT_FIRST = 0.6025f;
+    private static final float SHEET_HEIGHT_REMEMBERED = 0.6075f;
+
     private FragmentLoginBinding binding;
     private AuthViewModel viewModel;
     private boolean passwordVisible;
@@ -44,8 +50,8 @@ public class LoginFragment extends AuthFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentLoginBinding.inflate(inflater, container, false);
-        // Ảnh nền tràn viền, chỉ nội dung tấm đăng nhập chừa chỗ cho thanh hệ thống và bàn phím
-        SystemBars.applyInsetsPadding(binding.loginSheetContent, false, true);
+        // Ảnh nền tràn viền; tấm đăng nhập nổi giữa màn theo tỉ lệ nên không cần đệm theo thanh hệ thống
+        // (bàn phím mở thì cửa sổ co lại và tấm tự cuộn)
         return binding.getRoot();
     }
 
@@ -101,10 +107,29 @@ public class LoginFragment extends AuthFragment {
         binding = null;
     }
 
+    /**
+     * Vị trí và kích thước tấm đăng nhập theo Figma: lần đầu rộng 307dp, cao 482dp, đỉnh ở 159dp (trên khung 360x800);
+     * đã nhớ rộng 320dp, cao 486dp, đỉnh ở 143dp. Quy đổi thành tỉ lệ để vừa mọi cỡ màn hình.
+     */
+    private void applySheetGeometry(boolean remembered) {
+        binding.guideSheetTop.setGuidelinePercent(remembered ? SHEET_TOP_REMEMBERED : SHEET_TOP_FIRST);
+        int margin = getResources().getDimensionPixelSize(remembered
+                ? R.dimen.mav_space_login_sheet_remembered : R.dimen.mav_space_login_sheet_first);
+        ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) binding.loginSheet.getLayoutParams();
+        params.setMarginStart(margin);
+        params.setMarginEnd(margin);
+        params.matchConstraintPercentHeight = remembered ? SHEET_HEIGHT_REMEMBERED : SHEET_HEIGHT_FIRST;
+        binding.loginSheet.setLayoutParams(params);
+        int side = getResources().getDimensionPixelSize(remembered ? R.dimen.mav_space_lg : R.dimen.mav_space_xs);
+        int vertical = getResources().getDimensionPixelSize(R.dimen.mav_space_lg);
+        binding.loginSheetContent.setPadding(side, vertical, side, vertical);
+    }
+
     /** Đã nhớ người dùng: hiện ảnh, tên, số điện thoại che bớt; chưa nhớ: hiện tiêu đề và ô số điện thoại. */
     private void showAccountState(@NonNull LoginPreferences prefs) {
         String phone = prefs.getRememberedPhone();
         boolean remembered = phone != null;
+        applySheetGeometry(remembered);
         binding.groupRemembered.setVisibility(remembered ? View.VISIBLE : View.GONE);
         binding.tvSwitchAccount.setVisibility(remembered ? View.VISIBLE : View.GONE);
         binding.groupFirstTime.setVisibility(remembered ? View.GONE : View.VISIBLE);

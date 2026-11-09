@@ -140,6 +140,10 @@
     <dimen name="mav_size_progress_track">8dp</dimen>
     <!-- Cài đặt và bảo mật -->
     <dimen name="mav_size_avatar_hero">80dp</dimen>
+    <dimen name="mav_size_avatar_login">88dp</dimen>
+    <dimen name="mav_radius_login_sheet">50dp</dimen>
+    <dimen name="mav_space_login_sheet_first">26dp</dimen>
+    <dimen name="mav_space_login_sheet_remembered">20dp</dimen>
     <dimen name="mav_size_rule_dot">20dp</dimen>
     <!-- Bản đồ và Trợ lý AI -->
     <dimen name="mav_radius_bubble">18dp</dimen>
