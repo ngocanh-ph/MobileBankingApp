@@ -9,8 +9,6 @@ import com.example.mobilebanking.domain.model.stats.StatsReport;
 import com.example.mobilebanking.domain.model.transaction.MonthlySummary;
 import com.example.mobilebanking.domain.model.transaction.Transaction;
 import com.example.mobilebanking.domain.service.history.TransactionHistory;
-import com.example.mobilebanking.domain.service.statement.Statement;
-import com.example.mobilebanking.domain.service.statement.StatementBuilder;
 
 import org.junit.Test;
 
@@ -201,124 +199,6 @@ public class StatsAndStatementTest {
         assertEquals("842.000 ₫", Money.formatCompact(842_000L));
         assertEquals("0 ₫", Money.formatCompact(0));
         assertEquals("9,23 tr", Money.formatCompact(-9_230_000L));
-    }
-
-    // ---- Sao kê ----
-
-    @Test
-    public void statement_openingAndClosingFromStoredBalances_matchTotals() {
-        // Số dư lưu sẵn: 10.000.000 -> +8.000.000 = 18.000.000 -> -2.000.000 = 16.000.000 -> -842.000 = 15.158.000
-        List<Transaction> list = Arrays.asList(
-                tx("t0", A, Transaction.Type.DEPOSIT, Transaction.Direction.IN, 10_000_000L, 0, d(8, 20), 9,
-                        10_000_000L),
-                tx("t1", A, Transaction.Type.DEPOSIT, Transaction.Direction.IN, 8_000_000L, 0, d(10, 1), 9,
-                        18_000_000L),
-                tx("t2", A, Transaction.Type.TRANSFER_INTERNAL, Transaction.Direction.OUT, 2_000_000L, 0, d(10, 8),
-                        9, 16_000_000L),
-                tx("t3", A, Transaction.Type.BILL_PAYMENT, Transaction.Direction.OUT, 842_000L, 0, d(10, 15), 9,
-                        15_158_000L));
-        Statement s = StatementBuilder.build(A, 15_158_000L, list, d(10, 1), d(10, 31));
-        assertEquals(10_000_000L, s.getOpeningBalance());
-        assertEquals(15_158_000L, s.getClosingBalance());
-        assertEquals(8_000_000L, s.getTotalIncome());
-        assertEquals(2_842_000L, s.getTotalExpense());
-        assertEquals(3, s.getTransactionCount());
-        assertEquals(s.getClosingBalance(), s.getOpeningBalance() + s.getTotalIncome() - s.getTotalExpense());
-        assertEquals(18_000_000L, s.getLines().get(0).getBalanceAfter());
-        assertTrue(s.getLines().get(0).isIncoming());
-        assertEquals("MAVt1", s.getLines().get(0).getRefCode());
-    }
-
-    @Test
-    public void statement_missingStoredBalances_areDerivedBackwardsFromCurrentBalance() {
-        List<Transaction> list = Arrays.asList(in("a", Transaction.Type.DEPOSIT, 5_000_000L, d(10, 2)),
-                out("b", Transaction.Type.BILL_PAYMENT, 1_000_000L, d(10, 9)),
-                out("c", Transaction.Type.BILL_PAYMENT, 500_000L, d(10, 16)));
-        Statement s = StatementBuilder.build(A, 4_055_000L, list, d(10, 1), d(10, 31));
-        assertEquals(4_055_000L, s.getClosingBalance());
-        assertEquals(555_000L, s.getOpeningBalance()); // 4.055.000 + 500.000 + 1.000.000 - 5.000.000
-        assertEquals(s.getClosingBalance(), s.getOpeningBalance() + s.getTotalIncome() - s.getTotalExpense());
-    }
-
-    @Test
-    public void statement_periodInTheMiddle_usesBalanceBeforeFirstLineAsOpening() {
-        List<Transaction> list = Arrays.asList(in("a", Transaction.Type.DEPOSIT, 5_000_000L, d(9, 2)),
-                out("b", Transaction.Type.BILL_PAYMENT, 1_000_000L, d(10, 9)),
-                out("c", Transaction.Type.BILL_PAYMENT, 500_000L, d(11, 16)));
-        // Số dư hiện tại 3.500.000 (đã tính cả giao dịch tháng 11)
-        Statement s = StatementBuilder.build(A, 3_500_000L, list, d(10, 1), d(10, 31));
-        assertEquals(5_000_000L, s.getOpeningBalance());
-        assertEquals(4_000_000L, s.getClosingBalance());
-        assertEquals(1, s.getTransactionCount());
-        assertEquals(1_000_000L, s.getTotalExpense());
-    }
-
-    @Test
-    public void statement_emptyPeriod_openingEqualsClosingEqualsBalanceAtThatTime() {
-        List<Transaction> list = Arrays.asList(in("a", Transaction.Type.DEPOSIT, 5_000_000L, d(8, 2)),
-                out("b", Transaction.Type.BILL_PAYMENT, 1_000_000L, d(10, 9)));
-        Statement s = StatementBuilder.build(A, 4_000_000L, list, d(9, 1), d(9, 30));
-        assertEquals(0, s.getTransactionCount());
-        assertEquals(5_000_000L, s.getOpeningBalance());
-        assertEquals(5_000_000L, s.getClosingBalance());
-        assertEquals(0L, s.getTotalIncome());
-        assertEquals(0L, s.getTotalExpense());
-
-        Statement none = StatementBuilder.build(A, 1_234_000L, Collections.<Transaction>emptyList(), d(9, 1), d(9, 30));
-        assertEquals(1_234_000L, none.getOpeningBalance());
-        assertEquals(1_234_000L, none.getClosingBalance());
-    }
-
-    @Test
-    public void statement_periodBeforeAnyActivity_showsBalanceBeforeFirstTransaction() {
-        List<Transaction> list = Arrays.asList(in("a", Transaction.Type.DEPOSIT, 5_000_000L, d(10, 2)));
-        Statement s = StatementBuilder.build(A, 5_000_000L, list, d(9, 1), d(9, 30));
-        assertEquals(0L, s.getOpeningBalance());
-        assertEquals(0L, s.getClosingBalance());
-    }
-
-    @Test
-    public void statement_expenseLinesIncludeFee_soTheBalanceAlwaysReconciles() {
-        List<Transaction> list = Arrays.asList(
-                tx("t1", A, Transaction.Type.DEPOSIT, Transaction.Direction.IN, 10_000_000L, 0, d(10, 1), 9,
-                        10_000_000L),
-                tx("t2", A, Transaction.Type.TRANSFER_EXTERNAL, Transaction.Direction.OUT, 1_000_000L, 1_100L,
-                        d(10, 2), 9, 8_998_900L));
-        Statement s = StatementBuilder.build(A, 8_998_900L, list, d(10, 1), d(10, 31));
-        assertEquals(1_001_100L, s.getTotalExpense());
-        assertEquals(0L, s.getOpeningBalance());
-        assertEquals(s.getClosingBalance(), s.getOpeningBalance() + s.getTotalIncome() - s.getTotalExpense());
-    }
-
-    @Test
-    public void statement_bothSidesOfAnInternalTransfer_appearOnEachAccountsStatement() {
-        Transaction out = new Transaction.Builder("tr-out", A, Transaction.Type.TRANSFER_INTERNAL,
-                Transaction.Direction.OUT, "Chuyển cho B", 2_000_000L, Transaction.Status.SUCCESS,
-                d(10, 8).atTime(9, 0).atZone(VN).toInstant()).txnId("tr").fromBalanceAfter(8_000_000L)
-                .toBalanceAfter(3_000_000L).build();
-        Transaction in = new Transaction.Builder("tr-in", B, Transaction.Type.TRANSFER_INTERNAL,
-                Transaction.Direction.IN, "Nhận từ A", 2_000_000L, Transaction.Status.SUCCESS,
-                d(10, 8).atTime(9, 0).atZone(VN).toInstant()).txnId("tr").fromBalanceAfter(8_000_000L)
-                .toBalanceAfter(3_000_000L).build();
-        List<Transaction> all = Arrays.asList(out, in);
-        Statement a = StatementBuilder.build(A, 8_000_000L, all, d(10, 1), d(10, 31));
-        Statement b = StatementBuilder.build(B, 3_000_000L, all, d(10, 1), d(10, 31));
-        assertEquals(1, a.getTransactionCount());
-        assertEquals(2_000_000L, a.getTotalExpense());
-        assertEquals(10_000_000L, a.getOpeningBalance());
-        assertEquals(1, b.getTransactionCount());
-        assertEquals(2_000_000L, b.getTotalIncome());
-        assertEquals(1_000_000L, b.getOpeningBalance()); // dòng vào dùng toBalanceAfter, không dùng fromBalanceAfter
-        assertEquals(3_000_000L, b.getClosingBalance());
-    }
-
-    @Test
-    public void statement_failedTransactionsAreNotListed() {
-        Transaction failed = new Transaction.Builder("x", A, Transaction.Type.TRANSFER_INTERNAL,
-                Transaction.Direction.OUT, "lỗi", 1L, Transaction.Status.FAILED,
-                d(10, 2).atTime(9, 0).atZone(VN).toInstant()).build();
-        Statement s = StatementBuilder.build(A, 100L, Collections.singletonList(failed), d(10, 1), d(10, 31));
-        assertEquals(0, s.getTransactionCount());
     }
 
     // ---- Lịch sử ----

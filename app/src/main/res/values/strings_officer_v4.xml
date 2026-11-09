@@ -10,7 +10,6 @@
     <string name="op_load_failed">Không tải được hồ sơ. Vui lòng thử lại.</string>
     <string name="op_empty_value">Chưa có</string>
     <string name="officer_row_profile_title">Hồ sơ của tôi</string>
-    <string name="officer_row_profile_sub">Thông tin cá nhân, đổi mật khẩu</string>
     <string name="officer_home_code_branch">Mã nhân viên: %1$s · %2$s</string>
     <string name="officer_home_code_only">Mã nhân viên: %1$s</string>
 </resources>

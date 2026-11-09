@@ -3,7 +3,6 @@ package com.example.mobilebanking.data;
 import androidx.annotation.NonNull;
 
 import com.example.mobilebanking.domain.port.CredentialStore;
-import com.example.mobilebanking.domain.rules.SecretHasher;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +25,7 @@ public class InMemoryCredentialStore implements CredentialStore {
     @Override
     public synchronized boolean verify(@NonNull String userId, @NonNull String password) {
         Entry entry = entries.get(userId);
-        return entry != null && SecretHasher.matches(password, entry.hash);
+        return entry != null && ("h:" + password).equals(entry.hash);
     }
 
     @Override
@@ -38,7 +37,7 @@ public class InMemoryCredentialStore implements CredentialStore {
     @Override
     public synchronized void register(@NonNull String userId, @NonNull String password, boolean mustChange) {
         Entry entry = new Entry();
-        entry.hash = SecretHasher.hash(password);
+        entry.hash = "h:" + password;
         entry.mustChange = mustChange;
         entries.put(userId, entry);
     }

@@ -3,7 +3,6 @@
     <!-- Khối 5: Cán bộ (Tổng quan, tạo khách hàng, eKYC, mở tài khoản, khoản vay) -->
 
     <!-- Tổng quan -->
-    <string name="officer_home_branch">CN Quận 7 · Mã CB 00128</string>
     <string name="officer_cd_logout">Đăng xuất</string>
 
     <!-- Tạo khách hàng: thông tin -->
@@ -50,7 +49,6 @@
 
     <!-- Chọn khách hàng -->
     <string name="officer_pick_customer_title">Chọn khách hàng</string>
-    <string name="officer_pick_customer_empty">Chưa có khách hàng nào đã xác minh eKYC.</string>
     <string name="officer_customer_placeholder">Chọn khách hàng</string>
     <string name="officer_customer_placeholder_sub">Chạm để chọn khách đã xác minh eKYC</string>
     <string name="officer_customer_card_sub">CIF %1$s · eKYC đã xác minh</string>
@@ -115,7 +113,6 @@
     <string name="officer_success_customer_title">Đã tạo khách hàng</string>
     <string name="officer_success_customer_body">Khách đổi mật khẩu và tự đăng ký khuôn mặt ở lần đăng nhập đầu, cán bộ hỗ trợ tại quầy.</string>
     <string name="officer_success_account_title">Đã mở tài khoản</string>
-    <string name="officer_success_account_body">Tài khoản đã sẵn sàng, khách hàng thấy ngay trong ứng dụng.</string>
     <string name="officer_success_loan_title">Đã lập khoản vay</string>
     <string name="officer_success_loan_body">Lịch trả nợ đã được tạo cho khách hàng.</string>
     <string name="officer_success_customer">Khách hàng</string>
@@ -124,7 +121,6 @@
     <string name="officer_success_temp_password">Mật khẩu tạm</string>
     <string name="officer_success_face">Khuôn mặt</string>
     <string name="officer_success_face_enrolled">Đã đăng ký</string>
-    <string name="officer_success_face_later">Chưa đăng ký, cần đăng ký tại quầy trước khi chuyển số tiền lớn</string>
     <string name="officer_success_account_type">Loại tài khoản</string>
     <string name="officer_success_account_number">Số tài khoản</string>
     <string name="officer_success_amount">Số tiền ban đầu</string>

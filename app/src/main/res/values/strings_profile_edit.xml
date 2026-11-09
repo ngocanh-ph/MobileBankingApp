@@ -23,7 +23,6 @@
     <string name="pe_otp_prompt">Xác nhận cập nhật email và địa chỉ của bạn.</string>
     <string name="pe_err_email_empty">Vui lòng nhập email.</string>
     <string name="pe_err_email_format">Email chưa đúng định dạng, ví dụ ten@email.com.</string>
-    <string name="pe_err_address_empty">Vui lòng nhập địa chỉ.</string>
     <string name="pe_err_address_long">Địa chỉ tối đa %1$d ký tự.</string>
     <string name="pe_err_no_change">Bạn chưa thay đổi email hoặc địa chỉ.</string>
     <string name="pe_failed_otp">Chưa xác nhận được Smart OTP nên thông tin chưa được thay đổi.</string>
@@ -43,7 +42,6 @@
     <string name="pe_sheet_ward_label">Phường/Xã</string>
     <string name="pe_sheet_ward_hint">Chọn Phường/Xã</string>
     <string name="pe_sheet_street_label">Số nhà, tên đường</string>
-    <string name="pe_sheet_otp_note">Cần xác thực Smart OTP để lưu thay đổi</string>
     <string name="pe_sheet_cancel">Hủy</string>
     <string name="pe_err_province">Vui lòng chọn Tỉnh/Thành phố.</string>
     <string name="pe_err_ward">Vui lòng chọn Phường/Xã.</string>

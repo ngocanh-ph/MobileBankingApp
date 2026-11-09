@@ -10,7 +10,6 @@
     <string name="pw_forced_submit">Hoàn tất</string>
     <string name="pw_same_temp">Mật khẩu mới không được trùng mật khẩu tạm</string>
     <string name="pw_new">Mật khẩu mới</string>
-    <string name="pw_new_hint">Từ 8 đến 20 ký tự</string>
     <string name="pw_confirm">Nhập lại mật khẩu mới</string>
     <string name="pw_mismatch">Mật khẩu nhập lại chưa khớp</string>
     <string name="pw_empty">Vui lòng nhập mật khẩu</string>
@@ -54,7 +53,6 @@
     <string name="unlock_pin_label">Mã PIN Smart OTP</string>
     <string name="unlock_pin_ok">Mở khóa</string>
     <string name="unlock_wrong">PIN không đúng. Bạn còn %1$d lần thử.</string>
-    <string name="bio_none">Thiết bị chưa đăng ký sinh trắc học (vân tay hoặc khuôn mặt) trong Cài đặt của Android</string>
     <string name="bio_failed">Xác thực sinh trắc học không thành công</string>
     <string name="login_bio_enable_failed">Không bật được đăng nhập sinh trắc học. Hãy đăng ký vân tay trong Cài đặt của máy rồi thử lại.</string>
     <string name="login_bio_invalidated">Vân tay trên máy đã thay đổi nên đăng nhập sinh trắc học đã tắt. Hãy đăng nhập bằng mật khẩu.</string>

@@ -6,19 +6,11 @@
     <string name="home_greeting_evening">Chào buổi tối!</string>
     <string name="home_accounts">Tài khoản</string>
     <string name="home_see_all">Xem tất cả</string>
-    <string name="home_accounts_title">Tài khoản của tôi</string>
     <string name="home_utilities_title">Tiện ích</string>
     <string name="home_support_title">Hỗ trợ 24/7</string>
     <string name="home_support_heading">Cần hỗ trợ?</string>
     <string name="home_support_body">Chat với trợ lý AI</string>
     <string name="home_support_chat">Chat ngay</string>
-    <string name="home_branch_title">Chi nhánh gần nhất</string>
-    <string name="home_branch_sub">Bản đồ và đường đi bộ</string>
-    <string name="home_cd_toggle_balance">Ẩn hoặc hiện số dư</string>
-    <string name="home_row_checking">Thanh toán</string>
-    <string name="home_row_saving">Tiết kiệm</string>
-    <string name="home_row_loan">Khoản vay</string>
-    <string name="home_no_transactions">Chưa có giao dịch nào.</string>
     <string name="home_no_account">Bạn chưa có tài khoản. Vui lòng đến quầy giao dịch để được mở tài khoản.</string>
     <string name="home_quick_transfer">Chuyển tiền</string>
     <string name="account_balance_available">Số dư khả dụng</string>
@@ -29,16 +21,12 @@
     <string name="account_type_saving_term">Sổ tiết kiệm %1$d tháng</string>
     <string name="account_type_mortgage">Khoản vay thế chấp</string>
     <string name="accounts_title">Tài khoản</string>
-    <string name="accounts_subtitle">3 loại tài khoản của bạn</string>
-    <string name="accounts_empty">Không có tài khoản nào.</string>
     <string name="account_row_available">Khả dụng</string>
     <string name="account_row_saving_rate">Lãi %1$s%%/năm</string>
     <string name="account_row_saving_maturity">Đáo hạn %1$s</string>
     <string name="account_row_mortgage_principal">Dư nợ gốc</string>
     <string name="account_row_mortgage_next_due">Kỳ tới %1$s</string>
     <string name="account_detail_title">Chi tiết tài khoản</string>
-    <string name="account_detail_history">Lịch sử giao dịch</string>
-    <string name="account_detail_filter">Xem tất cả</string>
     <string name="account_detail_not_found">Không tìm thấy tài khoản.</string>
     <string name="account_detail_row_owner">Tên chủ tài khoản</string>
     <string name="account_detail_row_balance">Số dư</string>
@@ -51,9 +39,7 @@
     <string name="account_detail_row_branch_address">Địa chỉ chi nhánh</string>
     <string name="account_detail_rate_value">%1$s%%/năm</string>
     <string name="account_detail_currency_vnd">VND</string>
-    <string name="profile_face_enroll">Đăng ký khuôn mặt</string>
     <string name="profile_change_password">Đổi mật khẩu</string>
-    <string name="profile_biometric_login">Đăng nhập sinh trắc học</string>
     <!-- trạng thái giao dịch -->
     <string name="transaction_status_success">Thành công</string>
     <string name="transaction_status_pending">Đang xử lý</string>

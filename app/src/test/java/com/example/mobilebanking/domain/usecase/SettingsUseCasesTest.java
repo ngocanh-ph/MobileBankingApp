@@ -19,7 +19,6 @@ import com.example.mobilebanking.domain.model.system.Policy;
 import com.example.mobilebanking.domain.repository.DeviceRepository;
 import com.example.mobilebanking.domain.rules.LimitPolicy;
 import com.example.mobilebanking.domain.rules.PasswordPolicy;
-import com.example.mobilebanking.domain.rules.SecretHasher;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
 import com.example.mobilebanking.domain.usecase.account.UpdateLimitsUseCase;

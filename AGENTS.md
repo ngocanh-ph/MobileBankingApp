@@ -2,7 +2,7 @@
 Ứng dụng mobile banking cho môn Mobile Apps Development, TDTU. Nhóm 3 người, deadline 1/12/2026.
 
 ## Ràng buộc cứng
-- Zero cost: chỉ dùng dịch vụ miễn phí, không thẻ tín dụng (Firebase Spark, VNPay sandbox, OpenRouteService free).
+- Zero cost: chỉ dùng dịch vụ miễn phí, không thẻ tín dụng (Firebase Spark, VNPay sandbox). Ngoại lệ duy nhất: Google Maps SDK for Android + Routes API (chủ dự án chốt 09/11/2026), cần API key gắn tài khoản Google Cloud có thẻ do một thành viên tạo, đặt cảnh báo ngân sách và giới hạn key theo package + SHA-1 của cả 3 thành viên.
 - Key và secret để trong local.properties, KHÔNG commit.
 - Tên package gốc: com.example.mobilebanking.
 
@@ -10,7 +10,11 @@
 - Java 11, minSdk 26, XML + ViewBinding (không dùng Compose).
 - Single Activity + Fragments + Navigation Component.
 - MVVM + UseCase + Repository, ServiceLocator (không dùng Hilt).
-- Firebase Auth + Firestore, osmdroid + OpenRouteService cho bản đồ.
+- Firebase Auth + Firestore, Google Maps SDK for Android + Routes API cho bản đồ và chỉ đường (MAPS_API_KEY cho bản đồ và ROUTES_API_KEY cho chỉ đường, trong local.properties). Không có bản đồ offline (điều khoản Google không cho phép). Vị trí hiện tại: GPS thật, nếu không có hoặc ngoài TP.HCM thì dùng TDTU (19 Nguyễn Hữu Thọ).
+
+## Cấu trúc package (com.example.mobilebanking)
+- app/ (Activity, Application, ServiceLocator), common/ (tiện ích xuyên tầng), presentation/ (common + feature/<ten>), domain/ (model, repository, port, usecase, rules, service), data/ (firebase, local, mock, payment, map, face, chatbot).
+- Phụ thuộc chỉ hướng vào trong: presentation và data -> domain; domain không import data, presentation hay Android UI. Chi tiết: docs/MAV Bank Architecture.md mục 9.
 
 ## Quy ước
 - UI tiếng Việt, font Plus Jakarta Sans.
@@ -29,7 +33,7 @@
 - Mỗi màn hình phải test trên 3 cỡ: Pixel 4a (nhỏ), Medium Phone, Pixel 8 Pro (lớn).
 
 ## Business rule quan trọng
-- Cần sinh trắc học khi: > 10 triệu/lần, > 20 triệu/ngày, hoặc thiết bị mới.
+- Cần sinh trắc học khi giao dịch: > 10 triệu/lần, > 20 triệu/ngày, hoặc thiết bị mới. Đăng nhập trên thiết bị lạ không có màn vân tay riêng (đã bỏ 09/11/2026), chỉ tạo lại PIN Smart OTP.
 - Chuyển liên ngân hàng (kiểu Napas) là mô phỏng, chỉ trừ tiền bên gửi.
 - Khách hàng không tự đăng ký, tài khoản do cán bộ tạo ở quầy.
 

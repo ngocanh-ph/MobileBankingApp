@@ -19,7 +19,6 @@
     <string name="transfer_source_logo">M</string>
     <string name="transfer_source_balance">Số dư khả dụng %1$s</string>
     <string name="transfer_recipient_title">Người nhận</string>
-    <string name="transfer_recipient_bank_line">%1$s</string>
     <string name="transfer_info_amount_label">Số tiền chuyển</string>
     <string name="transfer_amount_hint">0</string>
     <string name="transfer_words_empty">Nhập số tiền cần chuyển</string>

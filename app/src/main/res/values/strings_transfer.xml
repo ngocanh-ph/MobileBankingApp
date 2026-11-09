@@ -1,32 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Khối 4a: Chuyển tiền (chọn người nhận, tài khoản mới, ngân hàng, số tiền, xác nhận) -->
-    <string name="currency_symbol">₫</string>
     <string name="transfer_title">Chuyển tiền</string>
-    <string name="transfer_tab_internal">Cùng ngân hàng</string>
-    <string name="transfer_tab_external">Ngân hàng khác</string>
-    <string name="transfer_bank_title_internal">Ngân hàng thụ hưởng</string>
     <string name="transfer_bank_title_external">Chọn ngân hàng thụ hưởng</string>
-    <string name="transfer_bank_yours">Ngân hàng của bạn</string>
     <string name="transfer_beneficiary_title">Thông tin thụ hưởng</string>
-    <string name="transfer_amount_label">Số tiền</string>
-    <string name="transfer_note_label">Nội dung</string>
-    <string name="transfer_fee_internal">Miễn phí chuyển nội bộ</string>
-    <string name="transfer_fee_external">Phí %1$s · Tối đa %2$s</string>
-    <string name="recipient_same_account">Không thể chuyển cho chính tài khoản nguồn.</string>
     <string name="new_account_number_label">Số tài khoản</string>
-    <string name="new_account_number_helper_internal">Số tài khoản MAV Bank gồm đúng 10 chữ số</string>
-    <string name="new_account_number_helper_external">Số tài khoản ngân hàng khác gồm 8 đến 16 chữ số</string>
-    <string name="new_account_looking_up">Đang tra cứu tên chủ tài khoản…</string>
     <string name="new_account_not_found">Không tìm thấy tài khoản</string>
-    <string name="new_account_fee_from">Từ %1$s</string>
     <string name="new_account_fee_free">Miễn phí</string>
     <string name="new_account_continue">Tiếp tục</string>
     <string name="bank_picker_cd_close">Đóng</string>
     <string name="bank_picker_search_hint">Tìm tên hoặc mã ngân hàng</string>
     <string name="bank_picker_empty">Không tìm thấy ngân hàng.</string>
-    <string name="amount_from_account">Từ tài khoản</string>
-    <string name="amount_hint">0</string>
     <string name="amount_cd_change_source">Đổi tài khoản nguồn</string>
     <string name="amount_error_insufficient">Số dư không đủ (đã gồm phí). Khả dụng %1$s.</string>
     <string name="amount_error_per_txn">Vượt hạn mức mỗi giao dịch (%1$s).</string>
@@ -35,13 +19,9 @@
     <string name="amount_error_not_active">Tài khoản nguồn không hoạt động, không thể chuyển tiền.</string>
     <string name="amount_error_same_account">Không thể chuyển cho chính tài khoản nguồn.</string>
     <string name="confirm_title">Xác nhận giao dịch</string>
-    <string name="confirm_amount_label">Số tiền chuyển</string>
     <string name="confirm_recipient">Người nhận</string>
     <string name="confirm_account_number">Số tài khoản</string>
     <string name="confirm_bank">Ngân hàng</string>
-    <string name="confirm_source">Từ tài khoản</string>
-    <string name="confirm_fee">Phí</string>
-    <string name="confirm_total">Tổng trừ</string>
     <string name="confirm_note">Nội dung</string>
     <string name="confirm_auth_face_id">Giao dịch nhỏ được xác nhận bằng khuôn mặt (FaceID). Bạn vẫn có thể chọn Smart OTP.</string>
     <string name="confirm_auth_otp_only">Giao dịch được xác nhận bằng mã Smart OTP.</string>

@@ -2,15 +2,10 @@
 <resources>
     <!-- Cán bộ (Figma V3) -->
     <string name="officer_row_create_title">Tạo khách hàng mới</string>
-    <string name="officer_row_create_sub">Thông tin, CCCD, tài khoản</string>
     <string name="officer_row_lookup_title">Tra cứu &amp; sửa thông tin</string>
-    <string name="officer_row_lookup_sub">Theo yêu cầu của khách</string>
     <string name="officer_row_account_title">Mở tài khoản</string>
-    <string name="officer_row_account_sub">Thanh toán hoặc tiết kiệm</string>
     <string name="officer_row_loan_title">Tạo khoản vay thế chấp</string>
-    <string name="officer_row_loan_sub">Kỳ trả tháng hoặc 2 tuần</string>
     <string name="officer_row_rates_title">Lãi suất tiết kiệm</string>
-    <string name="officer_row_rates_sub">Chỉnh theo chính sách</string>
     <string name="officer_badge">Officer</string>
     <string name="officer_hero_greeting">Chào buổi tối!</string>
     <string name="ekyc_title">eKYC khách hàng</string>

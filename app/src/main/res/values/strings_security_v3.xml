@@ -39,7 +39,6 @@
     <string name="pinset_hint">6 số, không dùng ngày sinh hoặc dãy số liên tiếp</string>
     <string name="pinset_confirm">Nhập lại mã PIN</string>
     <string name="pinset_save">Lưu PIN</string>
-    <string name="pinset_done">Đã đổi mã PIN Smart OTP.</string>
     <string name="pinset_err_weak">PIN phải đủ 6 số, không toàn số giống nhau và không là dãy số liên tiếp.</string>
     <string name="pinset_err_birth">PIN không được trùng ngày sinh của bạn.</string>
     <string name="pinset_err_mismatch">Hai lần nhập PIN chưa khớp.</string>

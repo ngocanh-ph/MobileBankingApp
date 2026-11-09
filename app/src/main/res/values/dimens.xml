@@ -64,7 +64,6 @@
 
     <!-- Auth -->
     <dimen name="mav_size_logo_lg">96dp</dimen>
-    <dimen name="mav_size_logo_md">56dp</dimen>
     <dimen name="mav_size_hero_tile">72dp</dimen>
     <dimen name="mav_size_icon_lg">32dp</dimen>
     <dimen name="mav_size_pin_dot">16dp</dimen>
@@ -92,8 +91,6 @@
 
     <!-- Chuyển tiền -->
     <dimen name="mav_size_search">48dp</dimen>
-    <dimen name="mav_size_avatar_xl">52dp</dimen>
-    <dimen name="mav_size_bank_tile">36dp</dimen>
     <dimen name="mav_size_icon_search">20dp</dimen>
     <dimen name="mav_size_icon_xs">16dp</dimen>
 
@@ -129,7 +126,6 @@
     <dimen name="mav_size_shutter">72dp</dimen>
     <dimen name="mav_size_slot_icon">36dp</dimen>
     <dimen name="mav_size_radio">22dp</dimen>
-    <dimen name="mav_size_step_badge">26dp</dimen>
     <dimen name="mav_size_avatar_sm">40dp</dimen>
     <dimen name="mav_radius_frame">20dp</dimen>
     <dimen name="mav_stroke_dash_width">6dp</dimen>
@@ -139,7 +135,6 @@
     <dimen name="mav_radius_bar">4dp</dimen>
     <dimen name="mav_size_progress_track">8dp</dimen>
     <!-- Cài đặt và bảo mật -->
-    <dimen name="mav_size_avatar_hero">80dp</dimen>
     <dimen name="mav_size_avatar_login">88dp</dimen>
     <dimen name="mav_radius_login_sheet">50dp</dimen>
     <dimen name="mav_space_login_sheet_first">26dp</dimen>
