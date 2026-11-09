@@ -3,7 +3,7 @@
 Ứng dụng ngân hàng số minh họa cho môn Mobile Apps Development, TDTU. Nhóm 3 người, hạn nộp 1/12/2026.
 
 - Java 11, XML + ViewBinding, một Activity nhiều Fragment, Navigation Component, MVVM + UseCase + Repository.
-- Firebase Authentication + Firestore (gói Spark, **0 đồng**), bản đồ osmdroid + OpenRouteService, nhận diện khuôn mặt chạy trên máy (ML Kit + TensorFlow Lite).
+- Firebase Authentication + Firestore (gói Spark, **0 đồng**), bản đồ Google Maps SDK + Routes API, nhận diện khuôn mặt chạy trên máy (ML Kit + TensorFlow Lite).
 - Thiết kế chi tiết nằm trong thư mục `docs/`; đọc `docs/` trước khi làm tính năng mới.
 
 Tài liệu này dẫn từng bước để máy của bạn chạy được giống máy của chủ dự án. Làm lần lượt từ Bước 1; mỗi bước có cách kiểm tra xong chưa.

@@ -3,18 +3,14 @@ package com.example.mobilebanking.feature.map;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -29,26 +25,29 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.FormUtils;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentBranchMapBinding;
 import com.example.mobilebanking.domain.map.BranchDistance;
-import com.example.mobilebanking.domain.map.RouteFormat;
 import com.example.mobilebanking.domain.model.Branch;
 import com.example.mobilebanking.domain.model.LatLng;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.snackbar.Snackbar;
 
-import org.osmdroid.views.overlay.Marker;
-import org.osmdroid.views.overlay.Overlay;
-
-import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
 
 /**
- * Chi nhánh gần nhất (Figma: Chi nhánh gần nhất): bản đồ OpenStreetMap với marker chi nhánh, thẻ tìm kiếm và bộ lọc,
- * bảng điểm gần nhất kèm nút Chỉ đường và Gọi. Xin quyền vị trí lúc chạy (LocationManager, không dùng thư viện Google);
- * từ chối hoặc không có GPS thì dùng vị trí mặc định gần Đại học Tôn Đức Thắng.
+ * Chi nhánh gần nhất (Figma: Chi nhánh gần nhất): bản đồ Google Maps với marker chi nhánh, bảng điểm gần nhất kèm nút
+ * Chỉ đường và nút về vị trí của tôi. Xin quyền vị trí lúc chạy (LocationManager); từ chối, không có GPS hoặc GPS nằm
+ * ngoài vùng phục vụ (ví dụ emulator đặt ở nước ngoài) thì dùng Đại học Tôn Đức Thắng làm vị trí hiện tại.
  */
 public class BranchMapFragment extends Fragment {
 
@@ -56,14 +55,16 @@ public class BranchMapFragment extends Fragment {
     public static final String ARG_FROM_LAT = "fromLat";
     public static final String ARG_FROM_LON = "fromLon";
 
-    private static final double DEFAULT_ZOOM = 15.0;
+    private static final float DEFAULT_ZOOM = 15f;
     private static final long LOCATION_FRESH_MS = 5 * 60 * 1000L;
 
     private FragmentBranchMapBinding binding;
     private BranchMapViewModel viewModel;
     private BranchAdapter adapter;
-    private final List<Overlay> branchOverlays = new ArrayList<>();
-    private Overlay userOverlay;
+    private GoogleMap map;
+    private BranchMapViewModel.State lastState;
+    private final Map<String, Marker> branchMarkers = new HashMap<>();
+    private Marker userMarker;
     private boolean centered;
     private boolean locationRequested;
     private String shownSelectedId;
@@ -82,7 +83,6 @@ public class BranchMapFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        MapSetup.configure(requireContext());
         binding = FragmentBranchMapBinding.inflate(inflater, container, false);
         // Bản đồ tràn kín màn; chỉ thẻ trên và bảng dưới nhận inset hệ thống
         SystemBars.applyInsetsPadding(binding.getRoot());
@@ -92,8 +92,6 @@ public class BranchMapFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        MapSetup.init(binding.mapView);
-        binding.mapView.getController().setZoom(DEFAULT_ZOOM);
         centered = false;
         shownSelectedId = null;
 
@@ -101,8 +99,36 @@ public class BranchMapFragment extends Fragment {
         adapter = new BranchAdapter(item -> viewModel.select(item.getBranch().getId()));
         binding.rvBranches.setAdapter(adapter);
 
+        SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager()
+                .findFragmentById(R.id.mapFragment);
+        if (mapFragment != null) {
+            mapFragment.getMapAsync(this::onMapReady);
+        }
+        binding.btnRecenter.setOnClickListener(v -> {
+            if (map != null && lastState != null) {
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(MapIcons.toMaps(lastState.origin), DEFAULT_ZOOM));
+            }
+        });
+
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         ensureLocation();
+    }
+
+    private void onMapReady(@NonNull GoogleMap googleMap) {
+        map = googleMap;
+        map.getUiSettings().setZoomControlsEnabled(false);
+        map.getUiSettings().setMapToolbarEnabled(false);
+        map.getUiSettings().setCompassEnabled(true);
+        map.setOnMarkerClickListener(marker -> {
+            Object id = marker.getTag();
+            if (id instanceof String) {
+                viewModel.select((String) id);
+            }
+            return false; // vẫn hiện cửa sổ thông tin và dời camera như Google Maps
+        });
+        if (lastState != null) {
+            drawMap(lastState);
+        }
     }
 
     // ---- Vị trí ----
@@ -196,7 +222,10 @@ public class BranchMapFragment extends Fragment {
     // ---- Vẽ ----
 
     private void render(@NonNull BranchMapViewModel.State state) {
-        drawMap(state);
+        lastState = state;
+        if (map != null) {
+            drawMap(state);
+        }
         boolean empty = state.selected == null;
         binding.tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.btnDirections.setVisibility(empty ? View.GONE : View.VISIBLE);
@@ -209,36 +238,56 @@ public class BranchMapFragment extends Fragment {
     }
 
     private void drawMap(@NonNull BranchMapViewModel.State state) {
-        List<Overlay> overlays = binding.mapView.getOverlays();
-        overlays.removeAll(branchOverlays);
-        branchOverlays.clear();
-        if (userOverlay != null) {
-            overlays.remove(userOverlay);
-        }
+        // Marker chi nhánh: giữ marker cũ còn trong kết quả (không vẽ lại để cửa sổ thông tin không bị đóng)
+        Set<String> wanted = new HashSet<>();
         for (BranchDistance item : state.results) {
             Branch branch = item.getBranch();
-            Marker marker = MapSetup.marker(binding.mapView, branch.getLocation(), R.drawable.ic_map_marker_branch,
-                    Marker.ANCHOR_BOTTOM, branch.getName());
-            marker.setOnMarkerClickListener((m, map) -> {
-                viewModel.select(branch.getId());
-                return true;
-            });
-            branchOverlays.add(marker);
+            wanted.add(branch.getId());
+            if (!branchMarkers.containsKey(branch.getId())) {
+                Marker marker = map.addMarker(new MarkerOptions()
+                        .position(MapIcons.toMaps(branch.getLocation()))
+                        .title(branch.getName())
+                        .snippet(branch.getAddress()));
+                if (marker != null) {
+                    marker.setTag(branch.getId());
+                    branchMarkers.put(branch.getId(), marker);
+                }
+            }
         }
-        overlays.addAll(branchOverlays);
-        userOverlay = MapSetup.marker(binding.mapView, state.origin, R.drawable.ic_map_user_location,
-                Marker.ANCHOR_CENTER, getString(R.string.map_cd_my_location));
-        overlays.add(userOverlay);
+        for (Iterator<Map.Entry<String, Marker>> it = branchMarkers.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, Marker> entry = it.next();
+            if (!wanted.contains(entry.getKey())) {
+                entry.getValue().remove();
+                it.remove();
+            }
+        }
+
+        // Chấm xanh vị trí của bạn
+        if (userMarker != null) {
+            userMarker.remove();
+        }
+        int size = getResources().getDimensionPixelSize(R.dimen.mav_size_map_user_marker);
+        userMarker = map.addMarker(new MarkerOptions()
+                .position(MapIcons.toMaps(state.origin))
+                .icon(MapIcons.fromVector(requireContext(), R.drawable.ic_map_user_location, size))
+                .anchor(0.5f, 0.5f)
+                .zIndex(10f)
+                .title(getString(R.string.map_cd_my_location)));
 
         String selectedId = state.selected == null ? null : state.selected.getBranch().getId();
         if (!centered) {
             centered = true;
-            binding.mapView.getController().setCenter(MapSetup.toGeo(state.origin));
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(MapIcons.toMaps(state.origin), DEFAULT_ZOOM));
         } else if (selectedId != null && !selectedId.equals(shownSelectedId)) {
-            binding.mapView.getController().animateTo(MapSetup.toGeo(state.selected.getBranch().getLocation()));
+            map.animateCamera(CameraUpdateFactory.newLatLng(MapIcons.toMaps(state.selected.getBranch().getLocation())));
+        }
+        if (selectedId != null && !selectedId.equals(shownSelectedId)) {
+            Marker selectedMarker = branchMarkers.get(selectedId);
+            if (selectedMarker != null) {
+                selectedMarker.showInfoWindow();
+            }
         }
         shownSelectedId = selectedId;
-        binding.mapView.invalidate();
     }
 
     // ---- Hành động ----
@@ -252,30 +301,14 @@ public class BranchMapFragment extends Fragment {
     }
 
     @Override
-    public void onResume() {
-        super.onResume();
-        if (binding != null) {
-            binding.mapView.onResume();
-        }
-    }
-
-    @Override
-    public void onPause() {
-        if (binding != null) {
-            binding.mapView.onPause();
-        }
-        super.onPause();
-    }
-
-    @Override
     public void onDestroyView() {
         if (locationCancel != null) {
             locationCancel.cancel();
             locationCancel = null;
         }
-        binding.mapView.onDetach();
-        branchOverlays.clear();
-        userOverlay = null;
+        map = null;
+        branchMarkers.clear();
+        userMarker = null;
         super.onDestroyView();
         binding = null;
     }

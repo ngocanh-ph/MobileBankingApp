@@ -9,7 +9,7 @@ if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
 
-// Khóa dịch vụ ngoài (VNPay mock, OpenRouteService) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
+// Khóa dịch vụ ngoài (VNPay mock, Google Maps) đọc từ local.properties, KHÔNG commit. Thiếu thì để rỗng và màn Nạp tiền báo chưa cấu hình.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) {
@@ -37,13 +37,10 @@ android {
 
         buildConfigField("String", "VNPAY_TMN_CODE", "\"${localProperty("VNPAY_TMN_CODE")}\"")
         buildConfigField("String", "VNPAY_HASH_SECRET", "\"${localProperty("VNPAY_HASH_SECRET")}\"")
-        buildConfigField("String", "ORS_API_KEY", "\"${localProperty("ORS_API_KEY")}\"")
-        // Base URL OpenRouteService: heigit.org là tên miền mới, openrouteservice.org là tên cũ (thử lại một lần khi
-        // tên mới lỗi). Đổi ở đây hoặc đặt ORS_BASE_URL / ORS_LEGACY_BASE_URL trong local.properties; không đặt URL ở nơi khác.
-        buildConfigField("String", "ORS_BASE_URL",
-                "\"${localProperty("ORS_BASE_URL").ifEmpty { "https://api.heigit.org" }}\"")
-        buildConfigField("String", "ORS_LEGACY_BASE_URL",
-                "\"${localProperty("ORS_LEGACY_BASE_URL").ifEmpty { "https://api.openrouteservice.org" }}\"")
+        // Google Maps: MAPS_API_KEY cho Maps SDK (vào AndroidManifest qua manifestPlaceholders), ROUTES_API_KEY cho Routes API
+        // (gọi từ app, gửi trong header). Cả hai đọc từ local.properties, KHÔNG commit; thiếu thì bản đồ trống và chỉ đường dùng ước tính.
+        manifestPlaceholders["MAPS_API_KEY"] = (localProperties.getProperty("MAPS_API_KEY") ?: "").trim()
+        buildConfigField("String", "ROUTES_API_KEY", "\"${localProperty("ROUTES_API_KEY").trim()}\"")
         // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mock
         buildConfigField("boolean", "USE_VNPAY_SANDBOX", localProperty("USE_VNPAY_SANDBOX").equals("true").toString())
         // true: dùng Firebase Spark (Auth + Firestore); false hoặc thiếu: dùng dữ liệu mock trong bộ nhớ (demo offline)
@@ -79,7 +76,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
-    implementation(libs.osmdroid)
+    implementation(libs.play.services.maps)
     implementation(libs.biometric)
     // eKYC chạy hoàn toàn trên máy: CameraX, ML Kit Face Detection bản bundled (offline), TensorFlow Lite
     implementation(libs.camera.core)

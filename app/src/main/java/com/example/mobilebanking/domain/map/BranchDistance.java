@@ -6,7 +6,7 @@ import com.example.mobilebanking.domain.model.Branch;
 
 /**
  * Một chi nhánh kèm khoảng cách (mét) từ vị trí người dùng: mặc định là đường chim bay; {@link #isWalking()} là true khi
- * số mét là độ dài đường đi bộ thật (ORS).
+ * số mét là độ dài đường đi bộ thật (Google Routes).
  */
 public final class BranchDistance {
 

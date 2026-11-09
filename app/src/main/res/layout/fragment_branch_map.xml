@@ -14,11 +14,39 @@
         app:mavHeaderStyle="light"
         app:mavHeaderTitle="@string/map_title_v3" />
 
-    <org.osmdroid.views.MapView
-        android:id="@+id/mapView"
+    <!-- Google Maps SDK: SupportMapFragment là fragment con (childFragmentManager), nút về vị trí của tôi nằm đè lên -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="42" />
+        android:layout_weight="42">
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/mapFragment"
+            android:name="com.google.android.gms.maps.SupportMapFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <FrameLayout
+            android:id="@+id/btnRecenter"
+            android:layout_width="@dimen/mav_size_icon_button"
+            android:layout_height="@dimen/mav_size_icon_button"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="@dimen/mav_space_md"
+            android:background="@drawable/bg_circle_surface"
+            android:clickable="true"
+            android:contentDescription="@string/map_cd_recenter"
+            android:elevation="@dimen/mav_elevation_card"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="@dimen/mav_size_icon"
+                android:layout_height="@dimen/mav_size_icon"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_my_location"
+                app:tint="@color/mav_icon_brand" />
+        </FrameLayout>
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/sheet"

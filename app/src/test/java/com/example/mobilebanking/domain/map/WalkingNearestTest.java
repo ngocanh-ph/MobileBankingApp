@@ -6,7 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.mobilebanking.data.MockBranchRepository;
-import com.example.mobilebanking.data.OrsRoutingService;
+import com.example.mobilebanking.data.GoogleRoutesService;
 import com.example.mobilebanking.domain.model.Branch;
 import com.example.mobilebanking.domain.model.LatLng;
 
@@ -101,11 +101,11 @@ public class WalkingNearestTest {
     }
 
     @Test
-    public void realFallbackServiceWithOfflineOrsGivesNull() {
+    public void realFallbackServiceWithOfflineGoogleGivesNull() {
         RoutingService offline = new FallbackRoutingService(
-                new OrsRoutingService("key", (url, key, json) -> {
+                new GoogleRoutesService("key", null, null, (url, headers, json) -> {
                     throw new java.io.IOException("offline");
-                }, "https://x.example"), new StraightLineRoutingService());
+                }), new StraightLineRoutingService());
         assertNull(WalkingNearest.find(sorted, FROM, offline));
     }
 
@@ -115,26 +115,10 @@ public class WalkingNearestTest {
     }
 
     @Test
-    public void orsRequestAsksForTheShortestRoute() {
-        String body = OrsRoutingService.requestBody(FROM, new LatLng(10.7355, 106.7025), true);
-        assertTrue(body.contains("\"preference\":\"shortest\""));
-        assertTrue(body.contains("\"coordinates\":[[106.699700,10.732900],[106.702500,10.735500]]"));
-        assertFalse(OrsRoutingService.requestBody(FROM, FROM, false).contains("preference"));
-    }
-
-    @Test
-    public void orsRetriesOnceWithoutPreferenceWhenServerReturns400() throws Exception {
-        List<String> bodies = new ArrayList<>();
-        OrsRoutingService.Transport transport = (url, key, json) -> {
-            bodies.add(json);
-            return json.contains("preference")
-                    ? new OrsRoutingService.Response(400, "{\"error\":{\"code\":2003}}")
-                    : new OrsRoutingService.Response(200, RoutingTest.SAMPLE);
-        };
-        Route route = new OrsRoutingService("k", transport, "https://x.example").route(FROM, new LatLng(10.7355, 106.7025));
-        assertEquals(2, bodies.size());
-        assertTrue(bodies.get(0).contains("shortest"));
-        assertFalse(bodies.get(1).contains("preference"));
-        assertFalse(route.getPoints().isEmpty());
+    public void googleRequestAsksForWalkingRoute() {
+        String body = GoogleRoutesService.requestBody(FROM, new LatLng(10.7355, 106.7025));
+        assertTrue(body.contains("\"travelMode\":\"WALK\""));
+        assertTrue(body.contains("\"latitude\":10.732900,\"longitude\":106.699700"));
+        assertTrue(body.contains("\"latitude\":10.735500,\"longitude\":106.702500"));
     }
 }

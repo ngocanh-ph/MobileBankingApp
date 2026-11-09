@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Bản đồ OSM (tải tile), chỉ đường OpenRouteService -->
+    <!-- Google Maps SDK (tải tile bản đồ) và Routes API (chỉ đường) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Vị trí để tìm chi nhánh gần nhất; xin lúc chạy, từ chối vẫn dùng được với vị trí mặc định -->
@@ -25,6 +25,10 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MAVBank">
+        <!-- Khóa Google Maps SDK: giá trị MAPS_API_KEY trong local.properties (xem app/build.gradle.kts) -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

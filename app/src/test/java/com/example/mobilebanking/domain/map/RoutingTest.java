@@ -2,62 +2,89 @@ package com.example.mobilebanking.domain.map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.example.mobilebanking.data.OrsRoutingService;
+import com.example.mobilebanking.data.GoogleRoutesService;
 import com.example.mobilebanking.domain.model.LatLng;
 
 import org.junit.Test;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 
 public class RoutingTest {
 
-    private static final LatLng FROM = new LatLng(10.7329, 106.6997);
-    private static final LatLng TO = new LatLng(10.7355, 106.7025);
+    private static final LatLng FROM = new LatLng(10.73201, 106.69847);
+    private static final LatLng TO = new LatLng(10.7285, 106.7095);
 
-    /** GeoJSON rút gọn theo định dạng thật của OpenRouteService /v2/directions/foot-walking/geojson. */
-    static final String SAMPLE = "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\","
-            + "\"properties\":{\"segments\":[{\"distance\":512.3,\"duration\":368.9,\"steps\":["
-            + "{\"distance\":300.1,\"duration\":216.1,\"instruction\":\"Đi thẳng trên Nguyễn Hữu Thọ\"},"
-            + "{\"distance\":212.2,\"duration\":152.8,\"instruction\":\"Rẽ phải vào Nguyễn Thị Thập\"},"
-            + "{\"distance\":0.0,\"duration\":0.0,\"instruction\":\"Đã đến nơi\"}]}],"
-            + "\"summary\":{\"distance\":512.3,\"duration\":368.9}},"
-            + "\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[106.6997,10.7329],[106.7010,10.7329],"
-            + "[106.7025,10.7355]]}}]}";
+    /** Polyline mẫu trong tài liệu của Google: (38.5, -120.2), (40.7, -120.95), (43.252, -126.453). */
+    static final String POLYLINE = "_p~iF~ps|U_ulLnnqC_mqNvxq`@";
 
-    private static OrsRoutingService.Transport reply(int code, String body) {
-        return (url, key, json) -> new OrsRoutingService.Response(code, body);
+    /** Phản hồi rút gọn theo định dạng thật của Routes API computeRoutes (đi bộ, tiếng Việt). */
+    static final String SAMPLE = "{\"routes\":[{\"distanceMeters\":512,\"duration\":\"369s\","
+            + "\"polyline\":{\"encodedPolyline\":\"" + POLYLINE + "\"},"
+            + "\"legs\":[{\"steps\":["
+            + "{\"distanceMeters\":300,\"navigationInstruction\":{\"maneuver\":\"STRAIGHT\","
+            + "\"instructions\":\"Đi thẳng trên Nguyễn Hữu Thọ\"}},"
+            + "{\"distanceMeters\":212,\"navigationInstruction\":{\"maneuver\":\"TURN_RIGHT\","
+            + "\"instructions\":\"Rẽ phải vào Nguyễn Văn Linh\"}},"
+            + "{\"distanceMeters\":0}]}]}]}";
+
+    private static GoogleRoutesService.Transport reply(int code, String body) {
+        return (url, headers, json) -> new GoogleRoutesService.Response(code, body);
     }
 
-    private static OrsRoutingService.Transport offline() {
-        return (url, key, json) -> {
+    private static GoogleRoutesService.Transport offline() {
+        return (url, headers, json) -> {
             throw new IOException("không có mạng");
         };
+    }
+
+    private static GoogleRoutesService service(String key, GoogleRoutesService.Transport transport) {
+        return new GoogleRoutesService(key, null, null, transport);
     }
 
     // ---- Parser ----
 
     @Test
-    public void parser_readsPointsSummaryAndStepsFromGeoJson() throws Exception {
-        Route route = OrsRouteParser.parse(SAMPLE);
+    public void polyline_decodesGoogleSample() {
+        List<LatLng> points = GoogleRoutesParser.decodePolyline(POLYLINE);
+        assertEquals(3, points.size());
+        assertEquals(38.5, points.get(0).getLatitude(), 1e-9);
+        assertEquals(-120.2, points.get(0).getLongitude(), 1e-9);
+        assertEquals(40.7, points.get(1).getLatitude(), 1e-9);
+        assertEquals(-120.95, points.get(1).getLongitude(), 1e-9);
+        assertEquals(43.252, points.get(2).getLatitude(), 1e-9);
+        assertEquals(-126.453, points.get(2).getLongitude(), 1e-9);
+    }
+
+    @Test
+    public void parser_readsPointsSummaryAndSteps() throws Exception {
+        Route route = GoogleRoutesParser.parse(SAMPLE);
         assertFalse(route.isEstimated());
-        assertEquals(512.3, route.getDistanceMeters(), 1e-9);
-        assertEquals(368.9, route.getDurationSeconds(), 1e-9);
+        assertEquals(512.0, route.getDistanceMeters(), 1e-9);
+        assertEquals(369.0, route.getDurationSeconds(), 1e-9);
         assertEquals(3, route.getPoints().size());
-        // GeoJSON là [kinh độ, vĩ độ]: phải đảo thành (vĩ độ, kinh độ)
-        assertEquals(10.7329, route.getPoints().get(0).getLatitude(), 1e-9);
-        assertEquals(106.6997, route.getPoints().get(0).getLongitude(), 1e-9);
-        assertEquals(3, route.getSteps().size());
-        assertEquals("Rẽ phải vào Nguyễn Thị Thập", route.getSteps().get(1).getInstruction());
-        assertEquals(212.2, route.getSteps().get(1).getMeters(), 1e-9);
+        // Bước không có chỉ dẫn (điểm đến) bị bỏ qua
+        assertEquals(2, route.getSteps().size());
+        assertEquals("Rẽ phải vào Nguyễn Văn Linh", route.getSteps().get(1).getInstruction());
+        assertEquals(212.0, route.getSteps().get(1).getMeters(), 1e-9);
+    }
+
+    @Test
+    public void parser_durationWithFraction() {
+        assertEquals(368.9, GoogleRoutesParser.parseSeconds("368.9s"), 1e-9);
+        assertEquals(0.0, GoogleRoutesParser.parseSeconds("0s"), 1e-9);
     }
 
     @Test
     public void parser_errorBody_isServiceError() {
         try {
-            OrsRouteParser.parse("{\"error\":{\"code\":2010,\"message\":\"Could not find routable point\"}}");
+            GoogleRoutesParser.parse("{\"error\":{\"code\":403,\"message\":\"API key not valid\","
+                    + "\"status\":\"PERMISSION_DENIED\"}}");
             fail();
         } catch (RoutingException e) {
             assertEquals(RoutingException.Reason.SERVICE_ERROR, e.getReason());
@@ -66,12 +93,14 @@ public class RoutingTest {
 
     @Test
     public void parser_garbageOrEmpty_isBadResponse() {
-        String[] bad = {"không phải json", "{}", "{\"features\":[]}",
-                "{\"features\":[{\"geometry\":{\"coordinates\":[[106.0,10.0]]},\"properties\":"
-                        + "{\"summary\":{\"distance\":1,\"duration\":1}}}]}"};
+        String[] bad = {"không phải json", "{}", "{\"routes\":[]}",
+                "{\"routes\":[{\"distanceMeters\":1,\"duration\":\"1s\","
+                        + "\"polyline\":{\"encodedPolyline\":\"_p~iF~ps|U\"}}]}",
+                "{\"routes\":[{\"distanceMeters\":1,\"duration\":\"abc\","
+                        + "\"polyline\":{\"encodedPolyline\":\"" + POLYLINE + "\"}}]}"};
         for (String body : bad) {
             try {
-                OrsRouteParser.parse(body);
+                GoogleRoutesParser.parse(body);
                 fail("phải lỗi với: " + body);
             } catch (RoutingException e) {
                 assertEquals(RoutingException.Reason.BAD_RESPONSE, e.getReason());
@@ -79,93 +108,56 @@ public class RoutingTest {
         }
     }
 
-    // ---- OrsRoutingService ----
+    // ---- GoogleRoutesService ----
 
     @Test
-    public void ors_newHostFailsThenLegacyHostIsTriedOnce() throws Exception {
-        java.util.List<String> urls = new java.util.ArrayList<>();
-        OrsRoutingService.Transport t = (url, key, json) -> {
-            urls.add(url);
-            if (url.startsWith("https://new.example")) {
-                throw new java.io.IOException("host không phản hồi");
-            }
-            return new OrsRoutingService.Response(200, SAMPLE);
-        };
-        Route route = new OrsRoutingService("k", t, "https://new.example/", "https://old.example").route(FROM, TO);
-        assertEquals(2, urls.size());
-        assertEquals("https://new.example/v2/directions/foot-walking/geojson", urls.get(0));
-        assertEquals("https://old.example/v2/directions/foot-walking/geojson", urls.get(1));
-        assertFalse(route.getPoints().isEmpty());
-    }
-
-    @Test
-    public void ors_404OnNewHostFallsBackToLegacyButOtherErrorsDoNot() throws Exception {
-        java.util.List<String> urls = new java.util.ArrayList<>();
-        OrsRoutingService.Transport notFound = (url, key, json) -> {
-            urls.add(url);
-            return new OrsRoutingService.Response(url.startsWith("https://new") ? 404 : 200, SAMPLE);
-        };
-        new OrsRoutingService("k", notFound, "https://new.example", "https://old.example").route(FROM, TO);
-        assertEquals(2, urls.size());
-
-        urls.clear();
-        OrsRoutingService.Transport quota = (url, key, json) -> {
-            urls.add(url);
-            return new OrsRoutingService.Response(429, "{}");
-        };
-        try {
-            new OrsRoutingService("k", quota, "https://new.example", "https://old.example").route(FROM, TO);
-            fail();
-        } catch (RoutingException e) {
-            assertEquals(1, urls.size());
-        }
-    }
-
-    @Test
-    public void ors_bothHostsDownThrowsNetworkSoFallbackTakesOver() {
-        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
-        OrsRoutingService.Transport down = (url, key, json) -> {
-            calls.incrementAndGet();
-            throw new java.io.IOException("offline");
-        };
-        try {
-            new OrsRoutingService("k", down, "https://new.example", "https://old.example").route(FROM, TO);
-            fail();
-        } catch (RoutingException e) {
-            assertEquals(RoutingException.Reason.NETWORK, e.getReason());
-            assertEquals(2, calls.get());
-        }
-    }
-
-    @Test
-    public void ors_success_returnsParsedRoute() throws Exception {
-        Route route = new OrsRoutingService("key", reply(200, SAMPLE)).route(FROM, TO);
+    public void google_success_returnsParsedRoute() throws Exception {
+        Route route = service("key", reply(200, SAMPLE)).route(FROM, TO);
         assertFalse(route.isEstimated());
-        assertEquals(3, route.getSteps().size());
+        assertEquals(2, route.getSteps().size());
     }
 
     @Test
-    public void ors_sendsKeyInHeaderNotUrl_andLonLatOrder() throws Exception {
-        final String[] seen = new String[3];
-        OrsRoutingService.Transport spy = (url, key, json) -> {
-            seen[0] = url;
-            seen[1] = key;
-            seen[2] = json;
-            return new OrsRoutingService.Response(200, SAMPLE);
+    public void google_sendsKeyInHeaderNotUrl_walkMode_andLatLngOrder() throws Exception {
+        final String[] seenUrl = new String[1];
+        final String[] seenBody = new String[1];
+        final Map<?, ?>[] seenHeaders = new Map<?, ?>[1];
+        GoogleRoutesService.Transport spy = (url, headers, json) -> {
+            seenUrl[0] = url;
+            seenHeaders[0] = headers;
+            seenBody[0] = json;
+            return new GoogleRoutesService.Response(200, SAMPLE);
         };
-        new OrsRoutingService("  secret-key  ", spy).route(FROM, TO);
-        assertFalse(seen[0].contains("secret-key"));
-        assertEquals("secret-key", seen[1]);
-        assertTrue(seen[2].contains("[[106.699700,10.732900],[106.702500,10.735500]]"));
+        new GoogleRoutesService("  secret-key  ", "com.example.mobilebanking", "AABBCC", spy).route(FROM, TO);
+        assertFalse(seenUrl[0].contains("secret-key"));
+        assertEquals("secret-key", seenHeaders[0].get("X-Goog-Api-Key"));
+        assertEquals("com.example.mobilebanking", seenHeaders[0].get("X-Android-Package"));
+        assertEquals("AABBCC", seenHeaders[0].get("X-Android-Cert"));
+        assertTrue(String.valueOf(seenHeaders[0].get("X-Goog-FieldMask")).contains("routes.polyline.encodedPolyline"));
+        assertTrue(seenBody[0].contains("\"travelMode\":\"WALK\""));
+        assertTrue(seenBody[0].contains("\"latitude\":10.732010,\"longitude\":106.698470"));
+        assertTrue(seenBody[0].contains("\"latitude\":10.728500,\"longitude\":106.709500"));
     }
 
     @Test
-    public void ors_blankKey_isNotConfigured_andNeverCallsNetwork() {
-        OrsRoutingService.Transport mustNotRun = (url, key, json) -> {
+    public void google_withoutAppIdentity_omitsAndroidHeaders() throws Exception {
+        final Map<?, ?>[] seen = new Map<?, ?>[1];
+        GoogleRoutesService.Transport spy = (url, headers, json) -> {
+            seen[0] = headers;
+            return new GoogleRoutesService.Response(200, SAMPLE);
+        };
+        service("key", spy).route(FROM, TO);
+        assertNull(seen[0].get("X-Android-Package"));
+        assertNull(seen[0].get("X-Android-Cert"));
+    }
+
+    @Test
+    public void google_blankKey_isNotConfigured_andNeverCallsNetwork() {
+        GoogleRoutesService.Transport mustNotRun = (url, headers, json) -> {
             throw new AssertionError("không được gọi mạng khi thiếu key");
         };
         try {
-            new OrsRoutingService("   ", mustNotRun).route(FROM, TO);
+            service("   ", mustNotRun).route(FROM, TO);
             fail();
         } catch (RoutingException e) {
             assertEquals(RoutingException.Reason.NOT_CONFIGURED, e.getReason());
@@ -173,16 +165,16 @@ public class RoutingTest {
     }
 
     @Test
-    public void ors_offlineAndHttpErrors_mapToReasons() {
+    public void google_offlineAndHttpErrors_mapToReasons() {
         try {
-            new OrsRoutingService("key", offline()).route(FROM, TO);
+            service("key", offline()).route(FROM, TO);
             fail();
         } catch (RoutingException e) {
             assertEquals(RoutingException.Reason.NETWORK, e.getReason());
         }
-        for (int code : new int[]{401, 403, 429, 500}) {
+        for (int code : new int[]{400, 401, 403, 429, 500}) {
             try {
-                new OrsRoutingService("key", reply(code, "{}")).route(FROM, TO);
+                service("key", reply(code, "{}")).route(FROM, TO);
                 fail();
             } catch (RoutingException e) {
                 assertEquals(RoutingException.Reason.SERVICE_ERROR, e.getReason());
@@ -217,19 +209,19 @@ public class RoutingTest {
 
     @Test
     public void fallback_usesPrimaryWhenItWorks() throws Exception {
-        RoutingService service = new FallbackRoutingService(
-                new OrsRoutingService("key", reply(200, SAMPLE)), new StraightLineRoutingService());
-        assertFalse(service.route(FROM, TO).isEstimated());
+        RoutingService routing = new FallbackRoutingService(
+                service("key", reply(200, SAMPLE)), new StraightLineRoutingService());
+        assertFalse(routing.route(FROM, TO).isEstimated());
     }
 
     @Test
     public void fallback_noKey_offline_httpError_orBadBody_allFallBackToEstimate() throws Exception {
-        OrsRoutingService[] failing = {
-                new OrsRoutingService("", offline()),
-                new OrsRoutingService("key", offline()),
-                new OrsRoutingService("key", reply(429, "{}")),
-                new OrsRoutingService("key", reply(200, "rác"))};
-        for (OrsRoutingService primary : failing) {
+        GoogleRoutesService[] failing = {
+                service("", offline()),
+                service("key", offline()),
+                service("key", reply(429, "{}")),
+                service("key", reply(200, "rác"))};
+        for (GoogleRoutesService primary : failing) {
             Route route = new FallbackRoutingService(primary, new StraightLineRoutingService()).route(FROM, TO);
             assertTrue(route.isEstimated());
             assertTrue(route.getDistanceMeters() > 0);

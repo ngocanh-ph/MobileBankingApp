@@ -38,7 +38,7 @@ Hạn mức giao dịch (màn và chip chatbot), Thiết bị đã đăng nhập
 - Nạp tiền dùng VNPay sandbox thật; khi chưa có khóa thì dùng trang cổng mock có bước OTP. Khóa để trong local.properties.
 - Rút tiền không có "Hình thức nhận tiền".
 - Mật khẩu: theo PasswordPolicy của app (Figma Đổi mật khẩu cần khớp, đang chờ chỉnh).
-- Bản đồ dùng osmdroid + OpenRouteService. Nút Chỉ đường đi bộ mở màn đường đi với thẻ quãng đường, thời gian, giờ mở cửa.
+- Bản đồ dùng Google Maps SDK + Routes API (chỉ đường đi bộ, đường chấm xanh như Google Maps). Nút Chỉ đường đi bộ mở màn đường đi với thẻ quãng đường, thời gian, giờ mở cửa.
 - eKYC cán bộ: Tạo khách hàng, "Tiếp tục: eKYC" mở màn eKYC khách hàng (hai ô CCCD, quét khuôn mặt, quay lại màn eKYC). "Hoàn tất eKYC" mới tạo khách và cần đủ CCCD lẫn khuôn mặt. Không còn lối bỏ qua khuôn mặt.
 - Chi tiết tài khoản dùng Account Card kiểu Dark cho mọi loại tài khoản; Glass chỉ ở Home và danh sách.
 - Sao kê xuất PDF cục bộ bằng PdfDocument, chia sẻ qua FileProvider.

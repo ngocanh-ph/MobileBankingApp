@@ -75,9 +75,9 @@ public class BranchFinderTest {
     }
 
     @Test
-    public void mockBranches_haveSixPointsAroundHoChiMinhCity_andHotline() {
+    public void mockBranches_haveSevenPointsAroundHoChiMinhCity_andHotline() {
         List<Branch> branches = new MockBranchRepository().getBranchesNow();
-        assertEquals(6, branches.size());
+        assertEquals(7, branches.size());
         for (Branch branch : branches) {
             assertTrue(branch.getLatitude() > 10.6 && branch.getLatitude() < 11.0);
             assertTrue(branch.getLongitude() > 106.5 && branch.getLongitude() < 107.0);

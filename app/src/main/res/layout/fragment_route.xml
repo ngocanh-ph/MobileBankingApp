@@ -13,8 +13,10 @@
         app:mavHeaderStyle="light"
         app:mavHeaderTitle="@string/route_title_v3" />
 
-    <org.osmdroid.views.MapView
-        android:id="@+id/mapView"
+    <!-- Google Maps SDK: SupportMapFragment là fragment con (childFragmentManager) -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/mapFragment"
+        android:name="com.google.android.gms.maps.SupportMapFragment"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="50" />

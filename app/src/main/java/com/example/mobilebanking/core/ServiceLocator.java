@@ -48,7 +48,8 @@ import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateLimitsUseCase;
 import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 import com.example.mobilebanking.data.DebugSettings;
-import com.example.mobilebanking.data.OrsRoutingService;
+import com.example.mobilebanking.data.AppSignature;
+import com.example.mobilebanking.data.GoogleRoutesService;
 import com.example.mobilebanking.data.UserLocationHolder;
 import com.example.mobilebanking.domain.chatbot.ChatbotEngine;
 import com.example.mobilebanking.domain.chatbot.NoopLlmClient;
@@ -843,11 +844,13 @@ public final class ServiceLocator {
         return branchRepository;
     }
 
-    /** Chỉ đường đi bộ: OpenRouteService (key từ local.properties), lỗi hoặc thiếu key thì ước tính đường thẳng. */
+    /** Chỉ đường đi bộ: Google Routes API (ROUTES_API_KEY từ local.properties), lỗi hoặc thiếu key thì ước tính đường thẳng. */
     @NonNull
     public static synchronized RoutingService routingService() {
         if (routingService == null) {
-            routingService = new FallbackRoutingService(new OrsRoutingService(BuildConfig.ORS_API_KEY),
+            routingService = new FallbackRoutingService(
+                    new GoogleRoutesService(BuildConfig.ROUTES_API_KEY, application.getPackageName(),
+                            AppSignature.sha1(application)),
                     new StraightLineRoutingService());
         }
         return routingService;

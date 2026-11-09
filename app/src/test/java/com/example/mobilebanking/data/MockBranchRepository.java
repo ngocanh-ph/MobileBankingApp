@@ -33,6 +33,9 @@ public class MockBranchRepository implements BranchRepository {
                 "200 Xô Viết Nghệ Tĩnh, P.21, Q. Bình Thạnh", 10.7992, 106.7122, "08:00-17:00", HOTLINE));
         list.add(new Branch("br-thuduc", Branch.Type.BRANCH, "MAV Bank · CN Thủ Đức",
                 "1 Võ Văn Ngân, P. Linh Chiểu, TP. Thủ Đức", 10.8494, 106.7537, "08:00-17:00", HOTLINE));
+        list.add(new Branch("br-happyvalley", Branch.Type.BRANCH, "MAV Bank · CN Happy Valley",
+                "Chung cư Happy Valley, đường Nguyễn Văn Linh, P. Tân Hưng, TP.HCM", 10.7285, 106.7095, "08:00-17:00",
+                HOTLINE));
         list.add(new Branch("atm-crescent", Branch.Type.ATM, "ATM MAV · Crescent Mall",
                 "101 Tôn Dật Tiên, P. Tân Phú, Q.7", 10.7290, 106.7188, "00:00-24:00", HOTLINE));
         BRANCHES = Collections.unmodifiableList(list);

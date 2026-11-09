@@ -152,4 +152,7 @@
     <!-- Shadow/Card (Figma: #19004F1A) -->
     <color name="prim_violet_800_a10">#1A19004F</color>
     <color name="mav_shadow_card">@color/prim_violet_800_a10</color>
+    <!-- Bản đồ: xanh dương như Google Maps cho đường đi bộ -->
+    <color name="prim_google_blue">#4285F4</color>
+    <color name="mav_map_route">@color/prim_google_blue</color>
 </resources>

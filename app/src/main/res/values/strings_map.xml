@@ -5,6 +5,7 @@
     <string name="map_location_default">Chưa có vị trí của bạn, đang dùng vị trí gần Đại học Tôn Đức Thắng</string>
     <string name="map_location_denied">Bạn chưa cấp quyền vị trí, đang dùng vị trí gần Đại học Tôn Đức Thắng</string>
     <string name="map_cd_my_location">Vị trí của bạn</string>
+    <string name="map_cd_recenter">Về vị trí của tôi</string>
 
     <!-- Chỉ đường -->
     <string name="route_loading">Đang tìm đường đi…</string>

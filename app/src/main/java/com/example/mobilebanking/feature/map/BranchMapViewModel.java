@@ -177,7 +177,7 @@ public class BranchMapViewModel extends ViewModel {
     }
 
     /**
-     * Hỏi ORS độ dài đường đi bộ tới vài chi nhánh gần nhất (chim bay) ở luồng nền, chỉ một lần cho mỗi bộ ứng viên và vị
+     * Hỏi Google Routes độ dài đường đi bộ tới vài chi nhánh gần nhất (chim bay) ở luồng nền, chỉ một lần cho mỗi bộ ứng viên và vị
      * trí, rồi chọn chi nhánh có đường đi ngắn nhất. Lỗi mạng hoặc ước tính thì giữ đường chim bay.
      */
     private void resolveWalkingNearest(@NonNull List<BranchDistance> sorted, @NonNull LatLng origin) {
