@@ -3,10 +3,11 @@ package com.example.mobilebanking.domain.usecase;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.CustomerStatus;
-import com.example.mobilebanking.domain.model.KycStatus;
+import com.example.mobilebanking.domain.model.customer.CustomerStatus;
+import com.example.mobilebanking.domain.model.customer.KycStatus;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditLog;
+import com.example.mobilebanking.domain.usecase.customer.UnlockCustomerUseCase;
 
 import org.junit.Before;
 import org.junit.Test;

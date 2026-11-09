@@ -15,8 +15,8 @@ import com.example.mobilebanking.databinding.ItemChatBotBinding;
 import com.example.mobilebanking.databinding.ItemChatRowBinding;
 import com.example.mobilebanking.databinding.ItemChatTypingBinding;
 import com.example.mobilebanking.databinding.ItemChatUserBinding;
-import com.example.mobilebanking.domain.chatbot.ChatLink;
-import com.example.mobilebanking.domain.chatbot.ChatReply;
+import com.example.mobilebanking.domain.service.chatbot.ChatLink;
+import com.example.mobilebanking.domain.service.chatbot.ChatReply;
 
 import java.util.ArrayList;
 import java.util.List;

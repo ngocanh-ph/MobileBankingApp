@@ -5,8 +5,8 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.domain.model.account.Account;
 import com.example.mobilebanking.ui.components.AccountCardView;
 
 /** Đổ dữ liệu Account vào AccountCardView; dùng chung cho Home và Chi tiết tài khoản. */
@@ -34,7 +34,7 @@ public final class AccountCardBinder {
                 break;
         }
         Integer months = account.getTermMonths();
-        card.setAccountType(account.getType() == com.example.mobilebanking.domain.model.AccountType.SAVING
+        card.setAccountType(account.getType() == com.example.mobilebanking.domain.model.account.AccountType.SAVING
                 && months != null ? context.getString(R.string.account_type_saving_term, months)
                 : context.getString(typeLabel));
         card.setBalanceLabel(context.getString(balanceLabel));

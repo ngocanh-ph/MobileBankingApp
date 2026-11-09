@@ -1,6 +1,17 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.common.Percent;
+import com.example.mobilebanking.core.ui.ButtonLoading;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentOpenAccountBinding;
+import com.example.mobilebanking.domain.model.account.AccountType;
+import com.example.mobilebanking.domain.model.account.InterestRate;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.rules.SavingInterestRule;
 import com.example.mobilebanking.ui.util.MavToast;
+import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,17 +21,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.Percent;
-import com.example.mobilebanking.core.ui.ButtonLoading;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentOpenAccountBinding;
-import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.InterestRate;
-import com.example.mobilebanking.domain.rules.SavingInterestRule;
-import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 

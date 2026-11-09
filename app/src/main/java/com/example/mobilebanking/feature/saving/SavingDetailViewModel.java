@@ -8,17 +8,17 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountType;
+import com.example.mobilebanking.domain.model.system.Policy;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.InterestRateRepository;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
-import com.example.mobilebanking.domain.usecase.DemandRate;
 import com.example.mobilebanking.domain.rules.InterestCalculator;
 import com.example.mobilebanking.domain.rules.MonthlyInterestSchedule;
+import com.example.mobilebanking.domain.service.saving.DemandRate;
 
 import java.util.List;
 

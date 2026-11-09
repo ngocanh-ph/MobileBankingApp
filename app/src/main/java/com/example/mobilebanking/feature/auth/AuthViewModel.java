@@ -8,15 +8,15 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
+import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.LoginResult;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.LoginResult;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.rules.AuthValidator;
+import com.example.mobilebanking.domain.rules.LoginAttemptPolicy;
 import com.example.mobilebanking.domain.rules.PinPolicy;
 import com.example.mobilebanking.domain.rules.ValidationError;
-import com.example.mobilebanking.domain.security.LoginAttemptPolicy;
 
 import java.util.function.Consumer;
 

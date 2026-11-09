@@ -1,5 +1,6 @@
 package com.example.mobilebanking.feature.ekyc;
 
+import com.example.mobilebanking.R;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.content.Context;
 import android.util.Log;
@@ -16,7 +17,6 @@ import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LifecycleOwner;
 
-import com.example.mobilebanking.R;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.common.util.concurrent.ListenableFuture;
 

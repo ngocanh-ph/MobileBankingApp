@@ -3,7 +3,7 @@ package com.example.mobilebanking.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.Order;
+import com.example.mobilebanking.domain.model.utility.Order;
 
 import java.util.List;
 

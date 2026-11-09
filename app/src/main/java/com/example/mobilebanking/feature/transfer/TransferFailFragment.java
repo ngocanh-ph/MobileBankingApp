@@ -12,11 +12,11 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentTransferFailBinding;
-import com.example.mobilebanking.domain.model.TransferFailure;
-import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.domain.model.transaction.TransferFailure;
+import com.example.mobilebanking.domain.model.transaction.TransferResult;
 
 /** Chuyển tiền thất bại: nêu rõ lý do và khẳng định tiền chưa bị trừ; Thử lại quay về màn Xác nhận. */
 public class TransferFailFragment extends TransferFragment {

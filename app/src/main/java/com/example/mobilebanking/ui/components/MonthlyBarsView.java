@@ -13,7 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.domain.stats.StatsReport;
+import com.example.mobilebanking.domain.model.stats.StatsReport;
 
 import java.util.ArrayList;
 import java.util.List;

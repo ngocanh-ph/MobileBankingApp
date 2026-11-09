@@ -8,15 +8,15 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.domain.model.Installment;
-import com.example.mobilebanking.domain.model.InstallmentStatus;
-import com.example.mobilebanking.domain.model.LoanStatus;
-import com.example.mobilebanking.domain.model.RepaymentMethod;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountType;
+import com.example.mobilebanking.domain.model.loan.Installment;
+import com.example.mobilebanking.domain.model.loan.InstallmentStatus;
+import com.example.mobilebanking.domain.model.loan.LoanStatus;
+import com.example.mobilebanking.domain.model.loan.RepaymentMethod;
 import com.example.mobilebanking.domain.repository.AccountRepository;
-import com.example.mobilebanking.domain.usecase.LoanRepaymentUseCase;
+import com.example.mobilebanking.domain.usecase.loan.LoanRepaymentUseCase;
 
 import java.util.List;
 

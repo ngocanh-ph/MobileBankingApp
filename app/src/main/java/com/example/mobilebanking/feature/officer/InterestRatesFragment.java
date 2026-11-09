@@ -11,14 +11,14 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.ui.util.MavToast;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentInterestRatesBinding;
 import com.example.mobilebanking.databinding.ItemRateRowBinding;
-import com.example.mobilebanking.domain.model.InterestRate;
-import com.example.mobilebanking.domain.usecase.OfficerError;
-import com.example.mobilebanking.domain.usecase.OfficerResult;
+import com.example.mobilebanking.domain.model.account.InterestRate;
+import com.example.mobilebanking.domain.model.system.OfficerError;
+import com.example.mobilebanking.domain.model.system.OfficerResult;
 import com.example.mobilebanking.ui.adapter.AccountAdapter;
+import com.example.mobilebanking.ui.util.MavToast;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

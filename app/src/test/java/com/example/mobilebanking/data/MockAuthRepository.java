@@ -10,17 +10,17 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.LoginResult;
-import com.example.mobilebanking.domain.model.Role;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.data.local.DeviceId;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.LoginResult;
+import com.example.mobilebanking.domain.model.customer.Role;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.port.CredentialStore;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.rules.AuthValidator;
 import com.example.mobilebanking.domain.rules.CustomerValidator;
-import com.example.mobilebanking.domain.security.CredentialStore;
-import com.example.mobilebanking.domain.usecase.SmartOtpManager;
+import com.example.mobilebanking.domain.usecase.security.SmartOtpManager;
 
 import java.util.Arrays;
 import java.util.HashSet;

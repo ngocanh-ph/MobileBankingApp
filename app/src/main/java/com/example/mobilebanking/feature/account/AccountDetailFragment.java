@@ -12,17 +12,17 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.ui.util.MavToast;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentAccountDetailBinding;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.domain.model.Branch;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountType;
+import com.example.mobilebanking.domain.model.branch.Branch;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.ui.adapter.AccountAdapter;
+import com.example.mobilebanking.ui.util.MavToast;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;

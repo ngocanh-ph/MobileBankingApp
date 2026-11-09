@@ -7,18 +7,18 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.history.TransactionHistory;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Transaction;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountType;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.model.stats.StatsReport;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
-import com.example.mobilebanking.domain.stats.StatsReport;
-import com.example.mobilebanking.domain.stats.StatsUseCase;
-import com.example.mobilebanking.domain.model.AccountType;
+import com.example.mobilebanking.domain.service.history.TransactionHistory;
+import com.example.mobilebanking.domain.usecase.stats.StatsUseCase;
 
 import java.time.Clock;
 import java.time.LocalDate;

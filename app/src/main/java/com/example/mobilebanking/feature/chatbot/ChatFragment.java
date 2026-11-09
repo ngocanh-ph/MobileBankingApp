@@ -15,12 +15,12 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentChatBinding;
-import com.example.mobilebanking.domain.chatbot.ChatLink;
-import com.example.mobilebanking.domain.history.TransactionHistory;
+import com.example.mobilebanking.domain.service.chatbot.ChatLink;
+import com.example.mobilebanking.domain.service.history.TransactionHistory;
 import com.example.mobilebanking.feature.history.HistoryFragment;
 import com.example.mobilebanking.feature.loan.LoanDetailFragment;
 import com.example.mobilebanking.feature.saving.SavingDetailFragment;

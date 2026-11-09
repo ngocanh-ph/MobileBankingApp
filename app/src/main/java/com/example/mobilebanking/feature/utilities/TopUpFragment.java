@@ -11,14 +11,14 @@ import androidx.annotation.StringRes;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.FormUtils;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentTopupBinding;
-import com.example.mobilebanking.domain.model.ServiceType;
-import com.example.mobilebanking.domain.model.UtilityRequest;
-import com.example.mobilebanking.domain.provider.ProviderException;
-import com.example.mobilebanking.domain.provider.TopupOptions;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
+import com.example.mobilebanking.domain.model.utility.UtilityRequest;
+import com.example.mobilebanking.domain.port.ProviderException;
+import com.example.mobilebanking.domain.port.TopupOptions;
 import com.google.android.material.chip.Chip;
 
 import java.util.ArrayList;

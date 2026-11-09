@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.domain.model.TransferFailure;
+import com.example.mobilebanking.domain.model.transaction.TransferFailure;
 
 /** Đổi lý do thất bại của giao dịch sang chuỗi tiếng Việt: câu đầy đủ (mô tả) và câu ngắn (dòng "Lý do"). */
 public final class TransferFailureMessages {

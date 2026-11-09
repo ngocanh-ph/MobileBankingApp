@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.databinding.ItemContactBinding;
-import com.example.mobilebanking.domain.model.Recipient;
+import com.example.mobilebanking.domain.model.account.Recipient;
 
 /** Danh bạ thụ hưởng (Figma V3): chữ cái đầu, tên người nhận, "Ngân hàng · số tài khoản". Chạm một dòng để chọn. */
 public class ContactAdapter extends ListAdapter<Recipient, ContactAdapter.ViewHolder> {

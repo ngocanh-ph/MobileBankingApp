@@ -1,5 +1,12 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentCreateCustomerBinding;
+import com.example.mobilebanking.domain.service.address.VnAddressBook;
+import com.example.mobilebanking.ui.dialog.SearchPickerSheet;
+import com.example.mobilebanking.ui.util.DateTextWatcher;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,13 +18,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.domain.address.VnAddressBook;
-import com.example.mobilebanking.ui.dialog.SearchPickerSheet;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentCreateCustomerBinding;
-import com.example.mobilebanking.ui.util.DateTextWatcher;
 import com.google.android.material.snackbar.Snackbar;
 
 /** Tạo khách hàng, bước 1/3: nhập thông tin (Figma: Tạo khách hàng · Thông tin). Báo lỗi ở từng ô. */

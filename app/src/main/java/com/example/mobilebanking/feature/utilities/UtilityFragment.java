@@ -1,5 +1,8 @@
 package com.example.mobilebanking.feature.utilities;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.domain.port.ProviderException;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.content.Context;
 import android.view.View;
@@ -9,9 +12,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.domain.provider.ProviderException;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.time.LocalDate;

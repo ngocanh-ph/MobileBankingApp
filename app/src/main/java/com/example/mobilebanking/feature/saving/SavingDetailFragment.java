@@ -1,6 +1,21 @@
 package com.example.mobilebanking.feature.saving;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.common.Percent;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentSavingDetailBinding;
+import com.example.mobilebanking.databinding.ItemSavingMonthBinding;
+import com.example.mobilebanking.domain.rules.MonthlyInterestSchedule;
+import com.example.mobilebanking.domain.rules.SavingInterestRule;
+import com.example.mobilebanking.feature.account.AccountCardBinder;
+import com.example.mobilebanking.feature.account.ProductActionViewModel;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.ui.util.MavToast;
+import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,21 +28,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.domain.rules.SavingInterestRule;
-import com.example.mobilebanking.ui.util.MoneyTextWatcher;
-import com.example.mobilebanking.core.Percent;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentSavingDetailBinding;
-import com.example.mobilebanking.feature.account.AccountCardBinder;
-import com.example.mobilebanking.databinding.ItemSavingMonthBinding;
-import com.example.mobilebanking.domain.rules.MonthlyInterestSchedule;
-import com.example.mobilebanking.feature.account.ProductActionViewModel;
-import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 

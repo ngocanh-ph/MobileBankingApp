@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.Notification;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.system.Notification;
 import com.example.mobilebanking.domain.repository.NotificationRepository;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentSnapshot;

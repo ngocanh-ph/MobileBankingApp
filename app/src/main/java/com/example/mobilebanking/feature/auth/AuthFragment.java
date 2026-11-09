@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.domain.rules.ValidationError;
 
 /**

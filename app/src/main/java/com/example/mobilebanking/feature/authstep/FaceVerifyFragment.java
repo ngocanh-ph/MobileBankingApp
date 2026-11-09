@@ -1,5 +1,16 @@
 package com.example.mobilebanking.feature.authstep;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.core.ui.SecureWindow;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentFaceVerifyBinding;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.service.face.LivenessAction;
+import com.example.mobilebanking.feature.ekyc.CameraBinder;
+import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
+import com.example.mobilebanking.feature.ekyc.FaceCameraController;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,17 +24,6 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.SecureWindow;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentFaceVerifyBinding;
-import com.example.mobilebanking.domain.face.LivenessAction;
-import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
-import com.example.mobilebanking.feature.ekyc.CameraBinder;
-import com.example.mobilebanking.feature.ekyc.FaceCameraController;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;

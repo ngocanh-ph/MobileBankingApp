@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 
 /** Màn Cá nhân: thông tin người dùng và đăng xuất. */

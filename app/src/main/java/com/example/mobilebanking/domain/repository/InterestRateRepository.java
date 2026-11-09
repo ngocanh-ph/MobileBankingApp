@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.domain.model.InterestRate;
+import com.example.mobilebanking.domain.model.account.InterestRate;
 
 import java.time.Instant;
 import java.util.List;

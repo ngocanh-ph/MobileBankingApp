@@ -5,12 +5,12 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.map.Route;
-import com.example.mobilebanking.domain.map.RoutingException;
-import com.example.mobilebanking.domain.map.RoutingService;
-import com.example.mobilebanking.domain.model.Branch;
-import com.example.mobilebanking.domain.model.LatLng;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.branch.Branch;
+import com.example.mobilebanking.domain.model.branch.LatLng;
+import com.example.mobilebanking.domain.model.branch.Route;
+import com.example.mobilebanking.domain.port.RoutingException;
+import com.example.mobilebanking.domain.port.RoutingService;
 import com.example.mobilebanking.domain.repository.BranchRepository;
 
 import java.util.concurrent.ExecutorService;

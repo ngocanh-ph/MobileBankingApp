@@ -1,5 +1,15 @@
 package com.example.mobilebanking.feature.transfer;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentConfirmBinding;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.Recipient;
+import com.example.mobilebanking.domain.rules.BiometricRule;
+import com.example.mobilebanking.domain.rules.ValidationResult;
+import com.example.mobilebanking.feature.authstep.AuthMessages;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -10,16 +20,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.feature.authstep.AuthMessages;
-import com.example.mobilebanking.feature.authstep.AuthRequirement;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentConfirmBinding;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Recipient;
-import com.example.mobilebanking.domain.rules.BiometricRule;
-import com.example.mobilebanking.domain.rules.ValidationResult;
 import com.google.android.material.snackbar.Snackbar;
 
 /**

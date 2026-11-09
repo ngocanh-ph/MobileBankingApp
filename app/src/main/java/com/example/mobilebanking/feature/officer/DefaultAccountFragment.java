@@ -1,6 +1,12 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentDefaultAccountBinding;
+import com.example.mobilebanking.domain.model.account.Account;
 import com.example.mobilebanking.ui.util.MavToast;
+import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,12 +16,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentDefaultAccountBinding;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import com.google.android.material.snackbar.Snackbar;
 
 /**

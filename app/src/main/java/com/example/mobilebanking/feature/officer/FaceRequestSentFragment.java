@@ -12,7 +12,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentFaceRequestSentBinding;
-import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.customer.Customer;
 
 /**
  * Đã gửi yêu cầu đăng ký khuôn mặt (Figma: officer Gửi yêu cầu). Khách nhận thông báo có sẵn, bấm vào là mở thẳng màn

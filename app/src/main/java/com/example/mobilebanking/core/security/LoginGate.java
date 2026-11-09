@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.data.local.SmartOtpBiometrics;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;

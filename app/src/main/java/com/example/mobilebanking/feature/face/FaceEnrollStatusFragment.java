@@ -18,10 +18,10 @@ import androidx.navigation.fragment.NavHostFragment;
 import android.content.res.ColorStateList;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentFaceEnrollStatusBinding;
-import com.example.mobilebanking.domain.usecase.SelfEnrollFaceUseCase;
+import com.example.mobilebanking.domain.usecase.face.SelfEnrollFaceUseCase;
 
 /**
  * Trạng thái đăng ký khuôn mặt của khách (Figma V3 · 07): chưa được mở quyền (đến quầy), đã được mở quyền (bắt đầu quét),

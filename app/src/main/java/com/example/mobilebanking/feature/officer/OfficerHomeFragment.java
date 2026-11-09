@@ -10,17 +10,17 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentOfficerHomeBinding;
 import com.example.mobilebanking.databinding.ItemOfficerProfileBinding;
 import com.example.mobilebanking.databinding.ItemOfficerTileBinding;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 import android.widget.LinearLayout;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.navigation.NavController;
-import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 
 import java.util.Locale;
 

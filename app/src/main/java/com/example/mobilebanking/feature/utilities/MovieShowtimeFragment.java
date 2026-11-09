@@ -11,13 +11,13 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.data.MockMovies;
+import com.example.mobilebanking.data.mock.MockMovies;
 import com.example.mobilebanking.databinding.DialogCinemaPickerBinding;
 import com.example.mobilebanking.databinding.FragmentMovieShowtimeBinding;
 import com.example.mobilebanking.databinding.ItemCinemaOptionBinding;
-import com.example.mobilebanking.domain.model.CatalogItem;
-import com.example.mobilebanking.domain.model.MovieInfo;
-import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.utility.CatalogItem;
+import com.example.mobilebanking.domain.model.utility.MovieInfo;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 

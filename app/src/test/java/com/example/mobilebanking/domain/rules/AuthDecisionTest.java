@@ -5,7 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.model.AuthMethod;
+import com.example.mobilebanking.domain.model.customer.AuthMethod;
 
 import org.junit.Test;
 

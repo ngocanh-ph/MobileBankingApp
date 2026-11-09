@@ -10,13 +10,13 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.domain.face.FaceAttempts;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.port.OtpVerifier;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
-import com.example.mobilebanking.domain.security.OtpVerifier;
-import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
+import com.example.mobilebanking.domain.service.face.FaceAttempts;
+import com.example.mobilebanking.domain.usecase.customer.SelfEditProfileUseCase;
 import com.example.mobilebanking.feature.authstep.AuthStepHost;
 import com.example.mobilebanking.feature.authstep.OtpAttempts;
 

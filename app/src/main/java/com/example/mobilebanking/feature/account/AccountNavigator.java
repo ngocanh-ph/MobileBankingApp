@@ -7,7 +7,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.account.Account;
 
 /** Mở màn chi tiết đúng loại: thanh toán, tiết kiệm hoặc khoản vay. */
 public final class AccountNavigator {

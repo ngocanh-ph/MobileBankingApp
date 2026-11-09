@@ -1,5 +1,11 @@
 package com.example.mobilebanking.feature.settings;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.core.security.LoginGate;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentLoginSettingsBinding;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,12 +17,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.security.LoginGate;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentLoginSettingsBinding;
-import com.example.mobilebanking.domain.model.User;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 

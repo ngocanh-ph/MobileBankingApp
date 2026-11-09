@@ -3,8 +3,8 @@ package com.example.mobilebanking.data;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.AccountLookup;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.account.AccountLookup;
 import com.example.mobilebanking.domain.repository.AccountDirectoryRepository;
 
 import java.util.Arrays;

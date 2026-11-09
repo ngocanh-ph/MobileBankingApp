@@ -3,8 +3,8 @@ package com.example.mobilebanking.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.OfficerProfile;
+import com.example.mobilebanking.domain.model.customer.OfficerProfile;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 
 /** Hồ sơ của cán bộ đang đăng nhập. Hàm đồng bộ, gọi từ luồng nền. */
 public interface OfficerProfileRepository {

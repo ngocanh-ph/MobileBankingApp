@@ -2,7 +2,7 @@ package com.example.mobilebanking.data;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.model.Device;
+import com.example.mobilebanking.domain.model.customer.Device;
 import com.example.mobilebanking.domain.repository.DeviceRepository;
 
 import java.time.Clock;

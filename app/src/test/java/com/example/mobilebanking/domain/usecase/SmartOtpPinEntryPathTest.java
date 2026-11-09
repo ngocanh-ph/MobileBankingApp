@@ -9,16 +9,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.data.SmartOtpVerifier;
-import com.example.mobilebanking.domain.model.AuditAction;
-import com.example.mobilebanking.domain.model.LoginResult;
-import com.example.mobilebanking.domain.model.Role;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.data.local.SmartOtpVerifier;
+import com.example.mobilebanking.domain.model.customer.LoginResult;
+import com.example.mobilebanking.domain.model.customer.Role;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.port.OtpCheck;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 import com.example.mobilebanking.domain.rules.PinHasher;
-import com.example.mobilebanking.domain.security.OtpCheck;
+import com.example.mobilebanking.domain.usecase.security.SmartOtpManager;
 import com.example.mobilebanking.feature.authstep.AuthStepHost;
 import com.example.mobilebanking.feature.authstep.OtpAttempts;
 

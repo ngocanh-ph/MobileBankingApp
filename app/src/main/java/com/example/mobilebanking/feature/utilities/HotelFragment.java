@@ -10,12 +10,12 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentHotelBinding;
 import com.example.mobilebanking.databinding.ItemHotelSuggestBinding;
-import com.example.mobilebanking.domain.model.CatalogItem;
-import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.utility.CatalogItem;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
 import com.example.mobilebanking.ui.dialog.ListPickerDialog;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointForward;

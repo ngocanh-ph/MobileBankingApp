@@ -12,11 +12,11 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.core.Background;
-import com.example.mobilebanking.core.ServiceLocator;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentFaceEnrollStatusBinding;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.User;
 
 /**
  * Màn chặn khi một chức năng cần khuôn mặt đã đăng ký (Figma V3 · 07). Hai mục đích, chọn bằng đối số {@code purpose}:

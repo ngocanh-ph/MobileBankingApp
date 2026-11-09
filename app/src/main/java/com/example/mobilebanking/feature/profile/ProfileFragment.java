@@ -1,5 +1,18 @@
 package com.example.mobilebanking.feature.profile;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.core.ui.FormUtils;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.DialogAvatarOptionsBinding;
+import com.example.mobilebanking.databinding.FragmentProfileBinding;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.usecase.customer.SelfEditProfileUseCase;
+import com.example.mobilebanking.ui.components.InfoRowView;
+import com.example.mobilebanking.ui.dialog.ContactEditSheets;
+import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.Manifest;
 import android.content.pm.PackageManager;
@@ -21,19 +34,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.FormUtils;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.DialogAvatarOptionsBinding;
-import com.example.mobilebanking.databinding.FragmentProfileBinding;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.domain.usecase.SelfEditProfileUseCase;
-import com.example.mobilebanking.ui.components.InfoRowView;
-import com.example.mobilebanking.ui.dialog.LogoutConfirmDialog;
-import com.example.mobilebanking.ui.dialog.ContactEditSheets;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 

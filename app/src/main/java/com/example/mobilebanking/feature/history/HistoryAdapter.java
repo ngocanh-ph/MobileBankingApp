@@ -11,9 +11,9 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
 import com.example.mobilebanking.ui.components.TransactionRowView;
 
 import java.time.LocalDate;

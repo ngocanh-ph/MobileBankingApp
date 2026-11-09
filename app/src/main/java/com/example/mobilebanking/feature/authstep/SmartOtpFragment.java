@@ -1,5 +1,18 @@
 package com.example.mobilebanking.feature.authstep;
 
+import com.example.mobilebanking.BuildConfig;
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.MavLock;
+import com.example.mobilebanking.core.ui.SecureWindow;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.data.local.SmartOtpBiometrics;
+import com.example.mobilebanking.data.mock.MockOtpVerifier;
+import com.example.mobilebanking.databinding.FragmentSmartOtpBinding;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.port.OtpCheck;
+import com.example.mobilebanking.domain.port.SecretStore;
+import com.example.mobilebanking.domain.usecase.security.SmartOtpManager;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,19 +24,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.BuildConfig;
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.MavLock;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.security.SmartOtpBiometrics;
-import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.domain.security.OtpCheck;
-import com.example.mobilebanking.domain.security.SecretStore;
-import com.example.mobilebanking.domain.usecase.SmartOtpManager;
-import com.example.mobilebanking.core.ui.SecureWindow;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentSmartOtpBinding;
-import com.example.mobilebanking.data.MockOtpVerifier;
 import com.google.android.material.snackbar.Snackbar;
 
 /**

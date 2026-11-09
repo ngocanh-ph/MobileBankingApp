@@ -12,18 +12,18 @@ import androidx.annotation.StringRes;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.Percent;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.common.Percent;
 import com.example.mobilebanking.core.ui.SecureWindow;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentOfficerSuccessBinding;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.LoanTerms;
-import com.example.mobilebanking.domain.model.RepaymentFrequency;
-import com.example.mobilebanking.domain.model.RepaymentMethod;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountType;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.loan.LoanTerms;
+import com.example.mobilebanking.domain.model.loan.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.loan.RepaymentMethod;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.ui.components.InfoRowView;
 

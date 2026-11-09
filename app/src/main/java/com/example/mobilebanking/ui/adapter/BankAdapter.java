@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.databinding.ItemBankBinding;
-import com.example.mobilebanking.domain.model.Bank;
+import com.example.mobilebanking.domain.model.account.Bank;
 import com.example.mobilebanking.ui.util.BankLogos;
 
 /** Danh sách ngân hàng để chọn (Figma V3): mỗi ngân hàng một thẻ, logo tròn, tên và tên đầy đủ. */

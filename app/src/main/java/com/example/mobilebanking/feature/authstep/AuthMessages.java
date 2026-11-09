@@ -6,7 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 
 /** Câu giải thích vì sao cần (hoặc không cần) sinh trắc học ở màn xác nhận, dùng chung cho chuyển tiền và tiện ích. */

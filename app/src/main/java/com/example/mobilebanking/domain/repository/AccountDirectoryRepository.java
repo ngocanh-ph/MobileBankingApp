@@ -3,8 +3,8 @@ package com.example.mobilebanking.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.AccountLookup;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.account.AccountLookup;
 
 public interface AccountDirectoryRepository {
 

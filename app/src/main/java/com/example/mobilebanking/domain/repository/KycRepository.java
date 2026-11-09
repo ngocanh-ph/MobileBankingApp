@@ -3,7 +3,7 @@ package com.example.mobilebanking.domain.repository;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.KycRecord;
+import com.example.mobilebanking.domain.model.customer.KycRecord;
 
 /**
  * Hồ sơ khuôn mặt (kyc/{uid}). Hàm đồng bộ, gọi từ luồng nền. Chỉ cán bộ ghi được; khách chỉ đọc hồ sơ của chính mình

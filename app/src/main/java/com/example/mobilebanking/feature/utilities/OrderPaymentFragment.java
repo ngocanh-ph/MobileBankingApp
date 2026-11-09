@@ -12,14 +12,14 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.FormUtils;
 import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.data.MockEcommerceProvider;
+import com.example.mobilebanking.data.mock.MockEcommerceProvider;
 import com.example.mobilebanking.databinding.FragmentOrderPaymentBinding;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Quote;
-import com.example.mobilebanking.domain.provider.ProviderException;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.transaction.Quote;
+import com.example.mobilebanking.domain.port.ProviderException;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 
 /**
@@ -110,7 +110,7 @@ public class OrderPaymentFragment extends UtilityFragment {
             Quote quote = state.quote;
             binding.rowPlatform.setValue(quote.getPayload().get("platformName"));
             binding.rowSeller.setValue(quote.getPayload().get("seller"));
-            binding.rowCode.setValue(quote.getPayload().get(com.example.mobilebanking.domain.model.UtilityRequest.ORDER_CODE));
+            binding.rowCode.setValue(quote.getPayload().get(com.example.mobilebanking.domain.model.utility.UtilityRequest.ORDER_CODE));
             binding.rowAmount.setValue(Money.format(quote.getAmount()));
         }
         if (state.status == UtilitiesViewModel.BillLookup.Status.ERROR && state.reason != null) {

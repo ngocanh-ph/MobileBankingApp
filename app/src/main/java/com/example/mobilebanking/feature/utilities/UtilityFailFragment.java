@@ -12,12 +12,12 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentUtilityFailBinding;
-import com.example.mobilebanking.domain.model.Transaction;
-import com.example.mobilebanking.domain.model.TransferFailure;
-import com.example.mobilebanking.domain.usecase.PayUtilityUseCase;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
+import com.example.mobilebanking.domain.model.transaction.TransferFailure;
+import com.example.mobilebanking.domain.usecase.transaction.PayUtilityUseCase;
 import com.example.mobilebanking.feature.transfer.TransferFailureMessages;
 
 /**

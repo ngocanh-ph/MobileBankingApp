@@ -8,9 +8,9 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Branch;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.branch.Branch;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.BranchRepository;
 

@@ -4,17 +4,17 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.domain.loan.LoanSchedulers;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountStatus;
-import com.example.mobilebanking.domain.model.Installment;
-import com.example.mobilebanking.domain.model.LoanTerms;
-import com.example.mobilebanking.domain.model.RepaymentFrequency;
-import com.example.mobilebanking.domain.model.RepaymentMethod;
-import com.example.mobilebanking.domain.model.SavingTerms;
-import com.example.mobilebanking.domain.model.Notification;
-import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountStatus;
+import com.example.mobilebanking.domain.model.account.SavingTerms;
+import com.example.mobilebanking.domain.model.loan.Installment;
+import com.example.mobilebanking.domain.model.loan.LoanTerms;
+import com.example.mobilebanking.domain.model.loan.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.loan.RepaymentMethod;
+import com.example.mobilebanking.domain.model.system.Notification;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
+import com.example.mobilebanking.domain.service.loan.LoanSchedulers;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -141,7 +141,7 @@ public class MockBankStore extends InMemoryTransferLedger {
                 at(today.minusDays(3), 8, 0), true, "account/5566001122"));
         seedNotification(customer, new Notification("n5", Notification.Type.LOAN_DUE_SOON, "Nhắc kỳ trả nợ vay",
                 "Kỳ thanh toán tiếp theo vào " + DateUtils.formatDate(loanSchedule.get(0).getDueDate())
-                        + ", số tiền " + com.example.mobilebanking.core.Money.format(loanSchedule.get(0).getTotal())
+                        + ", số tiền " + com.example.mobilebanking.common.Money.format(loanSchedule.get(0).getTotal())
                         + ".", at(today.minusDays(4), 8, 0), true, "account/9900112233"));
 
         accountsLive = new MutableLiveData<>(getAccounts());

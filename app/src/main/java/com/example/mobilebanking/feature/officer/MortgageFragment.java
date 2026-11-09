@@ -1,6 +1,20 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.common.Percent;
+import com.example.mobilebanking.core.ui.ButtonLoading;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentMortgageBinding;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.loan.RepaymentFrequency;
+import com.example.mobilebanking.domain.model.loan.RepaymentMethod;
+import com.example.mobilebanking.domain.rules.LoanInputRule;
+import com.example.mobilebanking.domain.rules.ValidationError;
+import com.example.mobilebanking.ui.dialog.ListPickerDialog;
 import com.example.mobilebanking.ui.util.MavToast;
+import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -12,20 +26,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.Percent;
-import com.example.mobilebanking.core.ui.ButtonLoading;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentMortgageBinding;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.RepaymentFrequency;
-import com.example.mobilebanking.domain.model.RepaymentMethod;
-import com.example.mobilebanking.domain.rules.LoanInputRule;
-import com.example.mobilebanking.domain.rules.ValidationError;
-import com.example.mobilebanking.ui.dialog.ListPickerDialog;
-import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;

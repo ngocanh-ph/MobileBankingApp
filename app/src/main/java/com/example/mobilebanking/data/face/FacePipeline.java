@@ -6,7 +6,7 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.face.FaceEmbedder;
+import com.example.mobilebanking.domain.port.FaceEmbedder;
 import com.google.mlkit.vision.face.Face;
 
 /**

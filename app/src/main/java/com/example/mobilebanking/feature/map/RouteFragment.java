@@ -12,13 +12,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentRouteBinding;
-import com.example.mobilebanking.domain.map.Route;
-import com.example.mobilebanking.domain.map.RouteFormat;
-import com.example.mobilebanking.domain.model.LatLng;
+import com.example.mobilebanking.domain.model.branch.LatLng;
+import com.example.mobilebanking.domain.model.branch.Route;
+import com.example.mobilebanking.domain.service.map.RouteFormat;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.SupportMapFragment;

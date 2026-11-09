@@ -3,7 +3,7 @@ package com.example.mobilebanking.domain.rules;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.AuthMethod;
+import com.example.mobilebanking.domain.model.customer.AuthMethod;
 
 /**
  * Quyết định phương thức xác thực của một giao dịch của khách từ hai bước đã làm (Smart OTP, quét mặt) và việc

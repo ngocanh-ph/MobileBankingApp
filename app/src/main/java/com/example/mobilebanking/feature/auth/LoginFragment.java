@@ -17,16 +17,16 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.ui.util.MavToast;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.ButtonLoading;
-import com.example.mobilebanking.data.LoginPreferences;
-import com.example.mobilebanking.databinding.FragmentLoginBinding;
 import com.example.mobilebanking.core.security.LoginGate;
-import com.example.mobilebanking.domain.model.LoginResult;
-import com.example.mobilebanking.domain.model.Role;
+import com.example.mobilebanking.core.ui.ButtonLoading;
+import com.example.mobilebanking.data.local.LoginPreferences;
+import com.example.mobilebanking.databinding.FragmentLoginBinding;
+import com.example.mobilebanking.domain.model.customer.LoginResult;
+import com.example.mobilebanking.domain.model.customer.Role;
+import com.example.mobilebanking.ui.util.MavToast;
 
 /**
  * Đăng nhập (Figma V3): đã nhớ người dùng thì chỉ nhập mật khẩu, lần đầu thì nhập số điện thoại và mật khẩu.

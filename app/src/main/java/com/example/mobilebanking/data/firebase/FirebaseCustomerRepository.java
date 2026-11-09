@@ -8,10 +8,10 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
-import com.example.mobilebanking.core.security.DeviceId;
-import com.example.mobilebanking.domain.model.AuditLog;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.CustomerStatus;
+import com.example.mobilebanking.data.local.DeviceId;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.CustomerStatus;
+import com.example.mobilebanking.domain.model.system.AuditLog;
 import com.example.mobilebanking.domain.repository.CustomerRepository;
 import com.example.mobilebanking.domain.rules.CustomerValidator;
 import com.google.firebase.auth.AuthResult;

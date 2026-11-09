@@ -1,5 +1,12 @@
 package com.example.mobilebanking.feature.officer;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.ui.SecureWindow;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentCccdCaptureBinding;
+import com.example.mobilebanking.feature.ekyc.CameraBinder;
+import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
+import com.example.mobilebanking.feature.ekyc.DocumentCameraController;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,13 +19,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ui.SecureWindow;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentCccdCaptureBinding;
-import com.example.mobilebanking.feature.ekyc.CameraBinder;
-import com.example.mobilebanking.feature.ekyc.CameraPermissionHelper;
-import com.example.mobilebanking.feature.ekyc.DocumentCameraController;
 import com.google.android.material.snackbar.Snackbar;
 
 /**

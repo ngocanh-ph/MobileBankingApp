@@ -9,16 +9,16 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.FragmentActivity;
 
 import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.MavLock;
 import com.example.mobilebanking.core.Background;
-import com.example.mobilebanking.core.MavLock;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.security.SmartOtpBiometrics;
 import com.example.mobilebanking.core.ui.SecureWindow;
+import com.example.mobilebanking.data.local.SmartOtpBiometrics;
 import com.example.mobilebanking.databinding.DialogUnlockPinBinding;
-import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.domain.security.SecretStore;
-import com.example.mobilebanking.domain.security.OtpCheck;
-import com.example.mobilebanking.domain.usecase.SmartOtpManager;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.port.OtpCheck;
+import com.example.mobilebanking.domain.port.SecretStore;
+import com.example.mobilebanking.domain.usecase.security.SmartOtpManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Arrays;

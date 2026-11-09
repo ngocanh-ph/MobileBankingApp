@@ -13,12 +13,12 @@ import androidx.core.view.ViewCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.FormUtils;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentBillPaymentBinding;
-import com.example.mobilebanking.domain.model.Quote;
-import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.transaction.Quote;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
 
 import java.time.LocalDate;
 
@@ -105,7 +105,7 @@ public class BillPaymentFragment extends UtilityFragment {
                 ? R.string.bill_code_helper_electricity : R.string.bill_code_helper_water));
     }
 
-    private void renderSource(@Nullable com.example.mobilebanking.domain.model.Account account) {
+    private void renderSource(@Nullable com.example.mobilebanking.domain.model.account.Account account) {
         if (account == null) {
             return;
         }
@@ -164,11 +164,11 @@ public class BillPaymentFragment extends UtilityFragment {
         if (iso == null) {
             return "";
         }
-        return com.example.mobilebanking.core.DateUtils.formatDate(LocalDate.parse(iso));
+        return com.example.mobilebanking.common.DateUtils.formatDate(LocalDate.parse(iso));
     }
 
     @NonNull
-    private String errorFor(@NonNull com.example.mobilebanking.domain.provider.ProviderException.Reason reason) {
+    private String errorFor(@NonNull com.example.mobilebanking.domain.port.ProviderException.Reason reason) {
         switch (reason) {
             case NOT_FOUND:
                 return getString(R.string.bill_error_not_found);

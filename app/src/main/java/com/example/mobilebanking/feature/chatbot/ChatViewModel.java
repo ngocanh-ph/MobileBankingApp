@@ -8,8 +8,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.domain.chatbot.ChatReply;
-import com.example.mobilebanking.domain.chatbot.ChatbotEngine;
+import com.example.mobilebanking.domain.service.chatbot.ChatReply;
+import com.example.mobilebanking.domain.service.chatbot.ChatbotEngine;
 
 import java.util.ArrayList;
 import java.util.List;

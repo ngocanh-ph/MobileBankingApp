@@ -9,23 +9,27 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.face.FaceAttempts;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AccountLookup;
-import com.example.mobilebanking.domain.model.AccountType;
-import com.example.mobilebanking.domain.model.Bank;
-import com.example.mobilebanking.domain.model.Beneficiary;
-import com.example.mobilebanking.domain.model.Policy;
-import com.example.mobilebanking.domain.model.Recipient;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.AccountLookup;
+import com.example.mobilebanking.domain.model.account.AccountType;
+import com.example.mobilebanking.domain.model.account.Bank;
+import com.example.mobilebanking.domain.model.account.Beneficiary;
+import com.example.mobilebanking.domain.model.account.Recipient;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.model.system.Policy;
+import com.example.mobilebanking.domain.model.transaction.TransferFailure;
+import com.example.mobilebanking.domain.model.transaction.TransferRequest;
+import com.example.mobilebanking.domain.model.transaction.TransferResult;
+import com.example.mobilebanking.domain.port.OtpVerifier;
 import com.example.mobilebanking.domain.repository.AccountDirectoryRepository;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.BankRepository;
 import com.example.mobilebanking.domain.repository.BeneficiaryRepository;
+import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.repository.PolicyRepository;
 import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
@@ -34,18 +38,14 @@ import com.example.mobilebanking.domain.rules.FeeCalculator;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
-import com.example.mobilebanking.domain.model.TransferFailure;
-import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
-import com.example.mobilebanking.domain.model.TransferRequest;
-import com.example.mobilebanking.domain.model.TransferResult;
-import com.example.mobilebanking.domain.security.OtpVerifier;
-import com.example.mobilebanking.domain.usecase.TransferUseCase;
+import com.example.mobilebanking.domain.service.face.FaceAttempts;
+import com.example.mobilebanking.domain.service.transaction.RetryableTxnId;
+import com.example.mobilebanking.domain.usecase.transaction.TransferUseCase;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
-import com.example.mobilebanking.feature.authstep.OtpAttempts;
 import com.example.mobilebanking.feature.authstep.AuthStepHost;
+import com.example.mobilebanking.feature.authstep.OtpAttempts;
 
 import java.time.LocalDate;
-import com.example.mobilebanking.domain.usecase.RetryableTxnId;
 import java.time.Instant;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -623,7 +623,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     @Override
     public OtpOutcome onOtpEntered(@NonNull String code) {
         if (user == null || Boolean.TRUE.equals(processing.getValue())) {
-            com.example.mobilebanking.core.MavLock.d("[verify] màn=TransferViewModel.onOtpEntered BỎ QUA: user="
+            com.example.mobilebanking.common.MavLock.d("[verify] màn=TransferViewModel.onOtpEntered BỎ QUA: user="
                     + (user == null ? "NULL" : user.getId()) + " processing=" + processing.getValue()
                     + " -> trả WRONG, KHÔNG gọi verifier, KHÔNG đếm");
             return OtpOutcome.WRONG;
@@ -696,7 +696,7 @@ public class TransferViewModel extends ViewModel implements AuthStepHost {
     public CharSequence otpPrompt(@NonNull android.content.Context context) {
         Recipient to = recipient.getValue();
         return context.getString(com.example.mobilebanking.R.string.transfer_otp_body,
-                com.example.mobilebanking.core.Money.format(amount), to == null ? "" : to.getName());
+                com.example.mobilebanking.common.Money.format(amount), to == null ? "" : to.getName());
     }
 
     @NonNull

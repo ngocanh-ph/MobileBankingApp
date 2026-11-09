@@ -3,7 +3,7 @@ package com.example.mobilebanking.feature.history;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
 
 import java.time.LocalDate;
 

@@ -14,9 +14,9 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.common.DateUtils;
 import com.example.mobilebanking.databinding.ItemNotificationBinding;
-import com.example.mobilebanking.domain.model.Notification;
+import com.example.mobilebanking.domain.model.system.Notification;
 
 /** Danh sách thông báo: icon và màu theo loại (tiền ra, tiền vào, nhắc nợ/bảo mật, lãi suất), chấm khi chưa đọc. */
 class NotificationAdapter extends ListAdapter<Notification, NotificationAdapter.ViewHolder> {

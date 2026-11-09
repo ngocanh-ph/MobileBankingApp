@@ -3,8 +3,8 @@ package com.example.mobilebanking.feature.chatbot;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.chatbot.ChatLink;
-import com.example.mobilebanking.domain.chatbot.ChatReply;
+import com.example.mobilebanking.domain.service.chatbot.ChatLink;
+import com.example.mobilebanking.domain.service.chatbot.ChatReply;
 
 import java.util.Collections;
 import java.util.List;

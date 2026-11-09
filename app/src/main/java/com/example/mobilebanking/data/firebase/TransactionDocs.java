@@ -3,13 +3,13 @@ package com.example.mobilebanking.data.firebase;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.domain.model.AuthMethod;
-import com.example.mobilebanking.domain.model.Recipient;
-import com.example.mobilebanking.domain.model.Transaction;
-import com.example.mobilebanking.domain.model.TransferFailure;
-import com.example.mobilebanking.domain.model.TransferRequest;
-import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.domain.model.account.Recipient;
+import com.example.mobilebanking.domain.model.customer.AuthMethod;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
+import com.example.mobilebanking.domain.model.transaction.TransferFailure;
+import com.example.mobilebanking.domain.model.transaction.TransferRequest;
+import com.example.mobilebanking.domain.model.transaction.TransferResult;
 
 import java.time.Instant;
 import java.util.ArrayList;

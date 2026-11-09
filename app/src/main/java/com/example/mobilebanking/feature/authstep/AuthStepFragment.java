@@ -8,7 +8,7 @@ import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.feature.account.ProductActionViewModel;
 import com.example.mobilebanking.feature.profile.SelfEditViewModel;
 import com.example.mobilebanking.feature.transfer.TransferViewModel;

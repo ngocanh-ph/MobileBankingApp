@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.DialogSearchPickerBinding;
-import com.example.mobilebanking.domain.address.VnAddressBook;
+import com.example.mobilebanking.domain.service.address.VnAddressBook;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 

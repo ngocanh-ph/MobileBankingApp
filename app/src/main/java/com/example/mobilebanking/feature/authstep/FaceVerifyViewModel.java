@@ -10,13 +10,13 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.data.face.FacePipeline;
 import com.example.mobilebanking.data.face.MlKitFaceDetector;
-import com.example.mobilebanking.domain.face.FaceAttempts;
-import com.example.mobilebanking.domain.face.FaceFrame;
-import com.example.mobilebanking.domain.face.FaceMatcher;
-import com.example.mobilebanking.domain.face.LivenessAction;
-import com.example.mobilebanking.domain.face.LivenessFlow;
-import com.example.mobilebanking.domain.face.LivenessPlan;
-import com.example.mobilebanking.domain.usecase.FaceVerifyUseCase;
+import com.example.mobilebanking.domain.service.face.FaceAttempts;
+import com.example.mobilebanking.domain.service.face.FaceFrame;
+import com.example.mobilebanking.domain.service.face.FaceMatcher;
+import com.example.mobilebanking.domain.service.face.LivenessAction;
+import com.example.mobilebanking.domain.service.face.LivenessFlow;
+import com.example.mobilebanking.domain.service.face.LivenessPlan;
+import com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase;
 
 import java.util.ArrayList;
 import java.util.Collections;

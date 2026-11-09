@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.domain.face.FaceAttempts;
+import com.example.mobilebanking.domain.service.face.FaceAttempts;
 
 /**
  * Hợp đồng giữa các màn xác thực dùng chung (khuôn mặt, Smart OTP) và luồng nghiệp vụ đang chạy (chuyển tiền, thanh

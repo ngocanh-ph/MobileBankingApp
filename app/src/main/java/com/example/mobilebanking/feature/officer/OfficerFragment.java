@@ -19,12 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.system.OfficerError;
 import com.example.mobilebanking.domain.rules.SavingInterestRule;
 import com.example.mobilebanking.domain.rules.ValidationError;
-import com.example.mobilebanking.domain.usecase.OfficerError;
 import com.example.mobilebanking.ui.dialog.ListPickerDialog;
 
 /**

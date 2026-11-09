@@ -7,17 +7,17 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.data.UserLocationHolder;
-import com.example.mobilebanking.domain.map.BranchDistance;
-import com.example.mobilebanking.domain.map.BranchFinder;
-import com.example.mobilebanking.domain.map.MapDefaults;
-import com.example.mobilebanking.domain.map.RoutingService;
-import com.example.mobilebanking.domain.map.WalkingNearest;
-import com.example.mobilebanking.domain.model.Branch;
-import com.example.mobilebanking.domain.model.LatLng;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.data.map.UserLocationHolder;
+import com.example.mobilebanking.domain.model.branch.Branch;
+import com.example.mobilebanking.domain.model.branch.LatLng;
+import com.example.mobilebanking.domain.port.RoutingService;
 import com.example.mobilebanking.domain.repository.BranchRepository;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
+import com.example.mobilebanking.domain.service.map.BranchDistance;
+import com.example.mobilebanking.domain.service.map.BranchFinder;
+import com.example.mobilebanking.domain.service.map.MapDefaults;
+import com.example.mobilebanking.domain.service.map.WalkingNearest;
 
 import java.time.Clock;
 import java.time.LocalTime;

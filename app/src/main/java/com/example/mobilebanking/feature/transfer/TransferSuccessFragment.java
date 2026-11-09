@@ -12,13 +12,13 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentTransferSuccessBinding;
-import com.example.mobilebanking.domain.model.Recipient;
-import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.domain.model.account.Recipient;
+import com.example.mobilebanking.domain.model.transaction.TransferResult;
 import com.google.android.material.snackbar.Snackbar;
 
 /** Chuyển tiền thành công: biên nhận tóm tắt, tùy chọn lưu người nhận vào danh bạ, về trang chủ. */

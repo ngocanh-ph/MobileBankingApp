@@ -4,11 +4,11 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.MonthlySummary;
-import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.transaction.MonthlySummary;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
 import com.example.mobilebanking.domain.repository.TransactionRepository;
-import com.example.mobilebanking.domain.stats.StatsUseCase;
+import com.example.mobilebanking.domain.usecase.stats.StatsUseCase;
 
 import java.util.ArrayList;
 import java.util.Collection;

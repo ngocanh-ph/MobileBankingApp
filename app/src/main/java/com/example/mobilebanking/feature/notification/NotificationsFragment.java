@@ -1,5 +1,11 @@
 package com.example.mobilebanking.feature.notification;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentNotificationsBinding;
+import com.example.mobilebanking.domain.model.system.Notification;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.net.Uri;
 import android.os.Bundle;
@@ -13,12 +19,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentNotificationsBinding;
-import com.example.mobilebanking.domain.model.Notification;
 import com.google.android.material.snackbar.Snackbar;
 
 /**

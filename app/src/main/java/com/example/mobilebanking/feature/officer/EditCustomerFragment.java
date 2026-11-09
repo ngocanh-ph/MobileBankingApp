@@ -14,16 +14,16 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.ui.util.MavToast;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentEditCustomerBinding;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.CustomerStatus;
-import com.example.mobilebanking.domain.usecase.LockCustomerUseCase;
-import com.example.mobilebanking.domain.usecase.OfficerError;
-import com.example.mobilebanking.domain.usecase.UnlockCustomerUseCase;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.CustomerStatus;
+import com.example.mobilebanking.domain.model.system.OfficerError;
+import com.example.mobilebanking.domain.usecase.customer.LockCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.customer.UnlockCustomerUseCase;
+import com.example.mobilebanking.domain.usecase.customer.UpdateProfileUseCase;
+import com.example.mobilebanking.ui.util.MavToast;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.example.mobilebanking.domain.usecase.UpdateProfileUseCase;
 
 /**
  * Sửa thông tin khách (Figma: Officer · Sửa thông tin khách): chỉ sửa số điện thoại, email, địa chỉ; họ tên, CCCD,

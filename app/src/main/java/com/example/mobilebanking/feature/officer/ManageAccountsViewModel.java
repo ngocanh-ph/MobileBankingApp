@@ -6,14 +6,14 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 import com.example.mobilebanking.domain.repository.AuthRepository;
-import com.example.mobilebanking.domain.usecase.ManageAccountUseCase;
+import com.example.mobilebanking.domain.usecase.account.ManageAccountUseCase;
 
 import java.util.List;
 

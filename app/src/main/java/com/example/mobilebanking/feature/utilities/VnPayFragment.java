@@ -11,13 +11,13 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.FormUtils;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentVnpayBinding;
-import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.account.Account;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
-import com.example.mobilebanking.domain.usecase.GatewayDepositUseCase;
+import com.example.mobilebanking.domain.usecase.transaction.GatewayDepositUseCase;
 import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.ui.util.MoneyTextWatcher;
 import com.google.android.material.chip.Chip;

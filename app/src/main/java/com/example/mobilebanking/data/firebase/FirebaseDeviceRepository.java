@@ -5,7 +5,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.model.Device;
+import com.example.mobilebanking.domain.model.customer.Device;
 import com.example.mobilebanking.domain.repository.DeviceRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

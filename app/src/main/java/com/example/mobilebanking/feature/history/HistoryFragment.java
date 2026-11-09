@@ -11,11 +11,11 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentHistoryBinding;
-import com.example.mobilebanking.domain.history.TransactionHistory;
+import com.example.mobilebanking.domain.service.history.TransactionHistory;
 
 /**
  * Lịch sử giao dịch (Figma V3): tổng tiền vào, tiền ra tháng này, biểu đồ thu chi 6 tháng, chip lọc

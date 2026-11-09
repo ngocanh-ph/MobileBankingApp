@@ -10,12 +10,12 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentUtilitiesBinding;
-import com.example.mobilebanking.domain.model.Quote;
-import com.example.mobilebanking.domain.model.ServiceType;
-import com.example.mobilebanking.domain.model.UtilityRequest;
+import com.example.mobilebanking.domain.model.transaction.Quote;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
+import com.example.mobilebanking.domain.model.utility.UtilityRequest;
 
 /**
  * Màn Tiện ích (Figma V3): thẻ hóa đơn điện sắp đến hạn, lưới Thanh toán (điện, nước, nạp điện thoại, đơn hàng) và

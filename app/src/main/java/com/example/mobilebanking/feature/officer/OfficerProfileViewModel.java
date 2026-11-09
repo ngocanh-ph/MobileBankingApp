@@ -7,11 +7,11 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.domain.model.OfficerProfile;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.OfficerProfile;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
 import com.example.mobilebanking.domain.repository.OfficerProfileRepository;
-import com.example.mobilebanking.domain.usecase.OfficerSelfEditUseCase;
+import com.example.mobilebanking.domain.usecase.customer.OfficerSelfEditUseCase;
 
 /** Hồ sơ của cán bộ đang đăng nhập: tải từ users/{uid} và lưu email, địa chỉ (có audit). */
 public class OfficerProfileViewModel extends ViewModel {

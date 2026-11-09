@@ -12,15 +12,15 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.data.MockCatalogProvider;
+import com.example.mobilebanking.data.mock.MockCatalogProvider;
 import com.example.mobilebanking.databinding.FragmentMovieSeatsBinding;
-import com.example.mobilebanking.domain.model.CatalogItem;
-import com.example.mobilebanking.domain.model.ServiceType;
-import com.example.mobilebanking.domain.model.UtilityRequest;
-import com.example.mobilebanking.domain.provider.ProviderException;
+import com.example.mobilebanking.domain.model.utility.CatalogItem;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
+import com.example.mobilebanking.domain.model.utility.UtilityRequest;
+import com.example.mobilebanking.domain.port.ProviderException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

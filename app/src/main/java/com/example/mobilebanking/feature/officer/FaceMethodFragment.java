@@ -12,8 +12,8 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentFaceMethodBinding;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.usecase.OfficerError;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.system.OfficerError;
 import com.example.mobilebanking.ui.util.MavToast;
 
 /**

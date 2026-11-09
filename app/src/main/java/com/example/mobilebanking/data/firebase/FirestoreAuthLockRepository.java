@@ -3,7 +3,7 @@ package com.example.mobilebanking.data.firebase;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.core.MavLock;
+import com.example.mobilebanking.common.MavLock;
 import com.example.mobilebanking.domain.repository.AuthLockRepository;
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 import com.google.firebase.firestore.DocumentSnapshot;

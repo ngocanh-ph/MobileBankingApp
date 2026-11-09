@@ -1,5 +1,16 @@
 package com.example.mobilebanking.feature.transfer;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.DialogOwnAccountsBinding;
+import com.example.mobilebanking.databinding.FragmentTransferRecipientBinding;
+import com.example.mobilebanking.databinding.ItemOwnAccountBinding;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.Bank;
+import com.example.mobilebanking.domain.model.account.Recipient;
+import com.example.mobilebanking.domain.rules.AccountNumberRule;
+import com.example.mobilebanking.ui.adapter.ContactAdapter;
+import com.example.mobilebanking.ui.util.BankLogos;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.os.Handler;
@@ -14,17 +25,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.DialogOwnAccountsBinding;
-import com.example.mobilebanking.databinding.FragmentTransferRecipientBinding;
-import com.example.mobilebanking.databinding.ItemOwnAccountBinding;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Bank;
-import com.example.mobilebanking.domain.model.Recipient;
-import com.example.mobilebanking.domain.rules.AccountNumberRule;
-import com.example.mobilebanking.ui.adapter.ContactAdapter;
-import com.example.mobilebanking.ui.util.BankLogos;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 

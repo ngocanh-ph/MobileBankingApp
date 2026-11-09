@@ -1,5 +1,21 @@
 package com.example.mobilebanking.feature.loan;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.common.Percent;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentLoanDetailBinding;
+import com.example.mobilebanking.databinding.ItemLoanRowBinding;
+import com.example.mobilebanking.domain.model.loan.Installment;
+import com.example.mobilebanking.domain.model.loan.LoanTerms;
+import com.example.mobilebanking.domain.model.loan.RepaymentFrequency;
+import com.example.mobilebanking.domain.service.loan.LoanSchedulers;
+import com.example.mobilebanking.feature.account.AccountCardBinder;
+import com.example.mobilebanking.feature.account.ProductActionViewModel;
+import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,22 +29,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
-import com.example.mobilebanking.core.Percent;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentLoanDetailBinding;
-import com.example.mobilebanking.databinding.ItemLoanRowBinding;
-import com.example.mobilebanking.domain.loan.LoanSchedulers;
-import com.example.mobilebanking.domain.model.Installment;
-import com.example.mobilebanking.domain.model.LoanTerms;
-import com.example.mobilebanking.domain.model.RepaymentFrequency;
-import com.example.mobilebanking.feature.account.AccountCardBinder;
-import com.example.mobilebanking.feature.account.ProductActionViewModel;
-import com.example.mobilebanking.feature.authstep.AuthRequirement;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;

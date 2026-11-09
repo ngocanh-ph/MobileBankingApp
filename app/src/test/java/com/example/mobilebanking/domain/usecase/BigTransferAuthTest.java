@@ -5,14 +5,16 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.example.mobilebanking.data.InMemoryTransferLedger;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.AuthMethod;
-import com.example.mobilebanking.domain.model.Policy;
-import com.example.mobilebanking.domain.model.Recipient;
-import com.example.mobilebanking.domain.model.TransferFailure;
-import com.example.mobilebanking.domain.model.TransferRequest;
-import com.example.mobilebanking.domain.model.TransferResult;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.account.Recipient;
+import com.example.mobilebanking.domain.model.customer.AuthMethod;
+import com.example.mobilebanking.domain.model.system.Policy;
+import com.example.mobilebanking.domain.model.transaction.TransferFailure;
+import com.example.mobilebanking.domain.model.transaction.TransferRequest;
+import com.example.mobilebanking.domain.model.transaction.TransferResult;
 import com.example.mobilebanking.domain.rules.TransferLimitRule;
+import com.example.mobilebanking.domain.service.transaction.TransactionService;
+import com.example.mobilebanking.domain.usecase.transaction.TransferUseCase;
 
 import org.junit.Before;
 import org.junit.Test;

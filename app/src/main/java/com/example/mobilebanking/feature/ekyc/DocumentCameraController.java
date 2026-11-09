@@ -17,7 +17,7 @@ import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.LifecycleOwner;
 
-import com.example.mobilebanking.domain.kyc.IdImageSizing;
+import com.example.mobilebanking.domain.service.kyc.IdImageSizing;
 
 import java.io.ByteArrayOutputStream;
 

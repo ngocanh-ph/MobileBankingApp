@@ -2,7 +2,7 @@ package com.example.mobilebanking.domain.rules;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.model.Policy;
+import com.example.mobilebanking.domain.model.system.Policy;
 
 import java.util.EnumSet;
 import java.util.Set;

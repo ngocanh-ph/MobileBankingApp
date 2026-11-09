@@ -8,10 +8,10 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.domain.model.FaceCapture;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.FaceCapture;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
-import com.example.mobilebanking.domain.usecase.EnrollFaceAtCounterUseCase;
+import com.example.mobilebanking.domain.usecase.face.EnrollFaceAtCounterUseCase;
 
 /** Lưu khuôn mặt cán bộ quét hộ khách tại quầy (sau khi khách đồng ý); kết quả null là thành công. */
 public class CounterFaceViewModel extends ViewModel {

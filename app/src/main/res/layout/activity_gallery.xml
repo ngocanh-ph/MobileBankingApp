@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/mav_bg_app"
     android:fillViewport="true"
-    tools:context=".GalleryActivity">
+    tools:context=".app.GalleryActivity">
 
     <LinearLayout
         android:layout_width="match_parent"

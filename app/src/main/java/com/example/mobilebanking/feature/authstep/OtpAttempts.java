@@ -2,8 +2,8 @@ package com.example.mobilebanking.feature.authstep;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.security.OtpCheck;
-import com.example.mobilebanking.domain.security.OtpVerifier;
+import com.example.mobilebanking.domain.port.OtpCheck;
+import com.example.mobilebanking.domain.port.OtpVerifier;
 
 import java.time.Duration;
 

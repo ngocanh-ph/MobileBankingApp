@@ -3,8 +3,8 @@ package com.example.mobilebanking.domain.rules;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.example.mobilebanking.domain.model.Role;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.Role;
+import com.example.mobilebanking.domain.model.customer.User;
 
 import org.junit.Test;
 

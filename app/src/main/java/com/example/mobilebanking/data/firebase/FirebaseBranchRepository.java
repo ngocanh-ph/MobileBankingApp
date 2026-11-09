@@ -6,8 +6,8 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.Branch;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.branch.Branch;
 import com.example.mobilebanking.domain.repository.BranchRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

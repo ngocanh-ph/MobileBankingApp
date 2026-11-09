@@ -5,9 +5,9 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.Order;
-import com.example.mobilebanking.domain.model.OrderStatus;
-import com.example.mobilebanking.domain.model.ServiceType;
+import com.example.mobilebanking.domain.model.utility.Order;
+import com.example.mobilebanking.domain.model.utility.OrderStatus;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
 import com.example.mobilebanking.domain.repository.OrderRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;

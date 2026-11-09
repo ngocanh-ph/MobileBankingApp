@@ -11,14 +11,14 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentFlightBinding;
 import com.example.mobilebanking.databinding.ItemFlightOptionBinding;
-import com.example.mobilebanking.domain.model.CatalogItem;
-import com.example.mobilebanking.domain.model.ServiceType;
-import com.example.mobilebanking.domain.model.UtilityRequest;
-import com.example.mobilebanking.domain.provider.ProviderException;
+import com.example.mobilebanking.domain.model.utility.CatalogItem;
+import com.example.mobilebanking.domain.model.utility.ServiceType;
+import com.example.mobilebanking.domain.model.utility.UtilityRequest;
+import com.example.mobilebanking.domain.port.ProviderException;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.DateValidatorPointForward;
@@ -154,7 +154,7 @@ public class FlightFragment extends UtilityFragment {
 
     @NonNull
     private String dateText(@Nullable LocalDate date) {
-        return date == null ? "" : com.example.mobilebanking.core.DateUtils.formatDate(date);
+        return date == null ? "" : com.example.mobilebanking.common.DateUtils.formatDate(date);
     }
 
     private void fill(@NonNull LinearLayout list, @NonNull String from, @Nullable LocalDate date, boolean outbound) {

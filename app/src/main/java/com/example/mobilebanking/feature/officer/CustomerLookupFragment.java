@@ -14,7 +14,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentCustomerLookupBinding;
-import com.example.mobilebanking.domain.model.Customer;
+import com.example.mobilebanking.domain.model.customer.Customer;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
 import com.example.mobilebanking.ui.adapter.CustomerLookupAdapter;
 

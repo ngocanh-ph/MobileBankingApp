@@ -1,5 +1,17 @@
 package com.example.mobilebanking.feature.settings;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.core.Background;
+import com.example.mobilebanking.core.ui.FormUtils;
+import com.example.mobilebanking.core.ui.SecureWindow;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentChangePasswordBinding;
+import com.example.mobilebanking.domain.model.customer.LoginResult;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.rules.PasswordPolicy;
+import com.example.mobilebanking.domain.usecase.security.ChangePasswordUseCase;
+import com.example.mobilebanking.feature.auth.AuthViewModel;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.text.Editable;
@@ -17,19 +29,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
-
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Background;
-import com.example.mobilebanking.core.ServiceLocator;
-import com.example.mobilebanking.core.ui.FormUtils;
-import com.example.mobilebanking.core.ui.SecureWindow;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentChangePasswordBinding;
-import com.example.mobilebanking.domain.model.LoginResult;
-import com.example.mobilebanking.domain.model.User;
-import com.example.mobilebanking.domain.rules.PasswordPolicy;
-import com.example.mobilebanking.domain.usecase.ChangePasswordUseCase;
-import com.example.mobilebanking.feature.auth.AuthViewModel;
 
 import java.util.Set;
 

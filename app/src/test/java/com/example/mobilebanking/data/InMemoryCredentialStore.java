@@ -2,8 +2,8 @@ package com.example.mobilebanking.data;
 
 import androidx.annotation.NonNull;
 
+import com.example.mobilebanking.domain.port.CredentialStore;
 import com.example.mobilebanking.domain.rules.SecretHasher;
-import com.example.mobilebanking.domain.security.CredentialStore;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -12,12 +12,12 @@ import androidx.core.content.ContextCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
+import com.example.mobilebanking.common.DateUtils;
 import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.data.MockMovies;
+import com.example.mobilebanking.data.mock.MockMovies;
 import com.example.mobilebanking.databinding.FragmentMovieBinding;
 import com.example.mobilebanking.databinding.ItemMovieBinding;
-import com.example.mobilebanking.domain.model.MovieInfo;
+import com.example.mobilebanking.domain.model.utility.MovieInfo;
 
 /**
  * Vé xem phim (Figma V3: Đang chiếu / Sắp chiếu): danh sách phim theo tab. Phim đang chiếu có nút Đặt vé sang màn chọn

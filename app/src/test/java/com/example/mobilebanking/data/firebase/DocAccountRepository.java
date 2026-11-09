@@ -4,9 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.domain.model.Account;
-import com.example.mobilebanking.domain.model.Installment;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.domain.model.account.Account;
+import com.example.mobilebanking.domain.model.loan.Installment;
 import com.example.mobilebanking.domain.repository.AccountRepository;
 
 import java.util.ArrayList;

@@ -1,5 +1,12 @@
 package com.example.mobilebanking.feature.auth;
 
+import com.example.mobilebanking.R;
+import com.example.mobilebanking.common.Resource;
+import com.example.mobilebanking.core.Event;
+import com.example.mobilebanking.core.ui.SecureWindow;
+import com.example.mobilebanking.core.ui.SystemBars;
+import com.example.mobilebanking.databinding.FragmentSmartOtpSetupBinding;
+import com.example.mobilebanking.domain.rules.PinPolicy;
 import com.example.mobilebanking.ui.util.MavToast;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -10,13 +17,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.example.mobilebanking.R;
-import com.example.mobilebanking.domain.rules.PinPolicy;
-import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.core.Resource;
-import com.example.mobilebanking.core.ui.SecureWindow;
-import com.example.mobilebanking.core.ui.SystemBars;
-import com.example.mobilebanking.databinding.FragmentSmartOtpSetupBinding;
 import com.google.android.material.snackbar.Snackbar;
 
 /**

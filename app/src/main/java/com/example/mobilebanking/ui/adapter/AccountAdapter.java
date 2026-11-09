@@ -13,10 +13,10 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.databinding.ItemAccountBinding;
-import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.account.Account;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;

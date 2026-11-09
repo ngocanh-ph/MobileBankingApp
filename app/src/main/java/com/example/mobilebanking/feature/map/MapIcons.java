@@ -9,7 +9,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
-import com.example.mobilebanking.domain.model.LatLng;
+import com.example.mobilebanking.domain.model.branch.LatLng;
 import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 

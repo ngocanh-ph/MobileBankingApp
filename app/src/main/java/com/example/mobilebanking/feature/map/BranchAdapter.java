@@ -12,9 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ItemBranchBinding;
-import com.example.mobilebanking.domain.map.BranchDistance;
-import com.example.mobilebanking.domain.map.RouteFormat;
-import com.example.mobilebanking.domain.model.Branch;
+import com.example.mobilebanking.domain.model.branch.Branch;
+import com.example.mobilebanking.domain.service.map.BranchDistance;
+import com.example.mobilebanking.domain.service.map.RouteFormat;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;

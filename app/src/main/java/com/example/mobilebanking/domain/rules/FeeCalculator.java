@@ -2,7 +2,7 @@ package com.example.mobilebanking.domain.rules;
 
 import androidx.annotation.NonNull;
 
-import com.example.mobilebanking.domain.model.FeeTable;
+import com.example.mobilebanking.domain.model.transaction.FeeTable;
 
 /**
  * Tính phí chuyển tiền từ bảng phí trong Policy. Thuần Java, không phụ thuộc Android.

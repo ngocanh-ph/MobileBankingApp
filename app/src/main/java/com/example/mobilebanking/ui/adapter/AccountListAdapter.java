@@ -12,10 +12,10 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.databinding.ItemAccountCardBinding;
 import com.example.mobilebanking.databinding.ItemAccountListBinding;
-import com.example.mobilebanking.domain.model.Account;
+import com.example.mobilebanking.domain.model.account.Account;
 import com.example.mobilebanking.domain.rules.InterestCalculator;
 
 import java.time.LocalDate;
@@ -72,7 +72,7 @@ public class AccountListAdapter extends ListAdapter<Account, RecyclerView.ViewHo
 
     @Override
     public int getItemViewType(int position) {
-        return actions != null && getItem(position).getType() == com.example.mobilebanking.domain.model.AccountType.CHECKING
+        return actions != null && getItem(position).getType() == com.example.mobilebanking.domain.model.account.AccountType.CHECKING
                 ? TYPE_CHECKING : TYPE_LIST;
     }
 
@@ -126,10 +126,10 @@ public class AccountListAdapter extends ListAdapter<Account, RecyclerView.ViewHo
                 androidx.core.widget.ImageViewCompat.setImageTintList(view,
                         android.content.res.ColorStateList.valueOf(icon));
             }
-            boolean inactive = account.getStatus() != com.example.mobilebanking.domain.model.AccountStatus.ACTIVE;
+            boolean inactive = account.getStatus() != com.example.mobilebanking.domain.model.account.AccountStatus.ACTIVE;
             binding.tvStatus.setVisibility(inactive ? android.view.View.VISIBLE : android.view.View.GONE);
             if (inactive) {
-                boolean closed = account.getStatus() == com.example.mobilebanking.domain.model.AccountStatus.CLOSED;
+                boolean closed = account.getStatus() == com.example.mobilebanking.domain.model.account.AccountStatus.CLOSED;
                 binding.tvStatus.setText(closed ? R.string.accounts_status_closed : R.string.accounts_status_frozen);
                 binding.tvStatus.setBackgroundResource(closed ? R.drawable.bg_pill_muted : R.drawable.bg_pill_danger);
                 binding.tvStatus.setTextColor(context.getColor(closed ? R.color.mav_text_secondary

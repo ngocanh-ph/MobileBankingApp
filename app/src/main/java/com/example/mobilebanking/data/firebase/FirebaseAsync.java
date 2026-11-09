@@ -6,7 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.example.mobilebanking.core.Resource;
+import com.example.mobilebanking.common.Resource;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;

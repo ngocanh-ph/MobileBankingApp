@@ -13,8 +13,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.databinding.ItemCustomerLookupBinding;
-import com.example.mobilebanking.domain.model.Customer;
-import com.example.mobilebanking.domain.model.CustomerStatus;
+import com.example.mobilebanking.domain.model.customer.Customer;
+import com.example.mobilebanking.domain.model.customer.CustomerStatus;
 
 import java.util.function.Consumer;
 

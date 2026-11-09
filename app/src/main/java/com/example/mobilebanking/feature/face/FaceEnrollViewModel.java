@@ -7,10 +7,10 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.mobilebanking.core.Background;
 import com.example.mobilebanking.core.Event;
-import com.example.mobilebanking.domain.model.FaceCapture;
-import com.example.mobilebanking.domain.model.User;
+import com.example.mobilebanking.domain.model.customer.FaceCapture;
+import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.domain.repository.AuthRepository;
-import com.example.mobilebanking.domain.usecase.SelfEnrollFaceUseCase;
+import com.example.mobilebanking.domain.usecase.face.SelfEnrollFaceUseCase;
 
 /**
  * Trạng thái và thao tác lưu khi khách tự đăng ký khuôn mặt. Chỉ phục vụ khách đang đăng nhập (uid lấy từ phiên).

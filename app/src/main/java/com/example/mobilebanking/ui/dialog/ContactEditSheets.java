@@ -7,11 +7,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.ServiceLocator;
+import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.databinding.DialogEditAddressBinding;
 import com.example.mobilebanking.databinding.DialogEditEmailBinding;
-import com.example.mobilebanking.domain.address.VnAddressBook;
 import com.example.mobilebanking.domain.rules.CustomerValidator;
+import com.example.mobilebanking.domain.service.address.VnAddressBook;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.function.Consumer;

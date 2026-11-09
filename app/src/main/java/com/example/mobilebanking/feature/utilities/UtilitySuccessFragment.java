@@ -13,15 +13,15 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
-import com.example.mobilebanking.core.DateUtils;
-import com.example.mobilebanking.core.Money;
+import com.example.mobilebanking.common.DateUtils;
+import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.core.ui.SystemBars;
 import com.example.mobilebanking.databinding.FragmentUtilitySuccessBinding;
-import com.example.mobilebanking.domain.model.Order;
-import com.example.mobilebanking.domain.model.Quote;
-import com.example.mobilebanking.domain.model.Transaction;
+import com.example.mobilebanking.domain.model.transaction.Quote;
+import com.example.mobilebanking.domain.model.transaction.Transaction;
+import com.example.mobilebanking.domain.model.utility.Order;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
-import com.example.mobilebanking.domain.usecase.PayUtilityUseCase;
+import com.example.mobilebanking.domain.usecase.transaction.PayUtilityUseCase;
 import com.example.mobilebanking.ui.components.InfoRowView;
 
 /**

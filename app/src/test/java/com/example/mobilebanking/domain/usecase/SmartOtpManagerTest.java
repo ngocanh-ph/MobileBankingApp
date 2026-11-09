@@ -11,14 +11,15 @@ import static org.junit.Assert.assertTrue;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.mobilebanking.domain.model.AuditAction;
+import com.example.mobilebanking.domain.model.system.AuditAction;
+import com.example.mobilebanking.domain.port.OtpCheck;
+import com.example.mobilebanking.domain.port.SecretStore;
+import com.example.mobilebanking.domain.port.SecretVault;
 import com.example.mobilebanking.domain.repository.AuthLockRepository;
 import com.example.mobilebanking.domain.rules.LockoutPolicy;
 import com.example.mobilebanking.domain.rules.PinHasher;
-import com.example.mobilebanking.domain.security.OtpCheck;
-import com.example.mobilebanking.domain.security.SecretStore;
-import com.example.mobilebanking.domain.security.SecretVault;
-import com.example.mobilebanking.domain.security.Totp;
+import com.example.mobilebanking.domain.service.security.Totp;
+import com.example.mobilebanking.domain.usecase.security.SmartOtpManager;
 
 import org.junit.Before;
 import org.junit.Test;
