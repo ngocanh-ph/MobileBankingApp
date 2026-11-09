@@ -34,12 +34,6 @@ import com.example.mobilebanking.domain.model.Role;
  */
 public class LoginFragment extends AuthFragment {
 
-    // Tỉ lệ trên khung Figma 360x800: đỉnh tấm 159/800 và 143/800, cao 482/800 và 486/800
-    private static final float SHEET_TOP_FIRST = 0.199f;
-    private static final float SHEET_TOP_REMEMBERED = 0.179f;
-    private static final float SHEET_HEIGHT_FIRST = 0.6025f;
-    private static final float SHEET_HEIGHT_REMEMBERED = 0.6075f;
-
     private FragmentLoginBinding binding;
     private AuthViewModel viewModel;
     private boolean passwordVisible;
@@ -108,20 +102,18 @@ public class LoginFragment extends AuthFragment {
     }
 
     /**
-     * Vị trí và kích thước tấm đăng nhập theo Figma: lần đầu rộng 307dp, cao 482dp, đỉnh ở 159dp (trên khung 360x800);
-     * đã nhớ rộng 320dp, cao 486dp, đỉnh ở 143dp. Quy đổi thành tỉ lệ để vừa mọi cỡ màn hình.
+     * Độ rộng và đệm ngang của tấm đăng nhập theo Figma: lần đầu rộng 307dp, đã nhớ rộng 320dp (trên khung 360dp). Chiều
+     * cao tấm co theo nội dung và căn giữa màn (xem fragment_login.xml), nên không còn khoảng trống thừa trên và dưới.
      */
     private void applySheetGeometry(boolean remembered) {
-        binding.guideSheetTop.setGuidelinePercent(remembered ? SHEET_TOP_REMEMBERED : SHEET_TOP_FIRST);
         int margin = getResources().getDimensionPixelSize(remembered
                 ? R.dimen.mav_space_login_sheet_remembered : R.dimen.mav_space_login_sheet_first);
         ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) binding.loginSheet.getLayoutParams();
         params.setMarginStart(margin);
         params.setMarginEnd(margin);
-        params.matchConstraintPercentHeight = remembered ? SHEET_HEIGHT_REMEMBERED : SHEET_HEIGHT_FIRST;
         binding.loginSheet.setLayoutParams(params);
         int side = getResources().getDimensionPixelSize(remembered ? R.dimen.mav_space_lg : R.dimen.mav_space_xs);
-        int vertical = getResources().getDimensionPixelSize(R.dimen.mav_space_lg);
+        int vertical = getResources().getDimensionPixelSize(R.dimen.mav_space_2xl);
         binding.loginSheetContent.setPadding(side, vertical, side, vertical);
     }
 
