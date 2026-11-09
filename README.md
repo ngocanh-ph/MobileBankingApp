@@ -44,7 +44,7 @@ Không cần cài JDK riêng. Mã nguồn dự án viết ở mức Java 11 như
 
 ## Bước 4. Hai file bí mật (không có trong Git)
 
-`app/google-services.json` đã có sẵn trong Git (cấu hình Firebase phía client, không phải khóa admin). Chỉ `local.properties` là của riêng từng máy và **không được commit**.
+`app/google-services.json` và `team.properties` (khóa Google Maps/Routes, VNPay sandbox) đã có sẵn trong Git cho cả nhóm. `local.properties` là của riêng từng máy, **không commit**, và ghi đè `team.properties` nếu trùng khóa.
 
 ### 4.1. `app/google-services.json` (đã có sẵn, bỏ qua)
 
@@ -59,20 +59,20 @@ Clone về là có. Chỉ khi cần tạo lại file (đổi Firebase project) m
 
 ### 4.2. `local.properties`
 
-Android Studio tự tạo file này khi mở dự án (có dòng `sdk.dir=...`). **Không cần sửa gì để chạy được**: nạp tiền VNPay dùng cổng giả lập mặc định, bản đồ và chỉ đường chạy ở chế độ dự phòng. Chỉ khi cần bản đồ và chỉ đường thật thì thêm vào cuối:
+Android Studio tự tạo file này khi mở dự án (có dòng `sdk.dir=...`). **Không cần sửa gì để chạy được** vì khóa đã nằm trong `team.properties`. Chỉ thêm khi muốn dùng khóa riêng của mình:
 
 ```properties
-MAPS_API_KEY=xin-chu-du-an-qua-chat-rieng
-ROUTES_API_KEY=xin-chu-du-an-qua-chat-rieng
+MAPS_API_KEY=khoa-cua-ban
+ROUTES_API_KEY=khoa-cua-ban
 ```
 
-Hai dòng `MAPS_API_KEY` và `ROUTES_API_KEY` là khóa Google Maps và Routes API: **xin chủ dự án qua tin nhắn riêng, không ghi vào README hay commit** (khóa gắn tài khoản Google Cloud có thẻ). Thiếu khóa thì bản đồ không hiện hoặc chỉ đường dùng đường thẳng ước tính. Xem thêm `local.properties.example`.
+Khóa Google gắn tài khoản Google Cloud có thẻ và bị giới hạn theo package + SHA-1: nếu bản đồ không hiện, nhờ chủ dự án thêm SHA-1 máy bạn (`gradlew signingReport`). **Không đưa khóa lên nơi công khai.** Xem thêm `local.properties.example`.
 
 **Sửa `local.properties` xong phải build lại:** `Build > Rebuild Project`.
 
 > `local.properties` nằm trong `.gitignore`. Trước khi commit luôn chạy `git status` để chắc không lộ file bí mật.
 
-Kiểm tra xong Bước 4: có `app/google-services.json` và `local.properties` (có dòng `sdk.dir`).
+Kiểm tra xong Bước 4: có `app/google-services.json`, `team.properties` và `local.properties` (có dòng `sdk.dir`).
 
 ## Bước 5. Tạo máy ảo
 
@@ -194,7 +194,7 @@ Chi tiết: `firebase/rules-test/README.md`.
 
 ## Quy ước làm việc nhóm
 
-- **Không commit** `local.properties`, `firebase/seed/service-account.json`, `firebase/seed/seed-data.json`, khóa Google Maps/Routes (đều nằm trong `.gitignore` hoặc `local.properties`). `app/google-services.json` thì được commit.
+- **Không commit** `local.properties`, `firebase/seed/service-account.json`, `firebase/seed/seed-data.json`. `app/google-services.json` và `team.properties` thì được commit (repo private).
 - Mỗi lần làm một màn hình: làm với dữ liệu mẫu, build kiểm tra, rồi mới sang màn tiếp. Message commit ngắn, một dòng, tiếng Việt.
 - Không hardcode màu và kích thước: dùng `colors.xml` (`mav_<nhóm>_<tên>`), `dimens.xml` (`mav_space_*`, `mav_radius_*`), style chữ `MAV.TextAppearance.*`. Layout phone dọc, dùng dp và sp, nội dung dài phải cuộn được.
 - Giao diện tiếng Việt, font Plus Jakarta Sans. Thiết kế Figma: https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank-UI

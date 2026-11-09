@@ -3,7 +3,7 @@
 
 ## Ràng buộc cứng
 - Zero cost: chỉ dùng dịch vụ miễn phí, không thẻ tín dụng (Firebase Spark, VNPay sandbox). Ngoại lệ duy nhất: Google Maps SDK for Android + Routes API (chủ dự án chốt 09/11/2026), cần API key gắn tài khoản Google Cloud có thẻ do một thành viên tạo, đặt cảnh báo ngân sách và giới hạn key theo package + SHA-1 của cả 3 thành viên.
-- Key và secret để trong local.properties, KHÔNG commit (khóa Google Maps/Routes, service-account.json). Ngoại lệ: app/google-services.json (cấu hình Firebase client) được commit để clone về chạy ngay.
+- Key và secret để trong local.properties, KHÔNG commit (khóa Google Maps/Routes, service-account.json). Ngoại lệ (chủ dự án chốt 09/11/2026, repo private): app/google-services.json và team.properties (khóa Maps/Routes, VNPay sandbox) được commit để clone về chạy ngay; service-account.json thì tuyệt đối không.
 - Tên package gốc: com.example.mobilebanking.
 
 ## Stack

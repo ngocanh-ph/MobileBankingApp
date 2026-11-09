@@ -10,10 +10,13 @@ if (file("google-services.json").exists()) {
 }
 
 // Khóa dịch vụ ngoài (VNPay mock, Google Maps) đọc từ local.properties, KHÔNG commit. VNPay thiếu thì dùng giá trị mock mặc định (cổng giả lập chạy ngay).
+// team.properties (có trong Git, dùng chung cả nhóm) đọc trước; local.properties của từng máy ghi đè nếu trùng khóa.
 val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) {
-        file.inputStream().use { load(it) }
+    listOf("team.properties", "local.properties").forEach { name ->
+        val file = rootProject.file(name)
+        if (file.exists()) {
+            file.inputStream().use { load(it) }
+        }
     }
 }
 
