@@ -64,15 +64,17 @@ Android Studio tự tạo file này khi mở dự án (có dòng `sdk.dir=...`).
 ```properties
 VNPAY_TMN_CODE=MAVSBX01
 VNPAY_HASH_SECRET=thay-bang-chuoi-bi-mat-bat-ky
+MAPS_API_KEY=xin-chu-du-an-qua-chat-rieng
+ROUTES_API_KEY=xin-chu-du-an-qua-chat-rieng
 ```
 
-Hai dòng trên dùng cho màn Nạp tiền (cổng giả lập, nhập gì cũng được). Nếu muốn dùng VNPay sandbox thật hoặc bản đồ có chỉ đường chuẩn thì xem `local.properties.example` để biết thêm khóa cần điền.
+Hai dòng `VNPAY_*` dùng cho màn Nạp tiền (cổng giả lập, nhập gì cũng được). Hai dòng `MAPS_API_KEY` và `ROUTES_API_KEY` là khóa Google Maps và Routes API: **xin chủ dự án qua tin nhắn riêng, không ghi vào README hay commit** (khóa gắn tài khoản Google Cloud có thẻ). Thiếu khóa thì bản đồ không hiện hoặc chỉ đường dùng đường thẳng ước tính. Xem thêm `local.properties.example`.
 
 **Sửa `local.properties` xong phải build lại:** `Build > Rebuild Project`.
 
 > Cả hai file đã nằm trong `.gitignore`. Trước khi commit luôn chạy `git status` để chắc không lộ file bí mật.
 
-Kiểm tra xong Bước 4: có đủ `app/google-services.json` và `local.properties` (có dòng `sdk.dir` và hai dòng `VNPAY_*`).
+Kiểm tra xong Bước 4: có đủ `app/google-services.json` và `local.properties` (có dòng `sdk.dir`, hai dòng `VNPAY_*` và hai khóa Google).
 
 ## Bước 5. Tạo máy ảo
 
@@ -135,7 +137,7 @@ Chạy **hai máy ảo cùng lúc** (hoặc một máy ảo và một điện th
 
 - **Khuôn mặt (giao dịch trên 10 triệu một lần, hoặc tổng trong ngày trên 20 triệu, hoặc thiết bị mới):** cần camera trước. Mô hình nhận diện nằm sẵn trong `app/src/main/assets/face/` nên không phải tải thêm.
   Demo "Khớp": cán bộ quét khuôn mặt của chính bạn cho Khách 1 (xem mục "Khuôn mặt" ở `docs/TEST_CHECKLIST.md`), đăng nhập Khách 1, chuyển 12.000.000 ₫ sang `1122334455`, quét đúng mặt đó.
-- **Bản đồ và chỉ đường:** cần vị trí. Máy ảo: `... > Location`, đặt tọa độ (ví dụ Quận 7, TP.HCM) rồi `Send`. Cần `ORS_API_KEY` thật để có đường đi bộ chuẩn.
+- **Bản đồ và chỉ đường:** cần vị trí. Máy ảo: `... > Location`, đặt tọa độ (ví dụ Quận 7, TP.HCM) rồi `Send`. Cần `MAPS_API_KEY` để hiện bản đồ và `ROUTES_API_KEY` để có đường đi bộ chuẩn.
 - **Nạp tiền VNPay sandbox:** cần `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `USE_VNPAY_SANDBOX=true`. Trên trang VNPay chọn ngân hàng **NCB** và dùng thẻ test: số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Thiếu khóa hoặc mất mạng thì app tự dùng trang giả lập.
 
 ## Bước 10. Nạp lại dữ liệu mẫu (chỉ chủ dự án làm)
@@ -160,11 +162,12 @@ Chi tiết: `firebase/seed/README.md`.
 
 ```powershell
 .\gradlew.bat assembleDebug
-.\gradlew.bat testDebugUnitTest
 .\gradlew.bat lintDebug
 ```
 
-Cả ba phải qua. Kiểm tra Firestore Rules bằng Emulator (không đụng project thật, cần Node 20 và **JDK 21 trở lên**; Android Studio có sẵn ở `jbr`, thêm `<thư mục Android Studio>\jbr\bin` vào PATH):
+Cả hai phải qua. Dự án không còn bộ unit test: kiểm tra bằng cách chạy thử tay theo `docs/TEST_CHECKLIST.md`.
+
+Kiểm tra Firestore Rules bằng Emulator (không đụng project thật, cần Node 20 và **JDK 21 trở lên**; Android Studio có sẵn ở `jbr`, thêm `<thư mục Android Studio>\jbr\bin` vào PATH):
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
@@ -185,7 +188,7 @@ Chi tiết: `firebase/rules-test/README.md`.
 | Đăng nhập báo "Thông tin đăng nhập hoặc mật khẩu không đúng" dù đúng | Khách mẫu đã đổi mật khẩu trước đó; nhờ chủ dự án nạp lại dữ liệu mẫu (Bước 10) |
 | Đăng nhập báo "Bạn đã nhập sai quá nhiều lần" | Chờ hết thời gian chặn, hoặc xóa dữ liệu ứng dụng ở máy ảo |
 | Tài khoản khách bị khóa (nhập sai Smart OTP) | Đăng nhập `officer01`, Tra cứu & sửa thông tin, Mở khóa |
-| Bản đồ không có đường đi bộ | Thiếu `ORS_API_KEY`, app dùng đường thẳng ước tính (đúng thiết kế) |
+| Bản đồ không có đường đi bộ | Thiếu `ROUTES_API_KEY`, app dùng đường thẳng ước tính (đúng thiết kế) |
 | Nạp VNPay báo chưa cấu hình | Thiếu `VNPAY_TMN_CODE` hoặc `VNPAY_HASH_SECRET` trong `local.properties`, rồi build lại |
 | Sửa `local.properties` mà app không đổi | Khóa chỉ đọc lúc build: `Build > Rebuild Project` |
 | `npm run seed` báo thiếu service account | Chưa có `firebase/seed/service-account.json` (Bước 10, mục 5) |
