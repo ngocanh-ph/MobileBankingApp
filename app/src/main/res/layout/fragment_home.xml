@@ -153,12 +153,6 @@
                                 android:textColor="@color/mav_text_on_brand" />
                         </LinearLayout>
 
-                        <ImageView
-                            android:layout_width="@dimen/mav_size_icon"
-                            android:layout_height="@dimen/mav_size_icon"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_chevron_right"
-                            app:tint="@color/mav_text_on_brand" />
                     </LinearLayout>
 
                     <LinearLayout
