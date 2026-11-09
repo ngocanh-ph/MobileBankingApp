@@ -32,7 +32,7 @@
 
     <TextView
         android:id="@+id/tvStatAmount"
-        style="@style/MAV.TextAppearance.H2"
+        style="@style/MAV.TextAppearance.AmountH2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/mav_space_3xs"

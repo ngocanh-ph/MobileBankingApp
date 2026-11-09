@@ -39,7 +39,7 @@
 
                 <TextView
                     android:id="@+id/tvPrice"
-                    style="@style/MAV.TextAppearance.H3"
+                    style="@style/MAV.TextAppearance.AmountH3"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/mav_space_sm"

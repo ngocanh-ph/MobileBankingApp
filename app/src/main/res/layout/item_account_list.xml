@@ -58,7 +58,7 @@
 
         <TextView
             android:id="@+id/tvAccountBalance"
-            style="@style/MAV.TextAppearance.H1"
+            style="@style/MAV.TextAppearance.AmountH1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/mav_space_xs"

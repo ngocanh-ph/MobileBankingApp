@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="MAV.TextAppearance.DisplayBalance" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>
-        <item name="fontFamily">@font/plus_jakarta_sans_bold</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans_regular</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
         <item name="android:textSize">@dimen/text_size_36</item>
         <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_44</item>
         <item name="android:letterSpacing">-0.01</item>
@@ -27,6 +27,19 @@
         <item name="android:textSize">@dimen/text_size_16</item>
         <item name="android:lineHeight" tools:targetApi="28">@dimen/text_line_24</item>
         <item name="android:letterSpacing">0</item>
+    </style>
+    <!-- Số tiền cỡ H1/H2/H3 nhưng nét thường (không in đậm như tiêu đề) -->
+    <style name="MAV.TextAppearance.AmountH1" parent="MAV.TextAppearance.H1">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_regular</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
+    </style>
+    <style name="MAV.TextAppearance.AmountH2" parent="MAV.TextAppearance.H2">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_regular</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
+    </style>
+    <style name="MAV.TextAppearance.AmountH3" parent="MAV.TextAppearance.H3">
+        <item name="android:fontFamily">@font/plus_jakarta_sans_regular</item>
+        <item name="fontFamily">@font/plus_jakarta_sans_regular</item>
     </style>
     <style name="MAV.TextAppearance.NumberAmount" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:fontFamily">@font/plus_jakarta_sans_bold</item>

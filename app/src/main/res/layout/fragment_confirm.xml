@@ -162,7 +162,7 @@
 
                     <TextView
                         android:id="@+id/tvTotal"
-                        style="@style/MAV.TextAppearance.H1"
+                        style="@style/MAV.TextAppearance.AmountH1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/mav_text_brand" />
