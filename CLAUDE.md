@@ -2,7 +2,7 @@
 Ứng dụng mobile banking cho môn Mobile Apps Development, TDTU. Nhóm 3 người, deadline 1/12/2026.
 
 ## Ràng buộc cứng
-- Zero cost: chỉ dùng dịch vụ miễn phí, không thẻ tín dụng (Firebase Spark, VNPay sandbox, OpenRouteService free).
+- Zero cost: chỉ dùng dịch vụ miễn phí, không thẻ tín dụng (Firebase Spark, VNPay sandbox). Ngoại lệ duy nhất: Google Maps SDK for Android + Routes API (chủ dự án chốt 09/11/2026), cần API key gắn tài khoản Google Cloud có thẻ do một thành viên tạo, đặt cảnh báo ngân sách và giới hạn key theo package + SHA-1 của cả 3 thành viên.
 - Key và secret để trong local.properties, KHÔNG commit.
 - Tên package gốc: com.example.mobilebanking.
 
@@ -10,7 +10,7 @@
 - Java 11, minSdk 26, XML + ViewBinding (không dùng Compose).
 - Single Activity + Fragments + Navigation Component.
 - MVVM + UseCase + Repository, ServiceLocator (không dùng Hilt).
-- Firebase Auth + Firestore, osmdroid + OpenRouteService cho bản đồ.
+- Firebase Auth + Firestore, Google Maps SDK for Android + Routes API cho bản đồ và chỉ đường (key MAPS_API_KEY trong local.properties). Không có bản đồ offline (điều khoản Google không cho phép). Vị trí hiện tại: GPS thật, nếu không có hoặc ngoài TP.HCM thì dùng TDTU (19 Nguyễn Hữu Thọ).
 
 ## Quy ước
 - UI tiếng Việt, font Plus Jakarta Sans.
