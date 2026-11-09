@@ -69,7 +69,6 @@
                     <TextView
                         android:id="@+id/tvRememberedName"
                         style="@style/MAV.TextAppearance.H2"
-                        app:fontFamily="@font/plus_jakarta_sans_bold"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/mav_space_lg"
@@ -96,7 +95,6 @@
 
                     <TextView
                         style="@style/MAV.TextAppearance.H1"
-                        app:fontFamily="@font/plus_jakarta_sans_bold"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
