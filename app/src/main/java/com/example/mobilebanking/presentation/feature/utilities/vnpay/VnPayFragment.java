@@ -76,6 +76,12 @@ public class VnPayFragment extends UtilityFragment {
         });
         binding.btnContinue.setOnClickListener(v -> next());
         viewModel.getSourceAccount().observe(getViewLifecycleOwner(), this::renderTarget);
+        viewModel.getTopUpStartEvents().observe(getViewLifecycleOwner(), event -> {
+            GatewayDepositUseCase.StartResult result = event.getContentIfNotHandled();
+            if (result != null) {
+                onStartResult(result);
+            }
+        });
     }
 
     private void renderTarget(@Nullable Account account) {
@@ -99,7 +105,12 @@ public class VnPayFragment extends UtilityFragment {
 
     private void next() {
         FormUtils.hideKeyboard(requireActivity());
-        GatewayDepositUseCase.StartResult result = viewModel.startTopUp(amount);
+        binding.btnContinue.setEnabled(false);
+        viewModel.startTopUp(amount);
+    }
+
+    private void onStartResult(@NonNull GatewayDepositUseCase.StartResult result) {
+        binding.btnContinue.setEnabled(true);
         if (result.getError() != null) {
             binding.tilAmount.setError(messageFor(result.getError()));
             return;

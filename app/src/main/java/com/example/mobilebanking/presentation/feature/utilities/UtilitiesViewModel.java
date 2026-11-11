@@ -161,7 +161,8 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
     /** Lượt xác thực đang chạy là của khoản nạp VNPay (true) hay của thứ đang mua (false). */
     private boolean topUpAuth;
     @Nullable
-    private GatewayDepositUseCase.Pending pendingTopUp;
+    private volatile GatewayDepositUseCase.Pending pendingTopUp;
+    private final MutableLiveData<Event<GatewayDepositUseCase.StartResult>> topUpStartEvents = new MutableLiveData<>();
     private final OtpAttempts attempts = new OtpAttempts();
     private final FaceAttempts faceAttempts = new FaceAttempts();
 
@@ -604,17 +605,30 @@ public class UtilitiesViewModel extends ViewModel implements AuthStepHost {
         return topUpState;
     }
 
-    /** Khởi tạo khoản nạp cho tài khoản thanh toán đang chọn; lỗi thì trả mã lỗi, thành công thì trả URL của cổng. */
+    /** Kết quả khởi tạo khoản nạp (phát về luồng chính sau khi use case chạy xong ở luồng nền). */
     @NonNull
-    public GatewayDepositUseCase.StartResult startTopUp(long amount) {
+    public LiveData<Event<GatewayDepositUseCase.StartResult>> getTopUpStartEvents() {
+        return topUpStartEvents;
+    }
+
+    /**
+     * Khởi tạo khoản nạp cho tài khoản thanh toán đang chọn. Use case đọc Firestore nên chạy ở luồng nền;
+     * kết quả (lỗi hoặc Pending) phát qua {@link #getTopUpStartEvents()}.
+     */
+    public void startTopUp(long amount) {
         Account account = source.getValue();
         if (user == null || account == null) {
-            return depositUseCase.start("", "", amount);
+            topUpStartEvents.setValue(new Event<>(depositUseCase.start("", "", amount)));
+            return;
         }
         topUpState.setValue(new TopUpState(TopUpState.Status.IDLE, null, amount, null, null));
-        GatewayDepositUseCase.StartResult result = depositUseCase.start(user.getId(), account.getNumber(), amount);
-        pendingTopUp = result.getPending();
-        return result;
+        String uid = user.getId();
+        String number = account.getNumber();
+        executor.execute(() -> {
+            GatewayDepositUseCase.StartResult result = depositUseCase.start(uid, number, amount);
+            pendingTopUp = result.getPending();
+            topUpStartEvents.postValue(new Event<>(result));
+        });
     }
 
     /** Khoản nạp đã khởi tạo, chờ xác thực rồi mở cổng; null khi chưa có. */

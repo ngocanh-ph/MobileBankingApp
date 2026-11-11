@@ -79,8 +79,26 @@ Mã lạ báo "không tìm thấy". Chọn nhầm loại (mã điện ở màn n
 **Vé xem phim, vé máy bay, khách sạn:** không cần mã, chọn phim / chuyến bay / khách sạn có sẵn trong app (phim: chọn suất và ghế liên tiếp). Màn thành công hiện mã vé hoặc mã đơn.
 
 **Nạp tiền vào tài khoản (VNPay):**
-- Mặc định dùng trang thanh toán giả lập: nhập số tiền, qua Smart OTP, trang giả lập hiện ra, nhập OTP `123456`, quay về app thấy tiền được cộng. Đóng trang giữa chừng thì không cộng.
-- Muốn thử VNPay sandbox thật: thêm dòng `USE_VNPAY_SANDBOX=true` vào `local.properties`, build lại. Trên trang VNPay chọn ngân hàng **NCB**, số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`. Mất mạng thì app tự quay về trang giả lập.
+
+Vào bằng nút tròn trắng có logo VNPay ở giữa thanh nav dưới, hoặc Nhận tiền → "Nạp qua VNPay". Tiền được nạp vào tài khoản thanh toán đang chọn.
+
+1. Nhập số tiền (10.000 đến 50.000.000 ₫) hoặc chọn mệnh giá nhanh, bấm **Tiếp tục**.
+2. Xác thực Smart OTP. Trên 10 triệu thì phải quét thêm khuôn mặt.
+3. Trang thanh toán VNPay mở ra, thanh toán theo một trong hai chế độ bên dưới.
+4. Thanh toán xong app tự quay về, báo thành công và số dư được cộng. Đóng trang giữa chừng hoặc thanh toán thất bại thì không cộng.
+
+*Chế độ mặc định (giả lập):* trang VNPay giả lập hiện ra, nhập OTP `123456`.
+
+*Chế độ VNPay sandbox thật:* thêm dòng `USE_VNPAY_SANDBOX=true` vào `local.properties` (cùng `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` do VNPay cấp, xem `local.properties.example`), rồi build lại. Trên trang VNPay app mở thẳng form thẻ **NCB**, nhập:
+
+| Trường | Giá trị |
+|---|---|
+| Số thẻ | `9704198526191432198` |
+| Tên chủ thẻ | `NGUYEN VAN A` |
+| Ngày phát hành | `07/15` |
+| OTP | `123456` |
+
+Giao dịch cũng hiện trong trang quản trị VNPay (Danh sách giao dịch). Mất mạng thì app tự quay về trang giả lập.
 
 Danh sách đầy đủ các kịch bản thử nằm ở `docs/TEST_CHECKLIST.md`.
 
