@@ -13,3 +13,7 @@ VNPAY_HASH_SECRET=thay-bang-chuoi-bi-mat-bat-ky
 # Google Maps SDK for Android (bản đồ) và Routes API (chỉ đường): tạo key ở console.cloud.google.com, giới hạn theo package + SHA-1. Thiếu ROUTES_API_KEY thì chỉ đường dùng đường thẳng ước tính (khoảng cách x 1,3, đi bộ 5 km/h).
 MAPS_API_KEY=thay-bang-key-maps-sdk
 ROUTES_API_KEY=thay-bang-key-routes-api
+
+# Chatbot lớp 2 (Gemini, gói miễn phí): lấy key ở aistudio.google.com/apikey. Thiếu key thì chatbot chỉ dùng luật. GEMINI_MODEL không bắt buộc.
+#GEMINI_API_KEY=thay-bang-key-gemini
+#GEMINI_MODEL=gemini-3.5-flash-lite

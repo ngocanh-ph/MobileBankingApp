@@ -17,7 +17,7 @@ Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập b
 | Vai trò | Đăng nhập | Họ tên | Tài khoản và ghi chú |
 |---|---|---|---|
 | Cán bộ | `officer01` | Trần Minh Quân | Khu vực cán bộ: tạo khách, nạp tiền tại quầy, mở khóa |
-| Khách 1 | `0901234567` | Phạm Ngọc Anh | Thanh toán `3344345334` (4.055.000 ₫), `7788120944` (1.200.000 ₫), `5588776611` (150.000.000 ₫, để thử giao dịch lớn); tiết kiệm `5566001122`; khoản vay `9900112233` |
+| Khách 1 | `0901234567` | Phạm Ngọc Anh | Thanh toán `3344345334` (4.055.000 ₫), `7788120944` (1.200.000 ₫), `5588776611` (150.000.000 ₫, để thử giao dịch lớn); tiết kiệm `5566001122` (50 triệu, 6 tháng); khoản vay `9900112233` (850 triệu, trả mỗi tháng) và `9900445566` (120 triệu, trả mỗi 2 tuần) |
 | Khách 2 | `0933221100` | Mai Thu Minh | Thanh toán `1122334455` (10.000.000 ₫), tiết kiệm `2200110011` (10 triệu), vay `2200220022` (170 triệu), dùng làm người nhận |
 | Khách 3 | `0912345678` | Huỳnh Thị Kiều Vy | Thanh toán `6677889900` (10.000.000 ₫), tiết kiệm `3300110011` (10 triệu), vay `3300220022` (170 triệu), chưa có khuôn mặt |
 
@@ -31,6 +31,8 @@ Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập b
 - Firebase **dùng chung cả nhóm**. Ai đổi mật khẩu một khách thì mật khẩu `Mav@12345` của khách đó hết dùng; hãy báo trong nhóm. 
 - Sai mật khẩu 5 lần bị chặn 15 phút trên máy đó. Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở `Tra cứu & sửa thông tin > chọn khách > Mở khóa`.
 - Muốn thử cùng lúc cán bộ và khách: chạy 2 máy ảo.
+- Ngày trong dữ liệu mẫu là ngày cố định lúc nạp: các sổ tiết kiệm 6 tháng đáo hạn 15/11/2026 nên từ 16/11/2026 đã quá hạn (dùng để thử đáo hạn và tất toán). Muốn sổ chưa đáo hạn thì để cán bộ mở sổ mới.
+- Đổi ảnh đại diện ở trang Tài khoản thì Trang chủ và màn Đăng nhập (khi đã nhớ người dùng) cũng đổi theo. Ảnh lưu trên máy, không đẩy lên server.
 
 ## Chuyển tiền
 
@@ -100,7 +102,25 @@ Vào bằng nút tròn trắng có logo VNPay ở giữa thanh nav dưới, ho�
 
 Giao dịch cũng hiện trong trang quản trị VNPay (Danh sách giao dịch). Mất mạng thì app tự quay về trang giả lập.
 
-Danh sách đầy đủ các kịch bản thử nằm ở `docs/TEST_CHECKLIST.md`.
+## Chatbot trợ lý MAV
+
+Mở từ Trang chủ. Chatbot hoạt động 2 lớp:
+
+1. **Lớp luật (luôn chạy, không cần mạng):** hiểu số dư, giao dịch gần đây (kể cả "tháng này"), hạn mức, chuyển tiền, nạp điện thoại, hóa đơn, chi nhánh gần nhất, lãi suất tiết kiệm, khoản vay, vé máy bay, vé phim, khách sạn, đơn hàng Shopee/Lazada/Tiki. Mỗi câu trả lời có nút dẫn thẳng tới màn tương ứng.
+2. **Lớp Gemini (tùy chọn):** khi lớp luật không hiểu thì nhờ Gemini phân loại ý định (ví dụ "tháng rồi mình xài hết bao nhiêu"). Gemini chỉ chọn ý định, không thấy dữ liệu tài khoản; câu gửi đi đã che mọi chữ số. Dùng gói **miễn phí**, không cần thẻ.
+
+**Bật lớp Gemini:**
+1. Vào aistudio.google.com/apikey, đăng nhập Google và tạo API key.
+2. Thêm vào `local.properties` (không đặt ở `team.properties` vì file đó nằm trong Git): `GEMINI_API_KEY=...` (mẫu ở `local.properties.example`). Đổi model nếu cần bằng `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).
+3. Build lại app (nút Run).
+
+Thiếu key, mất mạng hoặc hết hạn mức thì chatbot vẫn chạy bằng luật, câu lạ trả lời "Mình chưa hiểu ý bạn lắm" kèm gợi ý.
+
+## Nạp lại dữ liệu mẫu lên Firebase
+
+Chỉ cần khi dữ liệu mẫu bị đổi hoặc mật khẩu khách mẫu đã bị đổi. Cần `firebase/seed/service-account.json` (không commit), xem `firebase/seed/README.md`. Lưu ý lệnh nạp chạy `node seed.mjs` trong thư mục `firebase/seed` và ghi đè số dư, mật khẩu mẫu của mọi tài khoản.
+
+Danh sách đầy đủ các kịch bản thử nằm ở `docs/KICH_BAN_TEST_HE_THONG.md`.
 
 ## Tạo APK (tùy chọn)
 
