@@ -14,6 +14,7 @@ import com.example.mobilebanking.presentation.common.dialog.ListPickerDialog;
 import com.example.mobilebanking.presentation.common.util.ButtonLoading;
 import com.example.mobilebanking.presentation.common.util.MavToast;
 import com.example.mobilebanking.presentation.common.util.MoneyTextWatcher;
+import com.example.mobilebanking.presentation.common.util.MoneyWords;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.presentation.feature.officer.OfficerFragment;
 import com.example.mobilebanking.presentation.feature.officer.OfficerViewModel;
@@ -66,10 +67,12 @@ public class MortgageFragment extends OfficerFragment {
         binding.chipFrequency.check(viewModel.getFrequency().getValue() == RepaymentFrequency.BIWEEKLY
                 ? R.id.chipBiweekly : R.id.chipMonthly);
 
+        updateMethodHint(viewModel.getMethod().getValue() == RepaymentMethod.ANNUITY);
         binding.chipMethod.setOnCheckedStateChangeListener((group, ids) -> {
             if (!ids.isEmpty()) {
-                viewModel.setMethod(ids.get(0) == R.id.chipAnnuity
-                        ? RepaymentMethod.ANNUITY : RepaymentMethod.REDUCING_BALANCE);
+                boolean annuity = ids.get(0) == R.id.chipAnnuity;
+                viewModel.setMethod(annuity ? RepaymentMethod.ANNUITY : RepaymentMethod.REDUCING_BALANCE);
+                updateMethodHint(annuity);
                 recompute();
             }
         });
@@ -83,11 +86,21 @@ public class MortgageFragment extends OfficerFragment {
 
         binding.etPrincipal.addTextChangedListener(new MoneyTextWatcher(MAX_PRINCIPAL_DIGITS, value -> {
             principal = value;
-            binding.tilPrincipal.setError(null);
+            setPrincipalError(null);
+            binding.tvPrincipalWords.setText(value > 0 ? MoneyWords.toWords(value)
+                    : getString(R.string.mortgage_principal_words_empty));
             recompute();
         }));
+        binding.chipQuick100.setOnClickListener(v -> fillPrincipal(100_000_000L));
+        binding.chipQuick500.setOnClickListener(v -> fillPrincipal(500_000_000L));
+        binding.chipQuick1000.setOnClickListener(v -> fillPrincipal(1_000_000_000L));
+        binding.chipYears5.setOnClickListener(v -> fillYears(5));
+        binding.chipYears10.setOnClickListener(v -> fillYears(10));
+        binding.chipYears15.setOnClickListener(v -> fillYears(15));
+        binding.chipYears20.setOnClickListener(v -> fillYears(20));
         binding.etYears.addTextChangedListener(new SimpleWatcher(() -> {
             binding.tilYears.setError(null);
+            syncYearsChips(years());
             recompute();
         }));
         binding.etRate.addTextChangedListener(new SimpleWatcher(() -> {
@@ -109,12 +122,15 @@ public class MortgageFragment extends OfficerFragment {
                 account == null ? "" : getString(R.string.mortgage_repay_option, account.getFormattedNumber(),
                         Money.format(account.getBalance()))));
         viewModel.getLoanPreview().observe(getViewLifecycleOwner(), preview -> {
-            if (preview == null) {
-                binding.tvFirstPayment.setText(R.string.mortgage_first_payment_empty);
-                binding.tvTotalInterest.setText("");
-            } else {
+            boolean has = preview != null;
+            binding.tvSummaryHint.setVisibility(has ? View.GONE : View.VISIBLE);
+            binding.groupSummaryDetail.setVisibility(has ? View.VISIBLE : View.GONE);
+            if (has) {
                 binding.tvFirstPayment.setText(Money.format(preview.firstPayment));
                 binding.tvTotalInterest.setText(Money.format(preview.totalInterest));
+                binding.tvTotalPayable.setText(Money.format(principal + preview.totalInterest));
+            } else {
+                binding.tvFirstPayment.setText(R.string.mortgage_first_payment_placeholder);
             }
         });
         viewModel.getBusy().observe(getViewLifecycleOwner(), busy ->
@@ -189,6 +205,47 @@ public class MortgageFragment extends OfficerFragment {
         }
     }
 
+    private void updateMethodHint(boolean annuity) {
+        binding.tvMethodHint.setText(annuity ? R.string.mortgage_method_hint_annuity
+                : R.string.mortgage_method_hint_reducing);
+    }
+
+    private void setPrincipalError(@Nullable String message) {
+        binding.tvPrincipalError.setText(message);
+        binding.tvPrincipalError.setVisibility(message == null ? View.GONE : View.VISIBLE);
+    }
+
+    /** Chip gợi ý: điền số tiền vào ô, MoneyTextWatcher tự định dạng và cập nhật ước tính. */
+    private void fillPrincipal(long amount) {
+        binding.etPrincipal.setText(Money.formatPlain(amount));
+        binding.etPrincipal.setSelection(binding.etPrincipal.length());
+    }
+
+    private void fillYears(int years) {
+        binding.etYears.setText(String.valueOf(years));
+    }
+
+    /** Chip kỳ hạn sáng theo số năm đang nhập; số năm khác 5/10/15/20 thì bỏ chọn hết. */
+    private void syncYearsChips(int years) {
+        switch (years) {
+            case 5:
+                binding.chipYears5.setChecked(true);
+                break;
+            case 10:
+                binding.chipYears10.setChecked(true);
+                break;
+            case 15:
+                binding.chipYears15.setChecked(true);
+                break;
+            case 20:
+                binding.chipYears20.setChecked(true);
+                break;
+            default:
+                binding.chipYears.clearCheck();
+                break;
+        }
+    }
+
     private int years() {
         String text = textOf(binding.etYears).trim();
         if (text.isEmpty()) {
@@ -218,7 +275,7 @@ public class MortgageFragment extends OfficerFragment {
             return;
         }
         OfficerViewModel.LoanFormErrors errors = viewModel.validateLoan(principal, years(), rate());
-        binding.tilPrincipal.setError(principalMessage(errors.principal));
+        setPrincipalError(principalMessage(errors.principal));
         binding.tilYears.setError(yearsMessage(errors.years));
         binding.tilRate.setError(rateMessage(errors.rate));
         if (errors.hasErrors()) {
