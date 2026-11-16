@@ -8,6 +8,7 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
@@ -142,11 +143,11 @@ public class FlightFragment extends UtilityFragment {
         binding.etDepart.setText(dateText(depart));
         binding.etReturn.setText(dateText(back));
         binding.footerRound.setVisibility(round ? View.VISIBLE : View.GONE);
-        binding.tvOutTitle.setText(round ? getString(R.string.flight_out_title, "SGN", "HAN")
-                : getString(R.string.flight_matching));
-        binding.tvBackTitle.setVisibility(round ? View.VISIBLE : View.GONE);
+        binding.tvOutBadge.setText(round ? R.string.flight_leg_out : R.string.flight_leg_one);
+        binding.tvOutRoute.setText(getString(R.string.flight_leg_route, "SGN", "HAN", dateText(depart)));
+        binding.rowBackHeader.setVisibility(round ? View.VISIBLE : View.GONE);
         binding.listBack.setVisibility(round ? View.VISIBLE : View.GONE);
-        binding.tvBackTitle.setText(getString(R.string.flight_back_title, "HAN", "SGN"));
+        binding.tvBackRoute.setText(getString(R.string.flight_leg_route, "HAN", "SGN", dateText(back)));
         fill(binding.listOut, "SGN", depart, true);
         if (round) {
             fill(binding.listBack, "HAN", back, false);
@@ -162,23 +163,47 @@ public class FlightFragment extends UtilityFragment {
     private void fill(@NonNull LinearLayout list, @NonNull String from, @Nullable LocalDate date, boolean outbound) {
         list.removeAllViews();
         int shown = 0;
+        List<CatalogItem> matches = new ArrayList<>();
+        long cheapest = Long.MAX_VALUE;
         for (CatalogItem item : flights) {
             if (date == null || !date.toString().equals(item.detail(CatalogItem.DATE))
                     || !from.equals(item.detail(CatalogItem.FROM))) {
                 continue;
             }
+            matches.add(item);
+            if (item.getStock() > 0) {
+                cheapest = Math.min(cheapest, item.getUnitPrice());
+            }
+        }
+        for (CatalogItem item : matches) {
             shown++;
             ItemFlightOptionBinding row = ItemFlightOptionBinding.inflate(getLayoutInflater(), list, false);
             boolean available = item.getStock() > 0;
-            row.tvTitle.setText(getString(R.string.flight_option_title, item.detail(CatalogItem.FLIGHT_NO),
-                    item.detail(CatalogItem.DEPART)));
-            row.tvSub.setText(getString(R.string.flight_option_sub, item.getTitle(), item.detail(CatalogItem.FROM),
-                    item.detail(CatalogItem.TO)));
+            String flightNo = item.detail(CatalogItem.FLIGHT_NO);
+            boolean vietjet = flightNo != null && flightNo.startsWith("VJ");
+            row.tvDepart.setText(item.detail(CatalogItem.DEPART));
+            row.tvArrive.setText(item.detail(CatalogItem.ARRIVE));
+            row.tvDuration.setText(item.detail(CatalogItem.DURATION));
+            row.tvBadge.setText(item.detail(CatalogItem.BADGE));
+            row.tvFrom.setText(item.detail(CatalogItem.FROM));
+            row.tvTo.setText(item.detail(CatalogItem.TO));
+            row.tvAirline.setText(item.getTitle());
+            row.tvFlightNo.setText(flightNo);
+            row.tvLogo.setText(vietjet ? "VJ" : "VN");
+            row.tvLogo.setBackgroundResource(vietjet ? R.drawable.bg_icon_tile_danger : R.drawable.bg_icon_tile_brand);
+            row.tvLogo.setTextColor(ContextCompat.getColor(requireContext(),
+                    vietjet ? R.color.mav_state_danger : R.color.mav_text_brand));
             row.tvPrice.setText(Money.format(item.getUnitPrice()));
+            row.tvCheapest.setVisibility(available && item.getUnitPrice() == cheapest ? View.VISIBLE : View.GONE);
             row.getRoot().setAlpha(available ? 1f : 0.4f);
             boolean picked = round && item.getId().equals(outbound ? outId : backId);
-            row.getRoot().setStrokeWidth(picked
-                    ? getResources().getDimensionPixelSize(R.dimen.mav_stroke_active) : 0);
+            row.ivPicked.setVisibility(picked ? View.VISIBLE : View.GONE);
+            if (picked) {
+                row.getRoot().setStrokeColor(ContextCompat.getColor(requireContext(), R.color.mav_bg_brand));
+                row.getRoot().setStrokeWidth(getResources().getDimensionPixelSize(R.dimen.mav_stroke_active));
+                row.getRoot().setCardBackgroundColor(ContextCompat.getColor(requireContext(),
+                        R.color.mav_bg_brand_tint));
+            }
             row.getRoot().setOnClickListener(v -> onPick(item, outbound));
             list.addView(row.getRoot());
         }

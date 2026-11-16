@@ -122,7 +122,9 @@
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/MAV.TextInputLayout"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        app:startIconDrawable="@drawable/ic_calendar"
+                        app:startIconTint="@color/mav_icon_brand">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etDepart"
@@ -153,7 +155,9 @@
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/MAV.TextInputLayout"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        app:startIconDrawable="@drawable/ic_calendar"
+                        app:startIconTint="@color/mav_icon_brand">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etReturn"
@@ -167,13 +171,34 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvOutTitle"
-                style="@style/MAV.TextAppearance.H3"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_md"
-                android:textColor="@color/mav_text_primary" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvOutBadge"
+                    style="@style/MAV.TextAppearance.ButtonSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_flight_leg_badge"
+                    android:paddingStart="@dimen/mav_space_sm"
+                    android:paddingTop="@dimen/mav_space_2xs"
+                    android:paddingEnd="@dimen/mav_space_sm"
+                    android:paddingBottom="@dimen/mav_space_2xs"
+                    android:textColor="@color/mav_text_brand" />
+
+                <TextView
+                    android:id="@+id/tvOutRoute"
+                    style="@style/MAV.TextAppearance.H3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:textColor="@color/mav_text_primary" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/listOut"
@@ -182,14 +207,36 @@
                 android:layout_marginTop="@dimen/mav_space_sm"
                 android:orientation="vertical" />
 
-            <TextView
-                android:id="@+id/tvBackTitle"
-                style="@style/MAV.TextAppearance.H3"
+            <LinearLayout
+                android:id="@+id/rowBackHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_xs"
-                android:textColor="@color/mav_text_primary"
-                android:visibility="gone" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/MAV.TextAppearance.ButtonSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_flight_leg_badge"
+                    android:paddingStart="@dimen/mav_space_sm"
+                    android:paddingTop="@dimen/mav_space_2xs"
+                    android:paddingEnd="@dimen/mav_space_sm"
+                    android:paddingBottom="@dimen/mav_space_2xs"
+                    android:text="@string/flight_leg_back"
+                    android:textColor="@color/mav_text_brand" />
+
+                <TextView
+                    android:id="@+id/tvBackRoute"
+                    style="@style/MAV.TextAppearance.H3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/mav_space_xs"
+                    android:layout_weight="1"
+                    android:textColor="@color/mav_text_primary" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/listBack"

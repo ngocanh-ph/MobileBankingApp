@@ -1,58 +1,199 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Một chuyến bay dạng vé: giờ đi, đường bay và thời gian, giờ đến, mã sân bay, hãng, giá. Chọn rồi thì viền brand + nền tint -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/MAV.PhotoCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/mav_space_sm"
-    app:strokeColor="@color/mav_bg_brand"
-    app:strokeWidth="0dp">
+    app:cardElevation="0dp"
+    app:strokeColor="@color/mav_input_stroke"
+    app:strokeWidth="@dimen/mav_stroke_default">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:padding="@dimen/mav_space_md">
 
-        <ImageView
-            android:layout_width="@dimen/mav_size_list_icon"
-            android:layout_height="@dimen/mav_size_list_icon"
-            android:background="@drawable/bg_icon_tile_brand"
-            android:importantForAccessibility="no"
-            android:padding="@dimen/mav_space_xs"
-            android:src="@drawable/ic_plane"
-            app:tint="@color/mav_icon_brand" />
-
+        <!-- Giờ đi, đường bay, giờ đến -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_sm"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvTitle"
-                style="@style/MAV.TextAppearance.BodyDefault"
-                android:layout_width="match_parent"
+                android:id="@+id/tvDepart"
+                style="@style/MAV.TextAppearance.H2"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/mav_text_primary" />
 
-            <TextView
-                android:id="@+id/tvSub"
-                style="@style/MAV.TextAppearance.CaptionDefault"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_2xs"
+                android:layout_marginStart="@dimen/mav_space_sm"
+                android:layout_marginEnd="@dimen/mav_space_sm"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvDuration"
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mav_text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/mav_stroke_default"
+                        android:layout_weight="1"
+                        android:background="@color/mav_input_stroke" />
+
+                    <ImageView
+                        android:layout_width="@dimen/mav_size_icon_xs"
+                        android:layout_height="@dimen/mav_size_icon_xs"
+                        android:layout_marginStart="@dimen/mav_space_2xs"
+                        android:layout_marginEnd="@dimen/mav_space_2xs"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_plane"
+                        app:tint="@color/mav_icon_brand" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/mav_stroke_default"
+                        android:layout_weight="1"
+                        android:background="@color/mav_input_stroke" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvBadge"
+                    style="@style/MAV.TextAppearance.CaptionSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mav_text_secondary" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvArrive"
+                style="@style/MAV.TextAppearance.H2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/mav_text_primary" />
+        </LinearLayout>
+
+        <!-- Mã sân bay -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvFrom"
+                style="@style/MAV.TextAppearance.CaptionDefault"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/mav_text_secondary" />
+
+            <TextView
+                android:id="@+id/tvTo"
+                style="@style/MAV.TextAppearance.CaptionDefault"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:textColor="@color/mav_text_secondary" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvPrice"
-            style="@style/MAV.TextAppearance.BodyDefault"
-            android:layout_width="wrap_content"
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/mav_stroke_default"
+            android:layout_marginTop="@dimen/mav_space_sm"
+            android:background="@color/mav_input_stroke" />
+
+        <!-- Hãng, số hiệu, giá -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_sm"
-            android:textColor="@color/mav_text_brand" />
+            android:layout_marginTop="@dimen/mav_space_sm"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvLogo"
+                style="@style/MAV.TextAppearance.ButtonSmall"
+                android:layout_width="@dimen/mav_size_avatar_sm"
+                android:layout_height="@dimen/mav_size_avatar_sm"
+                android:gravity="center" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/mav_space_sm"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvAirline"
+                    style="@style/MAV.TextAppearance.BodyDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mav_text_primary" />
+
+                <TextView
+                    android:id="@+id/tvFlightNo"
+                    style="@style/MAV.TextAppearance.CaptionDefault"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mav_text_secondary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/mav_space_sm"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvPrice"
+                    style="@style/MAV.TextAppearance.H3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mav_text_brand" />
+
+                <TextView
+                    android:id="@+id/tvCheapest"
+                    style="@style/MAV.TextAppearance.CaptionSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_2xs"
+                    android:background="@drawable/bg_flight_badge"
+                    android:paddingStart="@dimen/mav_space_xs"
+                    android:paddingTop="@dimen/mav_space_3xs"
+                    android:paddingEnd="@dimen/mav_space_xs"
+                    android:paddingBottom="@dimen/mav_space_3xs"
+                    android:text="@string/flight_cheapest"
+                    android:textColor="@color/mav_state_success"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/ivPicked"
+                android:layout_width="@dimen/mav_size_icon_md"
+                android:layout_height="@dimen/mav_size_icon_md"
+                android:layout_marginStart="@dimen/mav_space_xs"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:tint="@color/mav_icon_brand" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
