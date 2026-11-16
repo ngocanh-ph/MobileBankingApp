@@ -15,10 +15,8 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.data.mock.MockEcommerceProvider;
 import com.example.mobilebanking.databinding.FragmentOrderPaymentBinding;
-import com.example.mobilebanking.domain.model.account.Account;
 import com.example.mobilebanking.domain.model.transaction.Quote;
 import com.example.mobilebanking.domain.port.ProviderException;
-import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.presentation.common.util.FormUtils;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 
@@ -71,7 +69,7 @@ public class OrderPaymentFragment extends UtilityFragment {
         });
         binding.btnPay.setOnClickListener(v -> pay());
         viewModel.getBillLookup().observe(getViewLifecycleOwner(), this::render);
-        viewModel.getSourceAccount().observe(getViewLifecycleOwner(), this::renderSource);
+        setupSourceCard(binding.cardSource, viewModel);
     }
 
     private void scheduleLookup() {
@@ -89,15 +87,6 @@ public class OrderPaymentFragment extends UtilityFragment {
             }
         };
         handler.postDelayed(pendingLookup, LOOKUP_DEBOUNCE_MS);
-    }
-
-    private void renderSource(@Nullable Account account) {
-        if (account == null) {
-            return;
-        }
-        binding.etSource.setText(getString(R.string.vnpay_target, account.getName(),
-                AccountNumberRule.format(account.getNumber())));
-        binding.tilSource.setHelperText(getString(R.string.vnpay_balance, Money.format(account.getBalance())));
     }
 
     private void render(@NonNull UtilitiesViewModel.BillLookup state) {

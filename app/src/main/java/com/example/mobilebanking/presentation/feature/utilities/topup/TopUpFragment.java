@@ -67,6 +67,7 @@ public class TopUpFragment extends UtilityFragment {
         buildCarriers();
         buildDenominations();
         FormUtils.clearErrorOnEdit(binding.etPhone, binding.tilPhone);
+        setupSourceCard(binding.cardSource, viewModel);
         binding.btnPay.setOnClickListener(v -> next());
         render();
     }

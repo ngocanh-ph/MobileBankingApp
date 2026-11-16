@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nội dung thẻ tài khoản nguồn ở đầu màn thanh toán tiện ích: TK nguồn, số dư, mũi tên chọn tài khoản -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvSourceNumber"
+            style="@style/MAV.TextAppearance.BodyLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mav_text_on_brand" />
+
+        <TextView
+            android:id="@+id/tvSourceBalance"
+            style="@style/MAV.TextAppearance.BodyDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:textColor="@color/mav_text_on_brand_muted" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivSourceChevron"
+        android:layout_width="@dimen/mav_size_icon_md"
+        android:layout_height="@dimen/mav_size_icon_md"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_down"
+        app:tint="@color/mav_text_on_brand" />
+</merge>

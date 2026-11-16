@@ -187,6 +187,10 @@
     <string name="checkout_title">Xác nhận đơn hàng</string>
     <string name="checkout_pick_account">Chọn tài khoản nguồn</string>
     <string name="checkout_account_option">%1$s · %2$s</string>
+    <string name="source_card_number">TK nguồn: %1$s</string>
+    <string name="source_card_balance">Số dư: %1$s</string>
+    <string name="source_sheet_group">Tài khoản cùng chủ</string>
+    <string name="source_row_balance">Số dư khả dụng: %1$s</string>
     <string name="checkout_insufficient">Số dư không đủ để thanh toán %1$s.</string>
 
     <!-- Kết quả -->

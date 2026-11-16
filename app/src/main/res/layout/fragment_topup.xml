@@ -30,6 +30,12 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_md">
 
+            <com.example.mobilebanking.presentation.common.component.SourceAccountCardView
+                android:id="@+id/cardSource"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/mav_space_md" />
+
             <TextView
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/mav_space_xs"
+    android:background="@drawable/bg_option_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/mav_space_md"
+    android:paddingTop="@dimen/mav_space_sm"
+    android:paddingEnd="@dimen/mav_space_md"
+    android:paddingBottom="@dimen/mav_space_sm">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvRowNumber"
+            style="@style/MAV.TextAppearance.H3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mav_text_primary" />
+
+        <TextView
+            android:id="@+id/tvRowBalance"
+            style="@style/MAV.TextAppearance.BodyRegular"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:textColor="@color/mav_text_secondary" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivRowCheck"
+        android:layout_width="@dimen/mav_size_icon_md"
+        android:layout_height="@dimen/mav_size_icon_md"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_check"
+        android:visibility="gone"
+        app:tint="@color/mav_icon_brand" />
+</LinearLayout>

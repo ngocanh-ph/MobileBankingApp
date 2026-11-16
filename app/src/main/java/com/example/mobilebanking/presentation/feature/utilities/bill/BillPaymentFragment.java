@@ -95,7 +95,7 @@ public class BillPaymentFragment extends UtilityFragment {
         if (code != null && savedInstanceState == null) {
             binding.etCode.setText(code);
         }
-        viewModel.getSourceAccount().observe(getViewLifecycleOwner(), this::renderSource);
+        setupSourceCard(binding.cardSource, viewModel);
         binding.btnPay.setOnClickListener(v -> pay());
         viewModel.getBillLookup().observe(getViewLifecycleOwner(), this::render);
     }
@@ -105,15 +105,6 @@ public class BillPaymentFragment extends UtilityFragment {
         binding.header.setTitle(getString(R.string.bill_title));
         binding.tilCode.setHelperText(getString(electric
                 ? R.string.bill_code_helper_electricity : R.string.bill_code_helper_water));
-    }
-
-    private void renderSource(@Nullable com.example.mobilebanking.domain.model.account.Account account) {
-        if (account == null) {
-            return;
-        }
-        binding.etSource.setText(getString(R.string.vnpay_target, account.getName(),
-                com.example.mobilebanking.domain.rules.AccountNumberRule.format(account.getNumber())));
-        binding.tilSource.setHelperText(getString(R.string.vnpay_balance, Money.format(account.getBalance())));
     }
 
     /** Đợi người dùng gõ xong một nhịp rồi mới tra cứu khi mã đủ dài. */

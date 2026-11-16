@@ -30,6 +30,12 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_md">
 
+            <com.example.mobilebanking.presentation.common.component.SourceAccountCardView
+                android:id="@+id/cardSource"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/mav_space_md" />
+
             <TextView
                 style="@style/MAV.TextAppearance.H3"
                 android:layout_width="match_parent"
@@ -145,30 +151,6 @@
                     app:mavInfoLabel="@string/order_row_amount" />
             </LinearLayout>
 
-            <TextView
-                style="@style/MAV.Input.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:labelFor="@+id/etSource"
-                android:text="@string/bill_pay_from" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilSource"
-                style="@style/MAV.TextInputLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:helperTextEnabled="true">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etSource"
-                    style="@style/MAV.TextInputEditText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:focusable="false"
-                    android:importantForAutofill="no"
-                    android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
