@@ -58,9 +58,9 @@ public class MockBillProvider implements UtilityProvider {
     public MockBillProvider() {
         bills.put(CODE_ELECTRIC_ANH, new Bill(ServiceType.ELECTRICITY, "Phạm Ngọc Anh", "09/2026",
                 LocalDate.of(2026, 10, 20), 842_000L));
-        bills.put("PE0987654321", new Bill(ServiceType.ELECTRICITY, "Trần Minh Khoa", "09/2026",
+        bills.put("PE0987654321", new Bill(ServiceType.ELECTRICITY, "Mai Thu Minh", "09/2026",
                 LocalDate.of(2026, 10, 20), 1_260_500L));
-        bills.put("PE0555000111", new Bill(ServiceType.ELECTRICITY, "Đỗ Thị Mai", "09/2026",
+        bills.put("PE0555000111", new Bill(ServiceType.ELECTRICITY, "Huỳnh Thị Kiều Vy", "09/2026",
                 LocalDate.of(2026, 10, 20), 478_300L));
         bills.put(CODE_WATER_ANH, new Bill(ServiceType.WATER, "Phạm Ngọc Anh", "09/2026",
                 LocalDate.of(2026, 10, 25), 215_000L));

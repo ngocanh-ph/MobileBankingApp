@@ -18,8 +18,8 @@ Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập b
 |---|---|---|---|
 | Cán bộ | `officer01` | Trần Minh Quân | Khu vực cán bộ: tạo khách, nạp tiền tại quầy, mở khóa |
 | Khách 1 | `0901234567` | Phạm Ngọc Anh | Thanh toán `3344345334` (4.055.000 ₫), `7788120944` (1.200.000 ₫), `5588776611` (150.000.000 ₫, để thử giao dịch lớn); tiết kiệm `5566001122`; khoản vay `9900112233` |
-| Khách 2 | `0933221100` | Trần Minh Khoa | Thanh toán `1122334455` (8.500.000 ₫), dùng làm người nhận |
-| Khách 3 | `0912345678` | Đỗ Thị Mai | Thanh toán `6677889900` (0 ₫), chưa có khuôn mặt |
+| Khách 2 | `0933221100` | Mai Thu Minh | Thanh toán `1122334455` (10.000.000 ₫), tiết kiệm `2200110011` (10 triệu), vay `2200220022` (170 triệu), dùng làm người nhận |
+| Khách 3 | `0912345678` | Huỳnh Thị Kiều Vy | Thanh toán `6677889900` (10.000.000 ₫), tiết kiệm `3300110011` (10 triệu), vay `3300220022` (170 triệu), chưa có khuôn mặt |
 
 **Đăng nhập khách lần đầu:**
 1. Đăng nhập bằng mật khẩu tạm `Mav@12345`.
@@ -34,7 +34,7 @@ Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập b
 
 ## Chuyển tiền
 
-- **Nội bộ MAV:** nhập số tài khoản nhận, ví dụ Khách 1 chuyển sang `1122334455` (Trần Minh Khoa).
+- **Nội bộ MAV:** nhập số tài khoản nhận, ví dụ Khách 1 chuyển sang `1122334455` (Mai Thu Minh).
 - **Liên ngân hàng (mô phỏng Napas, chỉ trừ tiền bên gửi, có phí):**
 
 | Ngân hàng | Số tài khoản | Chủ tài khoản |
@@ -54,8 +54,8 @@ Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập b
 | Loại | Mã khách hàng | Khách | Kỳ | Số tiền |
 |---|---|---|---|---|
 | Điện (EVN) | `PE0123456789` | Phạm Ngọc Anh | 09/2026 | 842.000 ₫ |
-| Điện (EVN) | `PE0987654321` | Trần Minh Khoa | 09/2026 | 1.260.500 ₫ |
-| Điện (EVN) | `PE0555000111` | Đỗ Thị Mai | 09/2026 | 478.300 ₫ |
+| Điện (EVN) | `PE0987654321` | Mai Thu Minh | 09/2026 | 1.260.500 ₫ |
+| Điện (EVN) | `PE0555000111` | Huỳnh Thị Kiều Vy | 09/2026 | 478.300 ₫ |
 | Nước (SAWACO) | `WA0123456789` | Phạm Ngọc Anh | 09/2026 | 215.000 ₫ |
 | Nước (SAWACO) | `WA0777888999` | Võ Quốc Bảo | 09/2026 | 138.600 ₫ |
 

@@ -5,7 +5,7 @@
 - Java 11, minSdk 26, XML + ViewBinding (không dùng Compose).
 - Single Activity + Fragments + Navigation Component.
 - MVVM + UseCase + Repository, ServiceLocator (không dùng Hilt).
-- Firebase Auth + Firestore, Google Maps SDK for Android + Routes API cho bản đồ và chỉ đường (MAPS_API_KEY cho bản đồ và ROUTES_API_KEY cho chỉ đường, trong local.properties). Không có bản đồ offline (điều khoản Google không cho phép). Vị trí hiện tại: GPS thật, nếu không có hoặc ngoài TP.HCM thì dùng TDTU (19 Nguyễn Hữu Thọ).
+- Firebase Auth + Firestore, Google Maps SDK for Android + Routes API cho bản đồ và chỉ đường (MAPS_API_KEY cho bản đồ và ROUTES_API_KEY cho chỉ đường, trong local.properties). Chatbot lớp 2 dùng Gemini API gói miễn phí (GEMINI_API_KEY chỉ đặt ở local.properties, không đặt ở team.properties; thiếu key thì chatbot chỉ dùng luật). Không có bản đồ offline (điều khoản Google không cho phép). Vị trí hiện tại: GPS thật, nếu không có hoặc ngoài TP.HCM thì dùng TDTU (19 Nguyễn Hữu Thọ).
 
 ## Cấu trúc package (com.example.mobilebanking)
 - app/ (Activity, Application, ServiceLocator), common/ (tiện ích xuyên tầng), presentation/ (common + feature/<ten>), domain/ (model, repository, port, usecase, rules, service), data/ (firebase, local, mock, payment, map, face, chatbot).

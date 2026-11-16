@@ -3,21 +3,75 @@
 Phạm vi: chỉ test ứng dụng chạy thật, bỏ qua báo cáo và diagram. Bổ sung cho `docs/TEST_CHECKLIST.md` (không thay thế).
 Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, chụp màn hình khi lỗi. Cột "Điểm" cho biết ca thuộc mục nào của rubric.
 
-> Dữ liệu mẫu (số tài khoản, mã hóa đơn, mật khẩu) lấy theo tài liệu dự án. Chỗ ghi `[điền]` là giá trị bạn thay bằng dữ liệu seed thật của máy bạn.
+> Dữ liệu mẫu (số tài khoản, mã hóa đơn, mật khẩu) lấy theo dữ liệu mẫu đã nạp trên Firebase (`firebase/seed`) và các nhà cung cấp mock trong `data/mock`.
 
 ## 0. Chuẩn bị
 
 **Thiết bị:** 3 emulator Pixel 4a (nhỏ), Medium Phone, Pixel 8 Pro (lớn) và ít nhất 1 máy thật có vân tay hoặc khuôn mặt. Chỉ phone dọc.
 **Chế độ:** `USE_FIREBASE=true` (dữ liệu thật trên Firestore) cho toàn bộ ca có chữ "DB"; chạy thêm một lượt mock cho nhanh.
-**Tài khoản test:**
-| Vai | Dữ liệu | Ghi chú |
+**Tài khoản test:** mật khẩu chung của mọi tài khoản mẫu là `Mav@12345`. Đăng nhập khách bằng **số điện thoại** (không dùng CCCD), cán bộ bằng **tên đăng nhập**. Mọi khách mẫu đang ở trạng thái mật khẩu tạm (`mustChangePassword=true`): lần đăng nhập đầu bị buộc đổi mật khẩu, rồi tạo PIN Smart OTP. Sau khi đổi, `Mav@12345` không còn dùng được cho khách đó cho tới khi nạp lại dữ liệu mẫu (`node seed.mjs` trong `firebase/seed`).
+
+| Vai | Đăng nhập | Họ tên | Ghi chú |
+|---|---|---|---|
+| Cán bộ | `officer01` | Trần Minh Quân | Email Auth `officer01@mavbank.app`; tạo khách, mở tài khoản, nạp tiền mặt, lập khoản vay, sửa lãi suất, mở khóa |
+| Khách 1 (A) | `0901234567` | Phạm Ngọc Anh | CIF 0012345; đủ cả 3 loại tài khoản, nhiều tài khoản mỗi loại, có khuôn mặt giả lập |
+| Khách 2 (B) | `0933221100` | Mai Thu Minh | CIF 0012301; dùng làm người nhận cùng ngân hàng; có khuôn mặt giả lập |
+| Khách 3 (C) | `0912345678` | Huỳnh Thị Kiều Vy | CIF 0012346; chưa có khuôn mặt (dùng cho KY-05) |
+| Khách D | tự tạo ở PF-07 | tự nhập | Mật khẩu tạm do app sinh ra; kiểm đổi mật khẩu bắt buộc |
+
+**Các loại tài khoản trong dữ liệu mẫu** (số tài khoản 10 chữ số, ngân hàng MAV):
+
+| Chủ | Số tài khoản | Loại | Tên | Số dư / số tiền | Ghi chú |
+|---|---|---|---|---|---|
+| Khách 1 | `3344345334` | Thanh toán | Thanh toán chính | 4.055.000 ₫ | hạn mức 50 triệu/lần, 100 triệu/ngày; có lịch sử giao dịch mẫu |
+| Khách 1 | `7788120944` | Thanh toán | Thanh toán phụ | 1.200.000 ₫ | hạn mức mặc định 500 triệu/lần, 1 tỷ/ngày |
+| Khách 1 | `5588776611` | Thanh toán | Thanh toán dự phòng | 150.000.000 ₫ | dùng thử giao dịch lớn, sinh trắc học |
+| Khách 1 | `5566001122` | Tiết kiệm | Tiết kiệm 6 tháng | gốc 50.000.000 ₫ | lãi 5,2%/năm, 6 tháng, gửi 15/05/2026, đáo hạn 15/11/2026, trả về `3344345334` |
+| Khách 1 | `9900112233` | Khoản vay | Vay thế chấp | dư nợ 850.000.000 ₫ | 8,5%/năm, 20 năm, giảm dần, **trả mỗi tháng**, kỳ đầu 07/12/2026: 9.562.500 ₫, trả từ `3344345334` |
+| Khách 1 | `9900445566` | Khoản vay | Vay tiêu dùng (mỗi 2 tuần) | dư nợ 120.000.000 ₫ | 9%/năm, 2 năm, niên kim, **trả mỗi 2 tuần**, kỳ tới 19/11/2026: 2.525.593 ₫ |
+| Khách 2 | `1122334455` | Thanh toán | Thanh toán chính | 10.000.000 ₫ | |
+| Khách 2 | `2200110011` | Tiết kiệm | Tiết kiệm 6 tháng | gốc 10.000.000 ₫ | cùng điều kiện sổ của Khách 1 |
+| Khách 2 | `2200220022` | Khoản vay | Vay thế chấp | dư nợ 170.000.000 ₫ | 8,5%/năm, 20 năm, giảm dần, trả mỗi tháng, trả từ `1122334455` |
+| Khách 3 | `6677889900` | Thanh toán | Thanh toán | 10.000.000 ₫ | |
+| Khách 3 | `3300110011` | Tiết kiệm | Tiết kiệm 6 tháng | gốc 10.000.000 ₫ | cùng điều kiện sổ của Khách 1 |
+| Khách 3 | `3300220022` | Khoản vay | Vay thế chấp | dư nợ 170.000.000 ₫ | 8,5%/năm, 20 năm, giảm dần, trả mỗi tháng, trả từ `6677889900` |
+
+Lưu ý: ngày trong dữ liệu mẫu là ngày cố định lúc nạp. Sổ tiết kiệm 6 tháng đáo hạn 15/11/2026, nên từ 16/11/2026 chúng đã quá hạn (dùng để test đáo hạn và tất toán, không phải lãi "còn 6 ngày"). Muốn sổ chưa đáo hạn thì để cán bộ mở sổ mới (PF-10).
+
+**Tài khoản liên ngân hàng mô phỏng** (danh bạ Napas, dùng để chuyển sang ngân hàng khác; chỉ trừ bên gửi):
+
+| Ngân hàng | Số tài khoản | Chủ tài khoản |
 |---|---|---|
-| Khách A | SĐT `0901234567` (Nguyễn Văn An) mật khẩu `[điền]` | có tài khoản thanh toán, tiết kiệm, khoản vay tháng |
-| Khách B | `[điền]` | nhận tiền cùng ngân hàng, tài khoản thanh toán 10 chữ số |
-| Khách C | khoản vay trả mỗi 2 tuần (BIWEEKLY, ví dụ `9900445566`) | |
-| Khách D | mới tạo, mật khẩu tạm | kiểm tra đổi mật khẩu bắt buộc |
-| Cán bộ | `[điền]` (Lê Minh Quân) | |
-**Dữ liệu dùng chung:** mã hóa đơn điện `PE0123456789`, nước `WA0123456789`; thẻ thử VNPay sandbox (NCB, số thẻ, tên, ngày phát hành, OTP `123456` theo tài liệu VNPay, kiểm lại trên trang VNPay); ngưỡng sinh trắc 10 triệu mỗi lần, 20 triệu mỗi ngày; hạn mức mặc định 500 triệu mỗi lần, 1 tỷ mỗi ngày; phí liên ngân hàng 7.700 ₫.
+| Vietcombank (VCB) | `998877665544` | Lê Thu Hà |
+| Vietcombank (VCB) | `007100123456` | Trần Thị Bình |
+| Techcombank (TCB) | `01234567890` | Nguyễn Văn Nam |
+| MB Bank (MB) | `556677889900` | Phạm Khánh Linh |
+
+**Mã hóa đơn điện, nước** (Tiện ích, Thanh toán hóa đơn; nhập mã, có thể viết thường hoặc có khoảng trắng, app tự chuẩn hóa):
+
+| Dịch vụ | Mã khách hàng | Chủ hộ | Kỳ cước | Hạn thanh toán | Số tiền |
+|---|---|---|---|---|---|
+| Điện (EVN) | `PE0123456789` | Phạm Ngọc Anh | 09/2026 | 20/10/2026 | 842.000 ₫ |
+| Điện (EVN) | `PE0987654321` | Mai Thu Minh | 09/2026 | 20/10/2026 | 1.260.500 ₫ |
+| Điện (EVN) | `PE0555000111` | Huỳnh Thị Kiều Vy | 09/2026 | 20/10/2026 | 478.300 ₫ |
+| Nước (SAWACO) | `WA0123456789` | Phạm Ngọc Anh | 09/2026 | 25/10/2026 | 215.000 ₫ |
+| Nước (SAWACO) | `WA0777888999` | Võ Quốc Bảo | 09/2026 | 25/10/2026 | 138.600 ₫ |
+
+Quy tắc mã: 8 đến 14 ký tự chữ hoa và số. Mã điện chỉ dùng ở mục Điện, mã nước chỉ ở mục Nước (nhập nhầm loại báo "không tìm thấy"). Mỗi mã chỉ thanh toán được **một lần**, trả rồi tra lại báo "đã thanh toán". Trạng thái đã trả được giữ trong bộ nhớ app, nên tắt hẳn app rồi mở lại thì các mã dùng được lại. Mã để thử lỗi: `PE0000000000` (không tồn tại), `PE12` (sai định dạng, ít hơn 8 ký tự).
+
+**Mã đơn hàng thương mại điện tử** (Tiện ích, Thanh toán đơn hàng; chọn đúng sàn rồi nhập mã đơn, sai sàn báo "không tìm thấy"):
+
+| Sàn | Mã đơn | Người bán | Số tiền |
+|---|---|---|---|
+| Shopee | `SPX2610278841` | ABC Store | 590.000 ₫ |
+| Shopee | `SPX2610270002` | Fashion House | 349.000 ₫ |
+| Lazada | `LZD8800123456` | Gia Dụng Xanh | 1.250.000 ₫ |
+| Lazada | `LZD8800654321` | Tech Zone | 2.490.000 ₫ |
+| Tiki | `TKI7700112233` | Nhà Sách Phương Nam | 215.000 ₫ |
+| Tiki | `TKI7700445566` | Tiki Trading | 830.000 ₫ |
+
+Quy tắc mã: tối thiểu 8 ký tự. Mỗi mã đơn chỉ thanh toán một lần (như hóa đơn). Mã để thử lỗi: `SPX0000000000` (không tồn tại), `SPX2610278841` chọn sàn Lazada (sai sàn).
+
 **Ghi nhận trước test:** số dư 3 tài khoản của Khách A, tổng giao dịch trong ngày, trạng thái `policy`, `interestRates`.
 
 ---
@@ -117,7 +171,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | AC-07 | DB: `interestRates`, `auditLogs` sau AC-05 | Đã cập nhật, có audit | DB |
 | AC-08 | Khoản vay giảm dần, 500 triệu, 9%/năm, 10 năm, trả tháng | Kỳ 1 khoảng 7,92 triệu (gốc 4,17 + lãi 3,75) | Account |
 | AC-09 | Khoản vay niên kim cùng điều kiện | Khoảng 6,33 triệu mỗi tháng, lịch trả đủ 120 kỳ, dư nợ cuối bằng 0 | Account |
-| AC-10 | Khoản vay trả mỗi 2 tuần (Khách C) | Nhãn "Mỗi 2 tuần", số kỳ ×26, lãi chia 26 | Account |
+| AC-10 | Khoản vay trả mỗi 2 tuần (Khách 1, `9900445566`) | Nhãn "Mỗi 2 tuần", số kỳ ×26, lãi chia 26 | Account |
 | AC-11 | Chip "Mỗi tháng / Mỗi 2 tuần" | Hiển thị số tiền từng cách | Account |
 | AC-12 | Lịch sử: chip Tất cả, Tiền vào, Tiền ra | Lọc đúng, nhóm theo ngày, bấm dòng xem chi tiết có mã tham chiếu | Account |
 | AC-13 | Biểu đồ thu chi 6 tháng và 2 thẻ tổng | Khớp tổng giao dịch tháng này (tự cộng tay để đối chiếu); chuyển giữa tài khoản của chính mình không tính | Account |
@@ -171,9 +225,9 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | ID | Bước | Kết quả | Điểm |
 |---|---|---|---|
 | UT-01 | Tiện ích: thẻ hóa đơn sắp đến hạn và lưới 4 ô | Bấm đúng màn; nếu không có hóa đơn thì thẻ ẩn | Utilities |
-| UT-02 | Tiền điện mã `PE0123456789` | Hiện chủ hộ, kỳ cước, hạn, số tiền; thanh toán qua OTP; trừ đúng | Utilities |
-| UT-03 | Tiền nước mã `WA0123456789` | Tương tự | Utilities |
-| UT-04 | Mã sai hoặc không có | "Không tìm thấy hóa đơn" | Utilities |
+| UT-02 | Tiền điện mã `PE0123456789` (Phạm Ngọc Anh, 842.000 ₫); thử thêm `PE0987654321` (1.260.500 ₫) và `PE0555000111` (478.300 ₫) | Hiện chủ hộ, kỳ cước 09/2026, hạn, số tiền đúng bảng; thanh toán qua OTP; trừ đúng | Utilities |
+| UT-03 | Tiền nước mã `WA0123456789` (215.000 ₫); thử thêm `WA0777888999` (Võ Quốc Bảo, 138.600 ₫) | Tương tự | Utilities |
+| UT-04 | Mã không có (`PE0000000000`), mã điện nhập ở mục Nước, mã sai định dạng (`PE12`) | "Không tìm thấy hóa đơn" hoặc báo sai định dạng | Utilities |
 | UT-05 | Thanh toán lại hóa đơn đã trả | Báo đã thanh toán | Utilities |
 | UT-06 | Số dư không đủ trả hóa đơn | Báo thiếu, không trừ | Utilities |
 | UT-07 | Nạp điện thoại: SĐT, nhà mạng, mệnh giá | Thành công, trừ đúng; SĐT sai thì chặn | Utilities |
@@ -182,7 +236,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | UT-10 | Vé phim: chọn rạp, ngày, suất, ghế | Ghế đã bán không chọn được; tổng = giá × số ghế; mã vé | Utilities |
 | UT-11 | Tab Sắp chiếu | Chỉ xem, không có nút đặt | Utilities |
 | UT-12 | Khách sạn: tìm kiếm, chọn, thanh toán | Mã đặt phòng | Utilities |
-| UT-13 | Đơn hàng sàn TMĐT: chọn Shopee/Lazada/Tiki, nhập mã đơn | Tự tra, hiện người bán, số tiền; Thanh toán qua OTP; mã sai thì báo | Utilities |
+| UT-13 | Đơn hàng sàn TMĐT: chọn Shopee, nhập `SPX2610278841`; làm tương tự Lazada (`LZD8800123456`) và Tiki (`TKI7700112233`) | Tự tra, hiện sàn, người bán, số tiền đúng bảng; Thanh toán qua OTP; mã sai hoặc chọn nhầm sàn thì báo "không tìm thấy" | Utilities |
 | UT-14 | Mọi thanh toán tiện ích | Có bản ghi `transactions` loại thanh toán, hiện ở Lịch sử | DB, Utilities |
 | UT-15 | Thanh toán tiện ích trên 10 triệu | Khuôn mặt rồi OTP | Security |
 
@@ -219,6 +273,9 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | CB-14 | Bấm từng nút link trong bong bóng | Điều hướng đúng đích và quay lại được |
 | CB-15 | Chip gợi ý ở chân màn | Gửi đúng câu |
 | CB-16 | Hỏi dữ liệu khi khách chưa có tài khoản nào | Trả lời phù hợp, không lỗi |
+| CB-17 | "mua vé máy bay", "đặt vé phim", "đặt phòng khách sạn", "trả đơn Shopee" | Trả lời đúng và link mở đúng màn Tiện ích tương ứng |
+| CB-18 | Câu lạ không có từ khóa ("tháng rồi mình xài hết bao nhiêu"), khi có `GEMINI_API_KEY` | Lớp Gemini phân loại đúng ý định, app trả số liệu thật; không có key hoặc mất mạng thì rơi về câu gợi ý, không crash |
+| CB-19 | Câu có số tài khoản hoặc số tiền gửi lên Gemini | Trên mạng chỉ thấy dấu `#` thay chữ số (kiểm bằng log hoặc proxy) |
 
 ## 8. UI (1 điểm) và chất lượng giao diện
 
@@ -295,7 +352,7 @@ Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, c
 | Transaction (1) | TR, VN đạt; cùng ngân hàng, khác ngân hàng, VNPay, xác thực trước ghi, không lệch số dư |
 | Utilities (0.5) | UT-01 đến UT-15 đạt, đủ 7 dịch vụ |
 | Navigation (0.5) | NV-01 đến NV-08 đạt, có tuyến đi bộ ngắn nhất |
-| Chatbot (0.5) | CB-01 đến CB-16 đạt, link đúng chức năng |
+| Chatbot (0.5) | CB-01 đến CB-19 đạt, link đúng chức năng |
 | UI (1) | UI-01 đến UI-12 đạt trên 3 cỡ máy |
 | Database (1) | DB-01 đến DB-12 đạt, dữ liệu nằm trên Firestore, Rules và test qua |
 

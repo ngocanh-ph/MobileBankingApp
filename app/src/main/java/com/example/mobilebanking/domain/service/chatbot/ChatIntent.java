@@ -11,6 +11,10 @@ public enum ChatIntent {
     SAVING_RATES,
     LOAN,
     DAILY_LIMIT,
+    FLIGHT,
+    MOVIE,
+    HOTEL,
+    SHOPPING,
     GREETING,
     UNKNOWN
 }

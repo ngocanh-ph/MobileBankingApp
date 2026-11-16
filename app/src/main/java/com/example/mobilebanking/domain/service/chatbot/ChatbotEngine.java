@@ -63,6 +63,15 @@ public class ChatbotEngine {
                 "lai suat vay", 5, "loan", 2});
         KEYWORDS.put(ChatIntent.DAILY_LIMIT, new Object[]{
                 "han muc", 5, "han muc chuyen", 4, "gioi han", 3, "chuyen toi da", 5, "toi da", 2, "con duoc chuyen", 4, "con chuyen duoc", 4});
+        KEYWORDS.put(ChatIntent.FLIGHT, new Object[]{
+                "ve may bay", 5, "may bay", 3, "chuyen bay", 4, "dat ve bay", 4, "bay", 1, "flight", 3});
+        KEYWORDS.put(ChatIntent.MOVIE, new Object[]{
+                "ve phim", 5, "xem phim", 4, "phim", 3, "rap chieu", 3, "rap", 1, "dat ghe", 3, "movie", 3});
+        KEYWORDS.put(ChatIntent.HOTEL, new Object[]{
+                "khach san", 5, "dat phong", 4, "phong khach san", 5, "nghi duong", 2, "hotel", 3});
+        KEYWORDS.put(ChatIntent.SHOPPING, new Object[]{
+                "shopee", 4, "lazada", 4, "tiki", 4, "don hang", 4, "mua sam", 4, "thanh toan don", 3,
+                "mua hang", 3});
         KEYWORDS.put(ChatIntent.GREETING, new Object[]{
                 "xin chao", 3, "chao", 2, "hello", 3, "hi", 2, "hey", 2, "alo", 2, "good morning", 3});
     }
@@ -172,6 +181,22 @@ public class ChatbotEngine {
                 return savingRates();
             case LOAN:
                 return loan();
+            case FLIGHT:
+                return ChatReply.withLink(intent,
+                        "Bạn có thể tìm và mua vé máy bay (một chiều hoặc khứ hồi) ngay trong mục Tiện ích.",
+                        new ArrayList<ChatReply.Row>(), ChatLink.FLIGHT, "Mua vé máy bay");
+            case MOVIE:
+                return ChatReply.withLink(intent,
+                        "Bạn chọn rạp, suất chiếu và ghế rồi thanh toán vé xem phim trong mục Tiện ích.",
+                        new ArrayList<ChatReply.Row>(), ChatLink.MOVIE, "Đặt vé xem phim");
+            case HOTEL:
+                return ChatReply.withLink(intent,
+                        "Bạn có thể tìm kiếm và đặt phòng khách sạn trong mục Tiện ích.",
+                        new ArrayList<ChatReply.Row>(), ChatLink.HOTEL, "Đặt phòng khách sạn");
+            case SHOPPING:
+                return ChatReply.withLink(intent,
+                        "Bạn thanh toán đơn hàng Shopee, Lazada, Tiki bằng mã đơn trong mục Tiện ích.",
+                        new ArrayList<ChatReply.Row>(), ChatLink.UTILITIES, "Thanh toán đơn hàng");
             case GREETING:
                 return ChatReply.text(intent, "Chào bạn! Mình có thể giúp về số dư, giao dịch, chuyển tiền, tiện ích, "
                         + "chi nhánh, lãi suất hoặc khoản vay.");

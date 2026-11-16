@@ -44,6 +44,10 @@ android {
         // (gọi từ app, gửi trong header). Cả hai đọc từ local.properties, KHÔNG commit; thiếu thì bản đồ trống và chỉ đường dùng ước tính.
         manifestPlaceholders["MAPS_API_KEY"] = (localProperties.getProperty("MAPS_API_KEY") ?: "").trim()
         buildConfigField("String", "ROUTES_API_KEY", "\"${localProperty("ROUTES_API_KEY").trim()}\"")
+        // Chatbot lớp 2 (Gemini API, gói miễn phí): GEMINI_API_KEY chỉ đặt ở local.properties của từng máy, KHÔNG đặt ở team.properties
+        // (file đó có trong Git). Thiếu key thì chatbot chỉ dùng luật. GEMINI_MODEL mặc định là model nhẹ nhất, miễn phí.
+        buildConfigField("String", "GEMINI_API_KEY", "\"${localProperty("GEMINI_API_KEY").trim()}\"")
+        buildConfigField("String", "GEMINI_MODEL", "\"${localProperty("GEMINI_MODEL").ifEmpty { "gemini-3.5-flash-lite" }}\"")
         // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mock
         buildConfigField("boolean", "USE_VNPAY_SANDBOX", localProperty("USE_VNPAY_SANDBOX").equals("true").toString())
         // true: dùng Firebase Spark (Auth + Firestore); false hoặc thiếu: dùng dữ liệu mock trong bộ nhớ (demo offline)

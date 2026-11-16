@@ -7,6 +7,11 @@ public enum ChatLink {
     PHONE_TOPUP,
     BILL_PAYMENT,
     BRANCH_MAP,
+    /** Màn Tiện ích (lưới các dịch vụ, gồm thanh toán đơn hàng). */
+    UTILITIES,
+    FLIGHT,
+    MOVIE,
+    HOTEL,
     /** Lịch sử giao dịch (không lọc). */
     HISTORY,
     /** Lịch sử giao dịch đã lọc theo tháng hiện tại. */

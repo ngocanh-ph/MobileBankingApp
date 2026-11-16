@@ -129,6 +129,21 @@ public class ChatFragment extends Fragment {
             case BRANCH_MAP:
                 nav.navigate(R.id.branchMapFragment);
                 break;
+            case UTILITIES:
+                nav.navigate(R.id.utilities_graph);
+                break;
+            case FLIGHT:
+                nav.navigate(R.id.utilities_graph);
+                nav.navigate(R.id.action_utilities_to_flight);
+                break;
+            case MOVIE:
+                nav.navigate(R.id.utilities_graph);
+                nav.navigate(R.id.action_utilities_to_movie);
+                break;
+            case HOTEL:
+                nav.navigate(R.id.utilities_graph);
+                nav.navigate(R.id.action_utilities_to_hotel);
+                break;
             default:
                 break;
         }

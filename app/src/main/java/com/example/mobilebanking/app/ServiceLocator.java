@@ -12,7 +12,9 @@ import com.example.mobilebanking.BuildConfig;
 import com.example.mobilebanking.common.MavLock;
 import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.data.chatbot.AppChatDataProvider;
+import com.example.mobilebanking.data.chatbot.GeminiLlmClient;
 import com.example.mobilebanking.data.chatbot.NoopLlmClient;
+import com.example.mobilebanking.domain.port.LlmIntentClient;
 import com.example.mobilebanking.data.firebase.FirebaseAccountDirectoryRepository;
 import com.example.mobilebanking.data.firebase.FirebaseAccountRepository;
 import com.example.mobilebanking.data.firebase.FirebaseAuditLogRepository;
@@ -849,6 +851,15 @@ public final class ServiceLocator {
         return routingService;
     }
 
+    /** Chatbot lớp 2: Gemini API (gói miễn phí) khi có GEMINI_API_KEY trong local.properties, không có thì chỉ dùng luật. */
+    @NonNull
+    private static LlmIntentClient llmIntentClient() {
+        if (BuildConfig.GEMINI_API_KEY.isEmpty()) {
+            return new NoopLlmClient();
+        }
+        return new GeminiLlmClient(BuildConfig.GEMINI_API_KEY, BuildConfig.GEMINI_MODEL);
+    }
+
     /** Vị trí người dùng chỉ giữ trong bộ nhớ, dùng chung giữa bản đồ và chatbot. */
     @NonNull
     public static synchronized UserLocationHolder userLocationHolder() {
@@ -921,7 +932,7 @@ public final class ServiceLocator {
         suppliers.put(RouteViewModel.class, () -> new RouteViewModel(branchRepository(), routingService()));
         suppliers.put(ChatViewModel.class, () -> new ChatViewModel(new ChatbotEngine(new AppChatDataProvider(
                 authRepository(), accountRepository(), transactionRepository(), interestRateRepository(), branchRepository(),
-                userLocationHolder(), routingService()), new NoopLlmClient())));
+                userLocationHolder(), routingService()), llmIntentClient())));
         registerProductViewModels(suppliers);
         return new AppViewModelFactory(authRepository(), accountRepository(), transactionRepository(),
                 notificationRepository(), beneficiaryRepository(), bankRepository(), accountDirectoryRepository(),
