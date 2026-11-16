@@ -94,6 +94,5 @@ dependencies {
     testImplementation(libs.junit)
     // org.json của Android chỉ là stub khi chạy JVM test: cần bản thật để test parser GeoJSON
     testImplementation(libs.org.json)
-    androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(libs.ext.junit)
+
 }
