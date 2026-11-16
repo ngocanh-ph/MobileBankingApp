@@ -90,7 +90,7 @@ public class LoginSettingsFragment extends Fragment {
         MaterialSwitch toggle = binding.rowRememberPhone.getSwitch();
         toggle.setChecked(ServiceLocator.loginPreferences().isRememberEnabled());
         toggle.setOnCheckedChangeListener((button, checked) ->
-                ServiceLocator.loginPreferences().setRememberEnabled(checked, user.getPhone(), user.getDisplayName()));
+                ServiceLocator.loginPreferences().setRememberEnabled(checked, user.getPhone(), user.getDisplayName(), user.getId()));
         binding.rowRememberPhone.setOnClickListener(v -> toggle.toggle());
     }
 

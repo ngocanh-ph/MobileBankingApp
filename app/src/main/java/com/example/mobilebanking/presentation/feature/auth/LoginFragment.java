@@ -130,6 +130,13 @@ public class LoginFragment extends AuthFragment {
             binding.tvRememberedName.setText(name == null ? "" : name.toUpperCase(java.util.Locale.ROOT));
             binding.tvRememberedName.setVisibility(name == null ? View.GONE : View.VISIBLE);
             binding.tvRememberedPhone.setText(maskPhone(phone));
+            String uid = prefs.getRememberedUid();
+            if (uid != null) {
+                com.example.mobilebanking.presentation.feature.profile.AvatarStore.bind(requireContext(), uid,
+                        new java.lang.ref.WeakReference<>(binding.ivRememberedAvatar));
+            } else {
+                binding.ivRememberedAvatar.setImageResource(R.drawable.ic_avatar_default);
+            }
             binding.etPassword.requestFocus();
         }
     }
@@ -165,7 +172,8 @@ public class LoginFragment extends AuthFragment {
                 if (!biometricAttempt) {
                     ServiceLocator.loginPreferences().onLoginSucceeded(
                             true, textOf(binding.etLoginId),
-                            resource.data == null ? null : resource.data.getUser().getDisplayName());
+                            resource.data == null ? null : resource.data.getUser().getDisplayName(),
+                            resource.data == null ? null : resource.data.getUser().getId());
                 }
                 biometricAttempt = false;
                 navigateAfterLogin(resource.data);
