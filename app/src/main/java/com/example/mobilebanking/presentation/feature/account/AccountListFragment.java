@@ -78,6 +78,8 @@ public class AccountListFragment extends Fragment {
             }
         });
         binding.rvAccounts.setAdapter(adapter);
+        // Đổi nhóm là thay cả danh sách (thẻ khác loại, khác chiều cao): tắt animation xóa/thêm/di chuyển để khỏi giật
+        binding.rvAccounts.setItemAnimator(null);
 
         selectChip(viewModel.getFilter());
         binding.chipsAccountType.setOnCheckedStateChangeListener((group, ids) -> {
