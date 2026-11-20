@@ -83,7 +83,7 @@ ownerName, type, status, bankCode ("MAV"). Được tạo cùng lúc với accou
 ## B4. transactions/{txnId}  (txnId = UUID client sinh, đóng vai idempotency key)
 | Field | Kiểu | Ghi chú |
 |---|---|---|
-| type | string | TRANSFER_INTERNAL, TRANSFER_EXTERNAL, DEPOSIT, WITHDRAW, BILL_PAYMENT, TOPUP, CHECKOUT, LOAN_REPAYMENT, INTEREST_CREDIT |
+| type | string | TRANSFER_INTERNAL, TRANSFER_EXTERNAL, DEPOSIT, WITHDRAW, BILL_PAYMENT, TOPUP, CHECKOUT, LOAN_REPAYMENT, SAVING_OPEN, INTEREST_CREDIT |
 | fromAccount, toAccount | string | null nếu một phía ngoài hệ thống (nạp từ VNPay, rút tại quầy) |
 | toBankCode, toAccountNumber, toName | string | Chỉ dùng cho liên ngân hàng |
 | accountIds | array string | Gồm các account liên quan, phục vụ truy vấn lịch sử (array-contains) |
@@ -467,6 +467,7 @@ Tài khoản đổi số dư luôn kèm `lastTxnId` trỏ tới giao dịch vừ
 | Phí | Nội bộ bằng `policy.feeTable.internalFee`, liên ngân hàng theo bậc `externalTiers` | miễn phí, sai bậc |
 | Nạp/rút | Cán bộ rút tại quầy (không tính hạn mức khách); **chủ tài khoản tự rút tiền mặt** (Khối 13B): giao dịch WITHDRAW `authMethod` OTP hoặc OTP_FACE, trừ đúng số tiền, số dư mới không âm, tính vào `perTxnLimit` và `dailyLimit` như chuyển khoản (cùng điều khoản T5); nạp vào tài khoản người khác chỉ cán bộ; khách nạp vào tài khoản mình tối đa 50 triệu mỗi lần | các biến thể nạp/rút, rút vượt số dư, vượt hạn mức, không tính vào hạn mức ngày, khai `authMethod` OFFICER, rút hộ tài khoản người khác |
 | Lãi tiết kiệm | Sổ liên quan phải được tất toán trong cùng batch (`settled` false thành true, gốc về 0); tiền nhận từ gốc đến gốc + lãi tối đa theo `annualRate`, `termMonths` | lãi cao bất thường, nhận ít hơn gốc, không tất toán sổ |
+| Mở sổ tiết kiệm (khách tự mở) | Sổ mới tạo cùng batch với giao dịch `SAVING_OPEN` trỏ đúng sổ (`relatedAccount`); gốc và `originalPrincipal` bằng số tiền bị trừ ở tài khoản thanh toán, tối thiểu 1.000.000, sổ thuộc chính khách, `termMonths` và `annualRate` khớp `interestRates`, `settled` false; kèm `accountDirectory` của sổ (loại SAVING). Ngày gửi và đáo hạn do app tính, Rules không kiểm lịch | sổ lớn hơn số tiền trừ, lãi suất hoặc kỳ hạn tự đặt, sổ đứng tên người khác, ghi đè sổ có sẵn, thiếu bản ghi danh bạ |
 | Trả nợ | Dư nợ không tăng và giảm không quá số tiền trả; kỳ chỉ thành PAID kèm giao dịch LOAN_REPAYMENT mới tạo, PENDING thành OVERDUE tự do nhưng không đụng tiền | các biến thể khoản vay |
 | T8 | `transactions`, `auditLogs`, `refCodes` chỉ create; audit dòng tiền phải đi cùng giao dịch có thật | update/delete bị từ chối |
 | T14 | Thông báo: người khác chỉ create với type và field hợp lệ | rules.test.mjs |

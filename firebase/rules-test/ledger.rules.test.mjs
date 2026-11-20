@@ -400,6 +400,42 @@ test('khoản vay: dư nợ giảm đúng số đã trả, kỳ chỉ đổi tr�
 
 // ================= Thanh toán, đơn hàng, thất bại, hạn mức =================
 
+test('khách tự mở sổ tiết kiệm: gốc đúng số tiền trừ, lãi suất đúng bảng, sổ và danh bạ của chính khách', async () => {
+  const n = 'openSaving';
+  const NEW = '6677889900';
+  await accepted('mở sổ hợp lệ', n);
+  await denied('gốc sổ lớn hơn số tiền bị trừ', n, { mutate: (w) => {
+    const s = findWrite(w, `accounts/${NEW}`).data;
+    s.principal += 1; s.originalPrincipal += 1;
+  } });
+  await denied('tạo sổ mà không trừ đủ tiền tài khoản nguồn', n, { mutate: (w) => {
+    findWrite(w, `accounts/${FROM}`).data.balance += 1000;
+    txOf(w).data.fromBalanceAfter += 1000;
+  } });
+  await denied('lãi suất khác bảng interestRates', n, { mutate: (w) => { findWrite(w, `accounts/${NEW}`).data.annualRate = 9; } });
+  await denied('kỳ hạn không có trong bảng lãi suất', n, { mutate: (w) => { findWrite(w, `accounts/${NEW}`).data.termMonths = 12; } });
+  await denied('gốc dưới mức tối thiểu 1.000.000', n, { mutate: (w) => {
+    const s = findWrite(w, `accounts/${NEW}`).data;
+    s.principal = 500000; s.originalPrincipal = 500000;
+    txOf(w).data.amount = 500000;
+    txOf(w).data.fromBalanceAfter = 149500000;
+    const from = findWrite(w, `accounts/${FROM}`).data;
+    from.balance = 149500000; from.dailyUsed = 500000;
+  } });
+  await denied('sổ mới đứng tên người khác', n, { mutate: (w) => { findWrite(w, `accounts/${NEW}`).data.ownerUid = 'u2'; } });
+  await denied('sổ mới tự đánh dấu đã tất toán', n, { mutate: (w) => { findWrite(w, `accounts/${NEW}`).data.settled = true; } });
+  await denied('sổ mới không gắn lastTxnId', n, { mutate: (w) => { delete findWrite(w, `accounts/${NEW}`).data.lastTxnId; } });
+  await denied('giao dịch trỏ tới sổ khác', n, { mutate: (w) => { txOf(w).data.relatedAccount = '1234567890'; } });
+  await denied('thiếu bản ghi accountDirectory của sổ mới', n, { mutate: (w) => {
+    w.splice(w.findIndex((x) => x.path === `accountDirectory/${NEW}`), 1);
+  } });
+  await denied('accountDirectory ghi sai loại tài khoản', n, { mutate: (w) => { findWrite(w, `accountDirectory/${NEW}`).data.type = 'CHECKING'; } });
+  await denied('ghi đè một sổ đã tồn tại của người khác', n, { mutatePre: (pre) => {
+    pre[`accounts/${NEW}`] = { ownerUid: 'u2', type: 'SAVING', status: 'ACTIVE', principal: 5000000, termMonths: 6, annualRate: 5.2, settled: false, name: 'x', dailyUsed: 0, dailyDate: null, perTxnLimit: 1, dailyLimit: 1 };
+  } });
+  await denied('người khác mở sổ từ tài khoản của khách', n, { actor: 'u2' });
+});
+
 test('thanh toán tiện ích, đơn hàng và giao dịch thất bại', async () => {
   await denied('thanh toán nhưng chỉ trừ một phần', 'billPaymentWithOrder', { mutate: (w) => {
     findWrite(w, `accounts/${FROM}`).data.balance += 100_000;

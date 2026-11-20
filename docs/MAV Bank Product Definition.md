@@ -4,7 +4,7 @@
 Ứng dụng ngân hàng số bán lẻ cho cá nhân (Android), vận hành như app banking thực tế. Nguyên tắc: tiền đúng tuyệt đối (VND, kiểu Long), an toàn trước tiện lợi, mọi thao tác tiền và thao tác Officer đều có log, một transaction pipeline duy nhất cho mọi dòng tiền.
 
 ## 2. Role
-- Customer: chuyển tiền, rút tiền mặt từ tài khoản thanh toán (mô phỏng ATM hoặc quầy), trả hóa đơn, xem tiết kiệm và khoản vay, xem thông tin cá nhân và tự sửa đúng hai trường **email và địa chỉ** của mình (xác nhận Smart OTP, không cần quét mặt, ghi audit `CUSTOMER_SELF_EDIT` và gửi thông báo). Số điện thoại, họ tên, CCCD, ngày sinh vẫn do Officer sửa ở quầy.
+- Customer: chuyển tiền, rút tiền mặt từ tài khoản thanh toán (mô phỏng ATM hoặc quầy), trả hóa đơn, tự mở sổ tiết kiệm có kỳ hạn từ tài khoản thanh toán (online: Smart OTP, thêm khuôn mặt khi vượt ngưỡng sinh trắc; Officer vẫn mở sổ ở quầy), xem tiết kiệm và khoản vay, xem thông tin cá nhân và tự sửa đúng hai trường **email và địa chỉ** của mình (xác nhận Smart OTP, không cần quét mặt, ghi audit `CUSTOMER_SELF_EDIT` và gửi thông báo). Số điện thoại, họ tên, CCCD, ngày sinh vẫn do Officer sửa ở quầy.
 - Officer: tạo account cho khách, hỗ trợ eKYC, sửa dữ liệu khách theo yêu cầu (số điện thoại, email, địa chỉ... có audit log `EDIT_CUSTOMER`; họ tên, CCCD, ngày sinh gắn với eKYC nên khóa), chỉnh lãi suất.
   Chỉ 2 role theo đề. Thao tác nhạy cảm của Officer ghi audit log.
 ## 3. Phạm vi

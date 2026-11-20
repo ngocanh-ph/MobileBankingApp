@@ -67,4 +67,21 @@
     <string name="product_result_back">Quay lại</string>
     <string name="product_fail_order">Chỉ được trả kỳ chưa trả sớm nhất. Vui lòng tải lại lịch trả nợ.</string>
     <string name="product_fail_generic">Không thể hoàn tất giao dịch. Vui lòng thử lại.</string>
+
+    <!-- Khách tự mở sổ tiết kiệm -->
+    <string name="open_saving_title">Mở sổ tiết kiệm</string>
+    <string name="open_saving_amount_label">Số tiền gửi</string>
+    <string name="open_saving_amount_helper">Tối thiểu %1$s, trừ từ tài khoản thanh toán</string>
+    <string name="open_saving_error_min">Số tiền gửi tối thiểu %1$s.</string>
+    <string name="open_saving_error_balance">Số tiền vượt số dư tài khoản nguồn.</string>
+    <string name="open_saving_term_label">Kỳ hạn gửi</string>
+    <string name="open_saving_row_interest">Lãi dự kiến khi đáo hạn</string>
+    <string name="open_saving_note">Lãi suất được chốt tại ngày gửi. Gốc và lãi trả về tài khoản nguồn khi đáo hạn. Tất toán trước hạn tính lãi không kỳ hạn.</string>
+    <string name="open_saving_continue">Tiếp tục</string>
+    <string name="open_saving_not_ready">Chưa mở sổ được, vui lòng thử lại.</string>
+    <string name="open_saving_result_number">Số sổ tiết kiệm</string>
+    <string name="open_saving_button">Mở sổ tiết kiệm</string>
+    <string name="product_otp_open">Xác nhận mở sổ tiết kiệm %1$d tháng, số tiền gửi %2$s.</string>
+    <string name="product_result_open_ok">Mở sổ thành công</string>
+    <string name="product_result_view_accounts">Xem danh sách tài khoản</string>
 </resources>

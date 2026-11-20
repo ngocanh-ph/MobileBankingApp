@@ -82,6 +82,8 @@ final class TransactionDetailDialog {
                 return R.string.txtype_checkout;
             case LOAN_REPAYMENT:
                 return R.string.txtype_loan;
+            case SAVING_OPEN:
+                return R.string.txtype_saving_open;
             default:
                 return R.string.txtype_interest;
         }

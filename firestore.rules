@@ -319,7 +319,7 @@ service cloud.firestore {
             && resource.data.type == 'CHECKING'
             && resource.data.status == 'ACTIVE'
             && t.type in ['TRANSFER_INTERNAL', 'TRANSFER_EXTERNAL', 'BILL_PAYMENT', 'TOPUP', 'CHECKOUT',
-                          'LOAN_REPAYMENT', 'WITHDRAW']
+                          'LOAN_REPAYMENT', 'SAVING_OPEN', 'WITHDRAW']
             && t.amount is int && t.amount > 0
             && t.fee is int && t.fee >= 0
             && request.resource.data.balance is int
@@ -454,15 +454,43 @@ service cloud.firestore {
 
       // Cán bộ mở tài khoản cùng accountDirectory trong một batch. Số dư ban đầu luôn 0 (tiền nạp vào đi qua giao dịch
       // DEPOSIT); khoản vay ghi dư nợ (nợ, không phải tiền).
-      allow create: if isOfficer()
-          && accountNumber.matches('[0-9]{10}')
-          && request.resource.data.ownerUid is string
-          && request.resource.data.type in ['CHECKING', 'SAVING', 'MORTGAGE']
-          && request.resource.data.status == 'ACTIVE'
-          && existsAfter(/databases/$(database)/documents/accountDirectory/$(accountNumber))
-          && (request.resource.data.type != 'CHECKING' || request.resource.data.balance == 0)
-          && (request.resource.data.type != 'SAVING' || request.resource.data.principal == 0)
-          && isNonNegativeInt(request.resource.data.dailyUsed);
+      allow create: if (isOfficer()
+              && accountNumber.matches('[0-9]{10}')
+              && request.resource.data.ownerUid is string
+              && request.resource.data.type in ['CHECKING', 'SAVING', 'MORTGAGE']
+              && request.resource.data.status == 'ACTIVE'
+              && existsAfter(/databases/$(database)/documents/accountDirectory/$(accountNumber))
+              && (request.resource.data.type != 'CHECKING' || request.resource.data.balance == 0)
+              && (request.resource.data.type != 'SAVING' || request.resource.data.principal == 0)
+              && isNonNegativeInt(request.resource.data.dailyUsed))
+          || customerOpensSaving();
+
+      // Khách tự mở sổ tiết kiệm: sổ thuộc về chính khách, gốc đúng bằng số tiền bị trừ ở tài khoản thanh toán trong
+      // cùng batch (giao dịch SAVING_OPEN mới tạo, trỏ về đúng sổ này), tối thiểu 1.000.000 đ, kỳ hạn và lãi suất khớp
+      // bảng interestRates hiện hành. Ngày gửi và ngày đáo hạn do app tính (giới hạn: Rules không kiểm lịch)
+      function customerOpensSaving() {
+        let d = request.resource.data;
+        let id = d.get('lastTxnId', '');
+        return accountNumber.matches('[0-9]{10}')
+            && id is string
+            && txIsNew(id)
+            && isOwner(d.ownerUid)
+            && d.type == 'SAVING'
+            && d.status == 'ACTIVE'
+            && d.get('settled', false) == false
+            && d.principal is int && d.principal >= 1000000
+            && d.originalPrincipal == d.principal
+            && d.termMonths is int && d.termMonths > 0
+            && exists(/databases/$(database)/documents/interestRates/$(string(d.termMonths)))
+            && d.annualRate == get(/databases/$(database)/documents/interestRates/$(string(d.termMonths))).data.annualRate
+            && existsAfter(/databases/$(database)/documents/accountDirectory/$(accountNumber))
+            && getAfter(txPath(id)).data.type == 'SAVING_OPEN'
+            && getAfter(txPath(id)).data.status == 'SUCCESS'
+            && getAfter(txPath(id)).data.relatedAccount == accountNumber
+            && getAfter(txPath(id)).data.amount == d.principal
+            && request.auth.uid in getAfter(txPath(id)).data.participantUids
+            && isNonNegativeInt(d.dailyUsed);
+      }
 
       allow update: if limitsUpdate() || officerStatusUpdate() || loanHousekeeping() || moneyUpdate();
 
@@ -493,7 +521,17 @@ service cloud.firestore {
     match /accountDirectory/{accountNumber} {
       allow get: if signedIn();
       allow list: if false;
-      allow create: if isOfficer();
+      // Khách chỉ tạo bản ghi cho sổ tiết kiệm mình vừa mở (cùng batch với accounts và giao dịch SAVING_OPEN)
+      allow create: if isOfficer()
+          || (signedIn()
+              && request.resource.data.keys().hasOnly(['ownerName', 'type', 'status', 'bankCode'])
+              && request.resource.data.ownerName is string
+              && request.resource.data.type == 'SAVING'
+              && request.resource.data.status == 'ACTIVE'
+              && request.resource.data.bankCode == 'MAV'
+              && existsAfter(accPath(accountNumber))
+              && getAfter(accPath(accountNumber)).data.ownerUid == request.auth.uid
+              && getAfter(accPath(accountNumber)).data.type == 'SAVING');
       allow update: if isOfficer() && changedKeys().hasOnly(['status']);
       allow delete: if false;
     }
@@ -507,7 +545,7 @@ service cloud.firestore {
         return t.amount is int && t.amount > 0
             && (t.type == 'TRANSFER_INTERNAL' ? internalOk(t)
                 : t.type == 'TRANSFER_EXTERNAL' ? externalOk(t)
-                : t.type in ['BILL_PAYMENT', 'TOPUP', 'CHECKOUT', 'LOAN_REPAYMENT'] ? paymentOk(t)
+                : t.type in ['BILL_PAYMENT', 'TOPUP', 'CHECKOUT', 'LOAN_REPAYMENT', 'SAVING_OPEN'] ? paymentOk(t)
                 : t.type == 'WITHDRAW' ? withdrawOk(t)
                 : t.type == 'DEPOSIT' ? depositOk(t)
                 : t.type == 'INTEREST_CREDIT' ? depositOk(t)
@@ -551,7 +589,18 @@ service cloud.firestore {
             && getAfter(accPath(t.fromAccount)).data.balance == t.fromBalanceAfter
             && getAfter(accPath(t.fromAccount)).data.balance >= 0
             && get(accPath(t.fromAccount)).data.balance - getAfter(accPath(t.fromAccount)).data.balance == t.amount
-            && (t.type != 'LOAN_REPAYMENT' || t.relatedAccount is string);
+            && (t.type != 'LOAN_REPAYMENT' || t.relatedAccount is string)
+            && (t.type != 'SAVING_OPEN' || savingOpenOk(t));
+      }
+
+      // Mở sổ tiết kiệm: sổ trỏ tới chưa tồn tại trước batch này, thuộc về người thực hiện và có gốc đúng bằng số tiền trừ
+      function savingOpenOk(t) {
+        return t.relatedAccount is string
+            && !exists(accPath(t.relatedAccount))
+            && existsAfter(accPath(t.relatedAccount))
+            && getAfter(accPath(t.relatedAccount)).data.type == 'SAVING'
+            && getAfter(accPath(t.relatedAccount)).data.ownerUid == request.auth.uid
+            && getAfter(accPath(t.relatedAccount)).data.principal == t.amount;
       }
 
       // Rút tiền mặt: cán bộ rút tại quầy, hoặc chủ tài khoản tự rút (mô phỏng ATM, xác thực OTP hoặc OTP + mặt)

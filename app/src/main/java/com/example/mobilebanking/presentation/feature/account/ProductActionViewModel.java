@@ -27,6 +27,7 @@ import com.example.mobilebanking.domain.repository.TransferDeviceRepository;
 import com.example.mobilebanking.domain.rules.BiometricRule;
 import com.example.mobilebanking.domain.service.face.FaceAttempts;
 import com.example.mobilebanking.domain.service.transaction.RetryableTxnId;
+import com.example.mobilebanking.domain.usecase.account.OpenSavingUseCase;
 import com.example.mobilebanking.domain.usecase.account.SettleMaturedSavingUseCase;
 import com.example.mobilebanking.domain.usecase.loan.LoanRepaymentUseCase;
 import com.example.mobilebanking.presentation.common.util.Event;
@@ -49,7 +50,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private static final long PROCESSING_DELAY_MS = 700;
 
     /** Việc đang làm. */
-    public enum Kind { REPAY, EARLY_SETTLE, PARTIAL_WITHDRAW }
+    public enum Kind { REPAY, EARLY_SETTLE, PARTIAL_WITHDRAW, OPEN_SAVING }
 
     /** Kết quả cuối để màn kết quả hiển thị (giữ qua xoay màn hình). */
     public static final class Result {
@@ -58,11 +59,20 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         public final Transaction transaction;
         @Nullable
         public final TransferFailure failure;
+        /** Số sổ tiết kiệm vừa mở (chỉ có khi kind là OPEN_SAVING và thành công). */
+        @Nullable
+        public final String openedNumber;
 
         Result(@NonNull Kind kind, @Nullable Transaction transaction, @Nullable TransferFailure failure) {
+            this(kind, transaction, failure, null);
+        }
+
+        Result(@NonNull Kind kind, @Nullable Transaction transaction, @Nullable TransferFailure failure,
+               @Nullable String openedNumber) {
             this.kind = kind;
             this.transaction = transaction;
             this.failure = failure;
+            this.openedNumber = openedNumber;
         }
 
         public boolean isSuccess() {
@@ -75,6 +85,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private final TransferDeviceRepository devices;
     private final LoanRepaymentUseCase loans;
     private final SettleMaturedSavingUseCase savings;
+    private final OpenSavingUseCase openSaving;
     private final OtpVerifier otpVerifier;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final User user;
@@ -93,6 +104,7 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     private long amount;
     private long dueAmount;
     private long withdrawPrincipal;
+    private int termMonths;
     private final RetryableTxnId txnIds = new RetryableTxnId();
     private boolean otpVerified;
     private boolean faceVerified;
@@ -102,12 +114,13 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
     public ProductActionViewModel(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                   @NonNull PolicyRepository policyRepository, @NonNull TransferDeviceRepository devices,
                                   @NonNull LoanRepaymentUseCase loans, @NonNull SettleMaturedSavingUseCase savings,
-                                  @NonNull OtpVerifier otpVerifier) {
+                                  @NonNull OpenSavingUseCase openSaving, @NonNull OtpVerifier otpVerifier) {
         this.auth = auth;
         this.accounts = accounts;
         this.devices = devices;
         this.loans = loans;
         this.savings = savings;
+        this.openSaving = openSaving;
         this.otpVerifier = otpVerifier;
         this.user = auth.getCurrentUser();
         policySource = policyRepository.getPolicy();
@@ -177,6 +190,27 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         return true;
     }
 
+    /**
+     * Chuẩn bị mở sổ tiết kiệm từ tài khoản thanh toán {@code sourceNumber}: số tiền tối thiểu, kỳ hạn có lãi suất và
+     * đủ số dư. Số tài khoản nguồn lưu ở {@code accountNumber} để dùng chung các bước xác thực.
+     */
+    public boolean prepareOpenSaving(@NonNull String sourceNumber, long depositAmount, int term) {
+        Account source = accounts.findAccountNow(sourceNumber);
+        Policy current = policy.getValue();
+        if (source == null || source.getType() != AccountType.CHECKING || current == null || user == null
+                || !source.getOwnerUid().equals(user.getId())
+                || depositAmount < com.example.mobilebanking.domain.rules.SavingInterestRule.MIN_DEPOSIT
+                || depositAmount > source.getBalance() || term <= 0) {
+            return false;
+        }
+        kind = Kind.OPEN_SAVING;
+        accountNumber = sourceNumber;
+        termMonths = term;
+        amount = depositAmount;
+        dueAmount = depositAmount;
+        return true;
+    }
+
     public long getAmount() {
         return amount;
     }
@@ -202,6 +236,9 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         Account account = accounts.findAccountNow(accountNumber);
         if (kind == Kind.REPAY && account != null) {
             reasons = loans.authReasons(account, amount, p, newDevice);
+        } else if (kind == Kind.OPEN_SAVING && account != null) {
+            // Mở sổ trừ tiền tài khoản thanh toán: xác thực như một giao dịch chuyển đi (ngưỡng mỗi lần, ngày, thiết bị)
+            reasons = openSaving.authReasons(account, amount, p, newDevice);
         } else if (kind == Kind.PARTIAL_WITHDRAW) {
             // Rút một phần: tiền về tài khoản của chính khách; trên ngưỡng mỗi lần thì cần thêm khuôn mặt (Figma V3)
             reasons = new BiometricRule(p).reasons(withdrawPrincipal, 0, false);
@@ -231,12 +268,16 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
 
     @Override
     public int fallbackDestination() {
-        return kind == Kind.REPAY ? R.id.loanDetailFragment : R.id.savingDetailFragment;
+        return kind == Kind.REPAY ? R.id.loanDetailFragment
+                : kind == Kind.OPEN_SAVING ? R.id.openSavingFragment : R.id.savingDetailFragment;
     }
 
     @NonNull
     @Override
     public CharSequence otpPrompt(@NonNull Context context) {
+        if (kind == Kind.OPEN_SAVING) {
+            return context.getString(R.string.product_otp_open, termMonths, Money.format(amount));
+        }
         if (kind == Kind.PARTIAL_WITHDRAW) {
             Account saving = accounts.findAccountNow(accountNumber);
             return context.getString(R.string.product_otp_partial, saving == null ? "" : saving.getName(),
@@ -353,7 +394,9 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         final Kind runKind = kind;
         final String number = accountNumber;
         final int no = installmentNo;
+        final int term = termMonths;
         final long withdrawAmount = withdrawPrincipal;
+        final long openAmount = amount;
         final String id = txnIds.current();
         final boolean otp = otpVerified;
         final boolean face = faceVerified;
@@ -363,7 +406,14 @@ public class ProductActionViewModel extends ViewModel implements AuthStepHost {
         executor.execute(() -> {
             sleep(PROCESSING_DELAY_MS);
             Result result;
-            if (runKind == Kind.REPAY) {
+            if (runKind == Kind.OPEN_SAVING) {
+                OpenSavingUseCase.Request request = new OpenSavingUseCase.Request(id, uid, number, openAmount, term,
+                        otp, face, newDevice);
+                OpenSavingUseCase.Outcome outcome = authFailure != null
+                        ? openSaving.fail(request, authFailure) : openSaving.execute(request, p);
+                result = new Result(runKind, outcome.getTransaction(), outcome.getFailure(),
+                        outcome.getSavingNumber());
+            } else if (runKind == Kind.REPAY) {
                 LoanRepaymentUseCase.Request request =
                         new LoanRepaymentUseCase.Request(id, uid, number, no, otp, face, newDevice);
                 LoanRepaymentUseCase.Outcome outcome = authFailure != null

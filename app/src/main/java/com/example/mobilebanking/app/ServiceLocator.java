@@ -89,6 +89,7 @@ import com.example.mobilebanking.domain.rules.TransferLimitRule;
 import com.example.mobilebanking.domain.service.chatbot.ChatbotEngine;
 import com.example.mobilebanking.domain.service.transaction.TransactionService;
 import com.example.mobilebanking.domain.usecase.account.OpenAccountUseCase;
+import com.example.mobilebanking.domain.usecase.account.OpenSavingUseCase;
 import com.example.mobilebanking.domain.usecase.account.RefreshProductsUseCase;
 import com.example.mobilebanking.domain.usecase.account.SettleMaturedSavingUseCase;
 import com.example.mobilebanking.domain.usecase.account.UpdateInterestRateUseCase;
@@ -152,6 +153,7 @@ public final class ServiceLocator {
     private static InterestRateRepository interestRateRepository;
     private static CreateCustomerUseCase createCustomerUseCase;
     private static OpenAccountUseCase openAccountUseCase;
+    private static OpenSavingUseCase openSavingUseCase;
     private static CreateLoanUseCase createLoanUseCase;
     private static UpdateInterestRateUseCase updateInterestRateUseCase;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -803,6 +805,16 @@ public final class ServiceLocator {
         return statsUseCase;
     }
 
+    /** Khách tự mở sổ tiết kiệm từ tài khoản thanh toán qua TransactionService.pay (type SAVING_OPEN). */
+    @NonNull
+    public static synchronized OpenSavingUseCase openSavingUseCase() {
+        if (openSavingUseCase == null) {
+            openSavingUseCase = new OpenSavingUseCase(ledger(), interestRateRepository(), transactionService(),
+                    Clock.systemUTC(), SECURE_RANDOM);
+        }
+        return openSavingUseCase;
+    }
+
     /** Đáo hạn lười và tất toán trước hạn sổ tiết kiệm: tiền đi qua TransactionService.credit. */
     @NonNull
     public static synchronized SettleMaturedSavingUseCase settleSavingUseCase() {
@@ -944,10 +956,13 @@ public final class ServiceLocator {
         suppliers.put(SavingDetailViewModel.class,
                 () -> new SavingDetailViewModel(accountRepository(), policyRepository(),
                         interestRateRepository()));
+        suppliers.put(com.example.mobilebanking.presentation.feature.saving.OpenSavingViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.saving.OpenSavingViewModel(authRepository(),
+                        accountRepository(), interestRateRepository(), Clock.systemUTC()));
         suppliers.put(LoanDetailViewModel.class, () -> new LoanDetailViewModel(accountRepository()));
         suppliers.put(ProductActionViewModel.class, () -> new ProductActionViewModel(authRepository(),
                 accountRepository(), policyRepository(), transferDeviceRepository(), loanRepaymentUseCase(),
-                settleSavingUseCase(), otpVerifier()));
+                settleSavingUseCase(), openSavingUseCase(), otpVerifier()));
         suppliers.put(HistoryViewModel.class, () -> new HistoryViewModel(authRepository(), accountRepository(),
                 transactionRepository(), Clock.systemUTC(), statsUseCase()));
         suppliers.put(SelfEditViewModel.class, () -> new SelfEditViewModel(authRepository(), customerRepository(),

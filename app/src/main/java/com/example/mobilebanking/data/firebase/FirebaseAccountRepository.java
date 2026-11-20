@@ -230,8 +230,13 @@ public class FirebaseAccountRepository implements AccountRepository {
     /** Tên hiển thị khi tra cứu người nhận: IN HOA không dấu, như ngân hàng thật ("PHAM NGOC ANH"). */
     @NonNull
     static String directoryNameOf(@NonNull DocumentSnapshot owner) {
-        Map<String, Object> data = owner.getData();
-        String fullName = data == null ? "" : FirestoreMappers.str(data, "fullName");
+        return directoryNameOf(owner.getData());
+    }
+
+    /** Tên hiển thị ở accountDirectory: họ tên không dấu, viết hoa. */
+    @NonNull
+    static String directoryNameOf(@Nullable Map<String, Object> ownerData) {
+        String fullName = ownerData == null ? "" : FirestoreMappers.str(ownerData, "fullName");
         return TextNormalizer.removeDiacritics(fullName).toUpperCase(Locale.ROOT);
     }
 

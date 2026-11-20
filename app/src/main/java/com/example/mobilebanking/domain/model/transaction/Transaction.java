@@ -15,7 +15,7 @@ import com.example.mobilebanking.domain.model.customer.AuthMethod;
  */
 public final class Transaction {
 
-    public enum Type { TRANSFER_INTERNAL, TRANSFER_EXTERNAL, DEPOSIT, WITHDRAW, BILL_PAYMENT, TOPUP, CHECKOUT, LOAN_REPAYMENT, INTEREST_CREDIT }
+    public enum Type { TRANSFER_INTERNAL, TRANSFER_EXTERNAL, DEPOSIT, WITHDRAW, BILL_PAYMENT, TOPUP, CHECKOUT, LOAN_REPAYMENT, SAVING_OPEN, INTEREST_CREDIT }
 
     public enum Direction { IN, OUT }
 

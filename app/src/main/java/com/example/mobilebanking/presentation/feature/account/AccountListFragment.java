@@ -97,8 +97,13 @@ public class AccountListFragment extends Fragment {
                 MavToast.make(binding.getRoot(), resource.message, Snackbar.LENGTH_LONG).show();
             }
         });
+        binding.btnOpenSaving.setOnClickListener(
+                v -> NavHostFragment.findNavController(this).navigate(R.id.openSavingFragment));
         viewModel.getVisibleAccounts().observe(getViewLifecycleOwner(), accounts -> {
             adapter.submitList(accounts);
+            // Khách tự mở sổ tiết kiệm mới ở nhóm Tiết kiệm
+            binding.btnOpenSaving.setVisibility(viewModel.getFilter() == AccountListViewModel.Filter.SAVING
+                    ? View.VISIBLE : View.GONE);
             renderTotal(accounts);
             binding.tvEmpty.setText(emptyText(viewModel.getFilter()));
             binding.tvEmpty.setVisibility(accounts.isEmpty() ? View.VISIBLE : View.GONE);

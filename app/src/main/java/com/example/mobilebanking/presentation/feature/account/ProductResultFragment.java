@@ -20,6 +20,7 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.common.DateUtils;
 import com.example.mobilebanking.common.Money;
+import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.databinding.FragmentProductResultBinding;
 import com.example.mobilebanking.domain.model.transaction.Transaction;
 import com.example.mobilebanking.domain.model.transaction.TransferFailure;
@@ -77,9 +78,14 @@ public class ProductResultFragment extends Fragment {
     private void showSuccess(@NonNull ProductActionViewModel.Result result) {
         Transaction tx = result.transaction;
         boolean repay = result.kind == ProductActionViewModel.Kind.REPAY;
+        boolean open = result.kind == ProductActionViewModel.Kind.OPEN_SAVING;
         binding.tvTitle.setText(repay ? R.string.product_result_repay_ok
+                : open ? R.string.product_result_open_ok
                 : result.kind == ProductActionViewModel.Kind.PARTIAL_WITHDRAW ? R.string.product_result_partial_ok
                 : R.string.product_result_early_ok);
+        if (open && result.openedNumber != null) {
+            addRow(R.string.open_saving_result_number, AccountNumberRule.format(result.openedNumber));
+        }
         binding.tvAmount.setText(Money.format(tx.getAmount()));
         binding.tvMessage.setVisibility(View.GONE);
         addRow(R.string.product_result_ref, tx.getRefCode() == null ? "—" : tx.getRefCode());
@@ -91,6 +97,9 @@ public class ProductResultFragment extends Fragment {
             addRow(R.string.product_result_balance, Money.format(balance));
         }
         binding.btnSecondary.setVisibility(View.VISIBLE);
+        if (open) {
+            binding.btnSecondary.setText(R.string.product_result_view_accounts);
+        }
     }
 
     private void showFailure(@NonNull TransferFailure failure) {
@@ -120,10 +129,24 @@ public class ProductResultFragment extends Fragment {
     }
 
     private void backToDetail(@NonNull NavController nav, int graphId) {
+        ProductActionViewModel.Result last = lastResult(nav, graphId);
+        if (last != null && last.kind == ProductActionViewModel.Kind.OPEN_SAVING) {
+            // Mở sổ: không có màn chi tiết để quay lại, về danh sách tài khoản (đã tự cập nhật)
+            if (!nav.popBackStack(R.id.accountListFragment, false)) {
+                goHome(nav);
+            }
+            return;
+        }
         int detail = graphId == R.id.saving_graph ? R.id.savingDetailFragment : R.id.loanDetailFragment;
         if (!nav.popBackStack(detail, false)) {
             goHome(nav);
         }
+    }
+
+    @Nullable
+    private ProductActionViewModel.Result lastResult(@NonNull NavController nav, int graphId) {
+        return new ViewModelProvider(nav.getViewModelStoreOwner(graphId), ServiceLocator.viewModelFactory())
+                .get(ProductActionViewModel.class).getLastResult().getValue();
     }
 
     @Override

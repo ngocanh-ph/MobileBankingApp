@@ -4067,6 +4067,262 @@
           "path": "accounts/3344345334"
         }
       ]
+    },
+    {
+      "actor": "u1",
+      "baseMillis": 1791946800000,
+      "name": "openSaving",
+      "pre": {
+        "accounts/1122334455": {
+          "balance": 8000000,
+          "dailyDate": null,
+          "dailyLimit": 1000000000,
+          "dailyUsed": 0,
+          "name": "Thanh toán chính",
+          "openedAt": {
+            "$ts": 1791946800000
+          },
+          "ownerUid": "u2",
+          "perTxnLimit": 500000000,
+          "status": "ACTIVE",
+          "type": "CHECKING"
+        },
+        "accounts/3344345334": {
+          "balance": 150000000,
+          "dailyDate": null,
+          "dailyLimit": 1000000000,
+          "dailyUsed": 0,
+          "name": "Thanh toán chính",
+          "openedAt": {
+            "$ts": 1791946800000
+          },
+          "ownerUid": "u1",
+          "perTxnLimit": 500000000,
+          "status": "ACTIVE",
+          "type": "CHECKING"
+        },
+        "accounts/7788120944": {
+          "balance": 50000000,
+          "dailyDate": null,
+          "dailyLimit": 10000000,
+          "dailyUsed": 0,
+          "name": "Thanh toán phụ",
+          "openedAt": {
+            "$ts": 1791946800000
+          },
+          "ownerUid": "u1",
+          "perTxnLimit": 10000000,
+          "status": "ACTIVE",
+          "type": "CHECKING"
+        },
+        "policy/main": {
+          "biometricDaily": 20000000,
+          "biometricPerTxn": 10000000,
+          "defaultDailyLimit": 1000000000,
+          "defaultPerTxnLimit": 500000000,
+          "demandRate": 0.5,
+          "faceMatchThreshold": 0.5,
+          "feeTable": {
+            "externalTiers": [
+              {
+                "fee": 1100,
+                "minAmount": 0
+              },
+              {
+                "fee": 5500,
+                "minAmount": 10000000
+              }
+            ],
+            "internalFee": 0
+          },
+          "interbankMaxPerTxn": 500000000,
+          "lockMinutes": 15,
+          "otpMaxAttempts": 5
+        },
+        "users/off": {
+          "createdAt": {
+            "$ts": 1791946800000
+          },
+          "createdBy": "bootstrap",
+          "email": "officer01@mavbank.app",
+          "fullName": "Trần Minh Quân",
+          "mustChangePassword": false,
+          "phone": "",
+          "role": "OFFICER",
+          "status": "ACTIVE"
+        },
+        "users/u1": {
+          "address": "",
+          "cif": "0012345",
+          "createdAt": {
+            "$ts": 1791946800000
+          },
+          "createdBy": "off",
+          "dateOfBirth": "2000-01-01",
+          "email": "",
+          "failedAuthCount": 0,
+          "fullName": "Khách u1",
+          "kycStatus": "ENROLLED",
+          "lockedUntil": null,
+          "mustChangePassword": false,
+          "nationalId": "079201004567",
+          "phone": "0901234567",
+          "role": "CUSTOMER",
+          "status": "ACTIVE"
+        },
+        "users/u2": {
+          "address": "",
+          "cif": "0012345",
+          "createdAt": {
+            "$ts": 1791946800000
+          },
+          "createdBy": "off",
+          "dateOfBirth": "2000-01-01",
+          "email": "",
+          "failedAuthCount": 0,
+          "fullName": "Khách u2",
+          "kycStatus": "ENROLLED",
+          "lockedUntil": null,
+          "mustChangePassword": false,
+          "nationalId": "079201005678",
+          "phone": "0912345678",
+          "role": "CUSTOMER",
+          "status": "ACTIVE"
+        },
+        "interestRates/6": {
+          "annualRate": 5.2,
+          "updatedBy": "off",
+          "updatedAt": {
+            "$ts": 1791946800000
+          }
+        }
+      },
+      "writes": [
+        {
+          "data": {
+            "accountIds": [
+              "3344345334"
+            ],
+            "actorUid": "u1",
+            "amount": 20000000,
+            "authMethod": "OTP_FACE",
+            "createdAt": {
+              "$ts": 1791946800000
+            },
+            "day": "2026-10-14",
+            "description": "Mở sổ tiết kiệm 6 tháng 20.000.000 ₫",
+            "descriptionIn": null,
+            "deviceId": "device-1",
+            "failure": null,
+            "fee": 0,
+            "fromAccount": "3344345334",
+            "fromBalanceAfter": 130000000,
+            "orderId": null,
+            "participantUids": [
+              "u1"
+            ],
+            "refCode": "MAV20261014111222",
+            "relatedAccount": "6677889900",
+            "status": "SUCCESS",
+            "toAccount": null,
+            "toBalanceAfter": null,
+            "type": "SAVING_OPEN"
+          },
+          "op": "set",
+          "path": "transactions/open-1"
+        },
+        {
+          "data": {
+            "txnId": "open-1"
+          },
+          "op": "set",
+          "path": "refCodes/MAV20261014111222"
+        },
+        {
+          "data": {
+            "action": "TRANSACTION",
+            "actorRole": "CUSTOMER",
+            "actorUid": "u1",
+            "after": {
+              "amount": "20000000",
+              "fee": "0",
+              "fromAccount": "3344345334",
+              "refCode": "MAV20261014111222",
+              "toAccount": "null",
+              "type": "SAVING_OPEN"
+            },
+            "at": {
+              "$ts": 1791946800000
+            },
+            "before": {},
+            "deviceId": "device-1",
+            "targetId": "open-1",
+            "targetType": "TRANSACTION"
+          },
+          "op": "set",
+          "path": "auditLogs/txn-open-1"
+        },
+        {
+          "data": {
+            "body": "Bạn đã thanh toán 20.000.000 ₫: Mở sổ tiết kiệm 6 tháng 20.000.000 ₫.",
+            "createdAt": {
+              "$ts": 1791946800000
+            },
+            "deepLink": "account/3344345334",
+            "read": false,
+            "title": "Thanh toán thành công",
+            "type": "PAYMENT_SENT"
+          },
+          "op": "set",
+          "path": "users/u1/notifications/ntf-open-1-paid"
+        },
+        {
+          "data": {
+            "balance": 130000000,
+            "dailyDate": "2026-10-14",
+            "dailyUsed": 20000000,
+            "lastTxnId": "open-1"
+          },
+          "op": "update",
+          "path": "accounts/3344345334"
+        },
+        {
+          "data": {
+            "annualRate": 5.2,
+            "dailyDate": null,
+            "dailyLimit": 1000000000,
+            "dailyUsed": 0,
+            "lastTxnId": "open-1",
+            "maturityDate": "2027-04-14",
+            "name": "Tiết kiệm 6 tháng",
+            "openedAt": {
+              "$ts": 1791946800000
+            },
+            "originalPrincipal": 20000000,
+            "ownerUid": "u1",
+            "payoutAccount": "3344345334",
+            "perTxnLimit": 500000000,
+            "principal": 20000000,
+            "settled": false,
+            "startDate": "2026-10-14",
+            "status": "ACTIVE",
+            "termMonths": 6,
+            "type": "SAVING"
+          },
+          "op": "set",
+          "path": "accounts/6677889900"
+        },
+        {
+          "data": {
+            "bankCode": "MAV",
+            "ownerName": "KHACH U1",
+            "status": "ACTIVE",
+            "type": "SAVING"
+          },
+          "op": "set",
+          "path": "accountDirectory/6677889900"
+        }
+      ]
     }
   ]
 }

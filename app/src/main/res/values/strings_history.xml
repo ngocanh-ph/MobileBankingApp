@@ -35,6 +35,7 @@
     <string name="txtype_topup">Nạp điện thoại</string>
     <string name="txtype_checkout">Mua sắm</string>
     <string name="txtype_loan">Trả nợ khoản vay</string>
+    <string name="txtype_saving_open">Mở sổ tiết kiệm</string>
     <string name="txtype_interest">Gốc và lãi tiết kiệm</string>
     <string name="txauth_otp">Smart OTP</string>
     <string name="txauth_face">Khuôn mặt (FaceID)</string>

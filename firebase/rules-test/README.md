@@ -18,7 +18,7 @@ Rules của dòng tiền (`transactions/`, `refCodes/`, `orders/`, cập nhật 
 
 ## Rules v2 và fixture của sổ cái
 
-`ledger.rules.test.mjs` phát lại các lần ghi THẬT của sổ cái Java (`fixtures/ledger-scenarios.json`, 16 nghiệp vụ: chuyển nội bộ/liên ngân hàng, thất bại, hạn mức ngày, nạp, rút, thanh toán kèm đơn, trả nợ, đáo hạn, tất toán sớm, quá hạn, đổi hạn mức) và 60 biến thể gian lận.
+`ledger.rules.test.mjs` phát lại các lần ghi THẬT của sổ cái Java (`fixtures/ledger-scenarios.json`, 17 nghiệp vụ: chuyển nội bộ/liên ngân hàng, thất bại, hạn mức ngày, nạp, rút, thanh toán kèm đơn, khách tự mở sổ tiết kiệm, trả nợ, đáo hạn, tất toán sớm, quá hạn, đổi hạn mức) và 60 biến thể gian lận.
 
 Fixture là file "golden" do JUnit sinh. Khi đổi `FirestoreTransferLedger`, `TransactionDocs`, `FirestoreMappers` hoặc use case dòng tiền mà test `RulesFixtureTest` đỏ:
 

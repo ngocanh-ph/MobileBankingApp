@@ -180,6 +180,10 @@ Quy tắc mã: tối thiểu 8 ký tự. Mỗi mã đơn chỉ thanh toán một
 | AC-16 | **Rút tiền** 2.000.000 | Số dư giảm đúng; qua OTP | Account |
 | AC-17 | Rút vượt số dư, rút 0, rút âm, rút vượt hạn mức | Bị chặn, báo lý do, số dư không đổi | Account |
 | AC-18 | Rút từ tài khoản tiết kiệm hoặc khoản vay | Không có nút hoặc bị từ chối | Account |
+| AC-19 | Khách: Tài khoản, chip Tiết kiệm, **Mở sổ tiết kiệm**, nhập 20.000.000, chọn 6 tháng | Hiện lãi suất, ngày đáo hạn, lãi dự kiến; Tiếp tục thì qua Smart OTP (thêm khuôn mặt vì trên 10 triệu) | Account, Security |
+| AC-20 | Hoàn tất AC-19 | Tài khoản thanh toán giảm đúng 20.000.000; sổ mới hiện ở nhóm Tiết kiệm với gốc 20.000.000, lãi chốt lúc gửi; lịch sử có dòng "Mở sổ tiết kiệm" | Account, DB |
+| AC-21 | Mở sổ dưới 1.000.000, vượt số dư, chưa chọn kỳ hạn | Nút Tiếp tục bị khóa, báo lỗi dưới ô số tiền | Account |
+| AC-22 | Đổi lãi suất 6 tháng (cán bộ) rồi khách mở sổ 6 tháng | Sổ mới dùng lãi suất mới; sổ cũ giữ lãi cũ | Account |
 
 ## 4. Transaction management (1 điểm)
 
@@ -348,7 +352,7 @@ Quy tắc mã: tối thiểu 8 ký tự. Mỗi mã đơn chỉ thanh toán một
 |---|---|
 | User profiles (1) | PF-01 đến PF-21 đạt, đặc biệt cán bộ tạo, sửa, khách xem và sửa email, địa chỉ |
 | Security (1) | SC, KY, OT và bảng BI đạt hết; không có đường tắt vượt 2FA |
-| Account (0.5) | AC-01 đến AC-18 đạt, nạp và rút chạy, lãi theo tháng, kỳ trả mỗi tháng và 2 tuần |
+| Account (0.5) | AC-01 đến AC-22 đạt, nạp và rút chạy, lãi theo tháng, kỳ trả mỗi tháng và 2 tuần |
 | Transaction (1) | TR, VN đạt; cùng ngân hàng, khác ngân hàng, VNPay, xác thực trước ghi, không lệch số dư |
 | Utilities (0.5) | UT-01 đến UT-15 đạt, đủ 7 dịch vụ |
 | Navigation (0.5) | NV-01 đến NV-08 đạt, có tuyến đi bộ ngắn nhất |

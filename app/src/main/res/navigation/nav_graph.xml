@@ -781,6 +781,18 @@
                 app:destination="@id/savingSmartOtpFragment" />
         </fragment>
         <fragment
+            android:id="@+id/openSavingFragment"
+            android:name="com.example.mobilebanking.presentation.feature.saving.OpenSavingFragment"
+            android:label="openSavingFragment"
+            tools:layout="@layout/fragment_open_saving">
+            <action
+                android:id="@+id/action_open_saving_to_face"
+                app:destination="@id/savingFaceVerifyFragment" />
+            <action
+                android:id="@+id/action_open_saving_to_smart_otp"
+                app:destination="@id/savingSmartOtpFragment" />
+        </fragment>
+        <fragment
             android:id="@+id/savingFaceVerifyFragment"
             android:name="com.example.mobilebanking.presentation.feature.auth.step.FaceVerifyFragment"
             android:label="FaceVerifyFragment"

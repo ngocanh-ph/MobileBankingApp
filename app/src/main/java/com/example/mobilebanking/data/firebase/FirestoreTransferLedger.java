@@ -384,6 +384,7 @@ public class FirestoreTransferLedger implements TransferLedger {
             // 3. Tài khoản đổi gì so với lúc đọc
             Map<String, Map<String, Object>> accountDiffs = new LinkedHashMap<>();
             Map<String, Boolean> accountIsNew = new HashMap<>();
+            Map<String, Map<String, Object>> newDirectory = new HashMap<>();
             for (Account account : savedAccounts.values()) {
                 String path = ACCOUNTS + "/" + account.getNumber();
                 Map<String, Object> raw = read(path);
@@ -391,6 +392,11 @@ public class FirestoreTransferLedger implements TransferLedger {
                 if (raw == null) {
                     accountDiffs.put(account.getNumber(), wanted);
                     accountIsNew.put(account.getNumber(), true);
+                    // Tài khoản mới (khách tự mở sổ tiết kiệm): đọc hồ sơ chủ để ghi accountDirectory cùng giao dịch
+                    Map<String, Object> ownerDoc = read(FirestoreMappers.USERS + "/" + account.getOwnerUid());
+                    newDirectory.put(account.getNumber(), FirestoreMappers.directoryDoc(
+                            FirebaseAccountRepository.directoryNameOf(ownerDoc), account.getType(),
+                            account.getStatus(), "MAV"));
                     continue;
                 }
                 wanted.remove("openedAt");
@@ -454,6 +460,8 @@ public class FirestoreTransferLedger implements TransferLedger {
                 }
                 if (accountIsNew.containsKey(change.getKey())) {
                     store.set(path, data);
+                    store.set(FirestoreMappers.ACCOUNT_DIRECTORY + "/" + change.getKey(),
+                            newDirectory.get(change.getKey()));
                 } else {
                     store.update(path, data);
                 }
