@@ -8,9 +8,9 @@
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:importantForAccessibility="no"
+        android:contentDescription="@string/mav_account_bank_name"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_splash_brand" />
+        android:src="@drawable/bg_splash_mav" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/splashContent"
@@ -19,41 +19,6 @@
         android:paddingStart="@dimen/mav_space_xl"
         android:paddingEnd="@dimen/mav_space_xl"
         android:paddingBottom="@dimen/mav_space_3xl">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.27">
-
-            <ImageView
-                android:layout_width="@dimen/mav_size_logo_lg"
-                android:layout_height="@dimen/mav_size_logo_lg"
-                android:importantForAccessibility="no"
-                android:src="@drawable/logo_mav" />
-
-            <TextView
-                style="@style/MAV.TextAppearance.DisplayBalance"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:text="@string/mav_account_bank_name"
-                android:textColor="@color/mav_icon_brand" />
-
-            <TextView
-                style="@style/MAV.TextAppearance.BodyDefault"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_xs"
-                android:gravity="center"
-                android:text="@string/splash_tagline"
-                android:textColor="@color/mav_text_secondary" />
-        </LinearLayout>
 
         <TextView
             android:id="@+id/tvVersion"
