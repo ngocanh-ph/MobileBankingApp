@@ -1,0 +1,254 @@
+{
+ "title": "Xác thực giao dịch",
+ "lanes": [
+  {
+   "id": "kh",
+   "label": "Khách hàng"
+  },
+  {
+   "id": "ht",
+   "label": "Hệ thống"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "s",
+   "type": "start",
+   "lane": "kh"
+  },
+  {
+   "id": "a1",
+   "type": "action",
+   "label": "Xác nhận giao dịch",
+   "lane": "kh"
+  },
+  {
+   "id": "a2",
+   "type": "action",
+   "label": "Xác định mức xác thực",
+   "lane": "ht"
+  },
+  {
+   "id": "m0",
+   "type": "merge",
+   "lane": "kh"
+  },
+  {
+   "id": "a3",
+   "type": "action",
+   "label": "Nhập PIN Smart OTP",
+   "lane": "kh"
+  },
+  {
+   "id": "a4",
+   "type": "action",
+   "label": "Đối chiếu PIN",
+   "lane": "ht"
+  },
+  {
+   "id": "db1",
+   "type": "database",
+   "label": "PIN Smart OTP"
+  },
+  {
+   "id": "d1",
+   "type": "decision",
+   "label": "PIN đúng?",
+   "lane": "ht"
+  },
+  {
+   "id": "d3",
+   "type": "decision",
+   "label": "Cần quét khuôn mặt?",
+   "lane": "ht"
+  },
+  {
+   "id": "n1",
+   "type": "note",
+   "text": "Trên 10 triệu/lần, 20 triệu/ngày hoặc thiết bị mới",
+   "attach": "a8"
+  },
+  {
+   "id": "a8",
+   "type": "action",
+   "label": "Quét khuôn mặt",
+   "lane": "kh"
+  },
+  {
+   "id": "a9",
+   "type": "action",
+   "label": "Đối chiếu khuôn mặt",
+   "lane": "ht"
+  },
+  {
+   "id": "db2",
+   "type": "database",
+   "label": "Khuôn mặt đã đăng ký"
+  },
+  {
+   "id": "d4",
+   "type": "decision",
+   "label": "Khuôn mặt khớp?",
+   "lane": "ht"
+  },
+  {
+   "id": "m2",
+   "type": "merge",
+   "lane": "ht"
+  },
+  {
+   "id": "a11",
+   "type": "action",
+   "label": "Xác nhận đã xác thực",
+   "lane": "ht"
+  },
+  {
+   "id": "e_ok",
+   "type": "end",
+   "lane": "ht"
+  },
+  {
+   "id": "a5",
+   "type": "action",
+   "label": "Tăng số lần sai PIN",
+   "lane": "ht"
+  },
+  {
+   "id": "d2",
+   "type": "decision",
+   "label": "Đủ 5 lần sai?",
+   "lane": "ht"
+  },
+  {
+   "id": "a6",
+   "type": "action",
+   "label": "Xem số lần còn lại",
+   "lane": "kh"
+  },
+  {
+   "id": "a7",
+   "type": "action",
+   "label": "Khóa khách hàng",
+   "lane": "ht"
+  },
+  {
+   "id": "a10",
+   "type": "action",
+   "label": "Xem thông báo bị từ chối",
+   "lane": "kh"
+  },
+  {
+   "id": "e_fail",
+   "type": "end",
+   "lane": "ht"
+  }
+ ],
+ "flows": [
+  [
+   "s",
+   "a1"
+  ],
+  [
+   "a1",
+   "a2"
+  ],
+  [
+   "a2",
+   "m0"
+  ],
+  [
+   "m0",
+   "a3"
+  ],
+  [
+   "a3",
+   "a4"
+  ],
+  [
+   "a4",
+   "d1"
+  ],
+  [
+   "d1",
+   "d3",
+   "Có"
+  ],
+  [
+   "d1",
+   "a5",
+   "Không"
+  ],
+  [
+   "a5",
+   "d2"
+  ],
+  [
+   "d2",
+   "a6",
+   "Chưa"
+  ],
+  [
+   "d2",
+   "a7",
+   "Đủ"
+  ],
+  [
+   "a6",
+   "m0"
+  ],
+  [
+   "a7",
+   "e_fail"
+  ],
+  [
+   "d3",
+   "a8",
+   "Có"
+  ],
+  [
+   "d3",
+   "m2",
+   "Không"
+  ],
+  [
+   "a8",
+   "a9"
+  ],
+  [
+   "a9",
+   "d4"
+  ],
+  [
+   "d4",
+   "m2",
+   "Có"
+  ],
+  [
+   "d4",
+   "a10",
+   "Không"
+  ],
+  [
+   "a10",
+   "e_fail"
+  ],
+  [
+   "m2",
+   "a11"
+  ],
+  [
+   "a11",
+   "e_ok"
+  ]
+ ],
+ "data": [
+  [
+   "db1",
+   "a4"
+  ],
+  [
+   "db2",
+   "a9"
+  ]
+ ]
+}

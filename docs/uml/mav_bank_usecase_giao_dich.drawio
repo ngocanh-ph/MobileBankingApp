@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="MAV Bank - Giao dịch" id="usecase-1">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="system_boundary" value="MAV Bank - Giao dịch" style="rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;verticalAlign=top;align=center;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="40" width="410" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="vnpay" value="Cổng thanh toán&#10;VNPay" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="70" y="180" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="khach" value="Khách hàng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="70" y="290" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="chuyentien" value="Chuyển tiền" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="170" y="295" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="noibo" value="Chuyển tiền&#10;nội bộ MAV" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="405" y="155" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="chon" value="Chọn&#10;người nhận&#10;từ danh bạ" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="230" width="110" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="kiemtra" value="Tra cứu tài&#10;khoản nhận" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="325" width="110" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lienngh" value="Chuyển tiền&#10;liên ngân hàng" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="395" y="400" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="qlthuhuong" value="Lưu người nhận&#10;vào danh bạ" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="390" y="475" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="xacthuc" value="Xác thực&#10;và bảo mật" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="80" width="110" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="naptien" value="Nạp tiền&#10;qua VNPay" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="175" y="220" width="110" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="endArrow=none;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="khach" target="chuyentien">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="endArrow=none;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="khach" target="naptien">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="endArrow=none;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="vnpay" target="naptien">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="chuyentien" target="kiemtra">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="chuyentien" target="xacthuc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="naptien" target="xacthuc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="chon" target="chuyentien">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="qlthuhuong" target="chuyentien">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="endArrow=block;endFill=0;endSize=12;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="noibo" target="chuyentien">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="" style="endArrow=block;endFill=0;endSize=12;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="lienngh" target="chuyentien">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

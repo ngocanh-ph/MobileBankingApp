@@ -1,0 +1,36 @@
+{
+  "title": "Cán bộ tạo khách hàng và eKYC",
+  "participants": [
+    {"id": "cb", "label": "Cán bộ ngân hàng", "type": "actor"},
+    {"id": "ui", "label": "Màn hình Tạo khách hàng", "type": "boundary"},
+    {"id": "dp", "label": "Điều phối tạo khách hàng", "type": "control"},
+    {"id": "hs", "label": "Hồ sơ khách hàng", "type": "entity"},
+    {"id": "kyc", "label": "Hồ sơ eKYC", "type": "entity"},
+    {"id": "nk", "label": "Nhật ký kiểm toán", "type": "entity"}
+  ],
+  "events": [
+    {"type": "message", "from": "cb", "to": "ui", "label": "Nhập thông tin khách và chụp CCCD"},
+    {"type": "fragment", "op": "opt", "guard": "Quét khuôn mặt tại quầy", "events": [
+      {"type": "message", "from": "cb", "to": "ui", "label": "Quét khuôn mặt khách"}
+    ]},
+    {"type": "message", "from": "ui", "to": "dp", "label": "Yêu cầu tạo khách hàng"},
+    {"type": "message", "from": "dp", "to": "dp", "label": "Kiểm tra quyền cán bộ"},
+    {"type": "message", "from": "dp", "to": "hs", "label": "Kiểm tra trùng số điện thoại và CCCD"},
+    {"type": "message", "from": "hs", "to": "dp", "label": "Kết quả kiểm tra trùng", "kind": "return"},
+    {"type": "fragment", "op": "alt", "operands": [
+      {"guard": "Đã tồn tại", "events": [
+        {"type": "message", "from": "dp", "to": "ui", "label": "Báo khách đã tồn tại"},
+        {"type": "message", "from": "ui", "to": "cb", "label": "Hiển thị lỗi"}
+      ]},
+      {"guard": "Chưa tồn tại", "events": [
+        {"type": "message", "from": "dp", "to": "hs", "label": "Lưu hồ sơ và cấp mật khẩu tạm"},
+        {"type": "message", "from": "dp", "to": "nk", "label": "Ghi nhật ký tạo khách hàng"},
+        {"type": "message", "from": "dp", "to": "kyc", "label": "Lưu eKYC gồm ảnh CCCD và khuôn mặt"},
+        {"type": "message", "from": "dp", "to": "nk", "label": "Ghi nhật ký đăng ký eKYC"},
+        {"type": "message", "from": "dp", "to": "ui", "label": "Trả khách mới và mật khẩu tạm"},
+        {"type": "message", "from": "ui", "to": "cb", "label": "Hiển thị mật khẩu tạm một lần"}
+      ]}
+    ]},
+    {"type": "note", "over": ["kyc"], "text": "Chưa quét mặt: lưu giữ chỗ, khách tự quét sau"}
+  ]
+}

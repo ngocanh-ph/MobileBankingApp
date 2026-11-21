@@ -1,0 +1,43 @@
+{
+  "title": "Đăng nhập",
+  "participants": [
+    {"id": "khach", "label": "Khách hàng", "type": "actor"},
+    {"id": "ui", "label": "Màn hình Đăng nhập", "type": "boundary"},
+    {"id": "dp", "label": "Điều phối đăng nhập", "type": "control"},
+    {"id": "fb", "label": "Firebase Authentication", "type": "actor"},
+    {"id": "hs", "label": "Hồ sơ người dùng", "type": "entity"}
+  ],
+  "events": [
+    {"type": "message", "from": "khach", "to": "ui", "label": "Nhập số điện thoại và mật khẩu"},
+    {"type": "message", "from": "ui", "to": "dp", "label": "Yêu cầu đăng nhập"},
+    {"type": "message", "from": "dp", "to": "dp", "label": "Kiểm tra dữ liệu nhập và số lần sai"},
+    {"type": "note", "over": ["dp"], "text": "Sai 5 lần: chặn 15 phút"},
+    {"type": "message", "from": "dp", "to": "fb", "label": "Xác thực mật khẩu"},
+    {"type": "message", "from": "fb", "to": "dp", "label": "Kết quả xác thực", "kind": "return"},
+    {"type": "fragment", "op": "alt", "operands": [
+      {"guard": "Sai thông tin", "events": [
+        {"type": "message", "from": "dp", "to": "ui", "label": "Báo sai thông tin và số lần còn lại"},
+        {"type": "message", "from": "ui", "to": "khach", "label": "Hiển thị thông báo lỗi"}
+      ]},
+      {"guard": "Đúng thông tin", "events": [
+        {"type": "message", "from": "dp", "to": "hs", "label": "Đọc hồ sơ và trạng thái"},
+        {"type": "message", "from": "hs", "to": "dp", "label": "Hồ sơ người dùng", "kind": "return"},
+        {"type": "fragment", "op": "alt", "operands": [
+          {"guard": "Tài khoản bị khóa", "events": [
+            {"type": "message", "from": "dp", "to": "ui", "label": "Báo tài khoản bị khóa"},
+            {"type": "message", "from": "ui", "to": "khach", "label": "Hiển thị thông báo khóa"}
+          ]},
+          {"guard": "Mật khẩu tạm hoặc thiết bị lạ", "events": [
+            {"type": "message", "from": "dp", "to": "ui", "label": "Yêu cầu bước bảo mật bổ sung"},
+            {"type": "message", "from": "ui", "to": "khach", "label": "Mở màn đổi mật khẩu và tạo PIN"}
+          ]},
+          {"guard": "Thiết bị tin cậy hoặc cán bộ", "events": [
+            {"type": "message", "from": "dp", "to": "hs", "label": "Cập nhật thiết bị tin cậy"},
+            {"type": "message", "from": "dp", "to": "ui", "label": "Hoàn tất đăng nhập"},
+            {"type": "message", "from": "ui", "to": "khach", "label": "Mở Trang chủ"}
+          ]}
+        ]}
+      ]}
+    ]}
+  ]
+}

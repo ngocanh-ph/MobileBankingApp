@@ -1,0 +1,38 @@
+{
+  "title": "Tìm chi nhánh gần nhất và chỉ đường",
+  "participants": [
+    {"id": "kh", "label": "Khách hàng", "type": "actor"},
+    {"id": "ui", "label": "Màn hình Bản đồ chi nhánh", "type": "boundary"},
+    {"id": "dp", "label": "Điều phối bản đồ", "type": "control"},
+    {"id": "dl", "label": "Dữ liệu chi nhánh", "type": "entity"},
+    {"id": "gm", "label": "Google Maps", "type": "actor"}
+  ],
+  "events": [
+    {"type": "message", "from": "kh", "to": "ui", "label": "Mở bản đồ chi nhánh"},
+    {"type": "message", "from": "ui", "to": "dp", "label": "Yêu cầu danh sách chi nhánh"},
+    {"type": "message", "from": "dp", "to": "dp", "label": "Xác định vị trí hiện tại"},
+    {"type": "note", "over": ["dp"], "text": "Không có GPS hoặc ngoài TP.HCM: dùng TDTU"},
+    {"type": "message", "from": "dp", "to": "dl", "label": "Lấy chi nhánh và ATM"},
+    {"type": "message", "from": "dp", "to": "dp", "label": "Sắp chi nhánh theo khoảng cách"},
+    {"type": "fragment", "op": "opt", "guard": "Có mạng", "events": [
+      {"type": "message", "from": "dp", "to": "gm", "label": "Tìm chi nhánh gần nhất theo đường đi bộ"}
+    ]},
+    {"type": "message", "from": "dp", "to": "ui", "label": "Trả danh sách gần nhất trước"},
+    {"type": "message", "from": "ui", "to": "kh", "label": "Hiển thị bản đồ và danh sách"},
+    {"type": "message", "from": "kh", "to": "ui", "label": "Chọn chi nhánh và bấm Chỉ đường"},
+    {"type": "message", "from": "ui", "to": "dp", "label": "Yêu cầu chỉ đường đi bộ"},
+    {"type": "message", "from": "dp", "to": "gm", "label": "Tính tuyến đi bộ"},
+    {"type": "message", "from": "gm", "to": "dp", "label": "Kết quả tính tuyến", "kind": "return"},
+    {"type": "fragment", "op": "alt", "operands": [
+      {"guard": "Tính được tuyến", "events": [
+        {"type": "message", "from": "dp", "to": "ui", "label": "Trả tuyến, thời gian và khoảng cách"},
+        {"type": "message", "from": "ui", "to": "kh", "label": "Hiển thị đường đi"}
+      ]},
+      {"guard": "Không có key, mất mạng hoặc lỗi", "events": [
+        {"type": "message", "from": "dp", "to": "dp", "label": "Ước tính đường thẳng"},
+        {"type": "message", "from": "dp", "to": "ui", "label": "Trả đường thẳng ước tính"},
+        {"type": "message", "from": "ui", "to": "kh", "label": "Hiển thị đường thẳng, báo đang dùng ước tính"}
+      ]}
+    ]}
+  ]
+}
