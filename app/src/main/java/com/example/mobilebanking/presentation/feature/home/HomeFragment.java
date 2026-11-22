@@ -84,8 +84,6 @@ public class HomeFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.tab_accounts));
         binding.btnTransfer.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.transfer_graph));
-        binding.sectionUtilities.setOnActionClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.utilities_graph));
         binding.btnChat.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.chatFragment));
         bindUtilityTiles();

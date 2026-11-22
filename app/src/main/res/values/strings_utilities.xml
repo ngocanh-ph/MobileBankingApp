@@ -4,7 +4,7 @@
 
     <!-- Màn Tiện ích -->
     <string name="utilities_title">Tiện ích</string>
-    <string name="map_directions_walk">Chỉ đường đi bộ</string>
+    <string name="map_directions_walk">Chỉ đường</string>
     <string name="map_title_v3">Chi nhánh gần nhất</string>
     <string name="map_nearest_title">Gần bạn nhất</string>
     <string name="map_hours_open">Đang mở · đến %1$s</string>

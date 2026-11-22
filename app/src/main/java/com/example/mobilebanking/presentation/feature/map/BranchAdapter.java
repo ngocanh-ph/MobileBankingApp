@@ -72,10 +72,8 @@ class BranchAdapter extends ListAdapter<BranchDistance, BranchAdapter.Holder> {
         holder.binding.tvDistance.setText(RouteFormat.distance(item.getMeters()));
         boolean selected = branch.getId().equals(selectedId);
         // Thẻ đang chọn viền tím đậm; còn lại viền xám mảnh
-        holder.binding.cardBranch.setStrokeColor(context.getColor(
-                selected ? R.color.mav_bg_brand : R.color.mav_border_default));
-        holder.binding.cardBranch.setStrokeWidth(context.getResources().getDimensionPixelSize(
-                selected ? R.dimen.mav_stroke_active : R.dimen.mav_stroke_default));
+        holder.binding.cardBranch.setBackgroundResource(
+                selected ? R.drawable.bg_branch_item_selected : R.drawable.bg_branch_item);
         holder.binding.getRoot().setOnClickListener(v -> onClick.accept(item));
     }
 

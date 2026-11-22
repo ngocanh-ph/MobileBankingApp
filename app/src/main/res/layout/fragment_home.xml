@@ -206,7 +206,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/mav_space_md"
-                app:mavSectionAction="@string/home_see_all"
                 app:mavSectionTitle="@string/home_utilities_title" />
 
             <LinearLayout

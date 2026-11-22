@@ -1,71 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Thẻ chi nhánh: nền trắng, viền mảnh, tự vẽ (không dùng MaterialCardView để không bị phủ màu tím); viền đổi khi được chọn
+     (xem BranchAdapter) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardBranch"
-    style="@style/MAV.PhotoCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/mav_space_sm"
-    app:cardBackgroundColor="@color/mav_bg_surface"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/mav_border_default"
-    app:strokeWidth="@dimen/mav_stroke_default">
+    android:background="@drawable/bg_branch_item"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/mav_space_md">
+
+    <ImageView
+        android:layout_width="@dimen/mav_size_list_icon"
+        android:layout_height="@dimen/mav_size_list_icon"
+        android:background="@drawable/bg_icon_tile_brand"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/mav_space_xs"
+        android:src="@drawable/ic_bank"
+        app:tint="@color/mav_icon_brand" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="@dimen/mav_space_md">
-
-        <ImageView
-            android:layout_width="@dimen/mav_size_list_icon"
-            android:layout_height="@dimen/mav_size_list_icon"
-            android:background="@drawable/bg_icon_tile_brand"
-            android:importantForAccessibility="no"
-            android:padding="@dimen/mav_space_xs"
-            android:src="@drawable/ic_bank"
-            app:tint="@color/mav_icon_brand" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_sm"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvName"
-                style="@style/MAV.TextAppearance.BodyDefault"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="@color/mav_text_primary" />
-
-            <!-- Địa chỉ một dòng, giờ mở cửa dòng riêng có màu: xanh đang mở, cam đã đóng -->
-            <TextView
-                android:id="@+id/tvAddress"
-                style="@style/MAV.TextAppearance.CaptionDefault"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_2xs"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/mav_text_secondary" />
-
-            <TextView
-                android:id="@+id/tvHours"
-                style="@style/MAV.TextAppearance.CaptionDefault"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_2xs" />
-        </LinearLayout>
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tvDistance"
+            android:id="@+id/tvName"
             style="@style/MAV.TextAppearance.BodyDefault"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mav_space_sm"
-            android:textColor="@color/mav_text_brand" />
+            android:textColor="@color/mav_text_primary" />
+
+        <!-- Địa chỉ một dòng, giờ mở cửa dòng riêng có màu: xanh đang mở, cam đã đóng -->
+        <TextView
+            android:id="@+id/tvAddress"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/mav_text_secondary" />
+
+        <TextView
+            android:id="@+id/tvHours"
+            style="@style/MAV.TextAppearance.CaptionDefault"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/mav_space_2xs" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/tvDistance"
+        style="@style/MAV.TextAppearance.BodyDefault"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/mav_space_sm"
+        android:textColor="@color/mav_text_brand" />
+</LinearLayout>
