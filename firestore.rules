@@ -759,12 +759,15 @@ service cloud.firestore {
                   && request.resource.data.before.keys().size() == 0
                   && request.resource.data.after.keys().hasOnly(['modelVersion', 'enrolledAt', 'consent'])
                   && request.resource.data.after.consent == 'true'))
-          // Mở/đóng quyền đăng ký mặt: chỉ cán bộ, log chỉ có cờ open. Khách tự đăng ký: chỉ khách, về chính mình,
+          // Mở/đóng quyền đăng ký mặt: chỉ cán bộ, log có cờ open và lý do (tùy chọn, tối đa 200 ký tự). Khách tự đăng ký: chỉ khách, về chính mình,
           // log chỉ có modelVersion và enrolledAt (không vector, không ảnh)
           && (request.resource.data.action != 'FACE_ENROLLMENT_PERMISSION'
               || (isOfficer()
                   && request.resource.data.before.keys().hasOnly(['open'])
-                  && request.resource.data.after.keys().hasOnly(['open'])))
+                  && request.resource.data.after.keys().hasOnly(['open', 'reason'])
+                  && (!('reason' in request.resource.data.after)
+                      || (request.resource.data.after.reason is string
+                          && request.resource.data.after.reason.size() <= 200))))
           && (request.resource.data.action != 'SELF_ENROLL_FACE'
               || (!isOfficer()
                   && request.resource.data.targetId == request.auth.uid

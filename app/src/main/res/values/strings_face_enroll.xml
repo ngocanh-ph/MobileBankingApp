@@ -31,11 +31,15 @@
     <!-- Cán bộ: quyền đăng ký khuôn mặt của khách (Sửa thông tin khách) -->
     <string name="edit_customer_face_title">Khuôn mặt</string>
     <string name="edit_customer_face_permission">Quyền quét lại khuôn mặt</string>
-    <string name="edit_customer_face_note">Khách tự quét khuôn mặt trên điện thoại của mình, không cần cán bộ duyệt; cán bộ chỉ hỗ trợ quét tại quầy khi cần. Khách đã đăng ký muốn quét lại thì cán bộ mở quyền quét lại sau khi đối chiếu CCCD.</string>
+    <string name="edit_customer_face_note_new">Khuôn mặt là tùy chọn. Khách tự quét trên điện thoại của mình khi bật FaceID trong Cài đặt. Cán bộ không cần làm gì.</string>
+    <string name="edit_customer_face_note_enrolled">Khách muốn quét lại khuôn mặt thì cán bộ đối chiếu CCCD, rồi bấm "Mở quyền quét lại" để khách tự quét.</string>
     <string name="edit_customer_face_enrolled">Đã đăng ký</string>
     <string name="edit_customer_face_not_enrolled">Chưa đăng ký</string>
     <string name="edit_customer_face_open">Đang mở</string>
     <string name="edit_customer_face_closed">Đang đóng</string>
     <string name="edit_customer_face_open_button">Mở quyền quét lại</string>
+    <string name="face_rescan_dialog_title">Mở quyền quét lại khuôn mặt</string>
+    <string name="face_rescan_dialog_message">Chỉ mở sau khi đã đối chiếu CCCD bản gốc của khách. Nhập lý do (ghi vào nhật ký kiểm toán).</string>
+    <string name="face_rescan_dialog_confirm">Mở quyền</string>
     <string name="edit_customer_face_close_button">Đóng quyền quét lại</string>
 </resources>

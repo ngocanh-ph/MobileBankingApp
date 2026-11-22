@@ -63,13 +63,19 @@ class BranchAdapter extends ListAdapter<BranchDistance, BranchAdapter.Holder> {
         Context context = holder.binding.getRoot().getContext();
         holder.binding.tvName.setText(branch.getName());
         boolean open = branch.isOpenAt(now);
-        holder.binding.tvSub.setText(open
-                ? context.getString(R.string.map_item_sub, branch.getAddress(), branch.getClosesAt().format(HOUR))
-                : context.getString(R.string.map_item_sub_closed, branch.getAddress(), branch.getOpensAt().format(HOUR)));
+        holder.binding.tvAddress.setText(branch.getAddress());
+        holder.binding.tvHours.setText(open
+                ? context.getString(R.string.map_hours_open, branch.getClosesAt().format(HOUR))
+                : context.getString(R.string.map_hours_closed, branch.getOpensAt().format(HOUR)));
+        holder.binding.tvHours.setTextColor(context.getColor(
+                open ? R.color.mav_state_success : R.color.mav_state_warning));
         holder.binding.tvDistance.setText(RouteFormat.distance(item.getMeters()));
         boolean selected = branch.getId().equals(selectedId);
-        holder.binding.cardBranch.setStrokeWidth(selected
-                ? context.getResources().getDimensionPixelSize(R.dimen.mav_stroke_active) : 0);
+        // Thẻ đang chọn viền tím đậm; còn lại viền xám mảnh
+        holder.binding.cardBranch.setStrokeColor(context.getColor(
+                selected ? R.color.mav_bg_brand : R.color.mav_border_default));
+        holder.binding.cardBranch.setStrokeWidth(context.getResources().getDimensionPixelSize(
+                selected ? R.dimen.mav_stroke_active : R.dimen.mav_stroke_default));
         holder.binding.getRoot().setOnClickListener(v -> onClick.accept(item));
     }
 

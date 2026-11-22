@@ -22,8 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Cán bộ nhắc khách tự quét khuôn mặt (lần đầu khách quét được ngay, không cần quyền) và mở hoặc đóng quyền QUÉT LẠI cho
- * khách đã đăng ký (Figma V3). Khách chưa có hồ sơ kyc thì tạo bản ghi giữ chỗ (không vector) kèm cờ mở quyền.
+ * Cán bộ mở hoặc đóng quyền QUÉT LẠI khuôn mặt cho khách đã đăng ký (lần đầu khách tự quét được ngay, không cần quyền).
+ * Cán bộ không quét hộ khách. Khách chưa có hồ sơ kyc thì tạo bản ghi giữ chỗ (không vector) kèm cờ quyền.
  * Mỗi lần thay đổi ghi audit FACE_ENROLLMENT_PERMISSION, log chỉ có cờ {@code open}.
  */
 public final class FaceEnrollmentPermissionUseCase {
@@ -69,36 +69,23 @@ public final class FaceEnrollmentPermissionUseCase {
         try {
             Instant now = clock.instant();
             notifications.add(customerUid, new Notification("ntf-face-" + now.toEpochMilli(),
-                    Notification.Type.KYC_ENROLLED, "Đăng ký khuôn mặt",
-                    "Cán bộ nhắc bạn đăng ký khuôn mặt để xác thực giao dịch giá trị cao. Bấm để quét khuôn mặt ngay.", now, false,
+                    Notification.Type.KYC_ENROLLED, "Quét lại khuôn mặt",
+                    "Cán bộ đã cho phép bạn quét lại khuôn mặt. Bấm để quét khuôn mặt ngay.", now, false,
                     "face/enroll"));
         } catch (RuntimeException e) {
             // Thông báo chỉ là tiện ích; khách vẫn thấy quyền ở màn Khuôn mặt
         }
     }
 
-    /**
-     * "Khách tự đăng ký trên app" (Figma: Gửi yêu cầu): bảo đảm quyền đang mở rồi luôn gửi thông báo cho khách, kể cả khi
-     * quyền đã mở sẵn từ lúc tạo khách (khi đó {@link #setOpen} không gửi lại). Khách đã có khuôn mặt thì không gửi.
-     */
-    @NonNull
-    public OfficerResult<Boolean> sendRequest(@NonNull User officer, @NonNull String customerUid) {
-        if (!RoleGuard.canAccessOfficer(officer)) {
-            return OfficerResult.fail(OfficerError.FORBIDDEN);
-        }
-        if (isEnrolled(customerUid)) {
-            return OfficerResult.fail(OfficerError.FACE_ALREADY_ENROLLED);
-        }
-        boolean wasOpen = isOpen(customerUid);
-        OfficerResult<Boolean> result = setOpen(officer, customerUid, true);
-        if (result.isSuccess() && wasOpen) {
-            notifyCustomer(customerUid);
-        }
-        return result;
-    }
-
     @NonNull
     public OfficerResult<Boolean> setOpen(@NonNull User officer, @NonNull String customerUid, boolean open) {
+        return setOpen(officer, customerUid, open, null);
+    }
+
+    /** Như trên, kèm lý do (cán bộ nhập khi mở quyền quét lại) ghi vào nhật ký kiểm toán. */
+    @NonNull
+    public OfficerResult<Boolean> setOpen(@NonNull User officer, @NonNull String customerUid, boolean open,
+                                          @androidx.annotation.Nullable String reason) {
         if (!RoleGuard.canAccessOfficer(officer)) {
             return OfficerResult.fail(OfficerError.FORBIDDEN);
         }
@@ -128,6 +115,9 @@ public final class FaceEnrollmentPermissionUseCase {
             before.put("open", Boolean.toString(wasOpen));
             Map<String, String> after = new LinkedHashMap<>();
             after.put("open", Boolean.toString(open));
+            if (reason != null && !reason.trim().isEmpty()) {
+                after.put("reason", reason.trim());
+            }
             audit.record(officer.getId(), AuditAction.FACE_ENROLLMENT_PERMISSION, customerUid, before, after);
             if (open) {
                 notifyCustomer(customerUid);

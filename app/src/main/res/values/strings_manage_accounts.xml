@@ -27,7 +27,7 @@
     <string name="ma_account_number_loan">Hợp đồng %1$s</string>
     <string name="ma_account_number_saving">Sổ %1$s</string>
 
-    <string name="ma_lock">Khóa</string>
+    <string name="ma_lock">Tạm khóa</string>
     <string name="ma_unlock">Mở khóa</string>
     <string name="ma_close">Đóng tài khoản</string>
     <string name="ma_close_saving">Đóng sổ</string>
@@ -35,12 +35,12 @@
     <string name="ma_warn_loan">Còn dư nợ nên chưa thể đóng. Khách cần tất toán khoản vay trước.</string>
 
     <string name="ma_cancel">Hủy</string>
-    <string name="ma_lock_title">Khóa tài khoản</string>
+    <string name="ma_lock_title">Tạm khóa tài khoản thanh toán</string>
     <string name="ma_lock_reason">Lý do khóa</string>
     <string name="ma_lock_reason_hint">Ví dụ: Khách báo mất thẻ</string>
     <string name="ma_lock_note">Tài khoản bị khóa không chuyển hoặc nhận tiền được. Cán bộ có thể mở khóa lại tại quầy.</string>
-    <string name="ma_lock_confirm">Khóa tài khoản</string>
-    <string name="ma_unlock_title">Mở khóa tài khoản</string>
+    <string name="ma_lock_confirm">Tạm khóa</string>
+    <string name="ma_unlock_title">Mở khóa tài khoản thanh toán</string>
     <string name="ma_unlock_reason">Lý do mở khóa</string>
     <string name="ma_unlock_reason_hint">Ví dụ: Khách đã xác minh CCCD</string>
     <string name="ma_unlock_note">Tài khoản sẽ giao dịch lại bình thường sau khi mở khóa.</string>

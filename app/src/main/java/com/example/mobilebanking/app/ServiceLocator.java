@@ -184,7 +184,6 @@ public final class ServiceLocator {
     private static RemoveDeviceUseCase removeDeviceUseCase;
     private static com.example.mobilebanking.domain.usecase.account.ManageAccountUseCase manageAccountUseCase;
     private static com.example.mobilebanking.domain.usecase.transaction.CashDepositUseCase cashDepositUseCase;
-    private static com.example.mobilebanking.domain.usecase.face.EnrollFaceAtCounterUseCase enrollFaceAtCounterUseCase;
 
     private ServiceLocator() {
     }
@@ -405,14 +404,6 @@ public final class ServiceLocator {
                     accountRepository(), transactionService(), auditLogRepository(), Clock.systemUTC());
         }
         return cashDepositUseCase;
-    }
-
-    public static synchronized com.example.mobilebanking.domain.usecase.face.EnrollFaceAtCounterUseCase enrollFaceAtCounterUseCase() {
-        if (enrollFaceAtCounterUseCase == null) {
-            enrollFaceAtCounterUseCase = new com.example.mobilebanking.domain.usecase.face.EnrollFaceAtCounterUseCase(
-                    customerRepository(), kycRepository(), auditLogRepository(), Clock.systemUTC());
-        }
-        return enrollFaceAtCounterUseCase;
     }
 
     private static com.example.mobilebanking.domain.repository.KycRepository kycRepository;
@@ -926,9 +917,6 @@ public final class ServiceLocator {
         suppliers.put(com.example.mobilebanking.presentation.feature.officer.cashdeposit.CashDepositViewModel.class,
                 () -> new com.example.mobilebanking.presentation.feature.officer.cashdeposit.CashDepositViewModel(authRepository(),
                         accountRepository(), cashDepositUseCase()));
-        suppliers.put(com.example.mobilebanking.presentation.feature.officer.face.CounterFaceViewModel.class,
-                () -> new com.example.mobilebanking.presentation.feature.officer.face.CounterFaceViewModel(authRepository(),
-                        enrollFaceAtCounterUseCase()));
         suppliers.put(com.example.mobilebanking.presentation.feature.face.FaceEnrollViewModel.class,
                 () -> new com.example.mobilebanking.presentation.feature.face.FaceEnrollViewModel(authRepository(),
                         selfEnrollFaceUseCase()));

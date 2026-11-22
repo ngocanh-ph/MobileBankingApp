@@ -18,7 +18,6 @@ import com.example.mobilebanking.databinding.FragmentEditCustomerBinding;
 import com.example.mobilebanking.domain.model.customer.Customer;
 import com.example.mobilebanking.domain.model.customer.CustomerStatus;
 import com.example.mobilebanking.domain.model.system.OfficerError;
-import com.example.mobilebanking.domain.usecase.customer.LockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.customer.UnlockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.customer.UpdateProfileUseCase;
 import com.example.mobilebanking.presentation.common.util.MavToast;
@@ -58,6 +57,9 @@ public class EditCustomerFragment extends OfficerFragment {
         }
         binding.customerCard.bind(customer);
         binding.customerCard.setClickable(false);
+        // Số điện thoại là tên đăng nhập (Firebase Auth) nên cán bộ chỉ xem, không sửa ở đây
+        binding.etPhone.setEnabled(false);
+        binding.tilPhone.setEnabled(false);
         if (savedInstanceState == null) {
             binding.etPhone.setText(customer.getPhone());
             binding.etEmail.setText(customer.getEmail());
@@ -95,16 +97,9 @@ public class EditCustomerFragment extends OfficerFragment {
         binding.btnManageAccounts.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.action_edit_customer_to_manage_accounts));
         binding.btnUnlock.setOnClickListener(v -> askUnlockReason());
-        binding.btnLock.setOnClickListener(v -> askLockReason());
         viewModel.getSelectedCustomer().observe(getViewLifecycleOwner(), selected -> {
             if (selected != null) {
                 showLockState(selected.getStatus());
-            }
-        });
-        viewModel.getLockEvents().observe(getViewLifecycleOwner(), event -> {
-            LockCustomerUseCase.Result result = event.getContentIfNotHandled();
-            if (result != null) {
-                onLockResult(result);
             }
         });
         viewModel.getUnlockEvents().observe(getViewLifecycleOwner(), event -> {
@@ -149,61 +144,54 @@ public class EditCustomerFragment extends OfficerFragment {
                 : R.string.edit_customer_face_closed);
         binding.btnFacePermission.setText(state.permissionOpen ? R.string.edit_customer_face_close_button
                 : R.string.edit_customer_face_open_button);
+        binding.tvFaceNote.setText(state.enrolled ? R.string.edit_customer_face_note_enrolled
+                : R.string.edit_customer_face_note_new);
         binding.btnFacePermission.setEnabled(true);
         // Lần đầu khách tự quét được ngay: chỉ khách đã đăng ký mới cần cán bộ mở quyền quét lại
         int permissionVisibility = state.enrolled ? View.VISIBLE : View.GONE;
         binding.rowFacePermission.setVisibility(permissionVisibility);
         binding.btnFacePermission.setVisibility(permissionVisibility);
-        // Chưa có khuôn mặt: mở màn chọn cách đăng ký (quét hộ tại quầy hoặc gửi yêu cầu cho khách)
-        binding.btnFaceMethod.setVisibility(state.enrolled ? View.GONE : View.VISIBLE);
-        binding.btnFaceMethod.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_edit_customer_to_face_method));
-        binding.btnFacePermission.setOnClickListener(v -> viewModel.setFaceEnrollmentOpen(!state.permissionOpen));
+        binding.btnFacePermission.setOnClickListener(v -> {
+            if (state.permissionOpen) {
+                viewModel.setFaceEnrollmentOpen(false, null);
+            } else {
+                askRescanReason();
+            }
+        });
     }
 
-    /** Khách đang khóa thì hiện khối Mở khóa, đang hoạt động thì hiện nút Khóa tài khoản. */
+    /** Khách đang khóa thì hiện khối Mở khóa, đang hoạt động thì không hiện gì (cán bộ không khóa khách thủ công, chỉ mở khóa khi khách bị khóa do sai PIN/OTP). */
     private void showLockState(@NonNull CustomerStatus status) {
         binding.blockUnlock.setVisibility(status == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
-        binding.btnLock.setVisibility(status == CustomerStatus.ACTIVE ? View.VISIBLE : View.GONE);
     }
 
-    /** Hộp thoại nhập lý do (bắt buộc, ghi audit LOCK_CUSTOMER) rồi mới khóa. */
-    private void askLockReason() {
+    /** Mở quyền quét lại khuôn mặt: bắt buộc nhập lý do (ghi audit FACE_ENROLLMENT_PERMISSION) sau khi đối chiếu CCCD. */
+    private void askRescanReason() {
         EditText input = new EditText(requireContext());
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
         int pad = getResources().getDimensionPixelSize(R.dimen.mav_space_lg);
         FrameLayout holder = new FrameLayout(requireContext());
         holder.setPadding(pad, 0, pad, 0);
         holder.addView(input);
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.lock_customer_dialog_title)
-                .setMessage(R.string.lock_customer_dialog_message)
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.face_rescan_dialog_title)
+                .setMessage(R.string.face_rescan_dialog_message)
                 .setView(holder)
                 .setNegativeButton(R.string.pin_cancel, null)
-                .setPositiveButton(R.string.lock_customer_confirm,
-                        (d, w) -> viewModel.lockCustomer(input.getText().toString()))
-                .show();
-    }
-
-    private void onLockResult(@NonNull LockCustomerUseCase.Result result) {
-        if (result.isSuccess()) {
-            MavToast.show(requireContext(), R.string.lock_customer_done);
-            return;
-        }
-        LockCustomerUseCase.Error error = result.getError();
-        int message;
-        if (error == LockCustomerUseCase.Error.REASON_REQUIRED) {
-            message = R.string.edit_customer_error_reason_empty;
-        } else if (error == LockCustomerUseCase.Error.REASON_TOO_LONG) {
-            message = R.string.edit_customer_error_reason_long;
-        } else if (error == LockCustomerUseCase.Error.FORBIDDEN) {
-            message = R.string.officer_error_forbidden;
-        } else if (error == LockCustomerUseCase.Error.ALREADY_LOCKED || error == LockCustomerUseCase.Error.NOT_ACTIVE) {
-            message = R.string.lock_customer_error_state;
-        } else {
-            message = R.string.officer_error_customer_not_found;
-        }
-        MavToast.show(requireContext(), message);
+                .setPositiveButton(R.string.face_rescan_dialog_confirm, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String reason = input.getText().toString().trim();
+                    if (reason.isEmpty()) {
+                        input.setError(getString(R.string.edit_customer_error_reason_empty));
+                        return;
+                    }
+                    viewModel.setFaceEnrollmentOpen(true, reason);
+                    dialog.dismiss();
+                }));
+        dialog.show();
     }
 
     /** Hộp thoại nhập lý do (bắt buộc, ghi audit UNLOCK_CUSTOMER) rồi mới mở khóa. */

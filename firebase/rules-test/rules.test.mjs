@@ -432,6 +432,8 @@ test('auditLogs: FACE_ENROLLMENT_PERMISSION chỉ cán bộ, SELF_ENROLL_FACE ch
     targetId: 'a', before: { open: 'false' }, after: { open: 'true' }, ...extra,
   });
   await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/fp1'), perm()));
+  await assertSucceeds(setDoc(doc(as('off'), 'auditLogs/fp1r'), perm({ after: { open: 'true', reason: 'Đối chiếu CCCD, khách đổi máy' } })));
+  await assertFails(setDoc(doc(as('off'), 'auditLogs/fp1x'), perm({ after: { open: 'true', reason: 'x'.repeat(201) } })));
   await assertFails(setDoc(doc(as('off'), 'auditLogs/fp2'), perm({ after: { open: 'true', embedding: '1' } })));
   await assertFails(setDoc(doc(as('a'), 'auditLogs/fp3'), auditDoc('a', 'CUSTOMER', 'FACE_ENROLLMENT_PERMISSION', {
     before: { open: 'false' }, after: { open: 'true' } })));

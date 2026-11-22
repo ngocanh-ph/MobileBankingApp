@@ -63,6 +63,14 @@
             </LinearLayout>
 
             <TextView
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_md"
+                android:text="@string/edit_customer_section_contact"
+                android:textColor="@color/mav_text_primary" />
+
+            <TextView
                 style="@style/MAV.Input.Label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -169,6 +177,14 @@
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
+            <TextView
+                style="@style/MAV.TextAppearance.H3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/mav_space_2xl"
+                android:text="@string/edit_customer_section_security"
+                android:textColor="@color/mav_text_primary" />
+
             <LinearLayout
                 android:id="@+id/blockFace"
                 android:layout_width="match_parent"
@@ -223,22 +239,13 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvFaceNote"
                     style="@style/MAV.TextAppearance.CaptionDefault"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/mav_space_xs"
-                    android:text="@string/edit_customer_face_note"
+                    android:text="@string/edit_customer_face_note_new"
                     android:textColor="@color/mav_text_secondary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnFaceMethod"
-                    style="@style/MAV.Button.Soft.Large"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_sm"
-                    android:text="@string/cf_entry"
-                    android:visibility="gone"
-                    app:icon="@drawable/ic_scan_face" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnFacePermission"
@@ -302,16 +309,6 @@
                 android:text="@string/ma_open_from_edit"
                 app:icon="@drawable/ic_wallet" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnLock"
-                style="@style/MAV.Button.Outline.Large"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_sm"
-                android:text="@string/lock_customer_button"
-                android:textColor="@color/mav_state_warning"
-                android:visibility="gone"
-                app:strokeColor="@color/mav_state_warning" />
 
             </LinearLayout>
     </androidx.core.widget.NestedScrollView>
