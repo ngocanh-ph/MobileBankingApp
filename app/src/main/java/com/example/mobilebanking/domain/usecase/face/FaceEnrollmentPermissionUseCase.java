@@ -22,8 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Cán bộ mở hoặc đóng quyền để khách tự quét khuôn mặt trên điện thoại của mình (Figma V3, mô hình khách tự đăng ký).
- * Cán bộ không còn quét mặt hộ khách. Khách chưa có hồ sơ kyc thì tạo bản ghi giữ chỗ (không vector) kèm cờ mở quyền.
+ * Cán bộ nhắc khách tự quét khuôn mặt (lần đầu khách quét được ngay, không cần quyền) và mở hoặc đóng quyền QUÉT LẠI cho
+ * khách đã đăng ký (Figma V3). Khách chưa có hồ sơ kyc thì tạo bản ghi giữ chỗ (không vector) kèm cờ mở quyền.
  * Mỗi lần thay đổi ghi audit FACE_ENROLLMENT_PERMISSION, log chỉ có cờ {@code open}.
  */
 public final class FaceEnrollmentPermissionUseCase {
@@ -70,7 +70,7 @@ public final class FaceEnrollmentPermissionUseCase {
             Instant now = clock.instant();
             notifications.add(customerUid, new Notification("ntf-face-" + now.toEpochMilli(),
                     Notification.Type.KYC_ENROLLED, "Đăng ký khuôn mặt",
-                    "Cán bộ đã mở quyền đăng ký khuôn mặt cho bạn. Bấm để quét khuôn mặt ngay.", now, false,
+                    "Cán bộ nhắc bạn đăng ký khuôn mặt để xác thực giao dịch giá trị cao. Bấm để quét khuôn mặt ngay.", now, false,
                     "face/enroll"));
         } catch (RuntimeException e) {
             // Thông báo chỉ là tiện ích; khách vẫn thấy quyền ở màn Khuôn mặt

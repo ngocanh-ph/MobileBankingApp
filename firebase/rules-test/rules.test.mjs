@@ -402,14 +402,12 @@ test('kyc: ảnh CCCD hai mặt chỉ cán bộ ghi, mỗi ảnh tối đa 35000
   await assertFails(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idSelfieBase64: 'x' })));     // tên trường lạ
 });
 
-test('kyc: khách tự đăng ký khuôn mặt chỉ khi cán bộ mở quyền, một lần, không đụng ảnh CCCD', async () => {
+test('kyc: khách tự đăng ký khuôn mặt lần đầu không cần cán bộ; quét lại chỉ khi cán bộ mở quyền; không đụng ảnh CCCD', async () => {
   const photos = { idFrontBase64: 'f', idBackBase64: 'b' };
-  // Chưa có hồ sơ hoặc quyền đóng: khách không ghi được
+  // Chưa có hồ sơ: khách không tự tạo được (chỉ cán bộ tạo bản giữ chỗ)
   await assertFails(setDoc(doc(as('a'), 'kyc/a'), kycFull('a')));
   await assertSucceeds(setDoc(doc(as('off'), 'kyc/a'), { ...kycStub(), ...photos }));
-  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...kycFull('a'), enrollOpen: false }));
-  // Cán bộ mở quyền
-  await assertSucceeds(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: true }));
+  // Khách khác không ghi được vào hồ sơ của khách này
   await assertFails(updateDoc(doc(as('b'), 'kyc/a'), { ...kycFull('b'), enrollOpen: false }));       // khách khác
   const mine = (extra = {}) => ({ ...kycFull('a'), enrollOpen: false, ...extra });
   const { idFrontBase64, idBackBase64, ...faceOnly } = mine();
@@ -417,8 +415,9 @@ test('kyc: khách tự đăng ký khuôn mặt chỉ khi cán bộ mở quyền,
   await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, enrolledBy: 'off' }));           // phải là chính khách
   await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, idFrontBase64: 'hacked' }));     // không đổi ảnh CCCD
   await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, embedding: [0.1, 0.2] }));       // vector quá ngắn
+  // Lần đầu (hồ sơ chưa có embedding): khách quét được ngay, không cần cán bộ mở quyền
   await assertSucceeds(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
-  // Quyền đã đóng: không quét thêm được; cán bộ mở lại thì khách quét lại được
+  // Đã có khuôn mặt và quyền đóng: không quét đè được; cán bộ mở quyền quét lại thì khách quét lại được
   await assertFails(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
   await assertSucceeds(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: true }));
   await assertSucceeds(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));

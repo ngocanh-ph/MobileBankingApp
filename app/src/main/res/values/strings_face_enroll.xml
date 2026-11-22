@@ -14,11 +14,11 @@
 
     <!-- Màn trạng thái đăng ký khuôn mặt -->
     <string name="face_enroll_status_not_allowed_title">Chưa thể đăng ký khuôn mặt</string>
-    <string name="face_enroll_status_not_allowed_body">Để bảo vệ tài khoản, cán bộ cần xác minh CCCD của bạn tại quầy và mở quyền đăng ký khuôn mặt. Sau đó bạn tự quét trên điện thoại của mình.</string>
+    <string name="face_enroll_status_not_allowed_body">Hồ sơ của bạn chưa được tạo đầy đủ. Vui lòng đến quầy để cán bộ xác minh CCCD, sau đó bạn tự quét khuôn mặt trên điện thoại của mình.</string>
     <string name="face_enroll_status_find_branch">Tìm chi nhánh gần nhất</string>
     <string name="face_enroll_status_understood">Đã hiểu</string>
     <string name="face_enroll_status_open_title">Đang chờ bạn đăng ký khuôn mặt</string>
-    <string name="face_enroll_status_open_body">Cán bộ đã xác minh CCCD và mở quyền đăng ký. Hãy tự quét khuôn mặt trên điện thoại của bạn để hoàn tất.</string>
+    <string name="face_enroll_status_open_body">CCCD của bạn đã được cán bộ xác minh. Hãy tự quét khuôn mặt trên điện thoại của bạn để hoàn tất.</string>
     <string name="face_enroll_status_start">Bắt đầu quét khuôn mặt</string>
     <string name="face_enroll_status_later">Để sau</string>
     <string name="face_enroll_status_done_title">Đã đăng ký khuôn mặt</string>
@@ -30,12 +30,12 @@
 
     <!-- Cán bộ: quyền đăng ký khuôn mặt của khách (Sửa thông tin khách) -->
     <string name="edit_customer_face_title">Khuôn mặt</string>
-    <string name="edit_customer_face_permission">Quyền đăng ký khuôn mặt</string>
-    <string name="edit_customer_face_note">Khách tự quét khuôn mặt trên điện thoại của mình. Cán bộ chỉ mở quyền sau khi đã đối chiếu CCCD tại quầy.</string>
+    <string name="edit_customer_face_permission">Quyền quét lại khuôn mặt</string>
+    <string name="edit_customer_face_note">Khách tự quét khuôn mặt trên điện thoại của mình, không cần cán bộ duyệt; cán bộ chỉ hỗ trợ quét tại quầy khi cần. Khách đã đăng ký muốn quét lại thì cán bộ mở quyền quét lại sau khi đối chiếu CCCD.</string>
     <string name="edit_customer_face_enrolled">Đã đăng ký</string>
     <string name="edit_customer_face_not_enrolled">Chưa đăng ký</string>
     <string name="edit_customer_face_open">Đang mở</string>
     <string name="edit_customer_face_closed">Đang đóng</string>
-    <string name="edit_customer_face_open_button">Mở quyền đăng ký khuôn mặt</string>
-    <string name="edit_customer_face_close_button">Đóng quyền đăng ký</string>
+    <string name="edit_customer_face_open_button">Mở quyền quét lại</string>
+    <string name="edit_customer_face_close_button">Đóng quyền quét lại</string>
 </resources>

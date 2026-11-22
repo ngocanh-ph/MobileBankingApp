@@ -150,6 +150,10 @@ public class EditCustomerFragment extends OfficerFragment {
         binding.btnFacePermission.setText(state.permissionOpen ? R.string.edit_customer_face_close_button
                 : R.string.edit_customer_face_open_button);
         binding.btnFacePermission.setEnabled(true);
+        // Lần đầu khách tự quét được ngay: chỉ khách đã đăng ký mới cần cán bộ mở quyền quét lại
+        int permissionVisibility = state.enrolled ? View.VISIBLE : View.GONE;
+        binding.rowFacePermission.setVisibility(permissionVisibility);
+        binding.btnFacePermission.setVisibility(permissionVisibility);
         // Chưa có khuôn mặt: mở màn chọn cách đăng ký (quét hộ tại quầy hoặc gửi yêu cầu cho khách)
         binding.btnFaceMethod.setVisibility(state.enrolled ? View.GONE : View.VISIBLE);
         binding.btnFaceMethod.setOnClickListener(v -> NavHostFragment.findNavController(this)
