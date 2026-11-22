@@ -24,3 +24,6 @@ node_modules/
 # Seed Firebase: khóa dịch vụ và dữ liệu xuất ra, KHÔNG commit
 firebase/seed/service-account.json
 firebase/seed/seed-data.json
+
+# Khóa dịch vụ dùng chung cả nhóm: gửi riêng, KHÔNG commit
+team.properties

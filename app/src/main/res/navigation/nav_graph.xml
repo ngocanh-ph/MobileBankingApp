@@ -931,7 +931,9 @@
         tools:layout="@layout/fragment_face_enroll_status">
         <action
             android:id="@+id/action_face_status_to_scan"
-            app:destination="@id/faceEnrollScanFragment" />
+            app:destination="@id/faceEnrollScanFragment"
+            app:popUpTo="@id/faceEnrollStatusFragment"
+            app:popUpToInclusive="true" />
     </fragment>
     <fragment
         android:id="@+id/faceEnrollScanFragment"
@@ -941,7 +943,7 @@
         <action
             android:id="@+id/action_face_scan_to_status"
             app:destination="@id/faceEnrollStatusFragment"
-            app:popUpTo="@id/faceEnrollStatusFragment"
+            app:popUpTo="@id/faceEnrollScanFragment"
             app:popUpToInclusive="true" />
     </fragment>
     <fragment

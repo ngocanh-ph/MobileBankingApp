@@ -6,7 +6,7 @@
 
 1. **Cài Android Studio** và mở thư mục dự án `MobileBankingApp` (thư mục có file `settings.gradle.kts`).
 2. **Chờ Android Studio tải và đồng bộ Gradle.** Nếu được hỏi, hãy cài Android SDK còn thiếu. Nếu báo lỗi Java, vào **Settings → Build, Execution, Deployment → Build Tools → Gradle** và chọn **Gradle JDK** đi kèm Android Studio (`jbr-21`), rồi đồng bộ lại.
-3. **Kiểm tra cấu hình:** dự án cần có `app/google-services.json` và `team.properties` (đã có trong Git). Android Studio sẽ tự tạo `local.properties` để trỏ đến Android SDK. Cần có Internet để đăng nhập và dùng dữ liệu Firebase.
+3. **Kiểm tra cấu hình:** dự án cần có `app/google-services.json` (đã có trong Git) và `team.properties` (chứa khóa dịch vụ, **không nằm trong Git**: xin nhóm gửi riêng rồi đặt ở thư mục gốc, cạnh `settings.gradle.kts`; thiếu file thì bản đồ trống, chỉ đường dùng ước tính, nạp tiền dùng cổng giả lập). Android Studio sẽ tự tạo `local.properties` để trỏ đến Android SDK. Cần có Internet để đăng nhập và dùng dữ liệu Firebase.
 4. **Chọn thiết bị:** vào **Tools → Device Manager** để tạo máy ảo Android có Google APIs (API 34 trở lên), hoặc cắm điện thoại đã bật **Gỡ lỗi USB**.
 5. **Chạy ứng dụng:** chọn thiết bị, chọn cấu hình **app**, rồi bấm **Run ▶**. Lần chạy đầu có thể mất vài phút.
 
@@ -111,7 +111,7 @@ Mở từ Trang chủ. Chatbot hoạt động 2 lớp:
 
 **Bật lớp Gemini:**
 1. Vào aistudio.google.com/apikey, đăng nhập Google và tạo API key.
-2. Thêm vào `local.properties` (không đặt ở `team.properties` vì file đó nằm trong Git): `GEMINI_API_KEY=...` (mẫu ở `local.properties.example`). Đổi model nếu cần bằng `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).
+2. Thêm vào `local.properties` (key riêng của từng máy, không đặt ở `team.properties` dùng chung): `GEMINI_API_KEY=...` (mẫu ở `local.properties.example`). Đổi model nếu cần bằng `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).
 3. Build lại app (nút Run).
 
 Thiếu key, mất mạng hoặc hết hạn mức thì chatbot vẫn chạy bằng luật, câu lạ trả lời "Mình chưa hiểu ý bạn lắm" kèm gợi ý.

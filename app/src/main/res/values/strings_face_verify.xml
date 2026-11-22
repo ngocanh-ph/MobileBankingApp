@@ -14,6 +14,8 @@
     <string name="face_hold_still">Giữ mặt thẳng, nhìn vào camera để chụp</string>
 
     <string name="face_match_title">Khuôn mặt đã khớp</string>
+    <string name="face_place_hint">Đưa khuôn mặt vào khung hình và giữ yên một chút</string>
+    <string name="face_match_body_confirming">Đang xác nhận giao dịch…</string>
     <string name="face_match_body">Tiếp tục nhập mã Smart OTP</string>
     <string name="face_continue">Tiếp tục</string>
     <string name="face_confirm_only">Xác nhận bằng khuôn mặt</string>

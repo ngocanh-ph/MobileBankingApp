@@ -17,10 +17,6 @@
     <string name="face_enroll_status_not_allowed_body">Hồ sơ của bạn chưa được tạo đầy đủ. Vui lòng đến quầy để cán bộ xác minh CCCD, sau đó bạn tự quét khuôn mặt trên điện thoại của mình.</string>
     <string name="face_enroll_status_find_branch">Tìm chi nhánh gần nhất</string>
     <string name="face_enroll_status_understood">Đã hiểu</string>
-    <string name="face_enroll_status_open_title">Đang chờ bạn đăng ký khuôn mặt</string>
-    <string name="face_enroll_status_open_body">CCCD của bạn đã được cán bộ xác minh. Hãy tự quét khuôn mặt trên điện thoại của bạn để hoàn tất.</string>
-    <string name="face_enroll_status_start">Bắt đầu quét khuôn mặt</string>
-    <string name="face_enroll_status_later">Để sau</string>
     <string name="face_enroll_status_done_title">Đã đăng ký khuôn mặt</string>
     <string name="face_enroll_status_done">Hoàn tất</string>
     <string name="face_enroll_status_back_settings">Về Cài đặt</string>

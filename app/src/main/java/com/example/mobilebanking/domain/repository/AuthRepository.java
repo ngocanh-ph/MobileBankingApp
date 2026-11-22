@@ -28,26 +28,9 @@ public interface AuthRepository {
     @NonNull
     LiveData<Resource<Boolean>> requestPasswordReset(@NonNull String phone);
 
-    /** Còn token đăng nhập lưu trên máy (khách đã bật đăng nhập sinh trắc) dù app vừa được mở lại. */
-    default boolean hasResumableSession() {
-        return false;
-    }
-
-    /** Hủy token đăng nhập lưu trên máy (không qua được cổng sinh trắc): lần sau phải nhập mật khẩu. */
-    default void signOutLocal() {
-    }
-
     /** Lưu PIN Smart OTP (6 số) cho thiết bị hiện tại và hoàn tất đăng nhập. */
     @NonNull
     LiveData<Resource<Boolean>> setupSmartOtp(@NonNull String userId, @NonNull String pin);
-
-    /**
-     * Đăng nhập bằng sinh trắc học (khách đã bật, đăng nhập mật khẩu trước đó trên thiết bị này): chỉ vào thẳng khi thiết
-     * bị còn tin cậy, đã có Smart OTP và không bị buộc đổi mật khẩu; ngược lại báo lỗi để dùng mật khẩu. Việc xác minh
-     * vân tay/khuôn mặt do hệ điều hành làm ở màn hình trước khi gọi.
-     */
-    @NonNull
-    LiveData<Resource<LoginResult>> loginWithBiometric(@NonNull String loginId);
 
     /** Hoàn tất đăng nhập khi mọi bước đã đạt (ví dụ vừa đổi mật khẩu bắt buộc và không còn bước nào khác). */
     void completeLogin(@NonNull String userId);

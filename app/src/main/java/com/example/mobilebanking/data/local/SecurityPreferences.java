@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 public class SecurityPreferences {
 
     private static final String PREFS = "mav_security_prefs";
-    private static final String KEY_BIOMETRIC_LOGIN = "biometric_login_";
     private static final String KEY_OTP_BIOMETRIC = "otp_biometric_";
     private static final String KEY_FACE_ID = "face_id_";
 
@@ -20,14 +19,6 @@ public class SecurityPreferences {
 
     public SecurityPreferences(@NonNull Context context) {
         this.prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
-
-    public boolean isBiometricLoginEnabled(@NonNull String userId) {
-        return prefs.getBoolean(KEY_BIOMETRIC_LOGIN + userId, false);
-    }
-
-    public void setBiometricLoginEnabled(@NonNull String userId, boolean enabled) {
-        prefs.edit().putBoolean(KEY_BIOMETRIC_LOGIN + userId, enabled).apply();
     }
 
     public boolean isOtpBiometricEnabled(@NonNull String userId) {

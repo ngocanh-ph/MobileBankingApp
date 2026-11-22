@@ -10,7 +10,7 @@ if (file("google-services.json").exists()) {
 }
 
 // Khóa dịch vụ ngoài (VNPay mock, Google Maps) đọc từ local.properties, KHÔNG commit. VNPay thiếu thì dùng giá trị mock mặc định (cổng giả lập chạy ngay).
-// team.properties (có trong Git, dùng chung cả nhóm) đọc trước; local.properties của từng máy ghi đè nếu trùng khóa.
+// team.properties (KHÔNG có trong Git, gửi riêng cho cả nhóm) đọc trước; local.properties của từng máy ghi đè nếu trùng khóa.
 val localProperties = Properties().apply {
     listOf("team.properties", "local.properties").forEach { name ->
         val file = rootProject.file(name)
@@ -45,7 +45,7 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = (localProperties.getProperty("MAPS_API_KEY") ?: "").trim()
         buildConfigField("String", "ROUTES_API_KEY", "\"${localProperty("ROUTES_API_KEY").trim()}\"")
         // Chatbot lớp 2 (Gemini API, gói miễn phí): GEMINI_API_KEY chỉ đặt ở local.properties của từng máy, KHÔNG đặt ở team.properties
-        // (file đó có trong Git). Thiếu key thì chatbot chỉ dùng luật. GEMINI_MODEL mặc định là model nhẹ nhất, miễn phí.
+        // (file dùng chung cả nhóm). Thiếu key thì chatbot chỉ dùng luật. GEMINI_MODEL mặc định là model nhẹ nhất, miễn phí.
         buildConfigField("String", "GEMINI_API_KEY", "\"${localProperty("GEMINI_API_KEY").trim()}\"")
         buildConfigField("String", "GEMINI_MODEL", "\"${localProperty("GEMINI_MODEL").ifEmpty { "gemini-3.5-flash-lite" }}\"")
         // true: nạp tiền qua VNPay sandbox thật (cần khóa); false hoặc thiếu khóa hoặc mất mạng: dùng cổng mock

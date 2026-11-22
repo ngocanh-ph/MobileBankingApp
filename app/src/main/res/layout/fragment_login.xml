@@ -161,23 +161,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/login_submit" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnFaceLogin"
-                        style="@style/MAV.Button.Outline.Large"
-                        android:layout_width="@dimen/mav_size_button_large"
-                        android:layout_height="@dimen/mav_size_button_large"
-                        android:layout_marginStart="@dimen/mav_space_sm"
-                        android:contentDescription="@string/login_face"
-                        android:insetLeft="0dp"
-                        android:insetTop="0dp"
-                        android:insetRight="0dp"
-                        android:insetBottom="0dp"
-                        android:minWidth="0dp"
-                        android:padding="0dp"
-                        app:icon="@drawable/ic_scan_face"
-                        app:iconGravity="textStart"
-                        app:iconPadding="0dp" />
                 </LinearLayout>
 
                 <TextView

@@ -10,7 +10,6 @@
     <string name="login_switch_account">Đổi tài khoản</string>
     <string name="login_submit">Đăng nhập</string>
     <string name="login_loading">Đang đăng nhập…</string>
-    <string name="login_face">Đăng nhập bằng khuôn mặt</string>
     <string name="login_show_password">Hiện mật khẩu</string>
     <string name="login_hide_password">Ẩn mật khẩu</string>
     <string name="smart_otp_header">Thiết lập Smart OTP</string>

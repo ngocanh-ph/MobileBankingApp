@@ -38,25 +38,6 @@
                 android:padding="@dimen/mav_space_md">
 
                 <com.example.mobilebanking.presentation.common.component.SettingsRowView
-                    android:id="@+id/rowBiometricLogin"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:mavRowIcon="@drawable/ic_scan_face"
-                    app:mavRowSubtitle="@string/ls_biometric_sub"
-                    app:mavRowTitle="@string/ls_biometric"
-                    app:mavRowTrailing="switcher" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/mav_space_md"
-                android:background="@drawable/bg_card_surface_xl"
-                android:elevation="@dimen/mav_elevation_card"
-                android:orientation="vertical"
-                android:padding="@dimen/mav_space_md">
-
-                <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowRememberPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -165,18 +165,6 @@ public class AuthViewModel extends ViewModel {
         return "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau " + minutes + " phút.";
     }
 
-    /** Đăng nhập bằng sinh trắc học (hệ điều hành đã xác minh vân tay/khuôn mặt); kết quả qua {@link #getLoginEvents()}. */
-    public void loginWithBiometric(@NonNull String loginId) {
-        if (isLoading()) {
-            return;
-        }
-        execute(loginEvents, repository.loginWithBiometric(loginId), resource -> {
-            if (resource.status == Resource.Status.SUCCESS) {
-                pendingLogin = resource.data;
-            }
-        });
-    }
-
     /** Đã đổi mật khẩu bắt buộc xong: bước kế tiếp của đăng nhập đang chờ (tạo PIN Smart OTP, hoặc vào Home). */
     @Nullable
     public LoginResult onPasswordChanged() {

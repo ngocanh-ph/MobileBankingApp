@@ -42,6 +42,10 @@ public class FaceVerifyFragment extends AuthStepFragment {
     private FaceCameraController camera;
     private boolean cameraRequested;
 
+    private static final long AUTO_CONTINUE_DELAY_MS = 900;
+
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean autoContinued;
     private View[] rows;
     private View[] dots;
     private android.widget.ImageView[] checks;
@@ -104,6 +108,8 @@ public class FaceVerifyFragment extends AuthStepFragment {
 
     @Override
     public void onDestroyView() {
+        handler.removeCallbacksAndMessages(null);
+        autoContinued = false;
         stopCamera();
         super.onDestroyView();
         binding = null;
@@ -175,7 +181,7 @@ public class FaceVerifyFragment extends AuthStepFragment {
                 renderBare(R.string.face_checking);
                 break;
             case LIVENESS:
-                renderLiveness(s);
+                renderLiveness();
                 break;
             case VERIFYING:
                 renderBare(R.string.face_verifying);
@@ -208,58 +214,38 @@ public class FaceVerifyFragment extends AuthStepFragment {
         binding.faceProgress.setProgressCompat(0, false);
     }
 
-    private void renderLiveness(@NonNull FaceVerifyViewModel.State s) {
-        List<LivenessAction> actions = s.challenges;
-        if (actions.size() < 2) {
-            renderBare(R.string.face_checking);
-            return;
-        }
-        setRow(0, R.string.face_step_look, rowState(0, s.rowsDone));
-        setRow(1, rowLabel(actions.get(0)), rowState(1, s.rowsDone));
-        setRow(2, rowLabel(actions.get(1)), rowState(2, s.rowsDone));
-        int title;
-        if (s.waitingForStillFace || s.rowsDone >= 3) {
-            title = R.string.face_hold_still;
-        } else if (s.rowsDone == 0) {
-            title = R.string.face_step_title_look;
-        } else {
-            title = titleOf(actions.get(s.rowsDone - 1));
+    /** Đang chờ khách đưa mặt vào khung: không có hàng hướng dẫn động tác. */
+    private void renderLiveness() {
+        for (View row : rows) {
+            row.setVisibility(View.GONE);
         }
         binding.tvStepTitle.setText(R.string.face_place_title);
-        binding.tvBody.setText(title);
-        int percent = s.rowsDone * 100 / 3;
-        binding.tvFaceChip.setText(getString(R.string.face_scanning, percent));
-        binding.tvFaceChip.setVisibility(View.VISIBLE);
-        binding.faceProgress.setProgressCompat(percent, true);
+        binding.tvBody.setText(R.string.face_place_hint);
+        binding.faceProgress.setProgressCompat(0, false);
     }
 
     private void renderMatch() {
+        boolean faceOnly = host.isFaceSufficient();
         binding.tvStepTitle.setText(R.string.face_match_title);
-        binding.tvBody.setText(R.string.face_match_body);
+        binding.tvBody.setText(faceOnly ? R.string.face_match_body_confirming : R.string.face_match_body);
         binding.ivScanIcon.setImageResource(R.drawable.ic_check);
         binding.ivScanIcon.setVisibility(View.VISIBLE);
         binding.previewView.setVisibility(View.GONE);
-        setRow(0, R.string.face_step_look, RowState.DONE);
-        List<LivenessAction> actions = viewModel.getState().getValue() == null ? null
-                : viewModel.getState().getValue().challenges;
-        setRow(1, actions == null || actions.size() < 2 ? R.string.face_row_blink : rowLabel(actions.get(0)),
-                RowState.DONE);
-        setRow(2, actions == null || actions.size() < 2 ? R.string.face_row_turn_left : rowLabel(actions.get(1)),
-                RowState.DONE);
+        for (View row : rows) {
+            row.setVisibility(View.GONE);
+        }
         setRingColor(R.color.mav_state_success);
         binding.faceProgress.setProgressCompat(100, false);
-        binding.btnPrimary.setVisibility(View.VISIBLE);
-        if (host.isFaceSufficient()) {
-            // FaceID bật, giao dịch nhỏ: xác nhận ngay bằng khuôn mặt, hoặc chuyển sang nhập Smart OTP
-            binding.btnPrimary.setText(R.string.face_confirm_only);
-            binding.btnPrimary.setOnClickListener(v -> continueAfterMatch(true));
-            binding.btnCancel.setText(R.string.face_use_smart_otp);
-            binding.btnCancel.setVisibility(View.VISIBLE);
-            binding.btnCancel.setOnClickListener(v -> continueAfterMatch(false));
-        } else {
-            binding.btnPrimary.setText(R.string.face_continue);
-            binding.btnPrimary.setOnClickListener(v -> continueAfterMatch(false));
-            binding.btnCancel.setVisibility(View.GONE);
+        binding.btnPrimary.setVisibility(View.GONE);
+        binding.btnCancel.setVisibility(View.GONE);
+        // Khớp là tự đi tiếp sau một nhịp ngắn: giao dịch nhỏ (FaceID) xác nhận luôn, giao dịch lớn sang nhập Smart OTP
+        if (!autoContinued) {
+            autoContinued = true;
+            handler.postDelayed(() -> {
+                if (binding != null) {
+                    continueAfterMatch(faceOnly);
+                }
+            }, AUTO_CONTINUE_DELAY_MS);
         }
     }
 

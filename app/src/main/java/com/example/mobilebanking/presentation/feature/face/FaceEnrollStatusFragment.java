@@ -38,6 +38,8 @@ public class FaceEnrollStatusFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentFaceEnrollStatusBinding.inflate(inflater, container, false);
         SystemBars.applyInsetsPadding(binding.getRoot());
+        // Ẩn cho tới khi biết trạng thái: được quét thì chuyển thẳng sang màn quét, khỏi nháy màn trống
+        binding.getRoot().setVisibility(View.INVISIBLE);
         return binding.getRoot();
     }
 
@@ -54,18 +56,18 @@ public class FaceEnrollStatusFragment extends Fragment {
             return;
         }
         NavController nav = NavHostFragment.findNavController(this);
+        if (status == SelfEnrollFaceUseCase.Status.OPEN) {
+            // Khách bấm Đăng ký khuôn mặt là vào quét luôn, không qua màn trạng thái
+            nav.navigate(R.id.action_face_status_to_scan);
+            return;
+        }
+        binding.getRoot().setVisibility(View.VISIBLE);
         switch (status) {
-            case OPEN:
-                show(R.drawable.bg_icon_tile_warning, R.drawable.ic_lock, R.color.mav_icon_brand,
-                        R.string.face_enroll_status_open_title, R.string.face_enroll_status_open_body,
-                        R.string.face_enroll_status_start, () -> nav.navigate(R.id.action_face_status_to_scan),
-                        R.string.face_enroll_status_later, nav::popBackStack);
-                break;
             case ENROLLED:
                 show(R.drawable.bg_circle_state_success, R.drawable.ic_check, R.color.mav_state_success,
                         R.string.face_enroll_status_done_title, 0,
-                        R.string.face_enroll_status_done, nav::popBackStack,
-                        R.string.face_enroll_status_back_settings, nav::popBackStack);
+                        R.string.face_enroll_status_done, () -> backToSettings(nav),
+                        R.string.face_enroll_status_back_settings, () -> backToSettings(nav));
                 break;
             case UNAVAILABLE:
                 show(R.drawable.bg_icon_tile_warning, R.drawable.ic_lock, R.color.mav_icon_brand,
@@ -79,6 +81,13 @@ public class FaceEnrollStatusFragment extends Fragment {
                         R.string.face_enroll_status_find_branch, () -> nav.navigate(R.id.branchMapFragment),
                         R.string.face_enroll_status_understood, nav::popBackStack);
                 break;
+        }
+    }
+
+    /** Về Cài đặt xác thực giao dịch (bỏ qua màn mời đăng ký ở giữa); không có trong ngăn xếp thì lùi một bước. */
+    private static void backToSettings(@NonNull NavController nav) {
+        if (!nav.popBackStack(R.id.securitySettingsFragment, false)) {
+            nav.popBackStack();
         }
     }
 

@@ -52,8 +52,7 @@ import java.util.function.Supplier;
  * <p>Khác bản mock:
  * <ul>
  *   <li>Chỉ đăng nhập bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ); CCCD không ánh xạ được sang email.</li>
- *   <li>Đăng xuất chỉ xóa phiên trong app; token Firebase Auth được giữ lại khi khách đã bật đăng nhập sinh trắc
- *   học (token đó là thứ {@link #loginWithBiometric} dùng để mở lại phiên), ngược lại thì đăng xuất hẳn khỏi Firebase.</li>
+ *   <li>Đăng xuất xóa phiên trong app và đăng xuất hẳn khỏi Firebase.</li>
  *   <li>Quên mật khẩu vẫn là mô phỏng: email giả không có hộp thư thật.</li>
  * </ul>
  */
@@ -64,7 +63,6 @@ public class FirebaseAuthRepository implements AuthRepository {
 
     private static final String MSG_WRONG_CREDENTIALS = AuthRepository.MSG_WRONG_CREDENTIALS;
     private static final String MSG_MUST_CHANGE_PASSWORD = "Bạn cần đổi mật khẩu tạm trước khi tiếp tục.";
-    private static final String MSG_BIOMETRIC_UNAVAILABLE = "Vui lòng đăng nhập bằng mật khẩu.";
     private static final String MSG_UNKNOWN_USER = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
     private static final String MSG_PHONE_ONLY = "Vui lòng đăng nhập bằng số điện thoại.";
     private static final String MSG_NETWORK = "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.";
@@ -199,41 +197,6 @@ public class FirebaseAuthRepository implements AuthRepository {
         });
     }
 
-    /**
-     * Mở lại phiên bằng token Firebase Auth còn lưu trên máy: chỉ khi token đó đúng là của {@code loginId}, thiết bị
-     * còn tin cậy, đã có Smart OTP và không bị buộc đổi mật khẩu. Việc xác minh vân tay/khuôn mặt do hệ điều hành làm
-     * ở màn hình trước khi gọi.
-     */
-    @NonNull
-    @Override
-    public LiveData<Resource<LoginResult>> loginWithBiometric(@NonNull String loginId) {
-        return async(() -> {
-            FirebaseUser current = auth.getCurrentUser();
-            if (current == null || !LoginEmail.isSupportedLoginId(loginId)
-                    || !LoginEmail.fromLoginId(loginId).equalsIgnoreCase(current.getEmail())) {
-                return Resource.error(MSG_BIOMETRIC_UNAVAILABLE);
-            }
-            User user = loadUser(current.getUid());
-            if (user == null || user.getRole() != Role.CUSTOMER || !devices.isTrusted(user.getId(), DeviceId.get(context))
-                    || !smartOtp.isActive(user.getId()) || credentials.mustChangePassword(user.getId())) {
-                return Resource.error(MSG_BIOMETRIC_UNAVAILABLE);
-            }
-            sessionUser = user;
-            return Resource.success(new LoginResult(user, false, false));
-        });
-    }
-
-    @Override
-    public boolean hasResumableSession() {
-        return auth.getCurrentUser() != null;
-    }
-
-    @Override
-    public void signOutLocal() {
-        sessionUser = null;
-        auth.signOut();
-    }
-
     @Override
     public void completeLogin(@NonNull String userId) {
         executor.execute(() -> {
@@ -246,13 +209,8 @@ public class FirebaseAuthRepository implements AuthRepository {
 
     @Override
     public void logout() {
-        User leaving = sessionUser;
         sessionUser = null;
-        String phone = leaving == null ? null : leaving.getPhone();
-        boolean keepToken = phone != null && security.isBiometricLoginEnabled(phone);
-        if (!keepToken) {
-            auth.signOut();
-        }
+        auth.signOut();
     }
 
     @Nullable

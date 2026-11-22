@@ -15,20 +15,17 @@ import com.example.mobilebanking.domain.service.face.FaceFrame;
 import com.example.mobilebanking.domain.service.face.FaceMatcher;
 import com.example.mobilebanking.domain.service.face.LivenessAction;
 import com.example.mobilebanking.domain.service.face.LivenessFlow;
-import com.example.mobilebanking.domain.service.face.LivenessPlan;
 import com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Xác thực khuôn mặt cho giao dịch lớn (Figma Section 03 và 09): kiểm tra khách đã có hồ sơ khuôn mặt, chạy liveness với
- * {@link LivenessPlan#CHALLENGE_COUNT} thử thách ngẫu nhiên, chụp một khung hình thẳng mặt SAU liveness, sinh vector và so
- * cosine với kyc/{uid}. Không lưu ảnh: bitmap căn chỉnh bị hủy ngay sau khi sinh vector. Bộ đếm lần sai thuộc về giao
+ * Xác thực khuôn mặt cho giao dịch lớn (Figma Section 03 và 09): kiểm tra khách đã có hồ sơ khuôn mặt, chờ một khung hình thẳng mặt (không bắt
+ * làm động tác), sinh vector và so cosine với kyc/{uid}. Không lưu ảnh: bitmap căn chỉnh bị hủy ngay sau khi sinh vector. Bộ đếm lần sai thuộc về giao
  * dịch (do luồng nghiệp vụ giữ), VM chỉ ghi vào đó.
  */
 public class FaceVerifyViewModel extends ViewModel {
@@ -90,7 +87,6 @@ public class FaceVerifyViewModel extends ViewModel {
     private final MlKitFaceDetector frameDetector;
     private final FaceVerifyUseCase useCase;
     private final double threshold;
-    private final Random random = new Random();
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final MutableLiveData<State> state = new MutableLiveData<>();
     private final Object lock = new Object();
@@ -169,7 +165,8 @@ public class FaceVerifyViewModel extends ViewModel {
     }
 
     private void beginLiveness() {
-        flow = new LivenessFlow(LivenessPlan.pick(random));
+        // Không bắt khách làm động tác: chỉ cần đưa mặt thẳng vào khung là chụp và so khớp
+        flow = new LivenessFlow(Collections.<LivenessAction>emptyList());
         problem = Problem.NONE;
         phase = Phase.LIVENESS;
     }

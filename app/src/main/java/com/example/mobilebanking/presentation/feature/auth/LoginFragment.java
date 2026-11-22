@@ -79,10 +79,6 @@ public class LoginFragment extends AuthFragment {
             }
             return false;
         });
-        binding.btnFaceLogin.setOnClickListener(v -> loginWithBiometric());
-        if (savedInstanceState == null) {
-            resumeSessionAfterColdStart();
-        }
 
         viewModel.getLoginForm().observe(getViewLifecycleOwner(), form -> {
             binding.tilLoginId.setError(loginIdMessage(form.loginIdError));
@@ -206,71 +202,6 @@ public class LoginFragment extends AuthFragment {
             action = R.id.action_login_to_home;
         }
         NavHostFragment.findNavController(this).navigate(action);
-    }
-
-    /** Đăng nhập sinh trắc học: cần đã bật ở mục Cá nhân, có số điện thoại đã nhớ và thiết bị có sinh trắc học. */
-    private void loginWithBiometric() {
-        String phone = ServiceLocator.loginPreferences().getRememberedPhone();
-        if (phone == null || !ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
-                || !LoginGate.isEnrolled(requireContext(), phone)) {
-            MavToast.show(requireContext(), R.string.login_bio_unavailable);
-            return;
-        }
-        openGate(phone, false);
-    }
-
-    /**
-     * Vừa mở lại app sau khi tắt hẳn mà token đăng nhập còn trên máy (khách đã bật đăng nhập sinh trắc): phải qua cổng
-     * Keystore trước khi vào lại. Thất bại hoặc hủy thì hủy token cục bộ, khách đăng nhập bằng mật khẩu.
-     */
-    private void resumeSessionAfterColdStart() {
-        if (!LoginGate.consumeColdStart() || !ServiceLocator.authRepository().hasResumableSession()) {
-            return;
-        }
-        String phone = ServiceLocator.loginPreferences().getRememberedPhone();
-        if (phone == null || !ServiceLocator.securityPreferences().isBiometricLoginEnabled(phone)
-                || !LoginGate.isEnrolled(requireContext(), phone)) {
-            ServiceLocator.authRepository().signOutLocal();
-            return;
-        }
-        binding.getRoot().post(() -> {
-            if (binding != null) {
-                openGate(phone, true);
-            }
-        });
-    }
-
-    /** {@code coldStart}: hủy hoặc lỗi thì đăng xuất cục bộ; mở từ nút thì chỉ báo lỗi. */
-    private void openGate(@NonNull String phone, boolean coldStart) {
-        LoginGate.unlock(requireActivity(), phone, new LoginGate.Callback() {
-            @Override
-            public void onOpened() {
-                if (binding == null) {
-                    return;
-                }
-                biometricAttempt = true;
-                viewModel.loginWithBiometric(phone);
-            }
-
-            @Override
-            public void onInvalidated() {
-                ServiceLocator.securityPreferences().setBiometricLoginEnabled(phone, false);
-                ServiceLocator.authRepository().signOutLocal();
-                if (isAdded()) {
-                    MavToast.show(requireContext(), R.string.login_bio_invalidated);
-                }
-            }
-
-            @Override
-            public void onFailure() {
-                if (coldStart) {
-                    ServiceLocator.authRepository().signOutLocal();
-                }
-                if (isAdded()) {
-                    MavToast.show(requireContext(), coldStart ? R.string.login_bio_signed_out : R.string.bio_failed);
-                }
-            }
-        });
     }
 
     private void setupPasswordToggle() {
