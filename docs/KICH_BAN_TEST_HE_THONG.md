@@ -193,14 +193,14 @@ Quy tắc mã: tối thiểu 8 ký tự. Mỗi mã đơn chỉ thanh toán một
 | TR-01 | Cùng ngân hàng: nhập số tài khoản Khách B | Tự hiện tên chủ tài khoản, ô ngân hàng khóa MAV Bank, phí 0 | Transaction |
 | TR-02 | Chuyển 500.000 cùng ngân hàng, OTP | Thành công, mã giao dịch duy nhất, A trừ đúng, B cộng đúng | Transaction |
 | TR-03 | DB: kiểm `transactions` | Một giao dịch, trạng thái SUCCESS, `fromBalanceAfter`, `toBalanceAfter`, có `refCodes` | DB |
-| TR-04 | Ngân hàng khác: chọn ngân hàng (bảng có logo), số tài khoản mô phỏng | Tra tên giả lập; phí 7.700 | Transaction |
+| TR-04 | Ngân hàng khác: chọn ngân hàng (bảng có logo), số tài khoản mô phỏng | Tra tên giả lập; phí 0 (miễn phí) | Transaction |
 | TR-05 | Chuyển liên ngân hàng 1.000.000 | Chỉ trừ bên gửi (số dư A giảm 1.007.700), không cộng ai trong hệ thống | Transaction |
 | TR-06 | Số tài khoản không tồn tại | "Không tìm thấy tài khoản", không cho tiếp tục | Transaction |
 | TR-07 | Số tài khoản 9 hoặc 11 số, có chữ | Báo sai định dạng | Transaction |
 | TR-08 | Chuyển cho chính tài khoản nguồn | Bị chặn | Transaction |
 | TR-09 | Số tiền 0, âm, rỗng, có chữ | Chặn | Transaction |
 | TR-10 | Vượt số dư | Báo "không đủ số dư", không tạo giao dịch thành công | Transaction |
-| TR-11 | Số dư đủ tiền nhưng không đủ trả thêm phí | Báo thiếu, không trừ | Transaction |
+| TR-11 | Chuyển đúng bằng toàn bộ số dư khả dụng (không có phí) | Cho phép, số dư còn 0, không trừ thêm | Transaction |
 | TR-12 | Vượt 500 triệu mỗi lần (liên ngân hàng) | Chặn | Transaction |
 | TR-13 | Vượt 1 tỷ trong ngày (chuyển nhiều lần) | Giao dịch vượt bị chặn, báo hạn mức ngày | Transaction |
 | TR-14 | Bấm Xác nhận hai lần nhanh | Chỉ một giao dịch (idempotent) | Transaction |
@@ -336,7 +336,7 @@ Quy tắc mã: tối thiểu 8 ký tự. Mỗi mã đơn chỉ thanh toán một
 5. **Trang chủ, danh sách tài khoản**: 3 loại; tiết kiệm có lãi theo tháng; khoản vay hiện tiền trả mỗi tháng và mỗi 2 tuần (Account).
 6. **Nạp tiền qua VNPay sandbox**, thấy số dư tăng (Transaction, Account).
 7. **Chuyển tiền cùng ngân hàng** dưới 10 triệu: chỉ OTP (Transaction, Security).
-8. **Chuyển tiền liên ngân hàng trên 10 triệu**: quét khuôn mặt (liveness), rồi OTP; xem phí và mã giao dịch (Transaction, Security).
+8. **Chuyển tiền liên ngân hàng trên 10 triệu**: quét khuôn mặt (liveness), rồi OTP; xem phí (miễn phí) và mã giao dịch (Transaction, Security).
 9. **Rút tiền**, rồi **Lịch sử** có biểu đồ thu chi (Account).
 10. **Nhận tiền**: số tài khoản để người khác chuyển vào, hoặc nạp từ tài khoản khác của mình (Transaction).
 11. **Tiện ích**: trả tiền điện, nạp điện thoại, vé phim chọn ghế, vé máy bay khứ hồi, đơn hàng Shopee (Utilities).

@@ -170,7 +170,8 @@ public class CounterFaceScanFragment extends OfficerFragment {
         }
         boolean running = s.phase == FaceEnrollScanViewModel.Phase.LIVENESS
                 || s.phase == FaceEnrollScanViewModel.Phase.CAPTURING;
-        binding.previewView.setVisibility(running ? View.VISIBLE : View.GONE);
+        // INVISIBLE (không GONE) để PreviewView đã có kích thước trước khi camera gắn vào, tránh khung bị lệch tỉ lệ
+        binding.previewView.setVisibility(running ? View.VISIBLE : View.INVISIBLE);
         binding.groupIdle.setVisibility(running ? View.GONE : View.VISIBLE);
         binding.tvHeadline.setVisibility(View.VISIBLE);
         binding.tvStep.setVisibility(View.VISIBLE);

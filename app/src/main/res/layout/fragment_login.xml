@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        android:src="@drawable/bg_splash_brand" />
+        android:src="@drawable/bg_login_city" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"

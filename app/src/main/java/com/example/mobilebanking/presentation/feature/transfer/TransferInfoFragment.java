@@ -115,11 +115,10 @@ public class TransferInfoFragment extends TransferFragment {
         if (binding == null || account == null) {
             return;
         }
-        binding.tvSourceNumber.setText(AccountNumberRule.format(account.getNumber()));
-        binding.tvSourceBalance.setText(getString(R.string.transfer_source_balance, Money.format(account.getBalance())));
+        binding.cardSource.setAccountNumber(AccountNumberRule.format(account.getNumber()));
+        binding.cardSource.setBalance(Money.format(account.getBalance()));
         List<Account> all = viewModel.getCheckingAccounts().getValue();
         boolean several = all != null && all.size() > 1;
-        binding.ivSourceChevron.setVisibility(several ? View.VISIBLE : View.GONE);
         binding.cardSource.setClickable(several);
     }
 

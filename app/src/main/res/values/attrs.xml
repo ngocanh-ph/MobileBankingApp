@@ -9,6 +9,7 @@
         <attr name="mavBalance" format="string" />
         <attr name="mavAccountNumber" format="string" />
         <attr name="mavBalanceVisible" format="boolean" />
+        <attr name="mavShowToggle" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="MavStatCardView">

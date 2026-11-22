@@ -62,6 +62,7 @@ public class AccountCardView extends LinearLayout {
                 String attrBalance = a.getString(R.styleable.MavAccountCardView_mavBalance);
                 balance = attrBalance != null ? attrBalance : "";
                 balanceVisible = a.getBoolean(R.styleable.MavAccountCardView_mavBalanceVisible, true);
+                setBalanceToggleVisible(a.getBoolean(R.styleable.MavAccountCardView_mavShowToggle, true));
             } finally {
                 a.recycle();
             }
@@ -98,6 +99,11 @@ public class AccountCardView extends LinearLayout {
     public void setBalanceVisible(boolean visible) {
         balanceVisible = visible;
         renderBalance();
+    }
+
+    /** Ẩn nút mắt khi thẻ chỉ để hiển thị (vd. tài khoản nguồn ở màn chuyển tiền); số dư luôn hiện. */
+    public void setBalanceToggleVisible(boolean visible) {
+        binding.btnToggleBalance.setVisibility(visible ? VISIBLE : GONE);
     }
 
     public boolean isBalanceVisible() {

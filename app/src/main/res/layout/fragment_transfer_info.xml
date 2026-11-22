@@ -31,97 +31,17 @@
             android:paddingEnd="@dimen/mav_space_md"
             android:paddingBottom="@dimen/mav_space_md">
 
-            <!-- Tài khoản nguồn (thẻ mới): bo lớn, gradient mượt, số tài khoản giãn chữ -->
-            <LinearLayout
+            <!-- Tài khoản nguồn: cùng kiểu thẻ glass ở Trang chủ, không có nút ẩn/hiện số dư -->
+            <com.example.mobilebanking.presentation.common.component.AccountCardView
                 android:id="@+id/cardSource"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_transfer_source"
                 android:clickable="true"
                 android:elevation="@dimen/mav_elevation_card"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                android:orientation="vertical"
-                android:paddingStart="@dimen/mav_space_lg"
-                android:paddingTop="@dimen/mav_space_md"
-                android:paddingEnd="@dimen/mav_space_lg"
-                android:paddingBottom="@dimen/mav_space_md">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/MAV.TextAppearance.CaptionDefault"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/transfer_source_label"
-                            android:textColor="@color/mav_text_on_brand_muted" />
-
-                        <TextView
-                            android:id="@+id/tvSourceNumber"
-                            style="@style/MAV.TextAppearance.H2"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/mav_space_2xs"
-                            android:letterSpacing="0.1"
-                            android:textColor="@color/mav_text_on_brand" />
-                    </LinearLayout>
-
-                    <FrameLayout
-                        android:layout_width="@dimen/mav_size_row_tile"
-                        android:layout_height="@dimen/mav_size_row_tile"
-                        android:layout_marginStart="@dimen/mav_space_xs"
-                        android:background="@drawable/bg_card_surface">
-
-                        <TextView
-                            style="@style/MAV.TextAppearance.BodyLarge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="@string/transfer_source_logo"
-                            android:textColor="@color/mav_text_brand" />
-                    </FrameLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_md"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvSourceBalance"
-                        style="@style/MAV.TextAppearance.BodyDefault"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:textColor="@color/mav_text_on_brand" />
-
-                    <FrameLayout
-                        android:layout_width="@dimen/mav_size_icon_chip"
-                        android:layout_height="@dimen/mav_size_icon_chip"
-                        android:background="@drawable/bg_circle_glass">
-
-                        <ImageView
-                            android:id="@+id/ivSourceChevron"
-                            android:layout_width="@dimen/mav_size_icon_md"
-                            android:layout_height="@dimen/mav_size_icon_md"
-                            android:layout_gravity="center"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_chevron_down"
-                            app:tint="@color/mav_text_on_brand" />
-                    </FrameLayout>
-                </LinearLayout>
-            </LinearLayout>
+                app:mavAccountType="@string/account_type_checking"
+                app:mavShowToggle="false" />
 
             <!-- Người nhận -->
             <TextView
@@ -217,6 +137,7 @@
                     android:hint="@string/transfer_amount_hint"
                     android:imeOptions="actionNext"
                     android:importantForAutofill="no"
+                    android:digits="0123456789."
                     android:inputType="number"
                     android:maxLines="1"
                     android:paddingTop="@dimen/mav_space_xs"

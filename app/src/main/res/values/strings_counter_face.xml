@@ -19,7 +19,6 @@
 
     <string name="cf_scan_title">Quét khuôn mặt</string>
     <string name="cf_scan_customer">%1$s · CCCD đã xác minh</string>
-    <string name="cf_scan_hint">Đề nghị khách nhìn thẳng vào camera và giữ khuôn mặt trong khung.</string>
     <string name="cf_scan_consent">Khách hàng đồng ý cung cấp dữ liệu khuôn mặt để xác thực giao dịch giá trị cao.</string>
     <string name="cf_scan_note">Ảnh không hiển thị lại cho cán bộ sau khi lưu.</string>
     <string name="cf_scan_start">Quét &amp; lưu khuôn mặt</string>

@@ -178,6 +178,7 @@
                         android:hint="@string/mortgage_principal_hint"
                         android:imeOptions="actionNext"
                         android:importantForAutofill="no"
+                        android:digits="0123456789."
                         android:inputType="number"
                         android:maxLines="1"
                         android:paddingTop="@dimen/mav_space_xs"

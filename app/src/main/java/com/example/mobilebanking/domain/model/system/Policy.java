@@ -54,15 +54,15 @@ public final class Policy {
     }
 
     /**
-     * Chính sách mặc định dùng cho dữ liệu mock và test. CÁC SỐ PHÍ LÀ SỐ MÔ PHỎNG (liên ngân hàng 1.100 ₫
-     * dưới 10 triệu, 5.500 ₫ từ 10 triệu; nội bộ miễn phí), không phải biểu phí ngân hàng thật. Ngưỡng sinh trắc
+     * Chính sách mặc định dùng cho dữ liệu mock và test. CHUYỂN TIỀN MIỄN PHÍ (nội bộ và liên ngân hàng đều 0 ₫; giữ
+     * cấu trúc bậc phí để cấu hình lại được), không phải biểu phí ngân hàng thật. Ngưỡng sinh trắc
      * theo QĐ 2345/QĐ-NHNN: 10 triệu một lần, 20 triệu một ngày.
      */
     @NonNull
     public static Policy simulatedDefault() {
         java.util.List<FeeTable.Tier> tiers = java.util.Arrays.asList(
-                new FeeTable.Tier(0L, 1_100L),
-                new FeeTable.Tier(10_000_000L, 5_500L));
+                new FeeTable.Tier(0L, 0L),
+                new FeeTable.Tier(10_000_000L, 0L));
         return new Policy(10_000_000L, 20_000_000L, 500_000_000L, 1_000_000_000L, 500_000_000L,
                 new FeeTable(0L, tiers), 5, 15);
     }

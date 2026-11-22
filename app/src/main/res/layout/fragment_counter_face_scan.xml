@@ -36,20 +36,21 @@
                 android:layout_height="wrap_content"
                 android:textColor="@color/mav_text_primary" />
 
-            <!-- Khung camera trước: bo góc, chưa quét thì hiện biểu tượng và lời nhắc -->
+            <!-- Khung camera trước hình elip dọc (như app ngân hàng); chưa quét thì hiện biểu tượng -->
             <FrameLayout
                 android:id="@+id/frameCamera"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/mav_size_face_camera"
+                android:layout_width="@dimen/mav_size_face_camera"
+                android:layout_height="@dimen/mav_size_face_oval_height"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginTop="@dimen/mav_space_md"
-                android:background="@drawable/bg_panel_muted"
+                android:background="@drawable/bg_face_camera_light"
                 android:clipToOutline="true">
 
                 <androidx.camera.view.PreviewView
                     android:id="@+id/previewView"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:visibility="gone"
+                    android:visibility="invisible"
                     app:implementationMode="compatible"
                     app:scaleType="fillCenter" />
 
@@ -67,15 +68,6 @@
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_scan_face"
                         app:tint="@color/mav_icon_brand" />
-
-                    <TextView
-                        style="@style/MAV.TextAppearance.BodyRegular"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/mav_space_sm"
-                        android:gravity="center"
-                        android:text="@string/cf_scan_hint"
-                        android:textColor="@color/mav_text_secondary" />
                 </LinearLayout>
             </FrameLayout>
 

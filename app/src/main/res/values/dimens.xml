@@ -96,6 +96,7 @@
 
     <!-- Xác thực và kết quả chuyển tiền -->
     <dimen name="mav_size_face_camera">248dp</dimen>
+    <dimen name="mav_size_face_oval_height">320dp</dimen>
     <dimen name="mav_size_face_ring">264dp</dimen>
     <dimen name="mav_size_face_scan_icon">120dp</dimen>
     <dimen name="mav_size_step_dot">22dp</dimen>

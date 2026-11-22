@@ -151,7 +151,6 @@
     <string name="officer_success_loan_first">Kỳ trả đầu tiên</string>
     <string name="officer_success_loan_repay">Tài khoản trả nợ</string>
     <string name="officer_success_open_account">Mở thêm tài khoản</string>
-    <string name="officer_success_home">Về tổng quan</string>
     <string name="officer_account_type_checking">Thanh toán</string>
     <string name="officer_account_type_saving">Tiết kiệm</string>
     <string name="officer_rate_value">%1$s/năm</string>

@@ -29,7 +29,7 @@ import com.example.mobilebanking.presentation.common.util.SystemBars;
 
 /**
  * Kết quả thao tác của cán bộ (Figma: Tạo khách hàng thành công): tóm tắt khách hàng, tài khoản hoặc khoản vay vừa
- * tạo. Với khách mới có mật khẩu tạm để đưa cho khách (có FLAG_SECURE vì màn hiển thị mật khẩu); nút về Tổng quan.
+ * tạo. Với khách mới có mật khẩu tạm để đưa cho khách (có FLAG_SECURE vì màn hiển thị mật khẩu); nút back góc trên trái về Tổng quan.
  */
 public class OfficerSuccessFragment extends OfficerFragment {
 
@@ -50,7 +50,6 @@ public class OfficerSuccessFragment extends OfficerFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         viewModel = officerViewModel();
-        binding.btnHome.setOnClickListener(v -> goHome());
         // Quay lại ở màn kết quả về Tổng quan, không quay lại form đã gửi
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {

@@ -74,6 +74,9 @@ public class ConfirmFragment extends TransferFragment {
 
         AuthRequirement auth = viewModel.authRequirement(amount);
         boolean biometric = auth != null && auth.startsWithFace();
+        // Chỉ nhắc cách xác thực khi có yêu cầu đặc biệt (khuôn mặt); chỉ cần Smart OTP thì không hiện ghi chú
+        boolean otpOnly = auth == null || (!auth.biometric && !auth.faceSufficient());
+        binding.groupAuthInfo.setVisibility(otpOnly ? View.GONE : View.VISIBLE);
         binding.tvAuthInfo.setText(authMessage(auth));
         binding.btnConfirm.setText(biometric ? R.string.confirm_button_biometric : R.string.confirm_button_otp);
 

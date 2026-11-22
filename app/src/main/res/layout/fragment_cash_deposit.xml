@@ -102,6 +102,7 @@
                     android:layout_height="wrap_content"
                     android:hint="@string/cd_amount_hint"
                     android:imeOptions="actionDone"
+                    android:digits="0123456789."
                     android:inputType="number"
                     android:maxLength="16" />
             </com.google.android.material.textfield.TextInputLayout>
