@@ -1,6 +1,6 @@
 # Kịch bản test hệ thống MAV Bank (bám đề bài và rubric)
 
-Phạm vi: chỉ test ứng dụng chạy thật, bỏ qua báo cáo và diagram. Bổ sung cho `docs/TEST_CHECKLIST.md` (không thay thế).
+Phạm vi: chỉ test ứng dụng chạy thật, bỏ qua báo cáo và diagram.
 Cách dùng: chạy tuần tự từ mục 0. Mỗi ca ghi **Đạt / Lỗi**, chụp màn hình khi lỗi. Cột "Điểm" cho biết ca thuộc mục nào của rubric.
 
 > Dữ liệu mẫu (số tài khoản, mã hóa đơn, mật khẩu) lấy theo dữ liệu mẫu đã nạp trên Firebase (`firebase/seed`) và các nhà cung cấp mock trong `data/mock`.
@@ -251,7 +251,7 @@ Quy tắc mã: tối thiểu 8 ký tự. Mỗi mã đơn chỉ thanh toán một
 | NV-01 | Vào Chi nhánh, cho phép vị trí | Chấm xanh đúng vị trí người dùng | Navigation |
 | NV-02 | Danh sách chi nhánh | Sắp theo khoảng cách tăng dần, hiện giờ mở cửa, đúng khoảng cách (so Google Maps) | Navigation |
 | NV-03 | Chỉ đường đi bộ tới chi nhánh gần nhất | Vẽ tuyến theo đường thật, hiện quãng đường và thời gian | Navigation |
-| NV-04 | Chi nhánh "gần nhất" khi đường đi bộ khác đường chim bay | Chọn theo đường đi bộ ngắn nhất (nếu có mạng ORS) | Navigation |
+| NV-04 | Chi nhánh "gần nhất" khi đường đi bộ khác đường chim bay | Chọn theo đường đi bộ ngắn nhất (Google Routes API) | Navigation |
 | NV-05 | Từ chối quyền vị trí | Rơi về vị trí mặc định, có thông báo, không crash | Navigation |
 | NV-06 | Tắt GPS, tắt mạng | Tuyến dự phòng đường thẳng hoặc báo rõ | Navigation |
 | NV-07 | Bản đồ trên máy thật | Tile hiển thị (emulator từng lỗi màn đen) | Navigation |
@@ -311,9 +311,8 @@ Quy tắc mã: tối thiểu 8 ký tự. Mỗi mã đơn chỉ thanh toán một
 | DB-07 | Rules: khách tạo giao dịch ghi số dư tùy ý, đổi `status`, đổi `role` | Bị từ chối |
 | DB-08 | Rules: cán bộ ghi `kyc`, sửa lãi suất; khách thì không | Đúng quyền |
 | DB-09 | `npm test` trong `firebase/rules-test` | Toàn bộ ca qua |
-| DB-10 | `./gradlew testDebugUnitTest` | Toàn bộ qua |
-| DB-11 | Cài lại app trên máy khác, đăng nhập cùng tài khoản | Dữ liệu đầy đủ (không mất khi xóa app) |
-| DB-12 | Tắt mạng rồi thao tác | Báo lỗi rõ, không ghi nửa chừng |
+| DB-10 | Cài lại app trên máy khác, đăng nhập cùng tài khoản | Dữ liệu đầy đủ (không mất khi xóa app) |
+| DB-11 | Tắt mạng rồi thao tác | Báo lỗi rõ, không ghi nửa chừng |
 
 ## 10. Phi chức năng và phát hành
 
