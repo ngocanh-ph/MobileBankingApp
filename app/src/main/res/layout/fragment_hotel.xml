@@ -47,6 +47,7 @@
                     style="@style/MAV.SearchRow">
 
                     <ImageView
+                        android:importantForAccessibility="no"
                         style="@style/MAV.SearchRow.Icon"
                         android:src="@drawable/ic_search" />
 
@@ -60,6 +61,7 @@
                     style="@style/MAV.SearchRow">
 
                     <ImageView
+                        android:importantForAccessibility="no"
                         style="@style/MAV.SearchRow.Icon"
                         android:src="@drawable/ic_calendar" />
 
@@ -73,6 +75,7 @@
                     style="@style/MAV.SearchRow">
 
                     <ImageView
+                        android:importantForAccessibility="no"
                         style="@style/MAV.SearchRow.Icon"
                         android:src="@drawable/ic_users" />
 

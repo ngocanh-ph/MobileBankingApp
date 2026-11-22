@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Màn Auth: Splash, Login, Quên mật khẩu, Thiết bị mới, Smart OTP -->
-    <string name="splash_tagline">Ngân hàng số an toàn, tiện lợi</string>
     <string name="splash_version">Phiên bản %1$s</string>
     <string name="login_title">Đăng nhập</string>
     <string name="login_subtitle">Tài khoản do ngân hàng cấp</string>

@@ -125,7 +125,6 @@
     <string name="order_error_paid">Đơn hàng này đã được thanh toán.</string>
     <string name="order_error_invalid">Mã đơn hàng không hợp lệ.</string>
     <string name="bill_title">Thanh toán hóa đơn</string>
-    <string name="bill_pay_from">Thanh toán từ</string>
     <string name="utilities_section_pay">Thanh toán</string>
     <string name="utilities_section_tickets">Đặt vé</string>
     <string name="utilities_tile_electric">Tiền điện</string>

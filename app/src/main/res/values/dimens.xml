@@ -63,7 +63,6 @@
     <dimen name="mav_decor_size">120dp</dimen>
 
     <!-- Auth -->
-    <dimen name="mav_size_logo_lg">96dp</dimen>
     <dimen name="mav_size_hero_tile">72dp</dimen>
     <dimen name="mav_size_icon_lg">32dp</dimen>
     <dimen name="mav_size_pin_dot">16dp</dimen>
@@ -96,7 +95,6 @@
 
     <!-- Xác thực và kết quả chuyển tiền -->
     <dimen name="mav_size_face_camera">248dp</dimen>
-    <dimen name="mav_size_face_oval_height">320dp</dimen>
     <dimen name="mav_size_face_ring">264dp</dimen>
     <dimen name="mav_size_face_scan_icon">120dp</dimen>
     <dimen name="mav_size_step_dot">22dp</dimen>

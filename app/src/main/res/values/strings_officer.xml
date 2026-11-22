@@ -86,7 +86,7 @@
     <string name="mortgage_frequency_monthly">Hàng tháng</string>
     <string name="mortgage_frequency_biweekly">2 tuần/lần</string>
     <string name="mortgage_principal_label">Số tiền vay</string>
-    <string name="mortgage_principal_helper">Tối đa 70% giá trị tài sản bảo đảm</string>
+    <string name="mortgage_principal_helper" formatted="false">Tối đa 70% giá trị tài sản bảo đảm</string>
     <string name="mortgage_card_type">Hình thức vay</string>
     <string name="mortgage_card_amount">Số tiền và thời hạn</string>
     <string name="mortgage_method_hint_reducing">Gốc trả đều mỗi kỳ, tiền lãi giảm dần theo dư nợ.</string>
@@ -186,12 +186,6 @@
     <string name="unlock_customer_dialog_title">Mở khóa truy cập ứng dụng</string>
     <string name="unlock_customer_dialog_message">Nhập lý do mở khóa (ghi vào nhật ký kiểm toán).</string>
     <string name="unlock_customer_confirm">Mở khóa</string>
-    <string name="lock_customer_button">Khóa truy cập ứng dụng</string>
-    <string name="lock_customer_dialog_title">Khóa truy cập ứng dụng</string>
-    <string name="lock_customer_dialog_message">Khách sẽ không đăng nhập và không giao dịch được cho đến khi mở khóa. Nhập lý do khóa (ghi vào nhật ký kiểm toán).</string>
-    <string name="lock_customer_confirm">Khóa</string>
-    <string name="lock_customer_done">Đã khóa truy cập ứng dụng của khách.</string>
-    <string name="lock_customer_error_state">Chỉ khóa được khách đang hoạt động.</string>
     <string name="unlock_customer_done">Đã mở khóa truy cập ứng dụng của khách.</string>
     <string name="lookup_status_pending">Chờ eKYC</string>
 
@@ -222,4 +216,32 @@
     <string name="rates_no_change">Chưa có lãi suất nào thay đổi.</string>
     <string name="rates_error_invalid">Lãi suất phải lớn hơn 0 và không quá 20 %/năm.</string>
     <string name="rates_cd_cell">Lãi suất kỳ hạn %1$s</string>
+    <!-- Cán bộ (Figma V3) -->
+    <string name="officer_row_create_title">Tạo khách hàng mới</string>
+    <string name="officer_row_lookup_title">Tra cứu &amp; sửa thông tin</string>
+    <string name="officer_row_account_title">Mở tài khoản</string>
+    <string name="officer_row_loan_title">Tạo khoản vay thế chấp</string>
+    <string name="officer_row_rates_title">Lãi suất tiết kiệm</string>
+    <string name="officer_badge">Officer</string>
+    <string name="officer_hero_greeting">Chào buổi tối!</string>
+    <string name="ekyc_title">eKYC khách hàng</string>
+    <string name="ekyc_step">Bước 2/3 · Giấy tờ định danh (CCCD)</string>
+    <string name="ekyc_front">CCCD mặt trước</string>
+    <string name="ekyc_back">CCCD mặt sau</string>
+    <string name="ekyc_captured">Đã chụp</string>
+    <string name="ekyc_not_captured">Chưa chụp</string>
+    <string name="ekyc_finish">Hoàn tất</string>
+    <string name="ekyc_need_cccd">Hãy chụp đủ hai mặt CCCD trước.</string>
+    <!-- Hồ sơ của tôi (cán bộ) -->
+    <string name="op_title">Hồ sơ của tôi</string>
+    <string name="op_code_label">Mã nhân viên</string>
+    <string name="op_branch_label">Chi nhánh</string>
+    <string name="op_edit_note">Bấm biểu tượng bút để sửa. Mọi thay đổi được ghi nhật ký.</string>
+    <string name="op_security">Bảo mật</string>
+    <string name="op_saved">Đã cập nhật hồ sơ.</string>
+    <string name="op_load_failed">Không tải được hồ sơ. Vui lòng thử lại.</string>
+    <string name="op_empty_value">Chưa có</string>
+    <string name="officer_row_profile_title">Hồ sơ của tôi</string>
+    <string name="officer_home_code_branch">Mã nhân viên: %1$s · %2$s</string>
+    <string name="officer_home_code_only">Mã nhân viên: %1$s</string>
 </resources>

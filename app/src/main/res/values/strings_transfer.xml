@@ -33,4 +33,41 @@
     <string name="confirm_button_otp">Xác nhận</string>
     <string name="confirm_back_to_edit">Quay lại</string>
     <string name="confirm_invalid">Giao dịch không còn hợp lệ, vui lòng kiểm tra lại số tiền.</string>
+    <!-- Chuyển tiền thiết kế lại (Figma V3): chọn người nhận rồi nhập thông tin -->
+    <string name="transfer_bank_title">Ngân hàng thụ hưởng</string>
+    <string name="transfer_bank_sub_internal">Ngân hàng MAV</string>
+    <string name="transfer_same_owner">Cùng chủ</string>
+    <string name="transfer_account_hint">Nhập số tài khoản</string>
+    <string name="transfer_contacts_title">Danh bạ thụ hưởng</string>
+    <string name="transfer_contacts_empty">Bạn chưa lưu người thụ hưởng nào. Sau khi chuyển tiền, bạn có thể lưu người nhận vào danh bạ.</string>
+    <string name="transfer_continue">Tiếp tục</string>
+    <string name="transfer_account_invalid_internal">Số tài khoản MAV Bank gồm đúng 10 số.</string>
+    <string name="transfer_account_invalid_external">Số tài khoản gồm từ 8 đến 16 số.</string>
+    <string name="transfer_account_checking">Đang tra cứu tên người nhận…</string>
+    <string name="transfer_own_title">Chọn tài khoản nhận</string>
+    <string name="transfer_own_option">%1$s · %2$s</string>
+    <string name="transfer_own_empty">Bạn chưa có tài khoản thanh toán nào để nhận tiền.</string>
+
+    <string name="transfer_source_label">Tài khoản nguồn</string>
+    <string name="transfer_recipient_title">Người nhận</string>
+    <string name="transfer_info_amount_label">Số tiền chuyển</string>
+    <string name="transfer_amount_hint">0</string>
+    <string name="transfer_words_empty">Nhập số tiền cần chuyển</string>
+    <string name="transfer_info_note_label">Nội dung</string>
+    <string name="transfer_note_counter">%1$d/%2$d</string>
+    <string name="transfer_method_fast">Chuyển nhanh 24/7</string>
+    <string name="transfer_fee_line_free">%1$s · Miễn phí</string>
+    <string name="transfer_fee_line_fee">%1$s · Phí %2$s</string>
+    <string name="transfer_fee_line_plain">%1$s</string>
+    <string name="transfer_pick_source">Chọn tài khoản nguồn</string>
+
+    <!-- Xác nhận giao dịch -->
+    <string name="confirm_banner_title">Kiểm tra kỹ thông tin trước khi xác nhận.</string>
+    <string name="confirm_banner_sub">Giao dịch có thể không hoàn lại sau khi thực hiện.</string>
+    <string name="confirm_info_mark">i</string>
+    <string name="confirm_card_title">Thông tin chuyển tiền</string>
+    <string name="confirm_method">Hình thức</string>
+    <string name="confirm_fee_label">Phí giao dịch</string>
+    <string name="confirm_amount_row">Số tiền</string>
+    <string name="confirm_total_label">Tổng tiền trừ</string>
 </resources>

@@ -2,13 +2,11 @@
 <resources>
     <!-- Khối 4b: xác thực khuôn mặt, Smart OTP, kết quả chuyển tiền -->
     <string name="face_title">Xác thực khuôn mặt</string>
-    <string name="face_step_title_look">Nhìn thẳng vào camera</string>
     <string name="face_body">Đặt khuôn mặt vào khung tròn, giữ điện thoại ngang tầm mắt trong nơi đủ sáng.</string>
     <string name="face_step_look">Nhìn thẳng camera</string>
     <string name="face_step_blink">Chớp mắt</string>
     <string name="face_step_turn">Quay đầu sang trái</string>
     <string name="face_place_title">Đặt khuôn mặt vào khung</string>
-    <string name="face_scanning">Đang quét… %1$d%%</string>
     <string name="face_attempts_chip">Còn %1$d lần thử</string>
     <string name="face_cancel">Hủy</string>
     <string name="face_failed">Xác thực khuôn mặt không thành công. Vui lòng thử lại.</string>

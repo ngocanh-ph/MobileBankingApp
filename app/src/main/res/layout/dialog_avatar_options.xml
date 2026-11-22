@@ -32,6 +32,7 @@
         android:layout_marginTop="@dimen/mav_space_md">
 
         <ImageView
+            android:importantForAccessibility="no"
             style="@style/MAV.AvatarOption.Icon"
             android:background="@drawable/bg_tile_tint"
             android:src="@drawable/ic_camera"
@@ -47,6 +48,7 @@
         style="@style/MAV.AvatarOption">
 
         <ImageView
+            android:importantForAccessibility="no"
             style="@style/MAV.AvatarOption.Icon"
             android:background="@drawable/bg_tile_tint"
             android:src="@drawable/ic_upload"
@@ -62,6 +64,7 @@
         style="@style/MAV.AvatarOption">
 
         <ImageView
+            android:importantForAccessibility="no"
             style="@style/MAV.AvatarOption.Icon"
             android:background="@drawable/bg_tile_danger"
             android:src="@drawable/ic_x"

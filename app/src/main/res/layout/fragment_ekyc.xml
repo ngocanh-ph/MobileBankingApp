@@ -51,6 +51,7 @@
                     android:layout_weight="1">
 
                     <ImageView
+                        android:importantForAccessibility="no"
                         style="@style/MAV.EkycTile.Icon"
                         android:src="@drawable/ic_camera" />
 
@@ -72,6 +73,7 @@
                     android:layout_weight="1">
 
                     <ImageView
+                        android:importantForAccessibility="no"
                         style="@style/MAV.EkycTile.Icon"
                         android:src="@drawable/ic_camera" />
 

@@ -47,7 +47,6 @@
     <!-- Sinh trắc học -->
     <string name="bio_prompt_title">Xác thực sinh trắc học</string>
     <string name="bio_prompt_enable">Xác nhận để bật tính năng này</string>
-    <string name="bio_prompt_login">Đăng nhập vào MAV Bank</string>
     <string name="bio_cancel">Hủy</string>
     <string name="bio_prompt_unlock_otp">Mở khóa Smart OTP</string>
     <string name="unlock_pin_label">Mã PIN Smart OTP</string>
