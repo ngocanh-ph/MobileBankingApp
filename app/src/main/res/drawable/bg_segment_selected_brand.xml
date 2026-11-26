@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô đang chọn trong thanh tab segmented màu brand (Vé xem phim): nền tím, chữ trắng -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_bg_brand" />
+    <corners android:radius="@dimen/mav_radius_full" />
+</shape>

@@ -34,7 +34,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_segment_track"
-                android:elevation="@dimen/mav_elevation_card"
                 android:orientation="horizontal"
                 android:padding="@dimen/mav_space_2xs">
 

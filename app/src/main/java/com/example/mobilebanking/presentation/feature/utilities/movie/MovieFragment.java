@@ -106,9 +106,9 @@ public class MovieFragment extends UtilityFragment {
     }
 
     private void styleTab(@NonNull TextView tab, boolean selected) {
-        tab.setBackgroundResource(selected ? R.drawable.bg_segment_selected : 0);
+        tab.setBackgroundResource(selected ? R.drawable.bg_segment_selected_brand : 0);
         tab.setTextColor(ContextCompat.getColor(requireContext(),
-                selected ? R.color.mav_text_brand : R.color.mav_text_secondary));
+                selected ? R.color.mav_text_on_brand : R.color.mav_text_secondary));
     }
 
     @Override
