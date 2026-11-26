@@ -109,12 +109,6 @@ public class EditCustomerFragment extends OfficerFragment {
             }
         });
         viewModel.getFaceState().observe(getViewLifecycleOwner(), this::showFaceState);
-        viewModel.getFaceErrors().observe(getViewLifecycleOwner(), event -> {
-            OfficerError error = event.getContentIfNotHandled();
-            if (error != null) {
-                MavToast.show(requireContext(), messageFor(error));
-            }
-        });
         viewModel.loadFaceState();
         binding.btnSave.setOnClickListener(v -> save());
         binding.etReason.setOnEditorActionListener((v, actionId, event) -> {
@@ -133,65 +127,18 @@ public class EditCustomerFragment extends OfficerFragment {
         });
     }
 
-    /** Trạng thái khuôn mặt: đã đăng ký chưa, quyền tự quét đang mở hay đóng, và nút đổi quyền. */
+    /** Trạng thái khuôn mặt: chỉ cho cán bộ xem đã đăng ký hay chưa (khách tự quét và tự quét lại). */
     private void showFaceState(@Nullable OfficerViewModel.FaceState state) {
         if (state == null || binding == null) {
             return;
         }
         binding.tvFaceStatus.setText(state.enrolled ? R.string.edit_customer_face_enrolled
                 : R.string.edit_customer_face_not_enrolled);
-        binding.tvFacePermission.setText(state.permissionOpen ? R.string.edit_customer_face_open
-                : R.string.edit_customer_face_closed);
-        binding.btnFacePermission.setText(state.permissionOpen ? R.string.edit_customer_face_close_button
-                : R.string.edit_customer_face_open_button);
-        binding.tvFaceNote.setText(state.enrolled ? R.string.edit_customer_face_note_enrolled
-                : R.string.edit_customer_face_note_new);
-        binding.btnFacePermission.setEnabled(true);
-        // Lần đầu khách tự quét được ngay: chỉ khách đã đăng ký mới cần cán bộ mở quyền quét lại
-        int permissionVisibility = state.enrolled ? View.VISIBLE : View.GONE;
-        binding.rowFacePermission.setVisibility(permissionVisibility);
-        binding.btnFacePermission.setVisibility(permissionVisibility);
-        binding.btnFacePermission.setOnClickListener(v -> {
-            if (state.permissionOpen) {
-                viewModel.setFaceEnrollmentOpen(false, null);
-            } else {
-                askRescanReason();
-            }
-        });
     }
 
     /** Khách đang khóa thì hiện khối Mở khóa, đang hoạt động thì không hiện gì (cán bộ không khóa khách thủ công, chỉ mở khóa khi khách bị khóa do sai PIN/OTP). */
     private void showLockState(@NonNull CustomerStatus status) {
         binding.blockUnlock.setVisibility(status == CustomerStatus.LOCKED ? View.VISIBLE : View.GONE);
-    }
-
-    /** Mở quyền quét lại khuôn mặt: bắt buộc nhập lý do (ghi audit FACE_ENROLLMENT_PERMISSION) sau khi đối chiếu CCCD. */
-    private void askRescanReason() {
-        EditText input = new EditText(requireContext());
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
-        int pad = getResources().getDimensionPixelSize(R.dimen.mav_space_lg);
-        FrameLayout holder = new FrameLayout(requireContext());
-        holder.setPadding(pad, 0, pad, 0);
-        holder.addView(input);
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.face_rescan_dialog_title)
-                .setMessage(R.string.face_rescan_dialog_message)
-                .setView(holder)
-                .setNegativeButton(R.string.pin_cancel, null)
-                .setPositiveButton(R.string.face_rescan_dialog_confirm, null)
-                .create();
-        dialog.setOnShowListener(d -> dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
-                    String reason = input.getText().toString().trim();
-                    if (reason.isEmpty()) {
-                        input.setError(getString(R.string.edit_customer_error_reason_empty));
-                        return;
-                    }
-                    viewModel.setFaceEnrollmentOpen(true, reason);
-                    dialog.dismiss();
-                }));
-        dialog.show();
     }
 
     /** Hộp thoại nhập lý do (bắt buộc, ghi audit UNLOCK_CUSTOMER) rồi mới mở khóa. */

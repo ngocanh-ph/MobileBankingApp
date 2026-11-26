@@ -418,22 +418,9 @@ public final class ServiceLocator {
         return kycRepository;
     }
 
-    private static com.example.mobilebanking.domain.usecase.face.FaceEnrollmentPermissionUseCase faceEnrollmentPermissionUseCase;
     private static com.example.mobilebanking.domain.usecase.face.SelfEnrollFaceUseCase selfEnrollFaceUseCase;
 
-    /** Cán bộ mở/đóng quyền để khách tự đăng ký khuôn mặt. */
-    @NonNull
-    public static synchronized com.example.mobilebanking.domain.usecase.face.FaceEnrollmentPermissionUseCase
-            faceEnrollmentPermissionUseCase() {
-        if (faceEnrollmentPermissionUseCase == null) {
-            faceEnrollmentPermissionUseCase = new com.example.mobilebanking.domain.usecase.face.FaceEnrollmentPermissionUseCase(
-                    customerRepository(), kycRepository(), notificationRepository(), auditLogRepository(),
-                    Clock.systemUTC());
-        }
-        return faceEnrollmentPermissionUseCase;
-    }
-
-    /** Khách tự quét và lưu khuôn mặt của mình khi cán bộ đã mở quyền. */
+    /** Khách tự quét và lưu (hoặc quét lại) khuôn mặt của mình, không cần cán bộ. */
     @NonNull
     public static synchronized com.example.mobilebanking.domain.usecase.face.SelfEnrollFaceUseCase selfEnrollFaceUseCase() {
         if (selfEnrollFaceUseCase == null) {
@@ -901,7 +888,7 @@ public final class ServiceLocator {
         suppliers.put(OfficerViewModel.class, () -> new OfficerViewModel(authRepository(), customerRepository(),
                 accountRepository(), interestRateRepository(), auditLogRepository(), createCustomerUseCase(),
                 openAccountUseCase(), createLoanUseCase(), updateProfileUseCase(), updateInterestRateUseCase(),
-                unlockCustomerUseCase(), lockCustomerUseCase(), faceEnrollmentPermissionUseCase()));
+                unlockCustomerUseCase(), lockCustomerUseCase(), faceVerifyUseCase()));
         suppliers.put(com.example.mobilebanking.presentation.feature.settings.PinSettingsViewModel.class,
                 () -> new com.example.mobilebanking.presentation.feature.settings.PinSettingsViewModel(authRepository(),
                         customerRepository(), smartOtpManager()));

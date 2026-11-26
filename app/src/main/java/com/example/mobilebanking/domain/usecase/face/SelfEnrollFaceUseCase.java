@@ -16,11 +16,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Khách tự đăng ký khuôn mặt trên điện thoại của mình (Figma V3). Lần đầu (chưa có khuôn mặt) khách quét được ngay,
- * không cần cán bộ duyệt. Đã có khuôn mặt thì chỉ quét lại được khi cán bộ mở quyền quét lại
- * ({@link KycRecord#isEnrollmentOpen()}), để người chỉ biết mật khẩu không ghi đè được khuôn mặt của chủ tài khoản; lưu xong
- * quyền đóng lại. Giữ nguyên ảnh
- * CCCD do cán bộ chụp. Audit SELF_ENROLL_FACE chỉ có modelVersion và enrolledAt, không có vector hay ảnh.
+ * Khách tự đăng ký và tự quét lại khuôn mặt trên điện thoại của mình (Figma V3), không cần cán bộ duyệt. Màn Cài đặt chỉ
+ * mở màn quét lại sau khi khách nhập đúng PIN Smart OTP (kiểm ở giao diện, vì Security Rules không biết PIN). Cần đã có
+ * hồ sơ kyc do cán bộ tạo lúc mở khách. Giữ nguyên ảnh CCCD do cán bộ chụp. Audit SELF_ENROLL_FACE chỉ có modelVersion và
+ * enrolledAt, không có vector hay ảnh.
  */
 public final class SelfEnrollFaceUseCase {
 
@@ -28,9 +27,9 @@ public final class SelfEnrollFaceUseCase {
     public enum Status {
         /** Chưa có hồ sơ kyc của khách (khách cũ): hướng dẫn đến quầy để cán bộ tạo hồ sơ. */
         NOT_ALLOWED,
-        /** Khách được quét: lần đầu chưa có khuôn mặt, hoặc cán bộ đã mở quyền quét lại. */
+        /** Khách được quét lần đầu: có hồ sơ kyc nhưng chưa có khuôn mặt. */
         OPEN,
-        /** Đã có khuôn mặt và quyền quét lại đang đóng. */
+        /** Đã có khuôn mặt (quét lại bằng hàng "Quét lại khuôn mặt" trong Cài đặt, sau khi nhập PIN). */
         ENROLLED,
         /** Không đọc được hồ sơ (mất mạng). */
         UNAVAILABLE
@@ -57,13 +56,13 @@ public final class SelfEnrollFaceUseCase {
     }
 
     /**
-     * Lưu khuôn mặt vừa quét. false khi quyền đang đóng, hồ sơ không có hoặc ghi lỗi (khách quét lại được nếu quyền còn mở).
+     * Lưu khuôn mặt vừa quét. false khi chưa có hồ sơ kyc hoặc ghi lỗi (khách quét lại được).
      */
     public boolean enroll(@NonNull String uid, @NonNull FaceCapture face) {
         Instant now = clock.instant();
         try {
             KycRecord current = kyc.find(uid);
-            if (current == null || !canScan(current)) {
+            if (current == null) {
                 return false;
             }
             kyc.save(current.withSelfEnrolledFace(face.getEmbedding(), face.getFaceJpegBase64(),
@@ -82,16 +81,11 @@ public final class SelfEnrollFaceUseCase {
         return true;
     }
 
-    /** Quét được khi chưa có khuôn mặt (lần đầu) hoặc cán bộ đã mở quyền quét lại. */
-    private static boolean canScan(@NonNull KycRecord record) {
-        return !record.hasEmbedding() || record.isEnrollmentOpen();
-    }
-
     @NonNull
     static Status statusOf(KycRecord record) {
         if (record == null) {
             return Status.NOT_ALLOWED;
         }
-        return canScan(record) ? Status.OPEN : Status.ENROLLED;
+        return record.hasEmbedding() ? Status.ENROLLED : Status.OPEN;
     }
 }

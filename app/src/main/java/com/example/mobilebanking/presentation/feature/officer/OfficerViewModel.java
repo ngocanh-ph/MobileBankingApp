@@ -44,7 +44,7 @@ import com.example.mobilebanking.domain.usecase.customer.CreateCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.customer.LockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.customer.UnlockCustomerUseCase;
 import com.example.mobilebanking.domain.usecase.customer.UpdateProfileUseCase;
-import com.example.mobilebanking.domain.usecase.face.FaceEnrollmentPermissionUseCase;
+import com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase;
 import com.example.mobilebanking.domain.usecase.loan.CreateLoanUseCase;
 import com.example.mobilebanking.presentation.common.util.Event;
 
@@ -219,10 +219,9 @@ public class OfficerViewModel extends ViewModel {
     private final UpdateInterestRateUseCase updateInterestRateUseCase;
     private final UnlockCustomerUseCase unlockCustomerUseCase;
     private final LockCustomerUseCase lockCustomerUseCase;
-    private final FaceEnrollmentPermissionUseCase faceEnrollmentPermissionUseCase;
+    private final FaceVerifyUseCase faceVerifyUseCase;
     /** Trạng thái khuôn mặt của khách đang chọn: null khi chưa tải xong. */
     private final MutableLiveData<FaceState> faceState = new MutableLiveData<>();
-    private final MutableLiveData<Event<OfficerError>> faceErrors = new MutableLiveData<>();
     private final MutableLiveData<Event<DuplicateCheck>> duplicateChecks = new MutableLiveData<>();
     private final MutableLiveData<Event<LockCustomerUseCase.Result>> lockEvents = new MutableLiveData<>();
     private final MutableLiveData<Event<UnlockCustomerUseCase.Result>> unlockEvents = new MutableLiveData<>();
@@ -267,8 +266,8 @@ public class OfficerViewModel extends ViewModel {
                             @NonNull UpdateInterestRateUseCase updateInterestRateUseCase,
                             @NonNull UnlockCustomerUseCase unlockCustomerUseCase,
                             @NonNull LockCustomerUseCase lockCustomerUseCase,
-                            @NonNull FaceEnrollmentPermissionUseCase faceEnrollmentPermissionUseCase) {
-        this.faceEnrollmentPermissionUseCase = faceEnrollmentPermissionUseCase;
+                            @NonNull FaceVerifyUseCase faceVerifyUseCase) {
+        this.faceVerifyUseCase = faceVerifyUseCase;
         this.auth = auth;
         this.customers = customers;
         this.accounts = accounts;
@@ -641,25 +640,18 @@ public class OfficerViewModel extends ViewModel {
         return unlockEvents;
     }
 
-    /** Khuôn mặt của khách đang chọn: đã đăng ký chưa và cán bộ đang mở quyền cho khách tự quét hay không. */
+    /** Khuôn mặt của khách đang chọn: chỉ cho cán bộ xem đã đăng ký chưa (khách tự quét và tự quét lại). */
     public static final class FaceState {
         public final boolean enrolled;
-        public final boolean permissionOpen;
 
-        FaceState(boolean enrolled, boolean permissionOpen) {
+        FaceState(boolean enrolled) {
             this.enrolled = enrolled;
-            this.permissionOpen = permissionOpen;
         }
     }
 
     @NonNull
     public LiveData<FaceState> getFaceState() {
         return faceState;
-    }
-
-    @NonNull
-    public LiveData<Event<OfficerError>> getFaceErrors() {
-        return faceErrors;
     }
 
     /** Tải trạng thái khuôn mặt của khách đang chọn (đọc kyc/{uid}). */
@@ -669,27 +661,7 @@ public class OfficerViewModel extends ViewModel {
             return;
         }
         String uid = customer.getUid();
-        executor.execute(() -> faceState.postValue(new FaceState(faceEnrollmentPermissionUseCase.isEnrolled(uid),
-                faceEnrollmentPermissionUseCase.isOpen(uid))));
-    }
-
-    /** Mở hoặc đóng quyền QUÉT LẠI khuôn mặt cho khách đang chọn (khách đã đăng ký); use case ghi audit. */
-    public void setFaceEnrollmentOpen(boolean open, @Nullable String reason) {
-        Customer customer = selectedCustomer.getValue();
-        User officer = auth.getCurrentUser();
-        if (customer == null || officer == null) {
-            faceErrors.setValue(new Event<>(OfficerError.CUSTOMER_NOT_FOUND));
-            return;
-        }
-        runAsync(() -> {
-            OfficerResult<Boolean> result = faceEnrollmentPermissionUseCase.setOpen(officer, customer.getUid(), open, reason);
-            if (result.isSuccess()) {
-                faceState.postValue(new FaceState(faceEnrollmentPermissionUseCase.isEnrolled(customer.getUid()),
-                        open));
-            } else {
-                faceErrors.postValue(new Event<>(result.getError()));
-            }
-        }, () -> faceErrors.postValue(new Event<>(OfficerError.SERVICE_UNAVAILABLE)));
+        executor.execute(() -> faceState.postValue(new FaceState(faceVerifyUseCase.isEnrolled(uid))));
     }
 
     /** Mở khóa khách đang chọn (bị khóa vì sai PIN/OTP) kèm lý do; use case ghi audit UNLOCK_CUSTOMER. */

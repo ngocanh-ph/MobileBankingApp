@@ -290,6 +290,10 @@
             <action
                 android:id="@+id/action_security_to_face_prompt"
                 app:destination="@id/faceIdPromptFragment" />
+            <!-- Quét lại khuôn mặt: sau khi khách nhập đúng PIN Smart OTP -->
+            <action
+                android:id="@+id/action_security_to_face_scan"
+                app:destination="@id/faceEnrollScanFragment" />
         </fragment>
         <fragment
             android:id="@+id/faceIdPromptFragment"

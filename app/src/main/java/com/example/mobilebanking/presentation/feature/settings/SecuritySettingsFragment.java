@@ -12,15 +12,20 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.app.ServiceLocator;
+import com.example.mobilebanking.databinding.DialogUnlockPinBinding;
 import com.example.mobilebanking.databinding.FragmentSecuritySettingsBinding;
 import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.presentation.common.util.Background;
+import com.example.mobilebanking.presentation.common.util.MavToast;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Cài đặt xác thực giao dịch (Figma V3 · 07): công tắc FaceID và lối vào Smart OTP. Bật FaceID cần đã có khuôn mặt;
- * chưa có thì sang màn "Bạn chưa đăng ký khuôn mặt" để khách tự đăng ký, công tắc giữ ở trạng thái tắt.
+ * chưa có thì sang màn "Bạn chưa đăng ký khuôn mặt" để khách tự đăng ký, công tắc giữ ở trạng thái tắt. Đã có khuôn mặt
+ * thì có thêm hàng "Quét lại khuôn mặt": nhập đúng PIN Smart OTP rồi tự quét lại, không cần cán bộ.
  */
 public class SecuritySettingsFragment extends Fragment {
 
@@ -54,6 +59,43 @@ public class SecuritySettingsFragment extends Fragment {
             }
             onFaceIdToggled(user.getId(), checked);
         });
+        binding.rowFaceRescan.setOnClickListener(v -> askPinForRescan(user.getId()));
+    }
+
+    /** Quét lại khuôn mặt cần nhập đúng PIN Smart OTP trước, để người chỉ biết mật khẩu không ghi đè được khuôn mặt. */
+    private void askPinForRescan(@NonNull String uid) {
+        if (!ServiceLocator.smartOtpManager().isActive(uid)) {
+            MavToast.make(binding.getRoot(), R.string.sotp_not_active, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        DialogUnlockPinBinding dialogBinding = DialogUnlockPinBinding.inflate(getLayoutInflater());
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.face_rescan_pin_title)
+                .setView(dialogBinding.getRoot())
+                .setNegativeButton(R.string.pe_sheet_cancel, null)
+                .setPositiveButton(R.string.sotp_old_pin_ok, (dialog, which) -> {
+                    CharSequence text = dialogBinding.etUnlockPin.getText();
+                    verifyPinThenRescan(uid, text == null ? "" : text.toString());
+                })
+                .show();
+    }
+
+    private void verifyPinThenRescan(@NonNull String uid, @NonNull String pin) {
+        Background.run(() -> ServiceLocator.smartOtpManager().authorizeWithPin(uid, pin), check -> {
+            if (binding == null) {
+                return;
+            }
+            if (check.isOk()) {
+                NavHostFragment.findNavController(this).navigate(R.id.action_security_to_face_scan);
+            } else {
+                MavToast.make(binding.getRoot(), check.isBlocked() ? R.string.pinset_err_locked
+                        : R.string.pinset_err_wrong_old, Snackbar.LENGTH_LONG).show();
+            }
+        }, e -> {
+            if (binding != null) {
+                MavToast.make(binding.getRoot(), R.string.pinset_err_generic, Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     @Override
@@ -75,6 +117,7 @@ public class SecuritySettingsFragment extends Fragment {
                 return;
             }
             setSwitch(wanted && enrolled);
+            binding.rowFaceRescan.setVisibility(enrolled ? View.VISIBLE : View.GONE);
         }, e -> setSwitch(false));
     }
 

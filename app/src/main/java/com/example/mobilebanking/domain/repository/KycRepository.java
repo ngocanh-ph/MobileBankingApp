@@ -6,8 +6,8 @@ import androidx.annotation.Nullable;
 import com.example.mobilebanking.domain.model.customer.KycRecord;
 
 /**
- * Hồ sơ khuôn mặt (kyc/{uid}). Hàm đồng bộ, gọi từ luồng nền. Chỉ cán bộ ghi được; khách chỉ đọc hồ sơ của chính mình
- * (Security Rules).
+ * Hồ sơ khuôn mặt (kyc/{uid}). Hàm đồng bộ, gọi từ luồng nền. Cán bộ tạo hồ sơ và ghi ảnh CCCD; khách đọc hồ sơ của chính
+ * mình và tự ghi khuôn mặt của mình (Security Rules).
  */
 public interface KycRepository {
 
@@ -17,10 +17,4 @@ public interface KycRepository {
 
     /** Ghi đè toàn bộ hồ sơ của {@code record.getUid()}. */
     void save(@NonNull KycRecord record);
-
-    /**
-     * Chỉ bật hoặc tắt cờ quyền đăng ký khuôn mặt của hồ sơ đã có, không động vào vector hay ảnh. Cán bộ gọi; hồ sơ chưa
-     * có thì lỗi (dùng {@link #save} để tạo bản ghi mới).
-     */
-    void setEnrollmentOpen(@NonNull String uid, boolean open);
 }

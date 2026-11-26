@@ -27,7 +27,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Khách tự quét khuôn mặt của mình (Figma V3, Đăng ký khuôn mặt): camera trước trong khung tròn, liveness hai thử thách
- * ngẫu nhiên, chụp nhiều khung rồi lưu qua {@link FaceEnrollViewModel}. Chỉ vào được khi cán bộ đã mở quyền. Có FLAG_SECURE
+ * ngẫu nhiên, chụp nhiều khung rồi lưu qua {@link FaceEnrollViewModel}. Vào từ đăng ký lần đầu hoặc từ "Quét lại khuôn mặt" (đã nhập PIN). Có FLAG_SECURE
  * vì màn chứa khuôn mặt.
  */
 public class FaceEnrollScanFragment extends Fragment {

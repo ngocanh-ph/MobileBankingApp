@@ -11,8 +11,8 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.util.Map;
 
 /**
- * kyc/{uid} (Security and Data Model B2). Đọc và ghi đồng bộ, chỉ gọi ở luồng nền. Rules: cán bộ ghi, khách chỉ đọc hồ
- * sơ của chính mình. Không giữ bộ nhớ đệm: vector sinh trắc không nằm lâu trong bộ nhớ app.
+ * kyc/{uid} (Security and Data Model B2). Đọc và ghi đồng bộ, chỉ gọi ở luồng nền. Rules: cán bộ tạo hồ sơ, khách đọc hồ
+ * sơ và tự ghi khuôn mặt của chính mình. Không giữ bộ nhớ đệm: vector sinh trắc không nằm lâu trong bộ nhớ app.
  */
 public class FirebaseKycRepository implements KycRepository {
 
@@ -34,10 +34,5 @@ public class FirebaseKycRepository implements KycRepository {
     public void save(@NonNull KycRecord record) {
         FirebaseEnv.await(db.collection(FirestoreMappers.KYC).document(record.getUid())
                 .set(FirestoreMappers.kycDoc(record)));
-    }
-
-    @Override
-    public void setEnrollmentOpen(@NonNull String uid, boolean open) {
-        FirebaseEnv.await(db.collection(FirestoreMappers.KYC).document(uid).update("enrollOpen", open));
     }
 }

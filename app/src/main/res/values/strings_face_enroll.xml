@@ -24,18 +24,14 @@
     <string name="face_enroll_status_error_body">Hãy kiểm tra kết nối mạng rồi thử lại.</string>
     <string name="face_enroll_status_retry">Thử lại</string>
 
-    <!-- Cán bộ: quyền đăng ký khuôn mặt của khách (Sửa thông tin khách) -->
+    <!-- Cán bộ: chỉ xem khuôn mặt của khách đã đăng ký chưa (Sửa thông tin khách) -->
     <string name="edit_customer_face_title">Khuôn mặt</string>
-    <string name="edit_customer_face_permission">Quyền quét lại khuôn mặt</string>
-    <string name="edit_customer_face_note_new">Khuôn mặt là tùy chọn. Khách tự quét trên điện thoại của mình khi bật FaceID trong Cài đặt. Cán bộ không cần làm gì.</string>
-    <string name="edit_customer_face_note_enrolled">Khách muốn quét lại khuôn mặt thì cán bộ đối chiếu CCCD, rồi bấm "Mở quyền quét lại" để khách tự quét.</string>
+    <string name="edit_customer_face_note">Khuôn mặt là tùy chọn. Khách tự quét và tự quét lại trên điện thoại của mình trong Cài đặt. Cán bộ không cần làm gì.</string>
     <string name="edit_customer_face_enrolled">Đã đăng ký</string>
     <string name="edit_customer_face_not_enrolled">Chưa đăng ký</string>
-    <string name="edit_customer_face_open">Đang mở</string>
-    <string name="edit_customer_face_closed">Đang đóng</string>
-    <string name="edit_customer_face_open_button">Mở quyền quét lại</string>
-    <string name="face_rescan_dialog_title">Mở quyền quét lại khuôn mặt</string>
-    <string name="face_rescan_dialog_message">Chỉ mở sau khi đã đối chiếu CCCD bản gốc của khách. Nhập lý do (ghi vào nhật ký kiểm toán).</string>
-    <string name="face_rescan_dialog_confirm">Mở quyền</string>
-    <string name="edit_customer_face_close_button">Đóng quyền quét lại</string>
+
+    <!-- Khách: quét lại khuôn mặt trong Cài đặt, hỏi PIN Smart OTP trước -->
+    <string name="sec_face_rescan">Quét lại khuôn mặt</string>
+    <string name="sec_face_rescan_sub">Cập nhật khuôn mặt đã đăng ký. Cần nhập PIN Smart OTP.</string>
+    <string name="face_rescan_pin_title">Nhập PIN Smart OTP để quét lại khuôn mặt</string>
 </resources>

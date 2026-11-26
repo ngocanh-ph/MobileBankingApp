@@ -215,45 +215,13 @@
                         android:textColor="@color/mav_text_secondary" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/rowFacePermission"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_xs"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        style="@style/MAV.TextAppearance.BodyDefault"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/edit_customer_face_permission"
-                        android:textColor="@color/mav_text_primary" />
-
-                    <TextView
-                        android:id="@+id/tvFacePermission"
-                        style="@style/MAV.TextAppearance.BodyDefault"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/mav_text_secondary" />
-                </LinearLayout>
-
                 <TextView
-                    android:id="@+id/tvFaceNote"
                     style="@style/MAV.TextAppearance.CaptionDefault"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/mav_space_xs"
-                    android:text="@string/edit_customer_face_note_new"
+                    android:text="@string/edit_customer_face_note"
                     android:textColor="@color/mav_text_secondary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnFacePermission"
-                    style="@style/MAV.Button.Outline.Large"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_sm"
-                    android:enabled="false" />
             </LinearLayout>
 
             <LinearLayout

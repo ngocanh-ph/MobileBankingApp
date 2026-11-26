@@ -228,7 +228,7 @@ service cloud.firestore {
       }
     }
 
-    // ---- kyc (B2): chỉ chủ tài khoản (đã đăng nhập, chỉ hồ sơ của chính mình) và cán bộ đọc (T9); CHỈ cán bộ ghi ----
+    // ---- kyc (B2): chỉ chủ tài khoản (đã đăng nhập, chỉ hồ sơ của chính mình) và cán bộ đọc (T9); cán bộ tạo hồ sơ, khách ghi khuôn mặt của mình ----
     // Khách đọc được embedding của chính mình vì app so khớp khuôn mặt trên máy (không có server). Đó là giới hạn đã ghi ở T9.
 
     function validKyc(data) {
@@ -247,13 +247,12 @@ service cloud.firestore {
           && (!('idBackBase64' in data) || (data.idBackBase64 is string && data.idBackBase64.size() <= 350000));
     }
 
-    // Khách tự đăng ký khuôn mặt (Figma V3): lần đầu (hồ sơ chưa có embedding) quét được ngay; đã có khuôn mặt thì CHỈ khi
-    // cán bộ mở quyền quét lại (enrollOpen == true). Chỉ ghi đúng các field khuôn mặt của chính mình (ảnh CCCD không đổi
-    // được), đồng thời đóng quyền (enrollOpen về false).
+    // Khách tự đăng ký và tự quét lại khuôn mặt (Figma V3), không cần cán bộ. Việc nhập PIN Smart OTP trước khi quét lại do
+    // app kiểm (rules không biết PIN). Chỉ ghi đúng các field khuôn mặt của chính mình (ảnh CCCD không đổi được). Field
+    // enrollOpen không còn dùng, giữ để dữ liệu cũ không hỏng và luôn là false.
     function selfEnrollOk(userId) {
       let after = request.resource.data;
       return isOwner(userId)
-          && (resource.data.get('enrollOpen', false) == true || !('embedding' in resource.data))
           && after.get('enrollOpen', false) == false
           && changedKeys().hasOnly(['embedding', 'faceJpegBase64', 'modelVersion', 'enrolledBy', 'enrolledAt',
                                     'enrollOpen'])
@@ -264,9 +263,8 @@ service cloud.firestore {
     match /kyc/{userId} {
       allow read: if isOwner(userId) || isOfficer();
       allow create: if isOfficer() && validKyc(request.resource.data);
-      // Cán bộ ghi hồ sơ (CCCD, mở quyền) hoặc chỉ bật/tắt cờ enrollOpen mà không động vào vector của khách
+      // Cán bộ ghi hồ sơ (CCCD); khách tự ghi khuôn mặt của mình
       allow update: if (isOfficer() && validKyc(request.resource.data))
-          || (isOfficer() && changedKeys().hasOnly(['enrollOpen']) && request.resource.data.enrollOpen is bool)
           || selfEnrollOk(userId);
       allow delete: if false;
     }
