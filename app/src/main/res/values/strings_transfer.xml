@@ -36,6 +36,10 @@
     <!-- Chuyển tiền thiết kế lại (Figma V3): chọn người nhận rồi nhập thông tin -->
     <string name="transfer_bank_title">Ngân hàng thụ hưởng</string>
     <string name="transfer_bank_sub_internal">Ngân hàng MAV</string>
+    <!-- Tên pháp lý rút gọn dưới tên ngân hàng, dùng khi dữ liệu banks/{mã} chưa có fullName -->
+    <string name="bank_full_name_acb">NHTMCP Á Châu</string>
+    <string name="bank_full_name_tpb">NHTMCP Tiên Phong</string>
+    <string name="bank_full_name_vpb">NHTMCP Việt Nam Thịnh Vượng</string>
     <string name="transfer_same_owner">Cùng chủ</string>
     <string name="transfer_account_hint">Nhập số tài khoản</string>
     <string name="transfer_contacts_title">Danh bạ thụ hưởng</string>

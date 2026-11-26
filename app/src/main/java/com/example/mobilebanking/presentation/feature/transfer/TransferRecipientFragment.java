@@ -10,6 +10,7 @@ import com.example.mobilebanking.domain.model.account.Recipient;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.presentation.common.adapter.ContactAdapter;
 import com.example.mobilebanking.presentation.common.util.BankLogos;
+import com.example.mobilebanking.presentation.common.util.BankNames;
 import com.example.mobilebanking.presentation.common.util.MavToast;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import android.os.Bundle;
@@ -147,7 +148,7 @@ public class TransferRecipientFragment extends TransferFragment {
         binding.ivBankLogo.setImageResource(BankLogos.of(bank.getCode()));
         binding.tvBankName.setText(bank.getName());
         binding.tvBankSub.setText(bank.isInternal() ? getString(R.string.transfer_bank_sub_internal)
-                : bank.getFullName());
+                : BankNames.fullNameOf(requireContext(), bank));
     }
 
     private void renderLookup(@NonNull TransferViewModel.LookupState state) {

@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.mobilebanking.databinding.ItemBankBinding;
 import com.example.mobilebanking.domain.model.account.Bank;
 import com.example.mobilebanking.presentation.common.util.BankLogos;
+import com.example.mobilebanking.presentation.common.util.BankNames;
 
 /** Danh sách ngân hàng để chọn (Figma V3): mỗi ngân hàng một thẻ, logo tròn, tên và tên đầy đủ. */
 public class BankAdapter extends ListAdapter<Bank, BankAdapter.ViewHolder> {
@@ -71,7 +72,7 @@ public class BankAdapter extends ListAdapter<Bank, BankAdapter.ViewHolder> {
         void bind(@NonNull Bank bank, boolean selected, @NonNull OnBankClickListener listener) {
             binding.ivLogo.setImageResource(BankLogos.of(bank.getCode()));
             binding.tvName.setText(bank.getName());
-            binding.tvFullName.setText(bank.getFullName());
+            binding.tvFullName.setText(BankNames.fullNameOf(binding.getRoot().getContext(), bank));
             binding.getRoot().setOnClickListener(v -> listener.onBankClick(bank));
         }
     }

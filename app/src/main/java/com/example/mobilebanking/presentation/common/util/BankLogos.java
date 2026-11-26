@@ -30,6 +30,12 @@ public final class BankLogos {
                 return R.drawable.img_bank_mb;
             case "TCB":
                 return R.drawable.img_bank_techcombank;
+            case "ACB":
+                return R.drawable.img_bank_acb;
+            case "TPB":
+                return R.drawable.img_bank_tpbank;
+            case "VPB":
+                return R.drawable.img_bank_vpbank;
             default:
                 return R.drawable.ic_bank;
         }
