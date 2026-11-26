@@ -244,6 +244,24 @@ public class AuthViewModel extends ViewModel {
         }
     }
 
+    /**
+     * Màn nhập PIN bằng ô số và bàn phím hệ thống báo cả chuỗi đang gõ (thay cho từng phím). Đủ 6 số thì xử lý như
+     * {@link #onPinDigit(int)}. Bỏ qua khi chuỗi trùng bộ đệm hiện tại (màn vừa xóa ô theo trạng thái) hoặc không phải số.
+     */
+    public void onPinTyped(@NonNull String code) {
+        if (isLoading() || code.equals(pinBuffer.toString())
+                || code.length() > AuthValidator.PIN_LENGTH || !code.matches("\\d*")) {
+            return;
+        }
+        pinBuffer.setLength(0);
+        pinBuffer.append(code);
+        PinStep step = currentPinStep();
+        pinState.setValue(new PinState(step, pinBuffer.length(), pinBuffer.toString()));
+        if (pinBuffer.length() == AuthValidator.PIN_LENGTH) {
+            onPinCompleted(step);
+        }
+    }
+
     public void onPinDelete() {
         if (isLoading() || pinBuffer.length() == 0) {
             return;

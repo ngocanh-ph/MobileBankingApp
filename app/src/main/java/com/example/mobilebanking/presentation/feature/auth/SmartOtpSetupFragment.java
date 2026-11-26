@@ -20,15 +20,13 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Thiết lập PIN Smart OTP 6 số: nhập hai lần, khớp mới qua. Dùng bàn phím số tự vẽ
- * và bật FLAG_SECURE vì màn có PIN.
+ * Thiết lập PIN Smart OTP 6 số: nhập hai lần, khớp mới qua. Dùng ô số và bàn phím số hệ thống (giống màn Xác thực
+ * OTP) và bật FLAG_SECURE vì màn có PIN.
  */
 public class SmartOtpSetupFragment extends AuthFragment {
 
     private FragmentSmartOtpSetupBinding binding;
     private AuthViewModel viewModel;
-    /** Con mắt: false = hiện chấm (mặc định), true = hiện các số đã gõ. */
-    private boolean pinRevealed;
 
     @Nullable
     @Override
@@ -51,36 +49,28 @@ public class SmartOtpSetupFragment extends AuthFragment {
             viewModel.resetPin();
         }
 
-        binding.pinKeypad.setOnPinKeyListener(new com.example.mobilebanking.presentation.common.component.PinKeypadView.OnKeyListener() {
-            @Override
-            public void onDigit(int digit) {
-                viewModel.onPinDigit(digit);
-            }
-
-            @Override
-            public void onDelete() {
-                viewModel.onPinDelete();
-            }
-        });
-
-        binding.btnTogglePin.setOnClickListener(v -> {
-            pinRevealed = !pinRevealed;
-            renderPinVisibility();
-        });
-        renderPinVisibility();
+        // Ô số mặc định che bằng dấu chấm; con mắt cạnh ô đổi sang hiện số. Đủ 6 số thì tự sang bước kế tiếp.
+        binding.otpInput.setMasked(true);
+        binding.otpInput.setOnCodeChangedListener((code, complete) -> viewModel.onPinTyped(code));
+        binding.otpInput.requestInputFocus();
 
         viewModel.getPinState().observe(getViewLifecycleOwner(), state -> {
-            binding.pinDots.setFilledCount(state.filled);
-            binding.tvPinDigits.setText(state.digits);
+            // Đổi bước hoặc nhập lại: ViewModel đã xóa bộ đệm thì xóa luôn các ô trên màn
+            if (!binding.otpInput.getCode().equals(state.digits)) {
+                binding.otpInput.clear();
+            }
             binding.tvPinTitle.setText(state.step == AuthViewModel.PinStep.ENTER
                     ? R.string.smart_otp_title_enter : R.string.smart_otp_title_confirm);
             if (state.filled > 0) {
                 binding.tvPinError.setVisibility(View.INVISIBLE);
+                binding.otpInput.setError(false);
             }
         });
         viewModel.getPinMismatch().observe(getViewLifecycleOwner(), event -> {
             if (event.getContentIfNotHandled() != null) {
+                binding.tvPinError.setText(R.string.smart_otp_mismatch);
                 binding.tvPinError.setVisibility(View.VISIBLE);
+                binding.otpInput.setError(true);
             }
         });
         viewModel.getPinWeak().observe(getViewLifecycleOwner(), event -> {
@@ -89,17 +79,10 @@ public class SmartOtpSetupFragment extends AuthFragment {
                 binding.tvPinError.setText(weak == PinPolicy.Error.ALL_SAME_DIGITS ? R.string.pin_err_same_digits
                         : weak == PinPolicy.Error.SEQUENTIAL ? R.string.pin_err_sequential : R.string.pin_err_invalid);
                 binding.tvPinError.setVisibility(View.VISIBLE);
+                binding.otpInput.setError(true);
             }
         });
-        viewModel.getPinMismatch().observe(getViewLifecycleOwner(), event -> binding.tvPinError.setText(R.string.smart_otp_mismatch));
         viewModel.getPinSetupEvents().observe(getViewLifecycleOwner(), this::onPinSetupEvent);
-    }
-
-    /** Mặc định ẩn: hiện chấm; bấm con mắt thì hiện các số vừa gõ thay cho chấm. */
-    private void renderPinVisibility() {
-        binding.pinDots.setVisibility(pinRevealed ? View.INVISIBLE : View.VISIBLE);
-        binding.tvPinDigits.setVisibility(pinRevealed ? View.VISIBLE : View.INVISIBLE);
-        binding.btnTogglePin.setImageResource(pinRevealed ? R.drawable.ic_eye_off : R.drawable.ic_eye);
     }
 
     @Override
