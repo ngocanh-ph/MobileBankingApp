@@ -1,0 +1,555 @@
+{
+ "title": "MAV Bank - Chatbot",
+ "classes": [
+  {
+   "id": "fragment",
+   "name": "Fragment",
+   "attributes": [],
+   "methods": [
+    "+onViewCreated(view : View, savedInstanceState : Bundle)",
+    "+onStart()",
+    "+onStop()",
+    "+onDestroyView()"
+   ]
+  },
+  {
+   "id": "viewmodel",
+   "name": "ViewModel",
+   "attributes": [],
+   "methods": [
+    "#onCleared()"
+   ],
+   "abstract": true
+  },
+  {
+   "id": "list_adapter",
+   "name": "ListAdapter",
+   "attributes": [],
+   "methods": [
+    "+submitList(list : List<T>)"
+   ],
+   "abstract": true
+  },
+  {
+   "id": "chat_fragment",
+   "name": "ChatFragment",
+   "attributes": [
+    "-binding : FragmentChatBinding",
+    "-viewModel : ChatViewModel",
+    "-adapter : ChatAdapter"
+   ],
+   "methods": [
+    "+onViewCreated(view : View, savedInstanceState : Bundle)",
+    "+onStart()",
+    "+onStop()",
+    "+onDestroyView()"
+   ]
+  },
+  {
+   "id": "chat_vm",
+   "name": "ChatViewModel",
+   "attributes": [
+    "-engine : ChatbotEngine",
+    "-executor : ExecutorService",
+    "-main : Handler",
+    "-messages : List<ChatMessage>",
+    "-live : MutableLiveData<List<ChatMessage>>",
+    "-nextId : long",
+    "-waiting : boolean"
+   ],
+   "methods": [
+    "~getMessages() : LiveData<List<ChatMessage>>",
+    "~send(raw : String)",
+    "#onCleared()"
+   ]
+  },
+  {
+   "id": "chat_adapter",
+   "name": "ChatAdapter",
+   "attributes": [
+    "-onLink : BiConsumer<ChatLink, String>"
+   ],
+   "methods": [
+    "+getItemViewType(position : int) : int",
+    "+onCreateViewHolder(parent : ViewGroup, viewType : int) : ViewHolder",
+    "+onBindViewHolder(holder : ViewHolder, position : int)",
+    "+onViewAttachedToWindow(holder : ViewHolder)",
+    "+onViewDetachedFromWindow(holder : ViewHolder)"
+   ]
+  },
+  {
+   "id": "chat_message",
+   "name": "ChatMessage",
+   "attributes": [
+    "~id : long",
+    "~kind : Kind",
+    "~text : String",
+    "~rows : List<Row>",
+    "~link : ChatLink",
+    "~linkLabel : String",
+    "~linkArg : String"
+   ],
+   "methods": [
+    "~user(id : long, text : String) : ChatMessage",
+    "~bot(id : long, reply : ChatReply) : ChatMessage",
+    "~typing(id : long) : ChatMessage"
+   ]
+  },
+  {
+   "id": "msg_kind",
+   "name": "ChatMessage.Kind",
+   "attributes": [
+    "+USER",
+    "+BOT",
+    "+TYPING"
+   ],
+   "methods": []
+  },
+  {
+   "id": "engine",
+   "name": "ChatbotEngine",
+   "attributes": [
+    "-data : ChatDataProvider",
+    "-llm : LlmIntentClient",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+detectIntent(message : String) : ChatIntent",
+    "+reply(message : String) : ChatReply",
+    "+welcome() : ChatReply"
+   ]
+  },
+  {
+   "id": "chat_reply",
+   "name": "ChatReply",
+   "attributes": [
+    "-intent : ChatIntent",
+    "-content : String",
+    "-rows : List<Row>",
+    "-link : ChatLink",
+    "-linkLabel : String",
+    "-linkArg : String"
+   ],
+   "methods": [
+    "+text(intent : ChatIntent, content : String) : ChatReply",
+    "+withRows(intent : ChatIntent, content : String, rows : List<Row>) : ChatReply",
+    "+getContent() : String",
+    "+getLink() : ChatLink"
+   ]
+  },
+  {
+   "id": "chat_row",
+   "name": "ChatReply.Row",
+   "attributes": [
+    "-label : String",
+    "-value : String"
+   ],
+   "methods": [
+    "+getLabel() : String",
+    "+getValue() : String"
+   ]
+  },
+  {
+   "id": "chat_intent",
+   "name": "ChatIntent",
+   "attributes": [
+    "+BALANCE",
+    "+RECENT_TRANSACTIONS",
+    "+TRANSFER",
+    "+PHONE_TOPUP",
+    "+BILL_PAYMENT",
+    "+NEAREST_BRANCH",
+    "+SAVING_RATES",
+    "+LOAN",
+    "+DAILY_LIMIT",
+    "+FLIGHT",
+    "+MOVIE",
+    "+HOTEL",
+    "+SHOPPING"
+   ],
+   "methods": []
+  },
+  {
+   "id": "chat_link",
+   "name": "ChatLink",
+   "attributes": [
+    "+ACCOUNTS",
+    "+TRANSFER",
+    "+PHONE_TOPUP",
+    "+BILL_PAYMENT",
+    "+BRANCH_MAP",
+    "+UTILITIES",
+    "+FLIGHT",
+    "+MOVIE",
+    "+HOTEL",
+    "+HISTORY",
+    "+HISTORY_THIS_MONTH"
+   ],
+   "methods": []
+  },
+  {
+   "id": "chat_data",
+   "name": "ChatDataProvider",
+   "attributes": [],
+   "methods": [
+    "+userGivenName() : String",
+    "+accounts() : List<Account>",
+    "+recentTransactions(limit : int) : List<Transaction>",
+    "+savingRates() : List<InterestRate>",
+    "+nearestBranch() : BranchDistance"
+   ],
+   "interface": true
+  },
+  {
+   "id": "llm",
+   "name": "LlmIntentClient",
+   "attributes": [],
+   "methods": [
+    "+classify(sanitizedQuestion : String) : ChatIntent"
+   ],
+   "interface": true
+  },
+  {
+   "id": "app_data",
+   "name": "AppChatDataProvider",
+   "attributes": [
+    "-auth : AuthRepository",
+    "-accounts : AccountRepository",
+    "-transactions : TransactionRepository",
+    "-rates : InterestRateRepository",
+    "-branches : BranchRepository",
+    "-location : UserLocationHolder",
+    "-routing : RoutingService"
+   ],
+   "methods": [
+    "+userGivenName() : String",
+    "+accounts() : List<Account>",
+    "+recentTransactions(limit : int) : List<Transaction>",
+    "+savingRates() : List<InterestRate>",
+    "+nearestBranch() : BranchDistance"
+   ]
+  },
+  {
+   "id": "gemini",
+   "name": "GeminiLlmClient",
+   "attributes": [
+    "-apiKey : String",
+    "-model : String",
+    "-transport : Transport"
+   ],
+   "methods": [
+    "+classify(sanitizedQuestion : String) : ChatIntent"
+   ]
+  },
+  {
+   "id": "transport",
+   "name": "GeminiLlmClient.Transport",
+   "attributes": [],
+   "methods": [
+    "+post(url : String, apiKey : String, jsonBody : String) : String"
+   ],
+   "interface": true
+  },
+  {
+   "id": "http",
+   "name": "GeminiLlmClient.HttpTransport",
+   "attributes": [],
+   "methods": [
+    "+post(url : String, apiKey : String, jsonBody : String) : String"
+   ]
+  },
+  {
+   "id": "noop",
+   "name": "NoopLlmClient",
+   "attributes": [],
+   "methods": [
+    "+classify(sanitizedQuestion : String) : ChatIntent"
+   ]
+  },
+  {
+   "id": "auth_repo",
+   "name": "AuthRepository",
+   "attributes": [],
+   "methods": [
+    "+getCurrentUser() : User"
+   ],
+   "interface": true
+  },
+  {
+   "id": "account_repo",
+   "name": "AccountRepository",
+   "attributes": [],
+   "methods": [
+    "+findAccountsByOwner(ownerUid : String) : List<Account>"
+   ],
+   "interface": true
+  },
+  {
+   "id": "txn_repo",
+   "name": "TransactionRepository",
+   "attributes": [],
+   "methods": [
+    "+findTransactionsNow(accountNumbers : Collection<String>) : List<Transaction>"
+   ],
+   "interface": true
+  },
+  {
+   "id": "rate_repo",
+   "name": "InterestRateRepository",
+   "attributes": [],
+   "methods": [
+    "+getRates() : List<InterestRate>"
+   ],
+   "interface": true
+  },
+  {
+   "id": "branch_repo",
+   "name": "BranchRepository",
+   "attributes": [],
+   "methods": [
+    "+getBranchesNow() : List<Branch>"
+   ],
+   "interface": true
+  },
+  {
+   "id": "holder",
+   "name": "UserLocationHolder",
+   "attributes": [
+    "-location : LatLng"
+   ],
+   "methods": [
+    "+get() : LatLng",
+    "+set(value : LatLng)"
+   ]
+  },
+  {
+   "id": "routing",
+   "name": "RoutingService",
+   "attributes": [],
+   "methods": [
+    "+route(from : LatLng, to : LatLng) : Route"
+   ],
+   "interface": true
+  }
+ ],
+ "relationships": [
+  {
+   "type": "generalization",
+   "from": "chat_fragment",
+   "to": "fragment"
+  },
+  {
+   "type": "generalization",
+   "from": "chat_vm",
+   "to": "viewmodel"
+  },
+  {
+   "type": "generalization",
+   "from": "chat_adapter",
+   "to": "list_adapter"
+  },
+  {
+   "type": "directed",
+   "from": "chat_fragment",
+   "to": "chat_vm",
+   "label": "viewModel",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "chat_fragment",
+   "to": "chat_adapter",
+   "label": "adapter",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "chat_vm",
+   "to": "chat_message",
+   "label": "messages",
+   "fromMult": "1",
+   "toMult": "0..*"
+  },
+  {
+   "type": "directed",
+   "from": "chat_adapter",
+   "to": "chat_message",
+   "label": "items",
+   "fromMult": "1",
+   "toMult": "0..*"
+  },
+  {
+   "type": "directed",
+   "from": "chat_message",
+   "to": "msg_kind",
+   "label": "kind",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "chat_vm",
+   "to": "engine",
+   "label": "engine",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "chat_message",
+   "to": "chat_link",
+   "label": "link",
+   "fromMult": "1",
+   "toMult": "0..1"
+  },
+  {
+   "type": "dependency",
+   "from": "chat_message",
+   "to": "chat_reply",
+   "label": "creates from"
+  },
+  {
+   "type": "dependency",
+   "from": "chat_adapter",
+   "to": "chat_link",
+   "label": "uses"
+  },
+  {
+   "type": "directed",
+   "from": "engine",
+   "to": "chat_data",
+   "label": "data",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "engine",
+   "to": "llm",
+   "label": "llm",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "dependency",
+   "from": "engine",
+   "to": "chat_reply",
+   "label": "returns"
+  },
+  {
+   "type": "dependency",
+   "from": "engine",
+   "to": "chat_intent",
+   "label": "returns"
+  },
+  {
+   "type": "directed",
+   "from": "chat_reply",
+   "to": "chat_intent",
+   "label": "intent",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "chat_reply",
+   "to": "chat_link",
+   "label": "link",
+   "fromMult": "1",
+   "toMult": "0..1"
+  },
+  {
+   "type": "composition",
+   "from": "chat_reply",
+   "to": "chat_row",
+   "fromMult": "1",
+   "toMult": "0..*"
+  },
+  {
+   "type": "realization",
+   "from": "app_data",
+   "to": "chat_data"
+  },
+  {
+   "type": "realization",
+   "from": "gemini",
+   "to": "llm"
+  },
+  {
+   "type": "realization",
+   "from": "noop",
+   "to": "llm"
+  },
+  {
+   "type": "directed",
+   "from": "gemini",
+   "to": "transport",
+   "label": "transport",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "realization",
+   "from": "http",
+   "to": "transport"
+  },
+  {
+   "type": "directed",
+   "from": "app_data",
+   "to": "auth_repo",
+   "label": "auth",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "app_data",
+   "to": "account_repo",
+   "label": "accounts",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "app_data",
+   "to": "txn_repo",
+   "label": "transactions",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "app_data",
+   "to": "rate_repo",
+   "label": "rates",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "app_data",
+   "to": "branch_repo",
+   "label": "branches",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "app_data",
+   "to": "holder",
+   "label": "location",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "app_data",
+   "to": "routing",
+   "label": "routing",
+   "fromMult": "1",
+   "toMult": "1"
+  }
+ ]
+}

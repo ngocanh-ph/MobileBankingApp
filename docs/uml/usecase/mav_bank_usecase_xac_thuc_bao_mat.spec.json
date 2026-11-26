@@ -1,0 +1,165 @@
+{
+ "title": "MAV Bank - Xác thực và bảo mật",
+ "actors": [
+  {
+   "id": "khach",
+   "label": "Khách hàng"
+  },
+  {
+   "id": "canbo",
+   "label": "Cán bộ ngân hàng",
+   "side": "right"
+  }
+ ],
+ "usecases": [
+  {
+   "id": "xacthuc",
+   "label": "Xác thực giao dịch"
+  },
+  {
+   "id": "doipin",
+   "label": "Đổi PIN Smart OTP"
+  },
+  {
+   "id": "chanlogin",
+   "label": "Chặn đăng nhập tạm thời"
+  },
+  {
+   "id": "doimk",
+   "label": "Đổi mật khẩu"
+  },
+  {
+   "id": "nhodn",
+   "label": "Cài đặt đăng nhập"
+  },
+  {
+   "id": "capquyen",
+   "label": "Cấp quyền quét lại khuôn mặt"
+  },
+  {
+   "id": "dkmat",
+   "label": "Đăng ký khuôn mặt"
+  },
+  {
+   "id": "khoa",
+   "label": "Khóa khách hàng"
+  },
+  {
+   "id": "otp",
+   "label": "Xác nhận giao dịch"
+  },
+  {
+   "id": "mat",
+   "label": "Xác thực khuôn mặt"
+  },
+  {
+   "id": "dangnhap",
+   "label": "Đăng nhập"
+  },
+  {
+   "id": "taopin",
+   "label": "Tạo PIN Smart OTP"
+  },
+  {
+   "id": "faceid",
+   "label": "Bật tắt FaceID xác nhận"
+  },
+  {
+   "id": "mokhoa",
+   "label": "Mở khóa khách hàng"
+  }
+ ],
+ "associations": [
+  [
+   "khach",
+   "dangnhap"
+  ],
+  [
+   "canbo",
+   "dangnhap"
+  ],
+  [
+   "khach",
+   "doimk"
+  ],
+  [
+   "khach",
+   "doipin"
+  ],
+  [
+   "khach",
+   "nhodn"
+  ],
+  [
+   "khach",
+   "xacthuc"
+  ],
+  [
+   "khach",
+   "dkmat"
+  ],
+  [
+   "canbo",
+   "capquyen"
+  ],
+  [
+   "canbo",
+   "mokhoa"
+  ],
+  [
+   "khach",
+   "faceid"
+  ]
+ ],
+ "includes": [
+  [
+   "xacthuc",
+   "otp"
+  ]
+ ],
+ "extends": [
+  [
+   "doimk",
+   "dangnhap"
+  ],
+  [
+   "taopin",
+   "dangnhap"
+  ],
+  [
+   "chanlogin",
+   "dangnhap"
+  ],
+  [
+   "mat",
+   "xacthuc"
+  ],
+  [
+   "khoa",
+   "xacthuc"
+  ]
+ ],
+ "generalizations": [],
+ "notes": [
+  {
+   "id": "n1",
+   "text": "Đăng nhập lần đầu hoặc thiết bị mới",
+   "attach": "taopin"
+  },
+  {
+   "id": "n2",
+   "text": "Sai mật khẩu 5 lần",
+   "attach": "chanlogin"
+  },
+  {
+   "id": "n3",
+   "text": "Trên 10 triệu/lần, trên 20 triệu/ngày hoặc thiết bị mới",
+   "attach": "mat"
+  },
+  {
+   "id": "n4",
+   "text": "Sai Smart OTP nhiều lần",
+   "attach": "khoa"
+  }
+ ]
+}

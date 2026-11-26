@@ -1,0 +1,359 @@
+{
+ "title": "MAV Bank - Tầng Service (Giao dịch và thanh toán)",
+ "classes": [
+  {
+   "id": "txn_service",
+   "name": "TransactionService",
+   "attributes": [
+    "-ledger : TransferLedger",
+    "-clock : Clock",
+    "-limitRule : TransferLimitRule"
+   ],
+   "methods": [
+    "+transfer(request : TransferRequest, fee : long, authMethod : AuthMethod) : TransferResult",
+    "+deposit(txnId : String, accountNumber : String, amount : long, ...) : Transaction",
+    "+credit(txnId : String, accountNumber : String, amount : long, ...) : Transaction",
+    "+withdraw(txnId : String, accountNumber : String, amount : long, ...) : Transaction",
+    "+withdrawAsCustomer(command : PaymentCommand) : PaymentResult<Void>",
+    "+pay(command : PaymentCommand, fulfill : Supplier<T>) : PaymentResult<T>",
+    "+recordPaymentFailure(command : PaymentCommand, ...) : PaymentResult<T>",
+    "+recordFailure(request : TransferRequest, fee : long, failure : TransferFailure) : TransferResult"
+   ]
+  },
+  {
+   "id": "retry_id",
+   "name": "RetryableTxnId",
+   "attributes": [
+    "-current : String",
+    "-retryWithSameId : boolean"
+   ],
+   "methods": [
+    "+current() : String",
+    "+beginAttempt() : String",
+    "+record(failure : TransferFailure)"
+   ]
+  },
+  {
+   "id": "audit_trail",
+   "name": "AuditTrail",
+   "attributes": [
+    "-repository : AuditLogRepository",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+record(actorUid : String, action : AuditAction, targetId : String, ...)",
+    "+recordDeposit(actorUid : String, deposit : Transaction)",
+    "+recordCreate(actorUid : String, action : AuditAction, targetId : String, ...)"
+   ]
+  },
+  {
+   "id": "history",
+   "name": "TransactionHistory",
+   "attributes": [],
+   "methods": [
+    "+filter(all : List<Transaction>, type : TypeFilter, range : RangeFilter, ...) : List<Transaction>",
+    "+groupByDay(sortedNewestFirst : List<Transaction>) : List<DayGroup>"
+   ]
+  },
+  {
+   "id": "day_group",
+   "name": "DayGroup",
+   "attributes": [
+    "-date : LocalDate",
+    "-transactions : List<Transaction>"
+   ],
+   "methods": [
+    "+getDate() : LocalDate",
+    "+getTransactions() : List<Transaction>"
+   ]
+  },
+  {
+   "id": "fee_calc",
+   "name": "FeeCalculator",
+   "attributes": [
+    "-table : FeeTable"
+   ],
+   "methods": [
+    "+calculate(internal : boolean, amount : long) : long",
+    "+minExternalFee() : long"
+   ]
+  },
+  {
+   "id": "fee_table",
+   "name": "FeeTable",
+   "attributes": [
+    "-internalFee : long",
+    "-externalTiers : List<Tier>"
+   ],
+   "methods": []
+  },
+  {
+   "id": "tier",
+   "name": "Tier",
+   "attributes": [
+    "-minAmount : long",
+    "-fee : long"
+   ],
+   "methods": []
+  },
+  {
+   "id": "limit_rule",
+   "name": "TransferLimitRule",
+   "attributes": [
+    "-interbankMaxPerTxn : long"
+   ],
+   "methods": [
+    "+validate(source : Account, amount : long, fee : long, interbank : boolean, ...) : ValidationResult"
+   ]
+  },
+  {
+   "id": "gw_sim",
+   "name": "GatewayReturnSimulator",
+   "attributes": [],
+   "methods": [
+    "+signReturn(params : Map<String, String>) : Map<String, String>"
+   ],
+   "interface": true
+  },
+  {
+   "id": "ledger",
+   "name": "TransferLedger",
+   "attributes": [],
+   "methods": [
+    "+atomically(work : Supplier<T>) : T",
+    "+findAccount(accountNumber : String) : Account",
+    "+saveAccount(account : Account)",
+    "+addTransaction(transaction : Transaction)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "audit_repo",
+   "name": "AuditLogRepository",
+   "attributes": [],
+   "methods": [
+    "+append(log : AuditLog)",
+    "+getAll() : List<AuditLog>"
+   ],
+   "interface": true
+  },
+  {
+   "id": "transfer_request",
+   "name": "TransferRequest",
+   "attributes": [
+    "-txnId : String",
+    "-senderUid : String",
+    "-senderName : String",
+    "-fromAccountNumber : String",
+    "-recipient : Recipient",
+    "-amount : long",
+    "-note : String",
+    "-otpVerified : boolean",
+    "-faceVerified : boolean",
+    "-newDevice : boolean"
+   ],
+   "methods": []
+  },
+  {
+   "id": "transfer_result",
+   "name": "TransferResult",
+   "attributes": [
+    "-status : Status",
+    "-failure : TransferFailure",
+    "-txnId : String",
+    "-refCode : String",
+    "-fromAccountNumber : String",
+    "-amount : long",
+    "-fee : long",
+    "-createdAt : Instant"
+   ],
+   "methods": []
+  },
+  {
+   "id": "payment_command",
+   "name": "PaymentCommand",
+   "attributes": [
+    "-txnId : String",
+    "-senderUid : String",
+    "-fromAccountNumber : String",
+    "-amount : long",
+    "-fee : long",
+    "-type : Transaction.Type",
+    "-description : String",
+    "-orderId : String",
+    "-authMethod : AuthMethod"
+   ],
+   "methods": []
+  },
+  {
+   "id": "payment_result",
+   "name": "PaymentResult",
+   "attributes": [
+    "-transaction : Transaction",
+    "-failure : TransferFailure",
+    "-value : T",
+    "-replayed : boolean"
+   ],
+   "methods": []
+  },
+  {
+   "id": "failure",
+   "name": "TransferFailure",
+   "attributes": [
+    "+ACCOUNT_NOT_FOUND",
+    "+ACCOUNT_NOT_ACTIVE",
+    "+AMOUNT_INVALID",
+    "+INSUFFICIENT_BALANCE",
+    "+EXCEEDS_PER_TXN_LIMIT",
+    "+EXCEEDS_DAILY_LIMIT",
+    "+EXCEEDS_INTERBANK_LIMIT",
+    "+SAME_ACCOUNT",
+    "+RECIPIENT_NOT_FOUND",
+    "+OTP_REQUIRED",
+    "+FACE_REQUIRED",
+    "+OTP_ATTEMPTS_EXCEEDED"
+   ],
+   "methods": []
+  },
+  {
+   "id": "transaction",
+   "name": "Transaction",
+   "attributes": [
+    "-id : String",
+    "-txnId : String",
+    "-accountNumber : String",
+    "-type : Type",
+    "-direction : Direction",
+    "-amount : long",
+    "-fee : long",
+    "-status : Status",
+    "-createdAt : Instant",
+    "-refCode : String"
+   ],
+   "methods": [
+    "+getAmount() : long",
+    "+getStatus() : Status"
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "type": "directed",
+   "from": "txn_service",
+   "to": "ledger",
+   "label": "ledger",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "txn_service",
+   "to": "limit_rule",
+   "label": "limitRule",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "dependency",
+   "from": "txn_service",
+   "to": "transfer_request",
+   "label": "uses"
+  },
+  {
+   "type": "dependency",
+   "from": "txn_service",
+   "to": "transfer_result",
+   "label": "returns"
+  },
+  {
+   "type": "dependency",
+   "from": "txn_service",
+   "to": "payment_command",
+   "label": "uses"
+  },
+  {
+   "type": "dependency",
+   "from": "txn_service",
+   "to": "payment_result",
+   "label": "returns"
+  },
+  {
+   "type": "dependency",
+   "from": "txn_service",
+   "to": "transaction",
+   "label": "returns"
+  },
+  {
+   "type": "directed",
+   "from": "audit_trail",
+   "to": "audit_repo",
+   "label": "repository",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "dependency",
+   "from": "retry_id",
+   "to": "failure",
+   "label": "uses"
+  },
+  {
+   "type": "dependency",
+   "from": "history",
+   "to": "transaction",
+   "label": "filters"
+  },
+  {
+   "type": "dependency",
+   "from": "history",
+   "to": "day_group",
+   "label": "creates"
+  },
+  {
+   "type": "directed",
+   "from": "fee_calc",
+   "to": "fee_table",
+   "label": "table",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "composition",
+   "from": "fee_table",
+   "to": "tier",
+   "fromMult": "1",
+   "toMult": "0..*"
+  },
+  {
+   "type": "association",
+   "from": "day_group",
+   "to": "transaction",
+   "fromMult": "1",
+   "toMult": "0..*"
+  },
+  {
+   "type": "directed",
+   "from": "payment_result",
+   "to": "transaction",
+   "label": "transaction",
+   "fromMult": "1",
+   "toMult": "0..1"
+  },
+  {
+   "type": "directed",
+   "from": "payment_result",
+   "to": "failure",
+   "label": "failure",
+   "fromMult": "1",
+   "toMult": "0..1"
+  },
+  {
+   "type": "directed",
+   "from": "transfer_result",
+   "to": "failure",
+   "label": "failure",
+   "fromMult": "1",
+   "toMult": "0..1"
+  }
+ ]
+}

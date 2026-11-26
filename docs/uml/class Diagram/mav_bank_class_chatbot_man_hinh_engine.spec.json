@@ -1,0 +1,226 @@
+{
+ "title": "MAV Bank - Chatbot (Luồng từ màn hình đến engine)",
+ "classes": [
+  {
+   "id": "frag",
+   "name": "ChatFragment",
+   "attributes": [
+    "-viewModel : ChatViewModel",
+    "-adapter : ChatAdapter"
+   ],
+   "methods": [
+    "+onViewCreated(view : View)",
+    "+onDestroyView()"
+   ]
+  },
+  {
+   "id": "adapter",
+   "name": "ChatAdapter",
+   "attributes": [
+    "-onLink : BiConsumer"
+   ],
+   "methods": [
+    "+getItemViewType(position : int) : int",
+    "+onBindViewHolder(holder, position)"
+   ]
+  },
+  {
+   "id": "vm",
+   "name": "ChatViewModel",
+   "attributes": [
+    "-engine : ChatbotEngine",
+    "-messages : List<ChatMessage>",
+    "-waiting : boolean"
+   ],
+   "methods": [
+    "~getMessages() : LiveData",
+    "~send(raw : String)"
+   ]
+  },
+  {
+   "id": "msg",
+   "name": "ChatMessage",
+   "attributes": [
+    "~id : long",
+    "~kind : Kind",
+    "~text : String",
+    "~link : ChatLink"
+   ],
+   "methods": [
+    "~user(id, text) : ChatMessage",
+    "~bot(id, reply) : ChatMessage"
+   ]
+  },
+  {
+   "id": "engine",
+   "name": "ChatbotEngine",
+   "attributes": [
+    "-data : ChatDataProvider",
+    "-llm : LlmIntentClient"
+   ],
+   "methods": [
+    "+detectIntent(message : String) : ChatIntent",
+    "+reply(message : String) : ChatReply",
+    "+welcome() : ChatReply"
+   ]
+  },
+  {
+   "id": "reply",
+   "name": "ChatReply",
+   "attributes": [
+    "-intent : ChatIntent",
+    "-content : String",
+    "-link : ChatLink"
+   ],
+   "methods": [
+    "+text(intent, content) : ChatReply",
+    "+getContent() : String"
+   ]
+  },
+  {
+   "id": "intent",
+   "name": "ChatIntent",
+   "attributes": [
+    "+BALANCE",
+    "+RECENT_TRANSACTIONS",
+    "+TRANSFER",
+    "+NEAREST_BRANCH",
+    "+SAVING_RATES",
+    "+..."
+   ],
+   "methods": []
+  },
+  {
+   "id": "link",
+   "name": "ChatLink",
+   "attributes": [
+    "+ACCOUNTS",
+    "+TRANSFER",
+    "+BRANCH_MAP",
+    "+HISTORY",
+    "+..."
+   ],
+   "methods": []
+  },
+  {
+   "id": "data",
+   "name": "ChatDataProvider",
+   "attributes": [],
+   "methods": [
+    "+accounts() : List",
+    "+recentTransactions(limit) : List",
+    "+nearestBranch() : BranchDistance"
+   ],
+   "interface": true
+  },
+  {
+   "id": "llm",
+   "name": "LlmIntentClient",
+   "attributes": [],
+   "methods": [
+    "+classify(question : String) : ChatIntent"
+   ],
+   "interface": true
+  }
+ ],
+ "relationships": [
+  {
+   "type": "directed",
+   "from": "frag",
+   "to": "vm",
+   "label": "viewModel",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "frag",
+   "to": "adapter",
+   "label": "adapter",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "vm",
+   "to": "msg",
+   "label": "messages",
+   "fromMult": "1",
+   "toMult": "0..*"
+  },
+  {
+   "type": "directed",
+   "from": "adapter",
+   "to": "msg",
+   "label": "items",
+   "fromMult": "1",
+   "toMult": "0..*"
+  },
+  {
+   "type": "directed",
+   "from": "vm",
+   "to": "engine",
+   "label": "engine",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "msg",
+   "to": "link",
+   "label": "link",
+   "fromMult": "1",
+   "toMult": "0..1"
+  },
+  {
+   "type": "dependency",
+   "from": "msg",
+   "to": "reply",
+   "label": "creates from"
+  },
+  {
+   "type": "directed",
+   "from": "engine",
+   "to": "data",
+   "label": "data",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "engine",
+   "to": "llm",
+   "label": "llm",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "dependency",
+   "from": "engine",
+   "to": "reply",
+   "label": "returns"
+  },
+  {
+   "type": "dependency",
+   "from": "engine",
+   "to": "intent",
+   "label": "returns"
+  },
+  {
+   "type": "directed",
+   "from": "reply",
+   "to": "intent",
+   "label": "intent",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "reply",
+   "to": "link",
+   "label": "link",
+   "fromMult": "1",
+   "toMult": "0..1"
+  }
+ ]
+}

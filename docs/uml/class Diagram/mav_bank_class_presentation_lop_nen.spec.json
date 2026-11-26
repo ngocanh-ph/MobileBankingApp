@@ -1,0 +1,499 @@
+{
+ "title": "MAV Bank - Tầng Presentation (Lớp nền dùng chung)",
+ "classes": [
+  {
+   "id": "application",
+   "name": "Application",
+   "attributes": [],
+   "methods": [
+    "+onCreate()"
+   ]
+  },
+  {
+   "id": "activity",
+   "name": "AppCompatActivity",
+   "attributes": [],
+   "methods": [
+    "+onCreate(savedInstanceState : Bundle)",
+    "+onStart()",
+    "+onStop()"
+   ]
+  },
+  {
+   "id": "viewmodel",
+   "name": "ViewModel",
+   "attributes": [],
+   "methods": [
+    "#onCleared()"
+   ],
+   "abstract": true
+  },
+  {
+   "id": "vm_factory_if",
+   "name": "ViewModelProvider.Factory",
+   "attributes": [],
+   "methods": [
+    "+create(modelClass : Class<T>) : T"
+   ],
+   "interface": true
+  },
+  {
+   "id": "list_adapter",
+   "name": "ListAdapter",
+   "attributes": [],
+   "methods": [
+    "+submitList(list : List<T>)",
+    "+getItem(position : int) : T"
+   ],
+   "abstract": true
+  },
+  {
+   "id": "mav_app",
+   "name": "MavApplication",
+   "attributes": [],
+   "methods": [
+    "+onCreate()"
+   ]
+  },
+  {
+   "id": "main_activity",
+   "name": "MainActivity",
+   "attributes": [
+    "-binding : ActivityMainBinding",
+    "-navController : NavController",
+    "-appLock : AppLock",
+    "-backToHome : OnBackPressedCallback"
+   ],
+   "methods": [
+    "+onCreate(savedInstanceState : Bundle)",
+    "+onStart()",
+    "+onStop()"
+   ]
+  },
+  {
+   "id": "app_lock",
+   "name": "AppLock",
+   "attributes": [
+    "-activity : FragmentActivity",
+    "-content : View",
+    "-host : Host",
+    "-stoppedAt : long",
+    "-dialog : AlertDialog"
+   ],
+   "methods": [
+    "+onStart()",
+    "+onStop(changingConfigurations : boolean)"
+   ]
+  },
+  {
+   "id": "locator",
+   "name": "ServiceLocator",
+   "attributes": [
+    "-application : Application",
+    "-authRepository : AuthRepository",
+    "-accountRepository : AccountRepository",
+    "-transactionRepository : TransactionRepository",
+    "-transferUseCase : TransferUseCase",
+    "-transactionService : TransactionService",
+    "-smartOtpManager : SmartOtpManager"
+   ],
+   "methods": [
+    "+init(app : Application)",
+    "+authRepository() : AuthRepository",
+    "+accountRepository() : AccountRepository",
+    "+transferUseCase() : TransferUseCase",
+    "+smartOtpManager() : SmartOtpManager",
+    "+viewModelFactory() : ViewModelProvider.Factory"
+   ]
+  },
+  {
+   "id": "vm_factory",
+   "name": "AppViewModelFactory",
+   "attributes": [
+    "-auth : AuthRepository",
+    "-accounts : AccountRepository",
+    "-transactions : TransactionRepository",
+    "-notifications : NotificationRepository",
+    "-beneficiaries : BeneficiaryRepository",
+    "-banks : BankRepository",
+    "-directory : AccountDirectoryRepository",
+    "-policy : PolicyRepository",
+    "-devices : TransferDeviceRepository",
+    "-transferUseCase : TransferUseCase",
+    "-otpVerifier : OtpVerifier",
+    "-refreshProducts : RefreshProductsUseCase",
+    "-suppliers : Map<Class<? extends ViewModel>, Supplier<? extends ViewModel>>"
+   ],
+   "methods": [
+    "+create(modelClass : Class<T>) : T"
+   ]
+  },
+  {
+   "id": "resource",
+   "name": "Resource",
+   "attributes": [
+    "+status : Status",
+    "+data : T",
+    "+message : String"
+   ],
+   "methods": [
+    "+loading() : Resource<T>",
+    "+success(data : T) : Resource<T>",
+    "+error(message : String) : Resource<T>"
+   ]
+  },
+  {
+   "id": "res_status",
+   "name": "Resource.Status",
+   "attributes": [
+    "+LOADING",
+    "+SUCCESS",
+    "+ERROR"
+   ],
+   "methods": []
+  },
+  {
+   "id": "event",
+   "name": "Event",
+   "attributes": [
+    "-content : T",
+    "-handled : boolean"
+   ],
+   "methods": [
+    "+getContentIfNotHandled() : T",
+    "+peekContent() : T"
+   ]
+  },
+  {
+   "id": "auth_vm",
+   "name": "AuthViewModel",
+   "attributes": [
+    "-repository : AuthRepository",
+    "-attempts : LoginAttemptPolicy",
+    "-firstPin : String",
+    "-pendingLogin : LoginResult"
+   ],
+   "methods": [
+    "+getLoginEvents() : LiveData<Event<Resource<LoginResult>>>",
+    "+login(loginId : String, password : String)",
+    "+requestPasswordReset(phone : String)",
+    "+onPinDigit(digit : int)",
+    "+onPinDelete()",
+    "+getCurrentUser() : User",
+    "+cancelLogin()"
+   ]
+  },
+  {
+   "id": "home_vm",
+   "name": "HomeViewModel",
+   "attributes": [
+    "-user : User",
+    "-accounts : LiveData<Resource<List<Account>>>",
+    "-primaryAccount : LiveData<Account>",
+    "-recentTransactions : LiveData<Resource<List<Transaction>>>",
+    "-unreadCount : LiveData<Integer>"
+   ],
+   "methods": [
+    "+getUser() : User",
+    "+getAccounts() : LiveData<Resource<List<Account>>>",
+    "+getRecentTransactions() : LiveData<Resource<List<Transaction>>>",
+    "+getUnreadCount() : LiveData<Integer>"
+   ]
+  },
+  {
+   "id": "account_list_vm",
+   "name": "AccountListViewModel",
+   "attributes": [
+    "-accounts : LiveData<Resource<List<Account>>>",
+    "-filter : MutableLiveData<Filter>",
+    "-totalAssets : LiveData<Long>"
+   ],
+   "methods": [
+    "+getAccounts() : LiveData<Resource<List<Account>>>",
+    "+getVisibleAccounts() : LiveData<List<Account>>",
+    "+getTotalAssets() : LiveData<Long>",
+    "+setFilter(newFilter : Filter)"
+   ]
+  },
+  {
+   "id": "profile_vm",
+   "name": "ProfileViewModel",
+   "attributes": [
+    "-auth : AuthRepository"
+   ],
+   "methods": [
+    "+getUser() : User",
+    "+logout()"
+   ]
+  },
+  {
+   "id": "account_adapter",
+   "name": "AccountAdapter",
+   "attributes": [
+    "-listener : OnAccountClickListener"
+   ],
+   "methods": [
+    "+onCreateViewHolder(parent : ViewGroup, viewType : int) : ViewHolder",
+    "+onBindViewHolder(holder : ViewHolder, position : int)",
+    "+formatRate(percent : double) : String"
+   ]
+  },
+  {
+   "id": "account_list_adapter",
+   "name": "AccountListAdapter",
+   "attributes": [
+    "-listener : OnAccountClickListener",
+    "-actions : CheckingActions"
+   ],
+   "methods": [
+    "+getItemViewType(position : int) : int",
+    "+onCreateViewHolder(parent : ViewGroup, viewType : int) : ViewHolder",
+    "+onBindViewHolder(holder : ViewHolder, position : int)"
+   ]
+  },
+  {
+   "id": "bank_adapter",
+   "name": "BankAdapter",
+   "attributes": [
+    "-listener : OnBankClickListener",
+    "-selectedCode : String"
+   ],
+   "methods": [
+    "+setSelectedCode(code : String)",
+    "+onCreateViewHolder(parent : ViewGroup, viewType : int) : ViewHolder",
+    "+onBindViewHolder(holder : ViewHolder, position : int)"
+   ]
+  },
+  {
+   "id": "contact_adapter",
+   "name": "ContactAdapter",
+   "attributes": [
+    "-listener : OnContactClickListener"
+   ],
+   "methods": [
+    "+onCreateViewHolder(parent : ViewGroup, viewType : int) : ViewHolder",
+    "+onBindViewHolder(holder : ViewHolder, position : int)"
+   ]
+  },
+  {
+   "id": "lookup_adapter",
+   "name": "CustomerLookupAdapter",
+   "attributes": [
+    "-onClick : Consumer<Customer>"
+   ],
+   "methods": [
+    "+setOnItemClickListener(listener : Consumer<Customer>)",
+    "+maskPhone(phone : String) : String",
+    "+onCreateViewHolder(parent : ViewGroup, viewType : int) : ViewHolder",
+    "+onBindViewHolder(holder : ViewHolder, position : int)"
+   ]
+  },
+  {
+   "id": "l_account",
+   "name": "AccountAdapter.OnAccountClickListener",
+   "attributes": [],
+   "methods": [
+    "+onAccountClick(account : Account)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "l_account_list",
+   "name": "AccountListAdapter.OnAccountClickListener",
+   "attributes": [],
+   "methods": [
+    "+onAccountClick(account : Account)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "l_checking",
+   "name": "AccountListAdapter.CheckingActions",
+   "attributes": [],
+   "methods": [
+    "+onCopy(account : Account)",
+    "+onHistory(account : Account)",
+    "+onDetail(account : Account)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "l_bank",
+   "name": "BankAdapter.OnBankClickListener",
+   "attributes": [],
+   "methods": [
+    "+onBankClick(bank : Bank)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "l_contact",
+   "name": "ContactAdapter.OnContactClickListener",
+   "attributes": [],
+   "methods": [
+    "+onContactClick(recipient : Recipient)"
+   ],
+   "interface": true
+  }
+ ],
+ "relationships": [
+  {
+   "type": "generalization",
+   "from": "mav_app",
+   "to": "application"
+  },
+  {
+   "type": "dependency",
+   "from": "mav_app",
+   "to": "locator",
+   "label": "init"
+  },
+  {
+   "type": "generalization",
+   "from": "main_activity",
+   "to": "activity"
+  },
+  {
+   "type": "directed",
+   "from": "main_activity",
+   "to": "app_lock",
+   "label": "appLock",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "dependency",
+   "from": "locator",
+   "to": "vm_factory",
+   "label": "creates"
+  },
+  {
+   "type": "realization",
+   "from": "vm_factory",
+   "to": "vm_factory_if"
+  },
+  {
+   "type": "dependency",
+   "from": "vm_factory",
+   "to": "viewmodel",
+   "label": "creates"
+  },
+  {
+   "type": "directed",
+   "from": "resource",
+   "to": "res_status",
+   "label": "status",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "generalization",
+   "from": "auth_vm",
+   "to": "viewmodel"
+  },
+  {
+   "type": "generalization",
+   "from": "home_vm",
+   "to": "viewmodel"
+  },
+  {
+   "type": "generalization",
+   "from": "account_list_vm",
+   "to": "viewmodel"
+  },
+  {
+   "type": "generalization",
+   "from": "profile_vm",
+   "to": "viewmodel"
+  },
+  {
+   "type": "dependency",
+   "from": "auth_vm",
+   "to": "resource",
+   "label": "exposes"
+  },
+  {
+   "type": "dependency",
+   "from": "home_vm",
+   "to": "resource",
+   "label": "exposes"
+  },
+  {
+   "type": "dependency",
+   "from": "account_list_vm",
+   "to": "resource",
+   "label": "exposes"
+  },
+  {
+   "type": "dependency",
+   "from": "auth_vm",
+   "to": "event",
+   "label": "exposes"
+  },
+  {
+   "type": "generalization",
+   "from": "account_adapter",
+   "to": "list_adapter"
+  },
+  {
+   "type": "generalization",
+   "from": "account_list_adapter",
+   "to": "list_adapter"
+  },
+  {
+   "type": "generalization",
+   "from": "bank_adapter",
+   "to": "list_adapter"
+  },
+  {
+   "type": "generalization",
+   "from": "contact_adapter",
+   "to": "list_adapter"
+  },
+  {
+   "type": "generalization",
+   "from": "lookup_adapter",
+   "to": "list_adapter"
+  },
+  {
+   "type": "directed",
+   "from": "account_adapter",
+   "to": "l_account",
+   "label": "listener",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "account_list_adapter",
+   "to": "l_account_list",
+   "label": "listener",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "account_list_adapter",
+   "to": "l_checking",
+   "label": "actions",
+   "fromMult": "1",
+   "toMult": "0..1"
+  },
+  {
+   "type": "directed",
+   "from": "bank_adapter",
+   "to": "l_bank",
+   "label": "listener",
+   "fromMult": "1",
+   "toMult": "1"
+  },
+  {
+   "type": "directed",
+   "from": "contact_adapter",
+   "to": "l_contact",
+   "label": "listener",
+   "fromMult": "1",
+   "toMult": "1"
+  }
+ ]
+}

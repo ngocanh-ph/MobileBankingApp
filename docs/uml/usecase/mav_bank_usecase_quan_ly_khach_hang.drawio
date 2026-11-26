@@ -26,7 +26,7 @@
         <mxCell id="mottt" value="Mở tài khoản&#10;thanh toán" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="395" y="400" width="130" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="capquyen" value="Cấp quyền&#10;đăng ký lại&#10;khuôn mặt" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="capquyen" value="Cấp quyền&#10;quét lại&#10;khuôn mặt" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="405" y="155" width="110" height="80" as="geometry" />
         </mxCell>
         <mxCell id="motiet" value="Mở sổ&#10;tiết kiệm" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">

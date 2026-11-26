@@ -6,7 +6,7 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="system_boundary" value="MAV Bank - Quản lý tài khoản của khách" style="rounded=0;whiteSpace=wrap;fillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;verticalAlign=top;align=center;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="140" y="40" width="680" height="570" as="geometry" />
+          <mxGeometry x="140" y="40" width="920" height="570" as="geometry" />
         </mxCell>
         <mxCell id="khach" value="Khách hàng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="60" y="305" width="30" height="60" as="geometry" />
@@ -18,7 +18,7 @@
           <mxGeometry x="175" y="120" width="110" height="60" as="geometry" />
         </mxCell>
         <mxCell id="xacthuc" value="Xác thực&#10;và bảo mật" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="665" y="410" width="110" height="60" as="geometry" />
+          <mxGeometry x="665" y="325" width="110" height="60" as="geometry" />
         </mxCell>
         <mxCell id="capnhat" value="Cập nhật thông&#10;tin liên hệ" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="400" y="80" width="140" height="60" as="geometry" />
@@ -50,8 +50,14 @@
         <mxCell id="avatar" value="Đổi ảnh&#10;đại diện" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="430" y="155" width="80" height="60" as="geometry" />
         </mxCell>
+        <mxCell id="otp" value="Xác nhận bằng&#10;Smart OTP" style="ellipse;whiteSpace=wrap;spacing=0;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="650" y="490" width="140" height="60" as="geometry" />
+        </mxCell>
         <mxCell id="n1" value="Chỉ áp dụng cho khoản&#10;vay thế chấp" style="shape=note;size=14;whiteSpace=wrap;align=left;spacingLeft=6;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="640" y="235" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="Tiền về tài khoản của&#10;khách nên không cần quét&#10;khuôn mặt" style="shape=note;size=14;whiteSpace=wrap;align=left;spacingLeft=6;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="490" width="180" height="70" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="" style="endArrow=none;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="khach" target="xemhoso">
           <mxGeometry relative="1" as="geometry" />
@@ -74,13 +80,13 @@
         <mxCell id="e7" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="motiet" target="xacthuc">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="tattoan" target="xacthuc">
+        <mxCell id="e8" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="trano" target="xacthuc">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="rut" target="xacthuc">
+        <mxCell id="e9" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="tattoan" target="otp">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="trano" target="xacthuc">
+        <mxCell id="e10" value="&lt;&lt;include&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="rut" target="otp">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e11" value="&lt;&lt;extend&gt;&gt;" style="endArrow=open;endSize=10;dashed=1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="chitiet" target="lichsu">
@@ -102,6 +108,9 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e17" value="" style="endArrow=none;dashed=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="n1" target="trano">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="" style="endArrow=none;dashed=1;fontFamily=Helvetica;fontSize=12;fontColor=#000000;strokeColor=#000000;rounded=0;" edge="1" parent="1" source="n2" target="otp">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

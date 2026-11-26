@@ -1,0 +1,588 @@
+{
+ "title": "MAV Bank - Tầng Data (Repository trên Firebase)",
+ "classes": [
+  {
+   "id": "account_dir_repo_impl",
+   "name": "FirebaseAccountDirectoryRepository",
+   "attributes": [
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+lookup(bankCode : String, accountNumber : String) : LiveData<Resource<AccountLookup>>"
+   ]
+  },
+  {
+   "id": "account_dir_repo",
+   "name": "AccountDirectoryRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+lookup(bankCode : String, accountNumber : String) : LiveData<Resource<AccountLookup>>"
+   ]
+  },
+  {
+   "id": "account_repo_impl",
+   "name": "FirebaseAccountRepository",
+   "attributes": [
+    "-db : FirebaseFirestore",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+getAccounts(ownerUid : String) : LiveData<Resource<List<Account>>>",
+    "+getAccount(accountNumber : String) : LiveData<Resource<Account>>",
+    "+accountsLive() : LiveData<List<Account>>"
+   ]
+  },
+  {
+   "id": "account_repo",
+   "name": "AccountRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getAccounts(ownerUid : String) : LiveData<Resource<List<Account>>>",
+    "+getAccount(accountNumber : String) : LiveData<Resource<Account>>",
+    "+accountsLive() : LiveData<List<Account>>",
+    "+findAccountNow(accountNumber : String) : Account",
+    "+findAccountsByOwner(ownerUid : String) : List<Account>",
+    "+getAllAccountsNow() : List<Account>",
+    "+createAccount(account : Account) : boolean",
+    "+updateStatus(accountNumber : String, status : AccountStatus) : boolean",
+    "+saveInstallments(accountNumber : String, installments : List<Installment>)",
+    "+getInstallments(accountNumber : String) : LiveData<Resource<List<Installment>>>"
+   ]
+  },
+  {
+   "id": "audit_repo_impl",
+   "name": "FirebaseAuditLogRepository",
+   "attributes": [
+    "-context : Context",
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+append(log : AuditLog)",
+    "+getAll() : List<AuditLog>",
+    "+logsLive() : LiveData<List<AuditLog>>"
+   ]
+  },
+  {
+   "id": "audit_repo",
+   "name": "AuditLogRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+append(log : AuditLog)",
+    "+getAll() : List<AuditLog>",
+    "+logsLive() : LiveData<List<AuditLog>>"
+   ]
+  },
+  {
+   "id": "auth_repo_impl",
+   "name": "FirebaseAuthRepository",
+   "attributes": [
+    "-context : Context",
+    "-auth : FirebaseAuth",
+    "-db : FirebaseFirestore",
+    "-customers : FirebaseCustomerRepository",
+    "-credentials : CredentialStore",
+    "-smartOtp : SmartOtpManager",
+    "-security : SecurityPreferences"
+   ],
+   "methods": [
+    "+login(loginId : String, password : String) : LiveData<Resource<LoginResult>>",
+    "+requestPasswordReset(phone : String) : LiveData<Resource<Boolean>>",
+    "+setupSmartOtp(userId : String, pin : String) : LiveData<Resource<Boolean>>"
+   ]
+  },
+  {
+   "id": "auth_repo",
+   "name": "AuthRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+login(loginId : String, password : String) : LiveData<Resource<LoginResult>>",
+    "+requestPasswordReset(phone : String) : LiveData<Resource<Boolean>>",
+    "+setupSmartOtp(userId : String, pin : String) : LiveData<Resource<Boolean>>",
+    "+completeLogin(userId : String)",
+    "+logout()",
+    "+getCurrentUser() : User"
+   ]
+  },
+  {
+   "id": "bank_repo_impl",
+   "name": "FirebaseBankRepository",
+   "attributes": [
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+getBanks() : LiveData<Resource<List<Bank>>>"
+   ]
+  },
+  {
+   "id": "bank_repo",
+   "name": "BankRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getBanks() : LiveData<Resource<List<Bank>>>"
+   ]
+  },
+  {
+   "id": "beneficiary_repo_impl",
+   "name": "FirebaseBeneficiaryRepository",
+   "attributes": [
+    "-db : FirebaseFirestore",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+getBeneficiaries(ownerUid : String) : LiveData<Resource<List<Beneficiary>>>",
+    "+add(ownerUid : String, bankCode : String, accountNumber : String, name : String, alias : String) : LiveData<Resource<Beneficiary>>",
+    "+remove(ownerUid : String, beneficiaryId : String) : LiveData<Resource<Boolean>>"
+   ]
+  },
+  {
+   "id": "beneficiary_repo",
+   "name": "BeneficiaryRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getBeneficiaries(ownerUid : String) : LiveData<Resource<List<Beneficiary>>>",
+    "+add(ownerUid : String, bankCode : String, accountNumber : String, name : String, alias : String) : LiveData<Resource<Beneficiary>>",
+    "+remove(ownerUid : String, beneficiaryId : String) : LiveData<Resource<Boolean>>"
+   ]
+  },
+  {
+   "id": "branch_repo_impl",
+   "name": "FirebaseBranchRepository",
+   "attributes": [
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+getBranches() : LiveData<Resource<List<Branch>>>",
+    "+getBranchesNow() : List<Branch>"
+   ]
+  },
+  {
+   "id": "branch_repo",
+   "name": "BranchRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getBranches() : LiveData<Resource<List<Branch>>>",
+    "+getBranchesNow() : List<Branch>"
+   ]
+  },
+  {
+   "id": "cred_store_impl",
+   "name": "FirebaseCredentialStore",
+   "attributes": [
+    "-auth : FirebaseAuth",
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+hasCredentials(userId : String) : boolean",
+    "+verify(userId : String, password : String) : boolean",
+    "+mustChangePassword(userId : String) : boolean"
+   ]
+  },
+  {
+   "id": "cred_store",
+   "name": "CredentialStore",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+hasCredentials(userId : String) : boolean",
+    "+verify(userId : String, password : String) : boolean",
+    "+mustChangePassword(userId : String) : boolean",
+    "+register(userId : String, password : String, mustChange : boolean)",
+    "+setPassword(userId : String, newPassword : String)"
+   ]
+  },
+  {
+   "id": "customer_repo_impl",
+   "name": "FirebaseCustomerRepository",
+   "attributes": [
+    "-context : Context",
+    "-db : FirebaseFirestore",
+    "-live : LiveData<List<Customer>>"
+   ],
+   "methods": [
+    "+customersLive() : LiveData<List<Customer>>",
+    "+getCustomers() : List<Customer>",
+    "+findByUid(uid : String) : Customer"
+   ]
+  },
+  {
+   "id": "customer_repo",
+   "name": "CustomerRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+customersLive() : LiveData<List<Customer>>",
+    "+getCustomers() : List<Customer>",
+    "+findByUid(uid : String) : Customer",
+    "+findByPhone(phone : String) : Customer",
+    "+findByNationalId(nationalId : String) : Customer",
+    "+nextCif() : String",
+    "+create(customer : Customer, tempPassword : String)",
+    "+register(customer : Customer, tempPassword : String) : Customer",
+    "+lock(uid : String) : boolean",
+    "+unlock(uid : String) : boolean",
+    "+updateContact(uid : String, phone : String, email : String, ...) : boolean",
+    "+updateOwnContact(uid : String, email : String, address : String, ...) : boolean"
+   ]
+  },
+  {
+   "id": "device_repo_impl",
+   "name": "FirebaseDeviceRepository",
+   "attributes": [
+    "-db : FirebaseFirestore",
+    "-currentDeviceId : String",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+getDevices(userId : String) : List<Device>",
+    "+remove(userId : String, deviceId : String) : RemoveResult",
+    "+isTrusted(userId : String, deviceId : String) : boolean"
+   ]
+  },
+  {
+   "id": "device_repo",
+   "name": "DeviceRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getDevices(userId : String) : List<Device>",
+    "+remove(userId : String, deviceId : String) : RemoveResult",
+    "+isTrusted(userId : String, deviceId : String) : boolean",
+    "+isTrustedNow(userId : String, deviceId : String) : boolean",
+    "+trust(userId : String, device : Device)",
+    "+register(userId : String, deviceId : String, deviceModel : String, ...)",
+    "+setSmartOtpActivated(userId : String, deviceId : String, activated : boolean)",
+    "+touch(userId : String, deviceId : String)",
+    "+revokeAllTrust(userId : String)"
+   ]
+  },
+  {
+   "id": "rate_repo_impl",
+   "name": "FirebaseInterestRateRepository",
+   "attributes": [
+    "-db : FirebaseFirestore",
+    "-live : LiveData<List<InterestRate>>"
+   ],
+   "methods": [
+    "+ratesLive() : LiveData<List<InterestRate>>",
+    "+getRates() : List<InterestRate>",
+    "+find(termMonths : int) : InterestRate"
+   ]
+  },
+  {
+   "id": "rate_repo",
+   "name": "InterestRateRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+ratesLive() : LiveData<List<InterestRate>>",
+    "+getRates() : List<InterestRate>",
+    "+find(termMonths : int) : InterestRate",
+    "+update(termMonths : int, annualRatePercent : double, updatedBy : String, at : Instant) : boolean"
+   ]
+  },
+  {
+   "id": "kyc_repo_impl",
+   "name": "FirebaseKycRepository",
+   "attributes": [
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+find(uid : String) : KycRecord",
+    "+save(record : KycRecord)",
+    "+setEnrollmentOpen(uid : String, open : boolean)"
+   ]
+  },
+  {
+   "id": "kyc_repo",
+   "name": "KycRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+find(uid : String) : KycRecord",
+    "+save(record : KycRecord)",
+    "+setEnrollmentOpen(uid : String, open : boolean)"
+   ]
+  },
+  {
+   "id": "notif_repo_impl",
+   "name": "FirebaseNotificationRepository",
+   "attributes": [
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+getNotifications(ownerUid : String) : LiveData<Resource<List<Notification>>>",
+    "+add(ownerUid : String, notification : Notification)",
+    "+markAsRead(ownerUid : String, notificationId : String) : LiveData<Resource<Boolean>>"
+   ]
+  },
+  {
+   "id": "notif_repo",
+   "name": "NotificationRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getNotifications(ownerUid : String) : LiveData<Resource<List<Notification>>>",
+    "+add(ownerUid : String, notification : Notification)",
+    "+markAsRead(ownerUid : String, notificationId : String) : LiveData<Resource<Boolean>>"
+   ]
+  },
+  {
+   "id": "officer_repo_impl",
+   "name": "FirebaseOfficerProfileRepository",
+   "attributes": [
+    "-context : Context",
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+find(uid : String) : OfficerProfile",
+    "+updateContact(uid : String, email : String, address : String, audit : AuditLog) : boolean"
+   ]
+  },
+  {
+   "id": "officer_repo",
+   "name": "OfficerProfileRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+find(uid : String) : OfficerProfile",
+    "+updateContact(uid : String, email : String, address : String, audit : AuditLog) : boolean"
+   ]
+  },
+  {
+   "id": "policy_repo_impl",
+   "name": "FirebasePolicyRepository",
+   "attributes": [
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+getPolicy() : LiveData<Resource<Policy>>"
+   ]
+  },
+  {
+   "id": "policy_repo",
+   "name": "PolicyRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getPolicy() : LiveData<Resource<Policy>>"
+   ]
+  },
+  {
+   "id": "auth_lock_repo_impl",
+   "name": "FirestoreAuthLockRepository",
+   "attributes": [
+    "-backend : Backend",
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+read(userId : String) : LockoutPolicy.State",
+    "+write(userId : String, state : LockoutPolicy.State)",
+    "+readUnlockedAt(userId : String) : Instant"
+   ]
+  },
+  {
+   "id": "auth_lock_repo",
+   "name": "AuthLockRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+read(userId : String) : LockoutPolicy.State",
+    "+write(userId : String, state : LockoutPolicy.State)",
+    "+readUnlockedAt(userId : String) : Instant",
+    "+readAccountLocked(userId : String) : boolean",
+    "+lockAccount(userId : String)"
+   ]
+  },
+  {
+   "id": "order_repo_impl",
+   "name": "FirestoreOrderRepository",
+   "attributes": [
+    "-ledger : FirestoreTransferLedger",
+    "-db : FirebaseFirestore"
+   ],
+   "methods": [
+    "+save(order : Order)",
+    "+findByTxnId(txnId : String) : Order",
+    "+findById(orderId : String) : Order"
+   ]
+  },
+  {
+   "id": "order_repo",
+   "name": "OrderRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+save(order : Order)",
+    "+findByTxnId(txnId : String) : Order",
+    "+findById(orderId : String) : Order",
+    "+findByOwner(ownerUid : String) : List<Order>"
+   ]
+  },
+  {
+   "id": "txn_repo_impl",
+   "name": "FirestoreTransactionRepository",
+   "attributes": [
+    "-db : FirebaseFirestore",
+    "-stats : StatsUseCase",
+    "-currentUid : Supplier<String>"
+   ],
+   "methods": [
+    "+getRecentTransactions(accountNumber : String, limit : int) : LiveData<Resource<List<Transaction>>>",
+    "+getTransactionsOf(accountNumbers : Collection<String>) : LiveData<Resource<List<Transaction>>>",
+    "+findTransactionsNow(accountNumbers : Collection<String>) : List<Transaction>"
+   ]
+  },
+  {
+   "id": "txn_repo",
+   "name": "TransactionRepository",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+getRecentTransactions(accountNumber : String, limit : int) : LiveData<Resource<List<Transaction>>>",
+    "+getTransactionsOf(accountNumbers : Collection<String>) : LiveData<Resource<List<Transaction>>>",
+    "+findTransactionsNow(accountNumbers : Collection<String>) : List<Transaction>",
+    "+getMonthlySummary(accountNumber : String) : LiveData<Resource<MonthlySummary>>"
+   ]
+  },
+  {
+   "id": "ledger_impl",
+   "name": "FirestoreTransferLedger",
+   "attributes": [
+    "-runner : DocRunner",
+    "-clock : Clock",
+    "-actor : Supplier<User>",
+    "-deviceId : Supplier<String>"
+   ],
+   "methods": [
+    "+atomically(work : Supplier<T>) : T",
+    "+findResult(txnId : String) : TransferResult",
+    "+saveResult(result : TransferResult)"
+   ]
+  },
+  {
+   "id": "ledger",
+   "name": "TransferLedger",
+   "interface": true,
+   "attributes": [],
+   "methods": [
+    "+atomically(work : Supplier<T>) : T",
+    "+findResult(txnId : String) : TransferResult",
+    "+saveResult(result : TransferResult)",
+    "+findAccount(accountNumber : String) : Account",
+    "+saveAccount(account : Account)",
+    "+addTransaction(transaction : Transaction)",
+    "+findTransaction(id : String) : Transaction",
+    "+addNotification(ownerUid : String, notification : Notification)",
+    "+hasNotification(ownerUid : String, notificationId : String) : boolean",
+    "+findInstallments(accountNumber : String) : List<Installment>",
+    "+saveInstallments(accountNumber : String, schedule : List<Installment>)",
+    "+nextRefSequence(day : LocalDate) : int",
+    "+newRefCode(day : LocalDate, txnId : String) : String"
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "type": "realization",
+   "from": "account_dir_repo_impl",
+   "to": "account_dir_repo"
+  },
+  {
+   "type": "realization",
+   "from": "account_repo_impl",
+   "to": "account_repo"
+  },
+  {
+   "type": "realization",
+   "from": "audit_repo_impl",
+   "to": "audit_repo"
+  },
+  {
+   "type": "realization",
+   "from": "auth_repo_impl",
+   "to": "auth_repo"
+  },
+  {
+   "type": "realization",
+   "from": "bank_repo_impl",
+   "to": "bank_repo"
+  },
+  {
+   "type": "realization",
+   "from": "beneficiary_repo_impl",
+   "to": "beneficiary_repo"
+  },
+  {
+   "type": "realization",
+   "from": "branch_repo_impl",
+   "to": "branch_repo"
+  },
+  {
+   "type": "realization",
+   "from": "cred_store_impl",
+   "to": "cred_store"
+  },
+  {
+   "type": "realization",
+   "from": "customer_repo_impl",
+   "to": "customer_repo"
+  },
+  {
+   "type": "realization",
+   "from": "device_repo_impl",
+   "to": "device_repo"
+  },
+  {
+   "type": "realization",
+   "from": "rate_repo_impl",
+   "to": "rate_repo"
+  },
+  {
+   "type": "realization",
+   "from": "kyc_repo_impl",
+   "to": "kyc_repo"
+  },
+  {
+   "type": "realization",
+   "from": "notif_repo_impl",
+   "to": "notif_repo"
+  },
+  {
+   "type": "realization",
+   "from": "officer_repo_impl",
+   "to": "officer_repo"
+  },
+  {
+   "type": "realization",
+   "from": "policy_repo_impl",
+   "to": "policy_repo"
+  },
+  {
+   "type": "realization",
+   "from": "auth_lock_repo_impl",
+   "to": "auth_lock_repo"
+  },
+  {
+   "type": "realization",
+   "from": "order_repo_impl",
+   "to": "order_repo"
+  },
+  {
+   "type": "realization",
+   "from": "txn_repo_impl",
+   "to": "txn_repo"
+  },
+  {
+   "type": "realization",
+   "from": "ledger_impl",
+   "to": "ledger"
+  }
+ ]
+}

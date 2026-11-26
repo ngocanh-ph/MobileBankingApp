@@ -1,0 +1,569 @@
+{
+ "title": "MAV Bank - Tầng UseCase (Khách hàng, bảo mật và khuôn mặt)",
+ "classes": [
+  {
+   "id": "create_customer",
+   "name": "CreateCustomerUseCase",
+   "attributes": [
+    "-customers : CustomerRepository",
+    "-kyc : KycRepository",
+    "-audit : AuditTrail",
+    "-clock : Clock",
+    "-random : Random"
+   ],
+   "methods": [
+    "+execute(actor : User, draft : CustomerDraft) : OfficerResult<Created>"
+   ]
+  },
+  {
+   "id": "lock_customer",
+   "name": "LockCustomerUseCase",
+   "attributes": [
+    "-customers : CustomerRepository",
+    "-audit : AuditTrail",
+    "-notifier : SecurityNotifier"
+   ],
+   "methods": [
+    "+execute(officer : User, customerUid : String, reason : String) : Result"
+   ]
+  },
+  {
+   "id": "unlock_customer",
+   "name": "UnlockCustomerUseCase",
+   "attributes": [
+    "-customers : CustomerRepository",
+    "-audit : AuditTrail",
+    "-notifier : SecurityNotifier"
+   ],
+   "methods": [
+    "+execute(officer : User, customerUid : String, reason : String) : Result"
+   ]
+  },
+  {
+   "id": "update_profile",
+   "name": "UpdateProfileUseCase",
+   "attributes": [
+    "-customers : CustomerRepository",
+    "-audit : AuditTrail",
+    "-devices : DeviceRepository",
+    "-notifier : SecurityNotifier"
+   ],
+   "methods": [
+    "+execute(officer : User, customerUid : String, newPhone : String, ...) : Result"
+   ]
+  },
+  {
+   "id": "self_edit",
+   "name": "SelfEditProfileUseCase",
+   "attributes": [
+    "-customers : CustomerRepository",
+    "-clock : Clock",
+    "-notifier : SecurityNotifier"
+   ],
+   "methods": [
+    "+execute(user : User, newEmail : String, newAddress : String, ...) : Result"
+   ]
+  },
+  {
+   "id": "officer_self_edit",
+   "name": "OfficerSelfEditUseCase",
+   "attributes": [
+    "-profiles : OfficerProfileRepository",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+execute(officer : User, newEmail : String, newAddress : String) : Result"
+   ]
+  },
+  {
+   "id": "change_pwd",
+   "name": "ChangePasswordUseCase",
+   "attributes": [
+    "-credentials : CredentialStore",
+    "-audit : AuditTrail"
+   ],
+   "methods": [
+    "+mustChange(userId : String) : boolean",
+    "+executeForced(userId : String, newPassword : String) : Result",
+    "+execute(userId : String, oldPassword : String, newPassword : String) : Result"
+   ]
+  },
+  {
+   "id": "remove_device",
+   "name": "RemoveDeviceUseCase",
+   "attributes": [
+    "-devices : DeviceRepository",
+    "-audit : AuditTrail"
+   ],
+   "methods": [
+    "+execute(userId : String, deviceId : String) : RemoveResult"
+   ]
+  },
+  {
+   "id": "smart_otp",
+   "name": "SmartOtpManager",
+   "attributes": [
+    "-store : SecretStore",
+    "-vault : SecretVault",
+    "-hasher : PinHasher",
+    "-remote : AuthLockRepository",
+    "-lockoutPolicy : Supplier<LockoutPolicy>",
+    "-audit : AuditTrail",
+    "-clock : Clock",
+    "-random : SecureRandom"
+   ],
+   "methods": [
+    "+isActive(userId : String) : boolean",
+    "+hasBiometric(userId : String) : boolean",
+    "+activate(userId : String, pin : String) : boolean",
+    "+currentCode(secret : byte[]) : String",
+    "+secondsRemaining() : int",
+    "+syncLockState(userId : String)",
+    "+verifyPin(userId : String, pin : String) : boolean",
+    "+changePin(userId : String, oldPin : String, newPin : String) : ChangeResult",
+    "+storeBiometricBlob(userId : String, blob : byte[], iv : byte[])",
+    "+clearBiometric(userId : String)"
+   ]
+  },
+  {
+   "id": "face_perm",
+   "name": "FaceEnrollmentPermissionUseCase",
+   "attributes": [
+    "-customers : CustomerRepository",
+    "-kyc : KycRepository",
+    "-notifications : NotificationRepository",
+    "-audit : AuditTrail",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+isOpen(customerUid : String) : boolean",
+    "+isEnrolled(customerUid : String) : boolean",
+    "+setOpen(officer : User, customerUid : String, open : boolean) : OfficerResult<Boolean>"
+   ]
+  },
+  {
+   "id": "face_verify",
+   "name": "FaceVerifyUseCase",
+   "attributes": [
+    "-kyc : KycRepository",
+    "-audit : AuditTrail"
+   ],
+   "methods": [
+    "+isEnrolled(uid : String) : boolean",
+    "+recordExhausted(uid : String, txnId : String, attempts : int)"
+   ]
+  },
+  {
+   "id": "self_enroll",
+   "name": "SelfEnrollFaceUseCase",
+   "attributes": [
+    "-kyc : KycRepository",
+    "-audit : AuditTrail",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+status(uid : String) : Status",
+    "+enroll(uid : String, face : FaceCapture) : boolean"
+   ]
+  },
+  {
+   "id": "customer_repo",
+   "name": "CustomerRepository",
+   "attributes": [],
+   "methods": [
+    "+findByUid(uid : String) : Customer",
+    "+create(customer : Customer, tempPassword : String)",
+    "+lock(uid : String) : boolean",
+    "+unlock(uid : String) : boolean",
+    "+updateContact(uid : String, phone : String, email : String, ...) : boolean",
+    "+updateOwnContact(uid : String, email : String, address : String, ...) : boolean"
+   ],
+   "interface": true
+  },
+  {
+   "id": "kyc_repo",
+   "name": "KycRepository",
+   "attributes": [],
+   "methods": [
+    "+find(uid : String) : KycRecord",
+    "+save(record : KycRecord)",
+    "+setEnrollmentOpen(uid : String, open : boolean)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "device_repo",
+   "name": "DeviceRepository",
+   "attributes": [],
+   "methods": [
+    "+getDevices(userId : String) : List<Device>",
+    "+remove(userId : String, deviceId : String) : RemoveResult",
+    "+revokeAllTrust(userId : String)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "officer_repo",
+   "name": "OfficerProfileRepository",
+   "attributes": [],
+   "methods": [
+    "+find(uid : String) : OfficerProfile",
+    "+updateContact(uid : String, email : String, address : String, audit : AuditLog) : boolean"
+   ],
+   "interface": true
+  },
+  {
+   "id": "notif_repo",
+   "name": "NotificationRepository",
+   "attributes": [],
+   "methods": [
+    "+add(ownerUid : String, notification : Notification)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "audit_trail",
+   "name": "AuditTrail",
+   "attributes": [
+    "-repository : AuditLogRepository",
+    "-clock : Clock"
+   ],
+   "methods": [
+    "+record(actorUid : String, action : AuditAction, targetId : String, ...)",
+    "+recordDeposit(actorUid : String, deposit : Transaction)",
+    "+recordCreate(actorUid : String, action : AuditAction, targetId : String, ...)"
+   ]
+  },
+  {
+   "id": "notifier",
+   "name": "SecurityNotifier",
+   "attributes": [],
+   "methods": [
+    "+alert(userId : String, title : String, body : String)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "cred_store",
+   "name": "CredentialStore",
+   "attributes": [],
+   "methods": [
+    "+hasCredentials(userId : String) : boolean",
+    "+verify(userId : String, password : String) : boolean",
+    "+mustChangePassword(userId : String) : boolean",
+    "+register(userId : String, password : String, mustChange : boolean)",
+    "+setPassword(userId : String, newPassword : String)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "secret_store",
+   "name": "SecretStore",
+   "attributes": [],
+   "methods": [
+    "+get(userId : String) : Credential",
+    "+put(userId : String, credential : Credential)",
+    "+clear(userId : String)"
+   ],
+   "interface": true
+  },
+  {
+   "id": "secret_vault",
+   "name": "SecretVault",
+   "attributes": [],
+   "methods": [
+    "+seal(plain : byte[]) : byte[]",
+    "+open(sealed : byte[]) : byte[]"
+   ],
+   "interface": true
+  },
+  {
+   "id": "pin_hasher",
+   "name": "PinHasher",
+   "attributes": [
+    "-iterations : int"
+   ],
+   "methods": [
+    "+hash(pin : String) : String",
+    "+matches(pin : String, stored : String) : boolean"
+   ]
+  },
+  {
+   "id": "auth_lock_repo",
+   "name": "AuthLockRepository",
+   "attributes": [],
+   "methods": [
+    "+read(userId : String) : LockoutPolicy.State",
+    "+write(userId : String, state : LockoutPolicy.State)",
+    "+lockAccount(userId : String)"
+   ],
+   "interface": true
+  }
+ ],
+ "relationships": [
+  {
+   "type": "directed",
+   "from": "create_customer",
+   "to": "customer_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "customers"
+  },
+  {
+   "type": "directed",
+   "from": "create_customer",
+   "to": "kyc_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "kyc"
+  },
+  {
+   "type": "directed",
+   "from": "create_customer",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "lock_customer",
+   "to": "customer_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "customers"
+  },
+  {
+   "type": "directed",
+   "from": "lock_customer",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "lock_customer",
+   "to": "notifier",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "notifier"
+  },
+  {
+   "type": "directed",
+   "from": "unlock_customer",
+   "to": "customer_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "customers"
+  },
+  {
+   "type": "directed",
+   "from": "unlock_customer",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "unlock_customer",
+   "to": "notifier",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "notifier"
+  },
+  {
+   "type": "directed",
+   "from": "update_profile",
+   "to": "customer_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "customers"
+  },
+  {
+   "type": "directed",
+   "from": "update_profile",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "update_profile",
+   "to": "device_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "devices"
+  },
+  {
+   "type": "directed",
+   "from": "update_profile",
+   "to": "notifier",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "notifier"
+  },
+  {
+   "type": "directed",
+   "from": "self_edit",
+   "to": "customer_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "customers"
+  },
+  {
+   "type": "directed",
+   "from": "self_edit",
+   "to": "notifier",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "notifier"
+  },
+  {
+   "type": "directed",
+   "from": "officer_self_edit",
+   "to": "officer_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "profiles"
+  },
+  {
+   "type": "directed",
+   "from": "change_pwd",
+   "to": "cred_store",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "credentials"
+  },
+  {
+   "type": "directed",
+   "from": "change_pwd",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "remove_device",
+   "to": "device_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "devices"
+  },
+  {
+   "type": "directed",
+   "from": "remove_device",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "smart_otp",
+   "to": "secret_store",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "store"
+  },
+  {
+   "type": "directed",
+   "from": "smart_otp",
+   "to": "secret_vault",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "vault"
+  },
+  {
+   "type": "directed",
+   "from": "smart_otp",
+   "to": "pin_hasher",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "hasher"
+  },
+  {
+   "type": "directed",
+   "from": "smart_otp",
+   "to": "auth_lock_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "remote"
+  },
+  {
+   "type": "directed",
+   "from": "smart_otp",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "face_perm",
+   "to": "customer_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "customers"
+  },
+  {
+   "type": "directed",
+   "from": "face_perm",
+   "to": "kyc_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "kyc"
+  },
+  {
+   "type": "directed",
+   "from": "face_perm",
+   "to": "notif_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "notifications"
+  },
+  {
+   "type": "directed",
+   "from": "face_perm",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "face_verify",
+   "to": "kyc_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "kyc"
+  },
+  {
+   "type": "directed",
+   "from": "face_verify",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  },
+  {
+   "type": "directed",
+   "from": "self_enroll",
+   "to": "kyc_repo",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "kyc"
+  },
+  {
+   "type": "directed",
+   "from": "self_enroll",
+   "to": "audit_trail",
+   "fromMult": "1",
+   "toMult": "1",
+   "label": "audit"
+  }
+ ]
+}
