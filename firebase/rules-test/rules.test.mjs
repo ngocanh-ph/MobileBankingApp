@@ -407,7 +407,7 @@ test('kyc: ảnh CCCD hai mặt chỉ cán bộ ghi, mỗi ảnh tối đa 35000
   await assertFails(setDoc(doc(as('off'), 'kyc/d'), kycFull('off', { idSelfieBase64: 'x' })));     // tên trường lạ
 });
 
-test('kyc: khách tự đăng ký khuôn mặt lần đầu không cần cán bộ; quét lại chỉ khi cán bộ mở quyền; không đụng ảnh CCCD', async () => {
+test('kyc: khách tự đăng ký và tự quét lại khuôn mặt không cần cán bộ; không đụng ảnh CCCD; cán bộ không bật cờ riêng', async () => {
   const photos = { idFrontBase64: 'f', idBackBase64: 'b' };
   // Chưa có hồ sơ: khách không tự tạo được (chỉ cán bộ tạo bản giữ chỗ)
   await assertFails(setDoc(doc(as('a'), 'kyc/a'), kycFull('a')));
@@ -422,11 +422,10 @@ test('kyc: khách tự đăng ký khuôn mặt lần đầu không cần cán b�
   await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { ...faceOnly, embedding: [0.1, 0.2] }));       // vector quá ngắn
   // Lần đầu (hồ sơ chưa có embedding): khách quét được ngay, không cần cán bộ mở quyền
   await assertSucceeds(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
-  // Đã có khuôn mặt và quyền đóng: không quét đè được; cán bộ mở quyền quét lại thì khách quét lại được
-  await assertFails(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
-  await assertSucceeds(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: true }));
+  // Đã có khuôn mặt: khách tự quét lại được, không cần cán bộ (việc nhập PIN Smart OTP do app kiểm, rules không biết PIN)
   await assertSucceeds(updateDoc(doc(as('a'), 'kyc/a'), faceOnly));
-  // Cán bộ chỉ bật/tắt cờ, khách không tự bật quyền
+  // Cán bộ không còn bật/tắt cờ riêng; khách không tự bật cờ enrollOpen
+  await assertFails(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: true }));
   await assertFails(updateDoc(doc(as('a'), 'kyc/a'), { enrollOpen: true }));
   await assertFails(updateDoc(doc(as('off'), 'kyc/a'), { enrollOpen: 'yes' }));
   await assertFails(updateDoc(doc(as('off'), 'kyc/a'), { embedding: [0.1] }));
