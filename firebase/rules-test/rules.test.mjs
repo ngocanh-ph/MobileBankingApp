@@ -81,7 +81,12 @@ test('users: officer creates customers only, customer cannot create users', asyn
 
 test('accounts: owner-only reads; owner query allowed, full scan denied', async () => {
   await assertSucceeds(getDoc(doc(as('a'), 'accounts/1111111111')));
-  await assertFails(getDoc(doc(as('a'), 'accounts/2222222222')));
+  await assertSucceeds(getDoc(doc(as('a'), 'accounts/2222222222'))); // tài khoản thanh toán của khách khác: đọc được (người nhận chuyển nội bộ)
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'accounts/2222222299'), { ...checking('b'), type: 'SAVING' });
+  });
+  await assertFails(getDoc(doc(as('a'), 'accounts/2222222299'))); // sổ tiết kiệm của khách khác: không đọc được
+  await assertFails(getDoc(doc(anon(), 'accounts/2222222222'))); // chưa đăng nhập: không đọc được
   await assertSucceeds(getDocs(query(collection(as('a'), 'accounts'), where('ownerUid', '==', 'a'))));
   await assertFails(getDocs(collection(as('a'), 'accounts')));
   await assertFails(getDocs(query(collection(as('a'), 'accounts'), where('ownerUid', '==', 'b'))));

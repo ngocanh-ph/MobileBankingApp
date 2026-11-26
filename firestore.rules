@@ -449,7 +449,10 @@ service cloud.firestore {
             && (isDebit(id) || isCredit(id) || isSavingSettle(id) || isSavingPartial(id) || isLoanRepay(id));
       }
 
-      allow get: if isOwner(resource.data.ownerUid) || isOfficer();
+      // Người nhận chuyển nội bộ thuộc khách khác: sổ cái phải đọc số dư tài khoản THANH TOÁN của họ để cộng tiền.
+      // Chỉ get (cần biết số tài khoản), không list; sổ tiết kiệm và khoản vay vẫn chỉ chủ và cán bộ đọc được.
+      allow get: if isOwner(resource.data.ownerUid) || isOfficer()
+          || (signedIn() && resource.data.type == 'CHECKING');
       // Truy vấn where ownerUid == uid của khách: Rules kiểm tra ràng buộc truy vấn khớp điều kiện này
       allow list: if isOwner(resource.data.ownerUid) || isOfficer();
 
