@@ -84,22 +84,24 @@ public class MovieFragment extends UtilityFragment {
         ItemMovieBinding item = ItemMovieBinding.inflate(getLayoutInflater(), binding.listMovies, false);
         item.ivPoster.setImageResource(MoviePosters.of(movie.getId()));
         item.tvTitle.setText(movie.getTitle());
-        item.tvGenre.setText(movie.getGenre());
+        item.tvGenre.setText(getString(R.string.movie_genre_minutes, movie.getGenre(), movie.getMinutes()));
         item.tvRelease.setText(getString(R.string.movie_release, DateUtils.formatDate(movie.getRelease())));
-        item.tagMinutes.setText(getString(R.string.movie_minutes, movie.getMinutes()));
         boolean adult = "T18".equals(movie.getRating());
         item.tagRating.setText(movie.getRating());
         item.tagRating.setBackgroundResource(adult ? R.drawable.bg_tag_danger : R.drawable.bg_tag_warning);
         item.tagRating.setTextColor(ContextCompat.getColor(requireContext(),
                 adult ? R.color.mav_state_danger : R.color.mav_state_warning));
         item.tagSoon.setVisibility(movie.isNowShowing() ? View.GONE : View.VISIBLE);
-        item.tagMinutes.setVisibility(movie.isNowShowing() ? View.VISIBLE : View.GONE);
         item.btnBook.setVisibility(movie.isNowShowing() ? View.VISIBLE : View.GONE);
-        item.btnBook.setOnClickListener(v -> {
+        // Phim đang chiếu: chạm cả thẻ hay nút Đặt vé đều sang chọn suất; phim sắp chiếu chỉ xem thông tin
+        View.OnClickListener book = v -> {
             Bundle args = new Bundle();
             args.putString(ARG_MOVIE_ID, movie.getId());
             NavHostFragment.findNavController(this).navigate(R.id.action_movie_to_showtime, args);
-        });
+        };
+        item.btnBook.setOnClickListener(book);
+        item.cardMovie.setOnClickListener(movie.isNowShowing() ? book : null);
+        item.cardMovie.setClickable(movie.isNowShowing());
         binding.listMovies.addView(item.getRoot());
     }
 

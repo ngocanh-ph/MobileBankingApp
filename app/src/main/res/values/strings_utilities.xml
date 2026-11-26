@@ -67,6 +67,7 @@
     <string name="movie_count_soon">%1$d phim sắp ra mắt</string>
     <string name="movie_release">Khởi chiếu: %1$s</string>
     <string name="movie_minutes">%1$d phút</string>
+    <string name="movie_genre_minutes">%1$s · %2$d phút</string>
     <string name="movie_book">Đặt vé</string>
     <string name="movie_soon_tag">Sắp chiếu</string>
     <string name="movie_cinema_label">Rạp</string>
