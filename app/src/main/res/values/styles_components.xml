@@ -7,6 +7,14 @@
     </style>
 
     <!-- ===== Toast/Snackbar: khung tím mờ bo tròn, chữ trắng (gắn qua snackbarStyle trong theme) ===== -->
+    <!-- Ảnh bìa có hai góc dưới bo tròn, tránh mép dưới bị cắt thẳng ngang -->
+    <style name="MAV.ShapeAppearance.BannerBottom" parent="">
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerSizeTopRight">0dp</item>
+        <item name="cornerSizeBottomLeft">@dimen/mav_radius_xl</item>
+        <item name="cornerSizeBottomRight">@dimen/mav_radius_xl</item>
+    </style>
+
     <style name="MAV.ShapeAppearance.Toast" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/mav_radius_lg</item>
