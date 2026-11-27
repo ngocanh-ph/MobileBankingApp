@@ -15,18 +15,14 @@ import com.example.mobilebanking.databinding.FragmentHotelBinding;
 import com.example.mobilebanking.databinding.ItemHotelSuggestBinding;
 import com.example.mobilebanking.domain.model.utility.CatalogItem;
 import com.example.mobilebanking.domain.model.utility.ServiceType;
+import com.example.mobilebanking.presentation.common.dialog.DateRangeSheet;
 import com.example.mobilebanking.presentation.common.dialog.HotelGuestsSheet;
 import com.example.mobilebanking.presentation.common.dialog.OptionListSheet;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.presentation.feature.utilities.UtilitiesViewModel;
 import com.example.mobilebanking.presentation.feature.utilities.UtilityFragment;
-import com.google.android.material.datepicker.CalendarConstraints;
-import com.google.android.material.datepicker.DateValidatorPointForward;
-import com.google.android.material.datepicker.MaterialDatePicker;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -145,28 +141,11 @@ public class HotelFragment extends UtilityFragment {
 
     /** Lịch chọn khoảng ngày nhận và trả phòng (từ hôm nay trở đi). */
     private void pickDates() {
-        long todayMillis = viewModel.today().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli();
-        MaterialDatePicker<androidx.core.util.Pair<Long, Long>> picker = MaterialDatePicker.Builder.dateRangePicker()
-                .setTitleText(R.string.hotel_pick_dates)
-                .setCalendarConstraints(new CalendarConstraints.Builder()
-                        .setStart(todayMillis)
-                        .setValidator(DateValidatorPointForward.from(todayMillis)).build())
-                .setSelection(androidx.core.util.Pair.create(
-                        checkIn.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
-                        checkOut.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()))
-                .build();
-        picker.addOnPositiveButtonClickListener(selection -> {
-            LocalDate in = Instant.ofEpochMilli(selection.first).atZone(ZoneOffset.UTC).toLocalDate();
-            LocalDate out = Instant.ofEpochMilli(selection.second).atZone(ZoneOffset.UTC).toLocalDate();
-            if (!out.isAfter(in)) {
-                snack(binding.getRoot(), getString(R.string.hotel_one_night_error));
-                return;
-            }
+        DateRangeSheet.show(requireContext(), viewModel.today(), checkIn, checkOut, (in, out) -> {
             checkIn = in;
             checkOut = out;
             renderSearch();
         });
-        picker.show(getChildFragmentManager(), "hotel_dates");
     }
 
     private void renderSuggestions() {

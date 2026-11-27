@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Một tháng của lịch chọn khoảng ngày: tên tháng và lưới 7 cột (thứ hai đến chủ nhật) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/mav_space_sm">
+
+    <TextView
+        android:id="@+id/tvCalendarMonth"
+        style="@style/MAV.TextAppearance.H3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/mav_space_xs"
+        android:layout_marginBottom="@dimen/mav_space_xs"
+        android:textColor="@color/mav_text_primary" />
+
+    <GridLayout
+        android:id="@+id/gridCalendarDays"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="7" />
+</LinearLayout>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ngày nhận phòng: nửa dải nhạt bên phải nối với các ngày sau, hình tròn brand ở giữa -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="@dimen/mav_size_calendar_half">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/mav_bg_brand_tint" />
+        </shape>
+    </item>
+    <item
+        android:width="@dimen/mav_size_calendar_selected"
+        android:height="@dimen/mav_size_calendar_selected"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/mav_bg_brand" />
+        </shape>
+    </item>
+</layer-list>

@@ -57,6 +57,13 @@
     <string name="hotel_pick_city">Chọn thành phố</string>
     <string name="hotel_pick_guests">Số phòng và khách</string>
     <string name="hotel_pick_dates">Chọn ngày nhận và trả phòng</string>
+    <string name="date_range_checkin">Nhận phòng</string>
+    <string name="date_range_checkout">Trả phòng</string>
+    <string name="date_range_empty">Chọn ngày</string>
+    <string name="date_range_month">Tháng %1$d, %2$d</string>
+    <string name="date_range_nights">%1$d đêm</string>
+    <string name="date_range_hint">Chạm ngày nhận phòng rồi chạm ngày trả phòng.</string>
+    <string name="date_range_apply">Áp dụng</string>
     <string name="hotel_results_sub">%1$s - %2$s · %3$d khách · %4$d đêm</string>
     <string name="hotel_filter_suggest">Đề xuất</string>
     <string name="hotel_filter_cheap">Rẻ nhất</string>

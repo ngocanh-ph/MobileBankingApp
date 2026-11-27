@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ngày được chọn (đơn lẻ) trong lịch chọn khoảng ngày: hình tròn màu brand -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/mav_size_calendar_selected"
+        android:height="@dimen/mav_size_calendar_selected"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/mav_bg_brand" />
+        </shape>
+    </item>
+</layer-list>

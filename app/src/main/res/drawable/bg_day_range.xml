@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ngày nằm giữa khoảng đã chọn: dải màu brand nhạt nối liền hai ngày đầu cuối -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_bg_brand_tint" />
+</shape>
