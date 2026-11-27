@@ -274,9 +274,6 @@
             <action
                 android:id="@+id/action_profile_to_security"
                 app:destination="@id/securitySettingsFragment" />
-            <action
-                android:id="@+id/action_profile_to_login_settings"
-                app:destination="@id/loginSettingsFragment" />
         </fragment>
         <!-- Cài đặt xác thực giao dịch (FaceID, Smart OTP) và các màn con (Figma V3 · 07) -->
         <fragment
@@ -370,11 +367,6 @@
                     app:popUpToInclusive="false" />
             </fragment>
         </navigation>
-        <fragment
-            android:id="@+id/loginSettingsFragment"
-            android:name="com.example.mobilebanking.presentation.feature.settings.LoginSettingsFragment"
-            android:label="LoginSettingsFragment"
-            tools:layout="@layout/fragment_login_settings" />
         <!-- Khách tự sửa email, địa chỉ: Lưu thay đổi -> Smart OTP (dùng chung màn authstep) -> về Cá nhân. SelfEditViewModel gắn với tab_profile. -->
         <fragment
             android:id="@+id/profileSmartOtpFragment"

@@ -33,7 +33,6 @@
     <string name="pe_edit_email">Sửa email</string>
     <string name="pe_edit_address">Sửa địa chỉ</string>
     <string name="pe_txn_auth">Cài đặt xác thực giao dịch</string>
-    <string name="pe_login_settings">Cài đặt đăng nhập</string>
     <string name="pe_sheet_email_title">Sửa email</string>
     <string name="pe_sheet_email_label">Email mới</string>
     <string name="pe_sheet_address_title">Sửa địa chỉ</string>

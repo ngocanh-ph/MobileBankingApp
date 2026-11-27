@@ -208,13 +208,6 @@
                     android:layout_height="wrap_content"
                     app:mavRowIcon="@drawable/ic_shield"
                     app:mavRowTitle="@string/pe_txn_auth" />
-
-                <com.example.mobilebanking.presentation.common.component.SettingsRowView
-                    android:id="@+id/rowLoginSettings"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:mavRowIcon="@drawable/ic_user"
-                    app:mavRowTitle="@string/pe_login_settings" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

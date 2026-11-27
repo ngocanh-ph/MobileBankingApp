@@ -86,8 +86,6 @@ public class ProfileFragment extends Fragment {
                 .navigate(R.id.changePasswordFragment));
         binding.rowTxnAuth.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.action_profile_to_security));
-        binding.rowLoginSettings.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_profile_to_login_settings));
         binding.btnLogout.setOnClickListener(v -> LogoutConfirmDialog.show(requireContext(), () -> {
             profileViewModel.logout();
             logoutToLogin();
@@ -100,7 +98,6 @@ public class ProfileFragment extends Fragment {
             binding.cardManaged.setVisibility(View.GONE);
             binding.groupEditable.setVisibility(View.GONE);
             binding.rowTxnAuth.setVisibility(View.GONE);
-            binding.rowLoginSettings.setVisibility(View.GONE);
             return;
         }
         row(binding.rowCccd, R.string.pe_cccd_label, formatNationalId(customer.getNationalId()));

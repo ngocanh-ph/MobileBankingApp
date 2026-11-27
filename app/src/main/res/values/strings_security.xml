@@ -49,6 +49,4 @@
     <string name="pinset_err_generic">Chưa lưu được PIN. Vui lòng thử lại.</string>
 
     <!-- Cài đặt đăng nhập -->
-    <string name="ls_remember">Ghi nhớ số điện thoại</string>
-    <string name="ls_remember_sub">Điền sẵn số điện thoại ở lần đăng nhập sau. Không lưu mật khẩu.</string>
 </resources>
