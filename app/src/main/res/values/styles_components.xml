@@ -284,6 +284,11 @@
         <item name="android:focusable">true</item>
     </style>
 
+    <!-- Bỏ lớp phủ tím nhạt của thẻ Material 3 theo độ nổi, để thẻ giữ đúng nền trắng -->
+    <style name="ThemeOverlay.MAV.NoSurfaceTint" parent="">
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+
     <!-- ===== Hàng lựa chọn trong bottom sheet (Đổi ảnh đại diện) ===== -->
     <style name="MAV.AvatarOption" parent="">
         <item name="android:layout_width">match_parent</item>
