@@ -45,6 +45,7 @@
     <string name="hotel_suggest_title">Gợi ý cho bạn</string>
     <string name="hotel_stay_line">%1$s → %2$s · %3$d đêm</string>
     <string name="hotel_guests_line">%1$d phòng · %2$d người lớn</string>
+    <string name="hotel_guests_dot_line">%1$d phòng • %2$d người lớn</string>
     <string name="hotel_guests_rooms">Số phòng</string>
     <string name="hotel_guests_adults">Người lớn</string>
     <string name="hotel_guests_hint">Mỗi phòng có ít nhất 1 người lớn.</string>

@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.mobilebanking.R;
@@ -59,8 +61,43 @@ public class HotelFragment extends UtilityFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentHotelBinding.inflate(inflater, container, false);
-        SystemBars.applyInsetsPadding(binding.getRoot());
+        // Ảnh bìa tràn lên thanh trạng thái: root chỉ nhận inset hai bên và dưới, inset trên cộng vào ảnh, thẻ và header
+        SystemBars.applyInsetsPadding(binding.getRoot(), false, true);
+        applyStatusBarInset();
         return binding.getRoot();
+    }
+
+    /** Cộng chiều cao thanh trạng thái vào ảnh bìa, lớp phủ, vị trí thẻ tìm kiếm và đệm trên của header. */
+    private void applyStatusBarInset() {
+        final int bannerBase = binding.ivHotelBanner.getLayoutParams().height;
+        final ViewGroup.MarginLayoutParams cardBase = (ViewGroup.MarginLayoutParams) binding.cardSearch.getLayoutParams();
+        final int cardTopBase = cardBase.topMargin;
+        ViewCompat.setOnApplyWindowInsetsListener(binding.hotelTop, (v, insets) -> {
+            int top = insets.getInsets(WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top;
+            binding.ivHotelBanner.getLayoutParams().height = bannerBase + top;
+            binding.vHotelOverlay.getLayoutParams().height = bannerBase + top;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.cardSearch.getLayoutParams();
+            lp.topMargin = cardTopBase + top;
+            binding.ivHotelBanner.requestLayout();
+            binding.vHotelOverlay.requestLayout();
+            binding.cardSearch.requestLayout();
+            binding.hotelHeader.setPadding(binding.hotelHeader.getPaddingLeft(), top,
+                    binding.hotelHeader.getPaddingRight(), binding.hotelHeader.getPaddingBottom());
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(binding.hotelTop);
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        SystemBars.setLightStatusBar(requireActivity(), false);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        SystemBars.setLightStatusBar(requireActivity(), true);
     }
 
     @Override
@@ -81,9 +118,10 @@ public class HotelFragment extends UtilityFragment {
 
     private void renderSearch() {
         binding.tvCity.setText(city);
-        binding.tvDates.setText(getString(R.string.hotel_stay_line, dateShort(requireContext(), checkIn),
-                dateShort(requireContext(), checkOut), nights()));
-        binding.tvGuests.setText(getString(R.string.hotel_guests_line, rooms, adults));
+        binding.tvCheckInDate.setText(dateShort(requireContext(), checkIn));
+        binding.tvCheckOutDate.setText(dateShort(requireContext(), checkOut));
+        binding.tvNights.setText(String.valueOf(nights()));
+        binding.tvGuests.setText(getString(R.string.hotel_guests_dot_line, rooms, adults));
     }
 
     private int nights() {
