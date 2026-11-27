@@ -4,7 +4,7 @@
     android:id="@+id/vnpayWebRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mav_bg_app"
+    android:background="@drawable/bg_screen_gradient"
     android:orientation="vertical">
 
     <com.example.mobilebanking.presentation.common.component.PageHeaderView
@@ -25,12 +25,11 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/vnpay_web_cd_page" />
 
-        <!-- Kết quả nạp tiền phủ lên WebView khi cổng đã trả về -->
+        <!-- Kết quả nạp tiền phủ lên WebView khi cổng đã trả về; nền trong suốt, WebView được ẩn để thấy nền gradient của màn -->
         <androidx.core.widget.NestedScrollView
             android:id="@+id/statusPanel"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/mav_bg_app"
             android:fillViewport="true"
             android:visibility="gone">
 

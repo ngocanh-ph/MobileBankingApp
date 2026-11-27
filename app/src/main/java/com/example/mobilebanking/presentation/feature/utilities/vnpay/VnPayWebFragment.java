@@ -219,6 +219,7 @@ public class VnPayWebFragment extends UtilityFragment {
         boolean active = returned || state.status == UtilitiesViewModel.TopUpState.Status.FAILED
                 || state.status == UtilitiesViewModel.TopUpState.Status.SUCCESS;
         binding.statusPanel.setVisibility(active ? View.VISIBLE : View.GONE);
+        binding.webView.setVisibility(active ? View.INVISIBLE : View.VISIBLE);
         boolean processing = state.status == UtilitiesViewModel.TopUpState.Status.PROCESSING;
         binding.progress.setVisibility(processing ? View.VISIBLE : View.GONE);
         binding.resultIcon.setVisibility(processing ? View.GONE : View.VISIBLE);
