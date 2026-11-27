@@ -440,7 +440,7 @@ classDiagram
 ## G1. Pipeline duy nhất
 ```
 UI -> ViewModel -> UseCase (TransferUseCase, PayUtility, LoanRepayment, SettleMaturedSaving, GatewayDeposit, OpenAccount...)
-   -> TransactionService.transfer / pay / credit(deposit) / withdraw      (quy tắc nghiệp vụ thuần Java)
+   -> TransactionService.transfer / pay / credit(deposit)               (quy tắc nghiệp vụ thuần Java)
       -> TransferLedger.atomically  =  Firestore runTransaction            (FirestoreTransferLedger)
             1. ĐỌC (tx.get): tài khoản gửi và nhận, transactions/{txnId}, refCodes, ...
             2. KIỂM TRA lại trong giao dịch: ACTIVE, số dư, hạn mức mỗi giao dịch, hạn mức ngày (dailyUsed, dailyDate)
@@ -553,10 +553,4 @@ Giới hạn còn lại (ghi vào report): (1) **T6 mức trung bình**: Rules k
 - **Giới hạn đã biết:** vì id audit tính từ cặp (trước, sau) và `auditLogs` chỉ create, cùng một cặp (trước, sau) không ghi được lần hai (đổi A sang B, về lại A, rồi lại A sang B thì lần cuối bị Rules từ chối và app báo lỗi, hồ sơ không đổi). Rules không có nonce nào khác để dùng vì `hasOnly(['email','address'])` cấm thêm field vào `users`. Cách khắc phục nếu cần: thêm bộ đếm (`users/{uid}/selfEdits` hoặc số lần sửa) vào id audit (xem BACKLOG).
 - Test: `rules.test.mjs` (4 ca "Khối 13B tự sửa": cho phép email/address kèm audit; thiếu hoặc sai audit; từng trường bị cấm phone, fullName, nationalId, dateOfBirth, role, status, cif, kycStatus; dữ liệu sai, người khác, cán bộ), JUnit `SelfEditProfileUseCaseTest`.
 
-**I2. Rút tiền của khách (mô phỏng ATM hoặc quầy).**
-- Luồng: Chi tiết tài khoản, ô Rút tiền, form (tài khoản thanh toán, số tiền, ghi chú), quét mặt khi `BiometricRule` yêu cầu (trên `biometricPerTxn`, vượt `biometricDaily` trong ngày, thiết bị mới), Smart OTP, `WithdrawUseCase`, `TransactionService.withdrawAsCustomer` (nguyên tử, idempotent theo `txnId`, mã tham chiếu), màn thành công hoặc thất bại. Giao dịch `WITHDRAW` có `authMethod` OTP hoặc OTP_FACE, không phí, tính vào `dailyUsed`; ghi thông báo `PAYMENT_SENT` và audit `TRANSACTION` cùng giao dịch.
-- Chỉ checking rút được: tiết kiệm và khoản vay bị chặn ở UI và ở use case (`ACCOUNT_NOT_WITHDRAWABLE`); Rules `isDebit` đã chỉ cho trừ tiền tài khoản `CHECKING` đang `ACTIVE`.
-- Lỗi có thông báo tiếng Việt: không đủ số dư, vượt hạn mức mỗi giao dịch, vượt hạn mức ngày, tài khoản bị khóa, sai OTP quá số lần, hết lượt quét mặt. Mọi thất bại có tài khoản hợp lệ để lại giao dịch FAILED kèm lý do, tiền không bị trừ.
-- Rules: `isDebit` cho khách sở hữu trừ tiền với `WITHDRAW` theo cùng điều khoản như chuyển khoản (`perTxnLimit`, `dailyUsed` cộng dồn trong ngày, `dailyLimit`, `balance >= 0`); `withdrawOk` cho cán bộ hoặc chủ tài khoản có `authMethod` OTP/OTP_FACE. Nhánh cán bộ giữ nguyên (chỉ đổi `balance`, `lastTxnId`).
-- **Giới hạn đã chấp nhận:** Rules không kiểm chứng được OTP hay quét mặt đã diễn ra (T12), nên APK bị sửa có thể rút trên ngưỡng sinh trắc mà không quét mặt; hạn mức mỗi giao dịch, hạn mức ngày và số dư vẫn bị Rules chặn.
-- Test: `ledger.rules.test.mjs` (3 nghiệp vụ hợp lệ từ `RulesFixtureTest`: `withdrawByCustomer`, `withdrawByCustomerWithFace`, `failedWithdrawByCustomer`, và các biến thể gian lận: vượt số dư, trừ thiếu, vượt hạn mức giao dịch và ngày, không tính hạn mức ngày, khai OFFICER, không có giao dịch, rút hộ, đổi loại giao dịch), JUnit `WithdrawUseCaseTest`, `WithdrawViewModelTest`.
+**I2. Không có rút tiền mặt trong app.** Tiền mặt chỉ ra ở ATM hoặc quầy nên app không mô phỏng; "rút" là rút một phần hoặc tất toán sổ tiết kiệm về tài khoản thanh toán của chính khách (use case `SettleMaturedSavingUseCase`, chỉ cần Smart OTP). Giao dịch loại `WITHDRAW` và nhánh `withdrawOk` trong Rules được giữ để đọc dữ liệu cũ, hiện không có luồng nào ghi.
