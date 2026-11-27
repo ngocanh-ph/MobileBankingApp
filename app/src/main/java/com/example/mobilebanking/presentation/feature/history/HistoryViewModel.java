@@ -22,6 +22,7 @@ import com.example.mobilebanking.domain.usecase.stats.StatsUseCase;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -36,6 +37,8 @@ public class HistoryViewModel extends ViewModel {
     private final MutableLiveData<TransactionHistory.RangeFilter> range =
             new MutableLiveData<>(TransactionHistory.RangeFilter.ALL);
     private final MutableLiveData<String> query = new MutableLiveData<>("");
+    /** Tháng đang xem: danh sách, hai thẻ thu chi và biểu đồ cùng theo tháng này (mặc định tháng hiện tại). */
+    private final MutableLiveData<YearMonth> month;
     /** Chỉ xem giao dịch của một tài khoản (mở từ nút Lịch sử GD trên thẻ); rỗng là mọi tài khoản. */
     private final MutableLiveData<String> accountFilter = new MutableLiveData<>("");
     private final LiveData<Resource<List<Transaction>>> transactions;
@@ -49,6 +52,7 @@ public class HistoryViewModel extends ViewModel {
                             @NonNull StatsUseCase stats) {
         this.clock = clock;
         this.stats = stats;
+        this.month = new MutableLiveData<>(YearMonth.from(DateUtils.toLocalDate(clock.instant())));
         User user = auth.getCurrentUser();
         MutableLiveData<String> uid = new MutableLiveData<>(user == null ? "" : user.getId());
         LiveData<Set<String>> own = Transformations.map(Transformations.switchMap(uid, accounts::getAccounts),
@@ -81,6 +85,8 @@ public class HistoryViewModel extends ViewModel {
         items.addSource(type, t -> recompute());
         items.addSource(range, t -> recompute());
         items.addSource(query, t -> recompute());
+        items.addSource(month, t -> recompute());
+        report.addSource(month, m -> recomputeReport());
         items.addSource(accountFilter, t -> {
             recompute();
             recomputeReport();
@@ -101,10 +107,10 @@ public class HistoryViewModel extends ViewModel {
                 scope.add(only);
             }
         }
-        report.setValue(stats.report(scope, onlyAccount(resource.data), stats.period(StatsUseCase.PeriodOption.THIS_MONTH)));
+        report.setValue(stats.report(scope, onlyAccount(resource.data), stats.monthPeriod(getMonth())));
     }
 
-    /** Thu chi tháng này và xu hướng 6 tháng gần nhất. */
+    /** Thu chi của tháng đang chọn và xu hướng 6 tháng gần nhất. */
     @NonNull
     public LiveData<StatsReport> getReport() {
         return report;
@@ -117,7 +123,7 @@ public class HistoryViewModel extends ViewModel {
         }
         LocalDate today = DateUtils.toLocalDate(clock.instant());
         List<Transaction> filtered = TransactionHistory.filter(onlyAccount(resource.data), type.getValue(), range.getValue(),
-                query.getValue() == null ? "" : query.getValue(), today);
+                query.getValue() == null ? "" : query.getValue(), today, getMonth());
         List<HistoryItem> result = new ArrayList<>();
         for (TransactionHistory.DayGroup group : TransactionHistory.groupByDay(filtered)) {
             result.add(HistoryItem.header(group.getDate()));
@@ -143,6 +149,30 @@ public class HistoryViewModel extends ViewModel {
     public TransactionHistory.RangeFilter getRange() {
         TransactionHistory.RangeFilter value = range.getValue();
         return value == null ? TransactionHistory.RangeFilter.ALL : value;
+    }
+
+    @NonNull
+    public LiveData<YearMonth> getMonthLive() {
+        return month;
+    }
+
+    @NonNull
+    public YearMonth getMonth() {
+        YearMonth value = month.getValue();
+        return value == null ? currentMonth() : value;
+    }
+
+    @NonNull
+    public YearMonth currentMonth() {
+        return stats.currentMonth();
+    }
+
+    /** Chọn tháng xem; tháng chưa tới được kẹp về tháng hiện tại. */
+    public void setMonth(@NonNull YearMonth value) {
+        YearMonth target = value.isAfter(currentMonth()) ? currentMonth() : value;
+        if (!target.equals(month.getValue())) {
+            month.setValue(target);
+        }
     }
 
     public void setType(@NonNull TransactionHistory.TypeFilter value) {

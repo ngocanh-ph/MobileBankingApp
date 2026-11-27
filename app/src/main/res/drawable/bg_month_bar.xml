@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thanh chọn tháng của màn Lịch sử: viên thuốc nền trắng viền xám -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_bg_surface" />
+    <stroke
+        android:width="@dimen/mav_stroke_default"
+        android:color="@color/mav_border_strong" />
+    <corners android:radius="@dimen/mav_radius_full" />
+</shape>

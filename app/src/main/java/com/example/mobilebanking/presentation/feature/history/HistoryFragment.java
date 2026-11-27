@@ -15,11 +15,15 @@ import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.common.Money;
 import com.example.mobilebanking.databinding.FragmentHistoryBinding;
 import com.example.mobilebanking.domain.service.history.TransactionHistory;
+import com.example.mobilebanking.presentation.common.dialog.MonthPickerSheet;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 
+import java.time.YearMonth;
+
 /**
- * Lịch sử giao dịch (Figma V3): tổng tiền vào, tiền ra tháng này, biểu đồ thu chi 6 tháng, chip lọc
- * (Tất cả, Tiền vào, Tiền ra) và danh sách nhóm theo ngày; bấm một dòng xem chi tiết kèm mã tham chiếu.
+ * Lịch sử giao dịch (Figma V3): thanh chọn tháng, tổng tiền vào, tiền ra của tháng đó, biểu đồ thu chi 6 tháng (bấm cột
+ * để chọn tháng), chip lọc (Tất cả, Tiền vào, Tiền ra) và danh sách nhóm theo ngày; bấm một dòng xem chi tiết kèm mã
+ * tham chiếu.
  */
 public class HistoryFragment extends Fragment {
 
@@ -67,6 +71,29 @@ public class HistoryFragment extends Fragment {
             binding.statExpense.setAmount(Money.format(report.getExpense()));
             binding.chartMonthly.setData(report.getTrend());
         });
+        setupMonthPicker();
+    }
+
+    /** Thanh chọn tháng: mũi tên đổi tháng, bấm chữ mở bảng chọn, bấm cột biểu đồ chọn tháng đó. */
+    private void setupMonthPicker() {
+        binding.btnMonthPrev.setOnClickListener(v -> viewModel.setMonth(viewModel.getMonth().minusMonths(1)));
+        binding.btnMonthNext.setOnClickListener(v -> viewModel.setMonth(viewModel.getMonth().plusMonths(1)));
+        binding.btnMonthPick.setOnClickListener(v -> MonthPickerSheet.show(requireContext(), viewModel.getMonth(),
+                viewModel.currentMonth(), viewModel::setMonth));
+        binding.chartMonthly.setOnMonthClickListener(viewModel::setMonth);
+        viewModel.getMonthLive().observe(getViewLifecycleOwner(), this::showMonth);
+    }
+
+    private void showMonth(@NonNull YearMonth month) {
+        binding.tvMonth.setText(getString(R.string.history_month_label, month.getMonthValue(), month.getYear()));
+        boolean isCurrent = month.equals(viewModel.currentMonth());
+        binding.btnMonthNext.setAlpha(isCurrent ? 0.3f : 1f);
+        binding.btnMonthNext.setEnabled(!isCurrent);
+        binding.statIncome.setLabel(isCurrent ? getString(R.string.history_income_month)
+                : getString(R.string.history_income_of_month, month.getMonthValue()));
+        binding.statExpense.setLabel(isCurrent ? getString(R.string.history_expense_month)
+                : getString(R.string.history_expense_of_month, month.getMonthValue()));
+        binding.chartMonthly.setSelectedMonth(month);
     }
 
     /** Mở từ chatbot ("xem giao dịch trong tháng"): chọn sẵn khoảng thời gian, chỉ ở lần tạo đầu tiên của màn. */

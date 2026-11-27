@@ -1,12 +1,14 @@
 package com.example.mobilebanking.domain.service.history;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.example.mobilebanking.common.DateUtils;
 import com.example.mobilebanking.domain.model.transaction.Transaction;
 import com.example.mobilebanking.domain.rules.TextNormalizer;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -52,11 +54,19 @@ public final class TransactionHistory {
     public static List<Transaction> filter(@NonNull List<Transaction> all, @NonNull TypeFilter type,
                                            @NonNull RangeFilter range, @NonNull String query,
                                            @NonNull LocalDate today) {
+        return filter(all, type, range, query, today, null);
+    }
+
+    /** Như trên, thêm lọc theo một tháng (giờ Việt Nam); {@code month} null thì không lọc theo tháng. */
+    @NonNull
+    public static List<Transaction> filter(@NonNull List<Transaction> all, @NonNull TypeFilter type,
+                                           @NonNull RangeFilter range, @NonNull String query,
+                                           @NonNull LocalDate today, @Nullable YearMonth month) {
         String needle = TextNormalizer.forSearch(query);
         List<Transaction> result = new ArrayList<>();
         for (Transaction transaction : all) {
             if (matchesType(transaction, type) && matchesRange(transaction, range, today)
-                    && matchesQuery(transaction, needle)) {
+                    && matchesMonth(transaction, month) && matchesQuery(transaction, needle)) {
                 result.add(transaction);
             }
         }
@@ -108,6 +118,10 @@ public final class TransactionHistory {
             default:
                 return true;
         }
+    }
+
+    private static boolean matchesMonth(Transaction transaction, @Nullable YearMonth month) {
+        return month == null || YearMonth.from(DateUtils.toLocalDate(transaction.getCreatedAt())).equals(month);
     }
 
     private static boolean matchesQuery(Transaction transaction, String needle) {

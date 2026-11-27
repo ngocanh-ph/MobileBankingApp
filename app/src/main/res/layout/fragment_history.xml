@@ -29,7 +29,82 @@
             android:paddingEnd="@dimen/mav_space_lg"
             android:paddingBottom="@dimen/mav_space_xl">
 
-            <!-- Tổng tiền vào, tiền ra tháng này -->
+            <!-- Chọn tháng: bấm mũi tên đổi tháng, bấm chữ mở bảng chọn tháng; bấm cột biểu đồ cũng chọn tháng -->
+            <LinearLayout
+                android:id="@+id/monthBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/mav_space_md"
+                android:background="@drawable/bg_month_bar"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/mav_size_icon_tile"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/mav_space_xs"
+                android:paddingEnd="@dimen/mav_space_xs">
+
+                <FrameLayout
+                    android:id="@+id/btnMonthPrev"
+                    android:layout_width="@dimen/mav_size_icon_button"
+                    android:layout_height="@dimen/mav_size_icon_button"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/history_month_prev_cd"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="@dimen/mav_size_icon_md"
+                        android:layout_height="@dimen/mav_size_icon_md"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_left" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/btnMonthPick"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:contentDescription="@string/history_month_pick_cd"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="@dimen/mav_size_icon_md"
+                        android:layout_height="@dimen/mav_size_icon_md"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_calendar" />
+
+                    <TextView
+                        android:id="@+id/tvMonth"
+                        style="@style/MAV.TextAppearance.H3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/mav_space_xs"
+                        android:textColor="@color/mav_text_primary" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/btnMonthNext"
+                    android:layout_width="@dimen/mav_size_icon_button"
+                    android:layout_height="@dimen/mav_size_icon_button"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/history_month_next_cd"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="@dimen/mav_size_icon_md"
+                        android:layout_height="@dimen/mav_size_icon_md"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Tổng tiền vào, tiền ra của tháng đang chọn -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

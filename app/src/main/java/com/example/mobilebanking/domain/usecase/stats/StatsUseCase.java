@@ -87,6 +87,12 @@ public final class StatsUseCase {
         }
     }
 
+    /** Khoảng ngày của đúng một tháng (màn Lịch sử cho chọn tháng bất kỳ). */
+    @NonNull
+    public Period monthPeriod(@NonNull YearMonth month) {
+        return new Period(month.atDay(1), month.plusMonths(1).atDay(1));
+    }
+
     /** Số của quý trước (1 đến 4), để đặt nhãn "Quý 3". */
     public int lastQuarterNumber() {
         return (period(PeriodOption.LAST_QUARTER).getFrom().getMonthValue() - 1) / 3 + 1;

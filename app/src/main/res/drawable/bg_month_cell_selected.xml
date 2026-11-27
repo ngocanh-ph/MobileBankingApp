@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tháng đang chọn trong bảng chọn tháng -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/mav_bg_brand" />
+    <corners android:radius="@dimen/mav_radius_full" />
+</shape>

@@ -6,6 +6,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -15,8 +16,10 @@ import androidx.core.content.ContextCompat;
 import com.example.mobilebanking.R;
 import com.example.mobilebanking.domain.model.stats.StatsReport;
 
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Biểu đồ cột đôi thu (xanh) và chi (tím) theo tháng; nhãn tháng ở dưới, tháng hiện tại tô màu brand. */
 public class MonthlyBarsView extends View {
@@ -29,7 +32,13 @@ public class MonthlyBarsView extends View {
     private final float barWidth = dp(11);
     private final float barGap = dp(4);
     private final float labelHeight = dp(24);
+    private final Paint selectedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private List<StatsReport.MonthPoint> points = new ArrayList<>();
+    /** Tháng đang chọn (tô nền nhạt và nhãn đậm); null thì tô tháng cuối như cũ. */
+    @Nullable
+    private YearMonth selected;
+    @Nullable
+    private Consumer<YearMonth> onMonthClick;
 
     public MonthlyBarsView(@NonNull Context context) {
         this(context, null);
@@ -47,6 +56,43 @@ public class MonthlyBarsView extends View {
         labelActivePaint.setTextSize(textSize);
         labelActivePaint.setTextAlign(Paint.Align.CENTER);
         labelActivePaint.setFakeBoldText(true);
+        selectedPaint.setColor(ContextCompat.getColor(context, R.color.mav_bg_brand_tint));
+    }
+
+    /** Chọn tháng để tô sáng; tháng nằm ngoài 6 cột thì không cột nào được tô. */
+    public void setSelectedMonth(@Nullable YearMonth month) {
+        selected = month;
+        invalidate();
+    }
+
+    /** Bấm vào một cột thì báo tháng của cột đó. */
+    public void setOnMonthClickListener(@Nullable Consumer<YearMonth> listener) {
+        onMonthClick = listener;
+        setClickable(listener != null);
+    }
+
+    @Override
+    public boolean onTouchEvent(@NonNull MotionEvent event) {
+        if (onMonthClick == null || points.isEmpty()) {
+            return super.onTouchEvent(event);
+        }
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            return true;
+        }
+        if (event.getAction() == MotionEvent.ACTION_UP) {
+            int index = (int) (event.getX() / (getWidth() / (float) points.size()));
+            if (index >= 0 && index < points.size()) {
+                performClick();
+                onMonthClick.accept(points.get(index).getMonth());
+            }
+            return true;
+        }
+        return super.onTouchEvent(event);
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
     }
 
     public void setData(@Nullable List<StatsReport.MonthPoint> data) {
@@ -72,12 +118,16 @@ public class MonthlyBarsView extends View {
         for (int i = 0; i < n; i++) {
             StatsReport.MonthPoint p = points.get(i);
             float center = colWidth * i + colWidth / 2f;
+            boolean active = selected == null ? i == n - 1 : selected.equals(p.getMonth());
+            if (active && selected != null) {
+                rect.set(colWidth * i + dp(2), 0, colWidth * (i + 1) - dp(2), getHeight());
+                canvas.drawRoundRect(rect, dp(12), dp(12), selectedPaint);
+            }
             float left = center - barGap / 2f - barWidth;
             drawBar(canvas, left, chartHeight, p.getIncome() / (float) max, radius, incomePaint);
             drawBar(canvas, center + barGap / 2f, chartHeight, p.getExpense() / (float) max, radius, expensePaint);
-            boolean last = i == n - 1;
             canvas.drawText("T" + p.getMonth().getMonthValue(), center, getHeight() - dp(4),
-                    last ? labelActivePaint : labelPaint);
+                    active ? labelActivePaint : labelPaint);
         }
     }
 
