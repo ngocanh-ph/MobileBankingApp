@@ -752,6 +752,8 @@
             android:name="com.example.mobilebanking.presentation.feature.saving.OpenSavingFragment"
             android:label="openSavingFragment"
             tools:layout="@layout/fragment_open_saving">
+            <!-- Nằm trong saving_graph nên từ tab Tài khoản phải vào bằng deep link nội bộ, không navigate thẳng theo id -->
+            <deepLink app:uri="mavbank://saving/open" />
             <action
                 android:id="@+id/action_open_saving_to_face"
                 app:destination="@id/savingFaceVerifyFragment" />

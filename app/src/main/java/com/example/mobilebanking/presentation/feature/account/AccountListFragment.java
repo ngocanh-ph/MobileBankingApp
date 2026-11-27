@@ -98,7 +98,7 @@ public class AccountListFragment extends Fragment {
             }
         });
         binding.btnOpenSaving.setOnClickListener(
-                v -> NavHostFragment.findNavController(this).navigate(R.id.openSavingFragment));
+                v -> NavHostFragment.findNavController(this).navigate(android.net.Uri.parse("mavbank://saving/open")));
         viewModel.getVisibleAccounts().observe(getViewLifecycleOwner(), accounts -> {
             adapter.submitList(accounts);
             // Khách tự mở sổ tiết kiệm mới ở nhóm Tiết kiệm
