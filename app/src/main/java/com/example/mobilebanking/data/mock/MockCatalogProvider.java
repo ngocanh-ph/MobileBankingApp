@@ -158,6 +158,15 @@ public class MockCatalogProvider implements UtilityProvider, CatalogRepository {
                 2_200_000L, 3, 2, map(CatalogItem.AREA, "Đà Nẵng", CatalogItem.RATING, "8,7")));
         add(new CatalogItem("HT-MINERVA", ServiceType.HOTEL, "MINERVA", "Minerva Church Hotel",
                 "Nhà Thờ, Hoàn Kiếm", 1_719_800L, 5, 3, map(CatalogItem.AREA, "Hà Nội", CatalogItem.RATING, "8,6")));
+        add(new CatalogItem("HT-SAIGONGRAND", ServiceType.HOTEL, "SAIGONGRAND", "Saigon Grand Palace",
+                "Quận 1, TP. Hồ Chí Minh", 2_850_000L, 4, 4,
+                map(CatalogItem.AREA, "TP. Hồ Chí Minh", CatalogItem.RATING, "9")));
+        add(new CatalogItem("HT-OCEANBAY", ServiceType.HOTEL, "OCEANBAY", "Ocean Bay Resort", "Bãi Dài, Nha Trang",
+                1_850_000L, 6, 5, map(CatalogItem.AREA, "Nha Trang", CatalogItem.RATING, "8,5")));
+        add(new CatalogItem("HT-STARLIGHT", ServiceType.HOTEL, "STARLIGHT", "Starlight Pine Hotel",
+                "Phường 1, Đà Lạt", 950_000L, 5, 6, map(CatalogItem.AREA, "Đà Lạt", CatalogItem.RATING, "8,8")));
+        add(new CatalogItem("HT-PEARLLAGOON", ServiceType.HOTEL, "PEARLLAGOON", "Pearl Lagoon Resort",
+                "Bãi Trường, Phú Quốc", 3_200_000L, 3, 7, map(CatalogItem.AREA, "Phú Quốc", CatalogItem.RATING, "9,1")));
     }
 
     @NonNull

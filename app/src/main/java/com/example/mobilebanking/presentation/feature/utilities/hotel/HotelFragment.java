@@ -15,7 +15,8 @@ import com.example.mobilebanking.databinding.FragmentHotelBinding;
 import com.example.mobilebanking.databinding.ItemHotelSuggestBinding;
 import com.example.mobilebanking.domain.model.utility.CatalogItem;
 import com.example.mobilebanking.domain.model.utility.ServiceType;
-import com.example.mobilebanking.presentation.common.dialog.ListPickerDialog;
+import com.example.mobilebanking.presentation.common.dialog.HotelGuestsSheet;
+import com.example.mobilebanking.presentation.common.dialog.OptionListSheet;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.presentation.feature.utilities.UtilitiesViewModel;
 import com.example.mobilebanking.presentation.feature.utilities.UtilityFragment;
@@ -27,7 +28,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -42,15 +45,18 @@ public class HotelFragment extends UtilityFragment {
     public static final String ARG_ROOMS = "rooms";
     public static final String ARG_ADULTS = "adults";
 
-    private static final List<String> CITIES = Arrays.asList("Hà Nội", "Đà Nẵng");
-    private static final int[][] GUEST_PRESETS = {{1, 1}, {1, 2}, {1, 3}, {2, 4}, {3, 6}};
+    /** Thứ tự hiển thị các thành phố; thành phố lạ (thêm sau) xếp cuối theo thứ tự trong danh mục. */
+    private static final List<String> CITY_ORDER = Arrays.asList("Hà Nội", "TP. Hồ Chí Minh", "Đà Nẵng", "Nha Trang",
+            "Đà Lạt", "Phú Quốc");
+    private static final String DEFAULT_CITY = "Hà Nội";
 
     private FragmentHotelBinding binding;
     private UtilitiesViewModel viewModel;
-    private String city = CITIES.get(0);
+    private String city = DEFAULT_CITY;
     private LocalDate checkIn;
     private LocalDate checkOut;
-    private int guestPreset = 1;
+    private int rooms = 1;
+    private int adults = 2;
 
     @Nullable
     @Override
@@ -81,28 +87,58 @@ public class HotelFragment extends UtilityFragment {
         binding.tvCity.setText(city);
         binding.tvDates.setText(getString(R.string.hotel_stay_line, dateShort(requireContext(), checkIn),
                 dateShort(requireContext(), checkOut), nights()));
-        binding.tvGuests.setText(getString(R.string.hotel_guests_line, GUEST_PRESETS[guestPreset][0],
-                GUEST_PRESETS[guestPreset][1]));
+        binding.tvGuests.setText(getString(R.string.hotel_guests_line, rooms, adults));
     }
 
     private int nights() {
         return (int) ChronoUnit.DAYS.between(checkIn, checkOut);
     }
 
+    /** Các thành phố có khách sạn trong danh mục, theo thứ tự {@link #CITY_ORDER}. */
+    @NonNull
+    private List<String> cities() {
+        List<String> result = new ArrayList<>();
+        for (CatalogItem item : viewModel.catalogItems(ServiceType.HOTEL)) {
+            String area = item.detail(CatalogItem.AREA);
+            if (area != null && !result.contains(area)) {
+                result.add(area);
+            }
+        }
+        result.sort(Comparator.comparingInt(area -> {
+            int index = CITY_ORDER.indexOf(area);
+            return index < 0 ? CITY_ORDER.size() : index;
+        }));
+        return result;
+    }
+
+    private int hotelCount(@NonNull String forCity) {
+        int count = 0;
+        for (CatalogItem item : viewModel.catalogItems(ServiceType.HOTEL)) {
+            if (forCity.equals(item.detail(CatalogItem.AREA))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private void pickCity() {
-        ListPickerDialog.show(requireContext(), R.string.hotel_pick_city, CITIES, index -> {
-            city = CITIES.get(index);
-            renderSearch();
-        });
+        List<String> cities = cities();
+        List<String> counts = new ArrayList<>();
+        for (String name : cities) {
+            counts.add(getString(R.string.hotel_city_count, hotelCount(name)));
+        }
+        OptionListSheet.show(requireContext(), R.string.hotel_pick_city, cities, counts, cities.indexOf(city),
+                index -> {
+                    city = cities.get(index);
+                    renderSearch();
+                    renderSuggestions();
+                });
     }
 
     private void pickGuests() {
-        String[] labels = new String[GUEST_PRESETS.length];
-        for (int i = 0; i < labels.length; i++) {
-            labels[i] = getString(R.string.hotel_guests_line, GUEST_PRESETS[i][0], GUEST_PRESETS[i][1]);
-        }
-        ListPickerDialog.show(requireContext(), R.string.hotel_pick_guests, Arrays.asList(labels), index -> {
-            guestPreset = index;
+        HotelGuestsSheet.show(requireContext(), rooms, adults, (pickedRooms, pickedAdults) -> {
+            rooms = pickedRooms;
+            adults = pickedAdults;
             renderSearch();
         });
     }
@@ -136,7 +172,7 @@ public class HotelFragment extends UtilityFragment {
     private void renderSuggestions() {
         binding.listSuggest.removeAllViews();
         for (CatalogItem item : viewModel.catalogItems(ServiceType.HOTEL)) {
-            if (!"Đà Nẵng".equals(item.detail(CatalogItem.AREA))) {
+            if (city.equals(item.detail(CatalogItem.AREA))) {
                 continue;
             }
             ItemHotelSuggestBinding row = ItemHotelSuggestBinding.inflate(getLayoutInflater(), binding.listSuggest,
@@ -155,8 +191,8 @@ public class HotelFragment extends UtilityFragment {
         args.putString(ARG_CITY, forCity);
         args.putString(ARG_CHECK_IN, checkIn.toString());
         args.putInt(ARG_NIGHTS, nights());
-        args.putInt(ARG_ROOMS, GUEST_PRESETS[guestPreset][0]);
-        args.putInt(ARG_ADULTS, GUEST_PRESETS[guestPreset][1]);
+        args.putInt(ARG_ROOMS, rooms);
+        args.putInt(ARG_ADULTS, adults);
         NavHostFragment.findNavController(this).navigate(R.id.action_hotel_to_results, args);
     }
 

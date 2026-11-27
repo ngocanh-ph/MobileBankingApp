@@ -20,6 +20,14 @@ final class HotelPhotos {
                 return R.drawable.img_hotel_novotel;
             case "HT-MINERVA":
                 return R.drawable.img_hotel_minerva;
+            case "HT-SAIGONGRAND":
+                return R.drawable.img_hotel_saigon_grand;
+            case "HT-OCEANBAY":
+                return R.drawable.img_hotel_ocean_bay;
+            case "HT-STARLIGHT":
+                return R.drawable.img_hotel_starlight;
+            case "HT-PEARLLAGOON":
+                return R.drawable.img_hotel_pearl_lagoon;
             default:
                 return R.drawable.img_hotel_muong_thanh;
         }

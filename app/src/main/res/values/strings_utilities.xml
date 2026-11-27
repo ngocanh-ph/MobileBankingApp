@@ -45,6 +45,15 @@
     <string name="hotel_suggest_title">Gợi ý cho bạn</string>
     <string name="hotel_stay_line">%1$s → %2$s · %3$d đêm</string>
     <string name="hotel_guests_line">%1$d phòng · %2$d người lớn</string>
+    <string name="hotel_guests_rooms">Số phòng</string>
+    <string name="hotel_guests_adults">Người lớn</string>
+    <string name="hotel_guests_hint">Mỗi phòng có ít nhất 1 người lớn.</string>
+    <string name="hotel_guests_done">Xong</string>
+    <string name="hotel_guests_rooms_minus_cd">Giảm số phòng</string>
+    <string name="hotel_guests_rooms_plus_cd">Tăng số phòng</string>
+    <string name="hotel_guests_adults_minus_cd">Giảm số người lớn</string>
+    <string name="hotel_guests_adults_plus_cd">Tăng số người lớn</string>
+    <string name="hotel_city_count">%1$d khách sạn</string>
     <string name="hotel_pick_city">Chọn thành phố</string>
     <string name="hotel_pick_guests">Số phòng và khách</string>
     <string name="hotel_pick_dates">Chọn ngày nhận và trả phòng</string>
