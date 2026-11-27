@@ -7,9 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/mav_space_sm"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/mav_input_stroke"
-    app:strokeWidth="@dimen/mav_stroke_default">
+    android:theme="@style/ThemeOverlay.MAV.NoSurfaceTint">
 
     <LinearLayout
         android:layout_width="match_parent"
