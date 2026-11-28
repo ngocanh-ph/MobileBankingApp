@@ -199,8 +199,8 @@
 
     <!-- Mua sắm -->
 
-    <!-- Xác nhận đơn hàng -->
-    <string name="checkout_title">Xác nhận đơn hàng</string>
+    <!-- Xác nhận thanh toán -->
+    <string name="checkout_title">Xác nhận thanh toán</string>
     <string name="checkout_pick_account">Chọn tài khoản nguồn</string>
     <string name="checkout_account_option">%1$s · %2$s</string>
     <string name="source_card_number">TK nguồn: %1$s</string>
