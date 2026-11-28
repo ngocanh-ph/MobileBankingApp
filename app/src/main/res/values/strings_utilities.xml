@@ -127,7 +127,6 @@
     <string name="checkout_service_hotel">Khách sạn</string>
     <string name="checkout_service_order">Đơn hàng %1$s</string>
     <string name="checkout_period_month">Tháng %1$s</string>
-    <string name="checkout_need_otp">Cần OTP để hoàn tất</string>
     <string name="order_title">Thanh toán đơn hàng</string>
     <string name="order_platform_title">Sàn thương mại điện tử</string>
     <string name="order_platform_shopee">Shopee</string>

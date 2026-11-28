@@ -196,9 +196,12 @@ public class CheckoutFragment extends UtilityFragment {
         }
         AuthRequirement auth = viewModel.authRequirement();
         boolean biometric = auth != null && auth.startsWithFace();
-        binding.ivAuthIcon.setImageResource(biometric ? R.drawable.ic_scan_face : R.drawable.ic_lock);
-        binding.tvAuthInfo.setText(biometric ? AuthMessages.describe(requireContext(), auth)
-                : getString(R.string.checkout_need_otp));
+        // Chỉ hiện ghi chú khi cần thêm xác thực khuôn mặt; chỉ cần Smart OTP là bước mặc định nên không ghi chú
+        binding.boxAuthInfo.setVisibility(biometric ? View.VISIBLE : View.GONE);
+        binding.ivAuthIcon.setImageResource(R.drawable.ic_scan_face);
+        if (biometric) {
+            binding.tvAuthInfo.setText(AuthMessages.describe(requireContext(), auth));
+        }
         long total = Money.sum(purchase.quote.getAmount(), PayUtilityUseCase.UTILITY_FEE);
         binding.btnPay.setText(biometric ? R.string.confirm_button_biometric : R.string.confirm_button_otp);
         boolean insufficient = viewModel.checkAffordable() != null;
