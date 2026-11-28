@@ -49,10 +49,13 @@ public class FlightFragment extends UtilityFragment {
     private static final String STATE_RETURN = "return";
     private static final String STATE_OUT = "outId";
     private static final String STATE_BACK = "backId";
+    private static final String STATE_LEG_BACK = "legBack";
 
     private FragmentFlightBinding binding;
     private UtilitiesViewModel viewModel;
     private boolean round;
+    /** Khứ hồi: đang xem tab Chuyến về (false là tab Chuyến đi). */
+    private boolean legBack;
     private LocalDate depart;
     private LocalDate back;
     private String outId;
@@ -80,6 +83,7 @@ public class FlightFragment extends UtilityFragment {
             back = r == null ? null : LocalDate.parse(r);
             outId = savedInstanceState.getString(STATE_OUT);
             backId = savedInstanceState.getString(STATE_BACK);
+            legBack = savedInstanceState.getBoolean(STATE_LEG_BACK);
         }
         binding.chipOneWay.setChecked(!round);
         binding.chipRound.setChecked(round);
@@ -90,6 +94,14 @@ public class FlightFragment extends UtilityFragment {
             round = ids.get(0) == R.id.chipRound;
             outId = null;
             backId = null;
+            legBack = false;
+            render();
+        });
+        binding.chipLegs.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty() || (ids.get(0) == R.id.chipLegBack) == legBack) {
+                return;
+            }
+            legBack = ids.get(0) == R.id.chipLegBack;
             render();
         });
         binding.etDepart.setOnClickListener(v -> pickDate(true));
@@ -106,6 +118,7 @@ public class FlightFragment extends UtilityFragment {
         outState.putString(STATE_RETURN, back == null ? null : back.toString());
         outState.putString(STATE_OUT, outId);
         outState.putString(STATE_BACK, backId);
+        outState.putBoolean(STATE_LEG_BACK, legBack);
     }
 
     /** Tải lại tồn kho mỗi khi quay lại màn (sau khi mua, số chỗ đã đổi). */
@@ -143,16 +156,28 @@ public class FlightFragment extends UtilityFragment {
         binding.etDepart.setText(dateText(depart));
         binding.etReturn.setText(dateText(back));
         binding.footerRound.setVisibility(round ? View.VISIBLE : View.GONE);
-        binding.tvOutBadge.setText(round ? R.string.flight_leg_out : R.string.flight_leg_one);
-        binding.tvOutRoute.setText(getString(R.string.flight_leg_route, "SGN", "HAN", dateText(depart)));
-        binding.rowBackHeader.setVisibility(round ? View.VISIBLE : View.GONE);
-        binding.listBack.setVisibility(round ? View.VISIBLE : View.GONE);
-        binding.tvBackRoute.setText(getString(R.string.flight_leg_route, "HAN", "SGN", dateText(back)));
-        fill(binding.listOut, "SGN", depart, true);
+        binding.chipLegs.setVisibility(round ? View.VISIBLE : View.GONE);
+        // Một chiều giữ nhãn "Chuyến bay"; khứ hồi đã có tab nên chỉ hiện tuyến của chặng đang xem
+        binding.tvOutBadge.setVisibility(round ? View.GONE : View.VISIBLE);
+        binding.tvOutBadge.setText(R.string.flight_leg_one);
+        boolean outbound = !round || !legBack;
+        binding.tvOutRoute.setText(outbound
+                ? getString(R.string.flight_leg_route, "SGN", "HAN", dateText(depart))
+                : getString(R.string.flight_leg_route, "HAN", "SGN", dateText(back)));
         if (round) {
-            fill(binding.listBack, "HAN", back, false);
+            binding.chipLegs.check(legBack ? R.id.chipLegBack : R.id.chipLegOut);
+            showLegTick(binding.chipLegOut, outId != null);
+            showLegTick(binding.chipLegBack, backId != null);
         }
+        fill(binding.listOut, outbound ? "SGN" : "HAN", outbound ? depart : back, outbound);
         updateFooter();
+    }
+
+    /** Dấu tick nhỏ trên tab của chặng đã chọn chuyến. */
+    private void showLegTick(@NonNull com.google.android.material.chip.Chip chip, boolean picked) {
+        chip.setChipIconResource(R.drawable.ic_check);
+        chip.setChipIconTint(chip.getTextColors());
+        chip.setChipIconVisible(picked);
     }
 
     @NonNull
@@ -207,7 +232,7 @@ public class FlightFragment extends UtilityFragment {
             row.getRoot().setOnClickListener(v -> onPick(item, outbound));
             list.addView(row.getRoot());
         }
-        binding.tvEmpty.setVisibility(shown == 0 && outbound ? View.VISIBLE : View.GONE);
+        binding.tvEmpty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
     }
 
     private void onPick(@NonNull CatalogItem item, boolean outbound) {
@@ -230,6 +255,10 @@ public class FlightFragment extends UtilityFragment {
         }
         if (outbound) {
             outId = item.getId();
+            // Chọn xong chuyến đi mà chưa chọn chuyến về thì tự chuyển sang tab Chuyến về
+            if (backId == null) {
+                legBack = true;
+            }
         } else {
             backId = item.getId();
         }
