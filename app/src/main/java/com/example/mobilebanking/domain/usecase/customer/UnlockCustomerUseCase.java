@@ -18,10 +18,7 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Cán bộ mở khóa khách bị khóa vì nhập sai PIN/OTP quá ngưỡng (#65): status LOCKED về ACTIVE, đặt lại bộ đếm sai, ghi
- * audit UNLOCK_CUSTOMER (có lý do) và gửi SECURITY_ALERT cho khách. Chỉ cán bộ; khách không tự mở khóa được.
- */
+
 public final class UnlockCustomerUseCase {
 
     public static final int MAX_REASON_LENGTH = 200;

@@ -28,10 +28,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Số liệu cho chatbot lấy từ chính repository của app. Dữ liệu chỉ được ghép thành câu trả lời hiển thị trên máy;
- * không có đường nào đưa dữ liệu này ra khỏi app.
- */
+
 public class AppChatDataProvider implements ChatDataProvider {
 
     private final AuthRepository auth;
@@ -48,7 +45,6 @@ public class AppChatDataProvider implements ChatDataProvider {
         this(auth, accounts, transactions, rates, branches, location, null);
     }
 
-    /** {@code routing} (nếu có) để chọn chi nhánh gần nhất theo đường đi bộ; null thì dùng đường chim bay. */
     public AppChatDataProvider(@NonNull AuthRepository auth, @NonNull AccountRepository accounts,
                                @NonNull TransactionRepository transactions, @NonNull InterestRateRepository rates,
                                @NonNull BranchRepository branches, @NonNull UserLocationHolder location,
@@ -109,7 +105,6 @@ public class AppChatDataProvider implements ChatDataProvider {
         if (sorted.isEmpty()) {
             return null;
         }
-        // Chatbot chạy ở luồng nền nên được phép chờ mạng; lỗi thì rơi về đường chim bay
         BranchDistance walking = routing == null ? null : WalkingNearest.find(sorted, origin, routing);
         return walking != null ? walking : sorted.get(0);
     }

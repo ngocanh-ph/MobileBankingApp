@@ -19,13 +19,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/**
- * Lớp 2 của chatbot bằng Gemini API (gói miễn phí của Google AI Studio, không cần thẻ). Chỉ nhờ model phân loại câu hỏi
- * thành đúng một {@link ChatIntent}; model không trả lời nội dung và không thấy dữ liệu tài khoản. Câu gửi đi đã được che
- * mọi dãy chữ số (gói miễn phí cho phép Google dùng nội dung để cải thiện sản phẩm, nên không được gửi thêm dữ liệu thật).
- * Lỗi mạng, hết hạn mức, thiếu key hay model trả giá trị lạ đều trả null để chatbot rơi về câu gợi ý. Key đọc từ
- * local.properties (không commit); key nằm trong APK nên chỉ dùng cho bản demo.
- */
+/* Lớp 2 của chatbot bằng Gemini API */
 public final class GeminiLlmClient implements LlmIntentClient {
 
     static final String ENDPOINT_PREFIX = "https://generativelanguage.googleapis.com/v1beta/models/";

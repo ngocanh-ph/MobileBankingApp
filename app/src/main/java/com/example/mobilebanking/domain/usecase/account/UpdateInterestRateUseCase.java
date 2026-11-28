@@ -32,12 +32,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/**
- * Cán bộ chỉnh lãi suất tiết kiệm (màn "Lãi suất tiết kiệm" lưu một lần cho cả bảng kỳ hạn). Mỗi kỳ hạn đổi ghi một audit
- * log UPDATE_INTEREST_RATE kèm giá trị trước và sau, và mỗi khách đang có sổ tiết kiệm nhận một thông báo RATE_CHANGED.
- * Lãi suất mới chỉ áp cho sổ mở SAU khi lưu: sổ đang gửi đã chốt lãi suất trong {@link Account#getAnnualRatePercent()}
- * lúc mở nên không bị đụng tới.
- */
+
 public class UpdateInterestRateUseCase {
 
     public static final double MAX_RATE_PERCENT = 20;

@@ -18,11 +18,7 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Cán bộ khóa tài khoản khách theo yêu cầu (mất điện thoại, nghi bị lộ...): status ACTIVE sang LOCKED, ghi audit
- * LOCK_CUSTOMER (có lý do) và gửi SECURITY_ALERT cho khách. Khách bị khóa không đăng nhập được, và Smart OTP từ chối nên
- * không xác thực được giao dịch nào. Mở lại bằng {@link UnlockCustomerUseCase}.
- */
+
 public final class LockCustomerUseCase {
 
     public enum Error { FORBIDDEN, NOT_FOUND, ALREADY_LOCKED, NOT_ACTIVE, REASON_REQUIRED, REASON_TOO_LONG }

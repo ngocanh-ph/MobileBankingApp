@@ -21,12 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Khách tự sửa email và địa chỉ của chính mình (Figma: Sửa thông tin cá nhân). Số điện thoại, họ tên, CCCD, ngày sinh
- * vẫn do cán bộ ({@link UpdateProfileUseCase}); hàm {@link #execute} không có tham số nào cho các trường đó. Cần Smart OTP
- * (thiếu thì từ chối, không đổi gì). Hồ sơ và audit CUSTOMER_SELF_EDIT (before/after) được ghi cùng một lần, rồi gửi
- * thông báo cho khách.
- */
+
 public final class SelfEditProfileUseCase {
 
     public enum Error { FORBIDDEN, OTP_REQUIRED, NOT_FOUND, INVALID_EMAIL, INVALID_ADDRESS, NO_CHANGE, SERVICE_UNAVAILABLE }

@@ -19,14 +19,7 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Cán bộ quản lý từng tài khoản của khách theo yêu cầu tại quầy: khóa hoặc mở khóa tài khoản thanh toán (ACTIVE và
- * FROZEN), đóng bất kỳ loại tài khoản nào (CLOSED). Mọi thao tác bắt buộc có lý do, ghi audit và gửi cảnh báo cho khách.
- *
- * <p>Đóng tài khoản chỉ khi không còn tiền hay nợ: thanh toán phải có số dư 0, không phải tài khoản thanh toán cuối cùng
- * của khách và không đang là tài khoản trả nợ của một khoản vay còn hiệu lực; sổ tiết kiệm phải hết gốc (đã tất toán);
- * khoản vay phải hết dư nợ. Tiền không bao giờ bị thay đổi ở đây, nên không cần Smart OTP của khách.
- */
+
 public final class ManageAccountUseCase {
 
     public static final int MAX_REASON_LENGTH = 200;

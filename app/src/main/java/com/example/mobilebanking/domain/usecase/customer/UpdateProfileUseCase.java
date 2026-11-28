@@ -22,12 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Màn "Sửa thông tin khách" của cán bộ (đề bài: dữ liệu cá nhân chỉ Officer được sửa, khách chỉ đọc). Chỉ đổi số điện
- * thoại, email và địa chỉ; họ tên, CCCD, ngày sinh khớp eKYC nên khóa. Bắt buộc có lý do. Mỗi lần sửa ghi audit log
- * EDIT_CUSTOMER (actor là cán bộ, target là khách) với giá trị trước và sau của các trường đổi, kèm lý do ở "after".
- * Hàm {@link #execute} cố ý không nhận tham số nào khác, và khách KHÔNG gọi use case này.
- */
+
 public final class UpdateProfileUseCase {
 
     /** Các trường cán bộ được sửa qua use case này. */

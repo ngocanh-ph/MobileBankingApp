@@ -13,13 +13,9 @@ import com.example.mobilebanking.domain.service.face.FaceGeometry;
 import com.google.mlkit.vision.face.Face;
 import com.google.mlkit.vision.face.FaceLandmark;
 
-/**
- * Cắt mặt theo hộp của ML Kit và xoay cho hai mắt nằm ngang (nếu ML Kit trả toạ độ hai mắt), rồi thu về
- * {@code outSize} x {@code outSize} như model yêu cầu.
- */
+
 public final class FaceAligner {
 
-    /** Lấy rộng hơn hộp mặt một chút để có trán và cằm như dữ liệu huấn luyện thường cắt. */
     private static final float CROP_MARGIN = 1.3f;
 
     private FaceAligner() {
@@ -36,7 +32,6 @@ public final class FaceAligner {
         if (a != null && b != null) {
             PointF pa = a.getPosition();
             PointF pb = b.getPosition();
-            // Theo vị trí trong ảnh: mắt có x nhỏ hơn là bên trái
             PointF left = pa.x <= pb.x ? pa : pb;
             PointF right = pa.x <= pb.x ? pb : pa;
             roll = FaceGeometry.rollDegrees(left.x, left.y, right.x, right.y);

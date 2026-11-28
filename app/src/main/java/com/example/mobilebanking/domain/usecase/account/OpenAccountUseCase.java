@@ -31,13 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * Cán bộ mở tài khoản thanh toán hoặc tiết kiệm cho khách đã eKYC. Sinh số tài khoản 10 chữ số duy nhất, lãi suất
- * tiết kiệm lấy từ {@link InterestRateRepository} và chốt tại ngày gửi. Số tiền ban đầu là tiền mặt nộp ở quầy
- * qua {@link TransactionService#deposit}: tài khoản tạo với số dư 0 rồi được cộng tiền bằng giao dịch DEPOSIT
- * "Nạp tiền ban đầu tại quầy" (có lịch sử và thông báo). Ghi audit log CREATE_ACCOUNT và DEPOSIT. Khoản vay đi
- * qua {@link CreateLoanUseCase}.
- */
+
 public class OpenAccountUseCase {
 
     public static final String INITIAL_DEPOSIT_DESCRIPTION = "Nạp tiền ban đầu tại quầy";

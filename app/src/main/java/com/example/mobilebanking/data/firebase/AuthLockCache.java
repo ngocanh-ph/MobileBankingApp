@@ -9,13 +9,6 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Bộ nhớ đệm của {@link FirestoreAuthLockRepository}: góc nhìn về server (bộ đếm, lockedUntil, unlockedAt) và số đếm server
- * đã được xác nhận để phát lại các lần ghi theo từng bước +1. Việc đọc server chạy ngầm và có thể về SAU khi máy đã ghi lần
- * sai mới, nên một kết quả đọc chỉ được nhận vào "góc nhìn" khi không có lần ghi nào xảy ra hoặc đang chờ kể từ lúc nó được
- * gửi đi. Đây chỉ là ĐỀ XUẤT từ server: quyết định cuối cùng (không bao giờ hạ bộ đếm cục bộ) nằm ở SmartOtpManager. Thuần
- * Java để test bằng JUnit.
- */
 final class AuthLockCache {
 
     private static final class Entry {

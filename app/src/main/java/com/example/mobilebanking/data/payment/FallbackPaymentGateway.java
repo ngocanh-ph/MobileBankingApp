@@ -12,12 +12,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 
-/**
- * Chọn cổng cho từng khoản nạp: VNPay sandbox thật khi cờ USE_VNPAY_SANDBOX bật, có khóa và đang có mạng; ngược lại
- * dùng {@link MockPaymentGateway}. Mỗi txnId nhớ cổng đã tạo URL để kiểm tra kết quả đúng cổng đó. Cũng đóng vai
- * {@link GatewayReturnSimulator}: khoản nạp qua sandbox KHÔNG bao giờ được ký giùm (kết quả phải do VNPay ký), chỉ khoản
- * mock mới được ký lại bằng {@link MockVnPayServer}.
- */
+
 public class FallbackPaymentGateway implements PaymentGateway, GatewayReturnSimulator {
 
     private final VnPaySandboxGateway sandbox;

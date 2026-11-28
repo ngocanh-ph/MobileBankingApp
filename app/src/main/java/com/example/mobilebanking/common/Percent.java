@@ -6,7 +6,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
-/** Định dạng lãi suất kiểu Việt Nam: dấu phẩy thập phân, bỏ số 0 thừa ("5,2%", "8,5%", "9%"). */
+/** Định dạng lãi suất */
 public final class Percent {
 
     private static final Locale VIETNAM = Locale.forLanguageTag("vi-VN");
@@ -14,19 +14,16 @@ public final class Percent {
     private Percent() {
     }
 
-    /** "5,2%": tối đa 2 chữ số thập phân. */
     @NonNull
     public static String format(double percent) {
         return formatNumber(percent) + "%";
     }
 
-    /** "5,2" không kèm dấu %, dùng khi đổ lại vào ô nhập. */
     @NonNull
     public static String formatNumber(double percent) {
         return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(VIETNAM)).format(percent);
     }
 
-    /** Đọc số thập phân người dùng gõ, chấp nhận cả dấu phẩy lẫn dấu chấm; -1 nếu không phải số. */
     public static double parse(@NonNull CharSequence text) {
         String normalized = text.toString().trim().replace(',', '.');
         if (normalized.isEmpty()) {

@@ -27,12 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
-/**
- * Cán bộ tạo khách hàng sau khi đã nhập thông tin và chụp CCCD ở quầy: cấp CIF, sinh mật khẩu tạm, lưu hồ sơ ở trạng thái
- * ACTIVE/ENROLLED rồi ghi audit log CREATE_CUSTOMER và ENROLL_KYC. Nếu cán bộ đã quét khuôn mặt thì ghi thêm
- * kyc/{uid} đầy đủ (vector, ảnh nén, modelVersion, enrolledBy, enrolledAt); chọn "đăng ký sau" thì khách vẫn được tạo nhưng
- * CHƯA có khuôn mặt (kyc giữ chỗ, không vector). Mật khẩu tạm, CCCD, vector và ảnh không vào log.
- */
+
 public class CreateCustomerUseCase {
 
     /** Khách vừa tạo kèm mật khẩu tạm (chỉ hiện một lần ở màn Thành công). */

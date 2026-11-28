@@ -44,18 +44,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
-/**
- * Đăng nhập bằng Firebase Auth Email/Password với email giả "<sđt>@mavbank.app" (xem {@link LoginEmail}); hồ sơ, vai trò
- * và cờ mustChangePassword đọc từ users/{uid}. Các bước còn lại của luồng đăng nhập giữ nguyên bản mock vì chưa có
- * dịch vụ thật miễn phí cho chúng: OTP thiết bị mới cố định 123456, thiết bị tin cậy và PIN Smart OTP ở SharedPreferences.
- *
- * <p>Khác bản mock:
- * <ul>
- *   <li>Chỉ đăng nhập bằng số điện thoại (khách) hoặc tên đăng nhập (cán bộ); CCCD không ánh xạ được sang email.</li>
- *   <li>Đăng xuất xóa phiên trong app và đăng xuất hẳn khỏi Firebase.</li>
- *   <li>Quên mật khẩu vẫn là mô phỏng: email giả không có hộp thư thật.</li>
- * </ul>
- */
+
 public class FirebaseAuthRepository implements AuthRepository {
 
     private static final String TAG = "FirebaseAuth";

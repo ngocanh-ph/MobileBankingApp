@@ -13,13 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Cổng nạp tiền VNPay sandbox thật: dựng URL tới {@link #PAYMENT_ENDPOINT} ký HMAC SHA512 theo tài liệu VNPay và kiểm
- * tra kết quả trả về ở {@link #RETURN_URL} (địa chỉ giả, WebView chặn lại nên không tải trang thật). Chỉ coi là thành
- * công khi chữ ký, mã TMN, số tiền hợp lệ và cả vnp_ResponseCode lẫn vnp_TransactionStatus đều là "00". Khóa đọc từ
- * local.properties qua BuildConfig, không hardcode và không bao giờ ghi log; thiếu khóa thì ném
- * {@link IllegalStateException}. Không có IPN (Security and Data Model, T13).
- */
+
 public class VnPaySandboxGateway implements PaymentGateway {
 
     public static final String PAYMENT_ENDPOINT = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";

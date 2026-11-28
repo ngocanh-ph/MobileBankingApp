@@ -25,13 +25,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Đáo hạn lười (Security and Data Model, B8 quyết định 2) và tất toán trước hạn của sổ tiết kiệm. Khi khách mở app,
- * sổ nào đã đến ngày đáo hạn mà chưa tất toán thì tạo giao dịch INTEREST_CREDIT trả gốc cộng lãi về tài khoản nhận
- * tiền, đánh dấu sổ đã tất toán và tạo thông báo SAVING_MATURED. Mọi dòng tiền đi qua {@link TransactionService#credit}
- * trong cùng khối nguyên tử với việc đổi trạng thái sổ; txnId cố định theo số sổ ("settle-<số sổ>") nên gọi lại
- * (mở app nhiều lần, hai luồng song song) không bao giờ trả hai lần.
- */
+
 public final class SettleMaturedSavingUseCase {
 
     /** Kết quả tất toán một sổ. */

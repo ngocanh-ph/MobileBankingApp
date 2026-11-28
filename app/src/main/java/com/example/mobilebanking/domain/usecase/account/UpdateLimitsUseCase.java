@@ -17,11 +17,7 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Khách đặt hạn mức mỗi giao dịch và mỗi ngày cho một tài khoản thanh toán của mình. Cần Smart OTP (thiếu thì từ chối,
- * không đổi gì); hạn mức phải đạt {@link LimitPolicy}. Có hiệu lực ngay vì {@code TransferLimitRule} đọc hạn mức từ
- * chính tài khoản. Ghi audit log UPDATE_LIMITS.
- */
+
 public final class UpdateLimitsUseCase {
 
     public enum Error { OTP_REQUIRED, NOT_FOUND, NOT_CHECKING_ACCOUNT, INVALID_LIMIT, SERVICE_UNAVAILABLE }

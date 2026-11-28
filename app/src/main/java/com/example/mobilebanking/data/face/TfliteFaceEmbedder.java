@@ -25,18 +25,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * TensorFlow Lite chạy model nhận diện mặt (họ MobileFaceNet) từ {@value #ASSET_PATH} trong assets. Dạng model suy ra
- * từ shape tensor lúc nạp (xem {@link ModelLayout}): một đầu vào NHWC {@code [1,N,N,3]}, hoặc một/hai đầu vào NCHW
- * {@code [1,3,N,N]} như model Qualcomm. Với model hai đầu vào, ảnh thật được đưa vào CẢ HAI tensor và lấy hàng đầu của
- * đầu ra; hai hàng phải gần giống nhau, lệch nhiều nghĩa là tiền xử lý hoặc layout sai (cảnh báo ở bản debug, xem
- * {@link #lastRowAgreement()}). Thiếu file hoặc sai dạng thì {@link #isAvailable()} là false và app dùng bản mock.
- * Nguồn và giấy phép model: docs/THIRD_PARTY.md.
- */
+
 public final class TfliteFaceEmbedder implements FaceEmbedder {
 
     public static final String ASSET_PATH = "face/face_embedder.tflite";
-    /** Hai hàng đầu ra của model hai đầu vào (cùng một ảnh) phải có cosine không thấp hơn mức này. */
     public static final double MIN_ROW_AGREEMENT = 0.99;
     private static final String TAG = "MAV_FACE";
 
@@ -50,7 +42,6 @@ public final class TfliteFaceEmbedder implements FaceEmbedder {
         this(loadAsset(context));
     }
 
-    /** Nạp model từ byte (dùng cho test); null hoặc sai dạng thì không sẵn sàng, không ném lỗi. */
     public TfliteFaceEmbedder(byte[] modelBytes) {
         if (modelBytes == null) {
             return;
@@ -68,7 +59,6 @@ public final class TfliteFaceEmbedder implements FaceEmbedder {
             }
             layout = detected;
             version = detected.version();
-            // Model Qualcomm khai báo khoảng [0, 1]; model NHWC kiểu MobileFaceNet gốc dùng (pixel - 127,5) / 128
             normalization = detected.channelsFirst ? ImageNormalization.SCALE_255
                     : ImageNormalization.MEAN_127_STD_128;
             interpreter = created;
@@ -141,8 +131,6 @@ public final class TfliteFaceEmbedder implements FaceEmbedder {
     public void setNormalization(@NonNull ImageNormalization normalization) {
         this.normalization = normalization;
     }
-
-    /** Cosine giữa hai hàng đầu ra của lần chạy gần nhất (model hai đầu vào); NaN nếu model một đầu vào. */
     public double lastRowAgreement() {
         return rowAgreement;
     }
@@ -164,7 +152,6 @@ public final class TfliteFaceEmbedder implements FaceEmbedder {
         float[] packed = TensorPacker.pack(pixels, size, layout.channelsFirst, normalization);
         Object[] inputs = new Object[layout.inputCount];
         for (int i = 0; i < inputs.length; i++) {
-            // Mỗi tensor một buffer riêng, cùng nội dung (img1 = img2 = ảnh thật)
             ByteBuffer buffer = ByteBuffer.allocateDirect(packed.length * 4).order(ByteOrder.nativeOrder());
             buffer.asFloatBuffer().put(packed);
             inputs[i] = buffer;

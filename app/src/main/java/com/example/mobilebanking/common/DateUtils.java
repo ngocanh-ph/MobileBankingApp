@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-/** Ngày giờ theo giờ Việt Nam (java.time). Mọi thời điểm lưu là Instant, chỉ đổi múi giờ khi hiển thị. */
+
 public final class DateUtils {
 
     public static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -16,7 +16,6 @@ public final class DateUtils {
     private static final DateTimeFormatter DAY_MONTH_TIME = DateTimeFormatter.ofPattern("dd/MM · HH:mm");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
-    /** So sánh ngày của một thời điểm với "bây giờ" theo lịch Việt Nam. */
     public enum DayRelation { TODAY, YESTERDAY, OTHER }
 
     private DateUtils() {

@@ -10,12 +10,7 @@ import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/**
- * Tài khoản của khách hàng. Bất biến. {@code balance} là số tiền chính của loại tài khoản:
- * số dư khả dụng (CHECKING), tiền gốc gửi (SAVING), dư nợ gốc còn lại (MORTGAGE). Tiền là long (VND).
- * Các trường lãi suất, ngày đáo hạn, kỳ trả nợ chỉ có ở loại tương ứng, loại khác để null.
- * Hạn mức mỗi giao dịch / mỗi ngày và số đã dùng trong ngày nằm ngay trong tài khoản (xem Architecture mục 4).
- */
+
 public final class Account {
 
     /** Hạn mức mặc định khi tạo tài khoản (theo Product Definition: 500 triệu/giao dịch, 1 tỷ/ngày). */

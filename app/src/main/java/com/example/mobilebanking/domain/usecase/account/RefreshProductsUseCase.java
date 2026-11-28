@@ -5,10 +5,7 @@ import androidx.annotation.NonNull;
 import com.example.mobilebanking.domain.repository.LedgerUnavailableException;
 import com.example.mobilebanking.domain.usecase.loan.LoanRepaymentUseCase;
 
-/**
- * Việc chạy khi khách mở app: đáo hạn lười các sổ tiết kiệm đã đến hạn, đánh dấu kỳ trả nợ quá hạn và tạo thông báo
- * nhắc nợ. Idempotent nên chạy nhiều lần (mở lại app, xoay màn hình) không gây tác dụng phụ lặp.
- */
+
 public final class RefreshProductsUseCase {
 
     private final SettleMaturedSavingUseCase settle;

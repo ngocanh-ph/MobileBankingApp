@@ -9,10 +9,7 @@ import androidx.annotation.Nullable;
 import com.example.mobilebanking.domain.port.FaceEmbedder;
 import com.google.mlkit.vision.face.Face;
 
-/**
- * Đường ống: ML Kit phát hiện mặt, cắt và căn chỉnh theo hai mắt, TFLite sinh vector. Chạy ở luồng nền. Không giữ
- * ảnh nào sau khi trả về ngoài {@link Result#aligned}, và bên gọi có trách nhiệm recycle ảnh đó.
- */
+
 public final class FacePipeline {
 
     public enum Status {
@@ -22,7 +19,6 @@ public final class FacePipeline {
         MODEL_UNAVAILABLE
     }
 
-    /** Kết quả một lần xử lý; {@code embedding} và {@code aligned} chỉ có khi {@link Status#OK}. */
     public static final class Result {
         @NonNull
         public final Status status;
@@ -56,7 +52,6 @@ public final class FacePipeline {
         return embedder;
     }
 
-    /** Phát hiện rồi sinh vector cho ảnh thẳng đứng. */
     @NonNull
     public Result process(@NonNull Bitmap upright) {
         long t0 = SystemClock.elapsedRealtime();
@@ -64,7 +59,6 @@ public final class FacePipeline {
         return process(upright, detected, SystemClock.elapsedRealtime() - t0);
     }
 
-    /** Dùng kết quả phát hiện có sẵn (ví dụ từ khung hình liveness vừa phân tích). */
     @NonNull
     public Result process(@NonNull Bitmap upright, @NonNull MlKitFaceDetector.Detected detected, long detectMs) {
         if (!embedder.isAvailable()) {

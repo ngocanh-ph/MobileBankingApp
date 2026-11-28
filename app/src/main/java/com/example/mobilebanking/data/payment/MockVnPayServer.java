@@ -7,11 +7,7 @@ import com.example.mobilebanking.domain.service.payment.GatewayReturnSimulator;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Phần "máy chủ VNPay" của mock: trang thanh toán giả chạy ngoài app nên không giữ được khóa; khi khách bấm Thanh toán
- * ở trang giả, app chuyển các tham số kết quả (chưa ký) cho lớp này để ký bằng hashSecret như máy chủ VNPay thật làm
- * rồi mới đưa vào {@link MockPaymentGateway#verifyReturn}. Lớp này CHỈ tồn tại cho mock, bản VNPay thật không có.
- */
+
 public class MockVnPayServer implements GatewayReturnSimulator {
 
     private final String tmnCode;

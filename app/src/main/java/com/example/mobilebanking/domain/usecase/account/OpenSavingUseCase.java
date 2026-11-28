@@ -30,14 +30,7 @@ import java.time.LocalDate;
 import java.util.Random;
 import java.util.Set;
 
-/**
- * Khách tự mở sổ tiết kiệm có kỳ hạn từ tài khoản thanh toán của mình (online). Đi qua ĐÚNG pipeline chuẩn
- * {@link TransactionService#pay} (type SAVING_OPEN): kiểm tra số dư và hạn mức, Smart OTP và khuôn mặt theo
- * {@link BiometricRule}, idempotency theo txnId. Trong cùng khối nguyên tử, tài khoản thanh toán bị trừ đúng số gốc và
- * sổ mới được tạo với gốc bằng số đó (không tạo sổ rỗng rồi nạp sau). Lãi suất lấy từ {@link InterestRateRepository}
- * và chốt tại ngày gửi; tiền gốc cộng lãi khi đáo hạn trả về chính tài khoản nguồn (payoutAccount). Cán bộ vẫn mở sổ
- * ở quầy bằng {@link OpenAccountUseCase}.
- */
+
 public final class OpenSavingUseCase {
 
     /** Phí mở sổ online: miễn phí. */

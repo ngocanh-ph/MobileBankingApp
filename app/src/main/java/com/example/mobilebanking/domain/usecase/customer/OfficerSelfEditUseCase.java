@@ -15,11 +15,7 @@ import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Cán bộ tự sửa email và địa chỉ của mình (Figma: Hồ sơ của tôi). Họ tên, mã nhân viên, chi nhánh, số điện thoại do ngân
- * hàng quản lý nên không có tham số nào cho các trường đó. Mỗi lần sửa ghi audit OFFICER_SELF_EDIT (trước và sau) cùng một
- * batch với hồ sơ; Security Rules đối chiếu hai document.
- */
+
 public final class OfficerSelfEditUseCase {
 
     public enum Error { FORBIDDEN, NOT_FOUND, INVALID_EMAIL, INVALID_ADDRESS, NO_CHANGE, SERVICE_UNAVAILABLE }

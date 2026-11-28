@@ -15,11 +15,7 @@ import java.util.Map;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/**
- * Ký và nối tham số theo cách VNPay: bỏ {@code vnp_SecureHash}/{@code vnp_SecureHashType} và giá trị rỗng, sắp xếp
- * tham số theo tên, nối "tên=giá trị" (giá trị URL-encode ASCII) bằng "&amp;", rồi HMAC SHA512 bằng hashSecret, in hex
- * chữ thường. Thuần Java.
- */
+
 public final class VnPaySigner {
 
     public static final String SECURE_HASH = "vnp_SecureHash";
