@@ -1,21 +1,34 @@
+<div align="center">
+
 # MAV Bank - Ứng dụng ngân hàng di động (Android)
 
 Đồ án cuối kỳ môn **Phát triển ứng dụng di động**, Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng.
 
-**Video demo:** [https://www.youtube.com/watch?v=v2LNs9j7OdA](https://www.youtube.com/watch?v=v2LNs9j7OdA)
+![Android](https://img.shields.io/badge/Android-minSdk_26-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Java](https://img.shields.io/badge/Java-11-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-Auth_%7C_Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)
+![Architecture](https://img.shields.io/badge/MVVM-UseCase_%2B_Repository-6C3FC5?style=flat-square)
 
-**Thiết kế giao diện (Figma):** [https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank?node-id=0-1&t=gfElh9rp8XBOo36Q-1](https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank?node-id=0-1&t=gfElh9rp8XBOo36Q-1)
+[![Video demo](https://img.shields.io/badge/%E2%96%B6_Video_demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=v2LNs9j7OdA)
+&nbsp;
+[![Thiết kế giao diện (Figma)](https://img.shields.io/badge/Thi%E1%BA%BFt_k%E1%BA%BF_giao_di%E1%BB%87n-Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank?node-id=0-1&t=gfElh9rp8XBOo36Q-1)
+
+</div>
+
+---
 
 MAV Bank là ứng dụng ngân hàng di động trên Android cho hai nhóm người dùng: **khách hàng** (quản lý tài khoản, chuyển tiền, thanh toán, tiết kiệm, vay) và **cán bộ ngân hàng** (tạo hồ sơ khách và định danh điện tử, mở tài khoản, lập khoản vay, nạp tiền tại quầy). Ứng dụng dùng Firebase làm hệ thống xác thực và cơ sở dữ liệu, kết hợp xác thực nhiều lớp (mật khẩu, Smart OTP, khuôn mặt) cho các giao dịch lớn.
 
 ## Mục lục
 
-1. [Tính năng chính](#1-tính-năng-chính)
-2. [Công nghệ sử dụng](#2-công-nghệ-sử-dụng)
-3. [Yêu cầu môi trường](#3-yêu-cầu-môi-trường)
-4. [Hướng dẫn cài đặt và chạy](#4-hướng-dẫn-cài-đặt-và-chạy)
-5. [Tài khoản dùng thử](#5-tài-khoản-dùng-thử)
-6. [Cấu trúc thư mục](#6-cấu-trúc-thư-mục)
+1. ✨ [Tính năng chính](#1-tính-năng-chính)
+2. 🧰 [Công nghệ sử dụng](#2-công-nghệ-sử-dụng)
+3. 📋 [Yêu cầu môi trường](#3-yêu-cầu-môi-trường)
+4. 🚀 [Hướng dẫn cài đặt và chạy](#4-hướng-dẫn-cài-đặt-và-chạy)
+5. 🔑 [Tài khoản dùng thử](#5-tài-khoản-dùng-thử)
+6. 🗂️ [Cấu trúc thư mục](#6-cấu-trúc-thư-mục)
+
+---
 
 ## 1. Tính năng chính
 
@@ -47,7 +60,10 @@ MAV Bank là ứng dụng ngân hàng di động trên Android cho hai nhóm ng�
 | Trên 10 triệu một lần, trên 20 triệu một ngày, hoặc thiết bị mới | Bắt buộc Smart OTP và quét khuôn mặt |
 | Tất toán, rút tiết kiệm về tài khoản của chính khách | Chỉ cần Smart OTP |
 
-Khách hàng không tự đăng ký tài khoản: tài khoản do cán bộ tạo ở quầy. Khuôn mặt do khách tự đăng ký trong **Cài đặt xác thực giao dịch, Đăng ký FaceID**.
+> [!NOTE]
+> Khách hàng không tự đăng ký tài khoản: tài khoản do cán bộ tạo ở quầy. Khuôn mặt do khách tự đăng ký trong **Cài đặt xác thực giao dịch, Đăng ký FaceID**.
+
+---
 
 ## 2. Công nghệ sử dụng
 
@@ -66,6 +82,8 @@ Khách hàng không tự đăng ký tài khoản: tài khoản do cán bộ tạ
 | Chatbot | Lớp từ khóa chạy trên máy và Gemini API gói miễn phí (mặc định `gemini-3.5-flash-lite`) |
 | Kiểm thử luật bảo mật | Node.js, Firestore Emulator (`firebase/rules-test`) |
 
+---
+
 ## 3. Yêu cầu môi trường
 
 Để **chạy ứng dụng**:
@@ -80,6 +98,8 @@ Chỉ cần khi **nạp lại dữ liệu mẫu hoặc chạy bộ kiểm thử 
 - Node.js 20 trở lên.
 - JDK 21 trở lên (để chạy Firestore Emulator).
 - File khóa dịch vụ Firebase `firebase/seed/service-account.json` (không có trong Git, xin nhóm gửi riêng).
+
+---
 
 ## 4. Hướng dẫn cài đặt và chạy
 
@@ -112,7 +132,8 @@ ROUTES_API_KEY=thay-bang-key-routes-api
 GEMINI_API_KEY=thay-bang-key-gemini
 ```
 
-Thiếu hết các khóa trên ứng dụng vẫn chạy ở chế độ giảm chức năng: bản đồ trống, chỉ đường ước tính, nạp tiền dùng cổng giả lập, chatbot dùng từ khóa. Sau khi thêm hoặc đổi khóa cần **build lại** vì khóa được đưa vào mã lúc biên dịch.
+> [!TIP]
+> Thiếu hết các khóa trên ứng dụng vẫn chạy ở chế độ giảm chức năng: bản đồ trống, chỉ đường ước tính, nạp tiền dùng cổng giả lập, chatbot dùng từ khóa. Sau khi thêm hoặc đổi khóa cần **build lại** vì khóa được đưa vào mã lúc biên dịch.
 
 ### Bước 4. Chạy ứng dụng
 
@@ -130,7 +151,10 @@ File APK nằm tại `app\build\outputs\apk\debug\app-debug.apk`.
 
 ### Nạp lại dữ liệu mẫu lên Firebase (tùy chọn)
 
-Chỉ làm khi dữ liệu mẫu bị đổi hoặc mật khẩu khách mẫu đã bị thay. Lệnh này **ghi đè** số dư, giao dịch, hồ sơ khuôn mặt và đặt lại mật khẩu mẫu của mọi tài khoản mẫu.
+Chỉ làm khi dữ liệu mẫu bị đổi hoặc mật khẩu khách mẫu đã bị thay.
+
+> [!WARNING]
+> Lệnh này **ghi đè** số dư, giao dịch, hồ sơ khuôn mặt và đặt lại mật khẩu mẫu của mọi tài khoản mẫu.
 
 ```bash
 cd firebase/seed
@@ -150,6 +174,8 @@ npm test
 
 Chi tiết ở `firebase/rules-test/README.md`.
 
+---
+
 ## 5. Tài khoản dùng thử
 
 Mật khẩu chung của mọi tài khoản mẫu: **`Mav@12345`**. Khách đăng nhập bằng **số điện thoại**, cán bộ bằng **tên đăng nhập**.
@@ -165,6 +191,7 @@ Mật khẩu chung của mọi tài khoản mẫu: **`Mav@12345`**. Khách đăn
 
 **Lưu ý khi dùng thử:**
 
+
 - Cả 3 khách mẫu đều **chưa đăng ký khuôn mặt**. Muốn thử giao dịch lớn (trên 10 triệu một lần), vào *Cá nhân, Cài đặt xác thực giao dịch, Đăng ký FaceID* để đăng ký bằng khuôn mặt của bạn trước.
 - Firebase **dùng chung cả nhóm**: ai đổi mật khẩu của một khách mẫu thì mật khẩu `Mav@12345` của khách đó hết dùng cho tới khi nạp lại dữ liệu mẫu.
 - Nhập sai mật khẩu 5 lần bị chặn 15 phút trên máy đó. Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở *Tra cứu và sửa thông tin, chọn khách, Mở khóa*.
@@ -172,6 +199,8 @@ Mật khẩu chung của mọi tài khoản mẫu: **`Mav@12345`**. Khách đăn
 - Chuyển nội bộ thử bằng cách chuyển từ Khách 1 sang `1122334455` (Mai Thu Minh). Chuyển liên ngân hàng thử với `007100123456` (Vietcombank, TRAN THI BINH) hoặc `01234567890` (Techcombank, NGUYEN VAN NAM).
 - Thanh toán hóa đơn thử với mã điện `PE0123456789` hoặc mã nước `WA0123456789`; mỗi mã chỉ thanh toán được một lần.
 - Nạp tiền VNPay ở chế độ giả lập nhập OTP `123456`. Ở chế độ VNPay sandbox, trên trang thanh toán dùng thẻ thử của VNPay: số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
+
+---
 
 ## 6. Cấu trúc thư mục
 
@@ -201,6 +230,7 @@ MobileBankingApp/
 
 Phụ thuộc giữa các tầng chỉ hướng vào trong: `presentation` và `data` phụ thuộc `domain`; `domain` không import `data`, `presentation` hay giao diện Android.
 
+---
 
 ## Hạn chế hiện tại
 
