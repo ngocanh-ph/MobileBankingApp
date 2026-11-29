@@ -1,19 +1,10 @@
-<div align="center">
-
 # MAV Bank - Ứng dụng ngân hàng di động (Android)
 
 Đồ án cuối kỳ môn **Phát triển ứng dụng di động**, Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng.
 
-![Android](https://img.shields.io/badge/Android-minSdk_26-3DDC84?style=flat-square&logo=android&logoColor=white)
-![Java](https://img.shields.io/badge/Java-11-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![Firebase](https://img.shields.io/badge/Firebase-Auth_%7C_Firestore-FFCA28?style=flat-square&logo=firebase&logoColor=black)
-![Architecture](https://img.shields.io/badge/MVVM-UseCase_%2B_Repository-6C3FC5?style=flat-square)
-
-[![Video demo](https://img.shields.io/badge/%E2%96%B6_Video_demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=v2LNs9j7OdA)
-&nbsp;
-[![Thiết kế giao diện (Figma)](https://img.shields.io/badge/Thi%E1%BA%BFt_k%E1%BA%BF_giao_di%E1%BB%87n-Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)](https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank?node-id=0-1&t=gfElh9rp8XBOo36Q-1)
-
-</div>
+| 🎬 Video demo | 🎨 Thiết kế giao diện (Figma) |
+|:---:|:---:|
+| [**▶ Xem trên YouTube**](https://www.youtube.com/watch?v=v2LNs9j7OdA) | [**🔗 Mở bản thiết kế Figma**](https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank?node-id=0-1&t=gfElh9rp8XBOo36Q-1) |
 
 ---
 
