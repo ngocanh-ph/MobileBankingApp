@@ -31,7 +31,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Thanh toán tiện ích (hóa đơn, nạp điện thoại, mua vé/hàng) đi qua đúng luồng chuẩn (Architecture mục 4), không có
+ * Thanh toán tiện ích (hóa đơn, nạp điện thoại, mua vé/hàng) đi qua đúng luồng chuẩn, không có
  * đường tiền riêng: tra cứu giá từ nhà cung cấp (client không tự đặt số tiền), kiểm tra đã đủ xác thực theo
  * {@link BiometricRule} (Smart OTP luôn cần, khuôn mặt khi vượt ngưỡng hoặc thiết bị mới), rồi giao cho
  * {@link TransactionService#pay} validate bằng TransferLimitRule, fulfill, trừ tiền, ghi Transaction và thông báo.

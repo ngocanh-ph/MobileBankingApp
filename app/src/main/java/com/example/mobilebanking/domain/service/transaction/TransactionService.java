@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.function.Supplier;
 
 /**
- * TransactionService duy nhất cho mọi dòng tiền chuyển đi (Architecture mục 4, bước 5): trong một khối nguyên tử
+ * TransactionService duy nhất cho mọi dòng tiền chuyển đi: trong một khối nguyên tử
  * đọc lại tài khoản, kiểm tra lại số dư và hạn mức, trừ bên gửi, cộng bên nhận (chỉ khi nội bộ), tăng dailyUsed,
  * ghi giao dịch và thông báo, rồi lưu kết quả theo txnId. Gửi lại cùng txnId trả kết quả cũ, không ghi lần hai.
  * Liên ngân hàng là mô phỏng: chỉ trừ tiền bên gửi.

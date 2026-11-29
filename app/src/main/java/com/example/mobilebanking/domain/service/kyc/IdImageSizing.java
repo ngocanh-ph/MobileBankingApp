@@ -2,7 +2,7 @@ package com.example.mobilebanking.domain.service.kyc;
 
 /**
  * Cỡ ảnh CCCD sau khi nén để lưu Firestore (dưới 1 MiB mỗi document, còn chỗ cho vector và ảnh mặt): thu nhỏ sao cho cạnh
- * dài không vượt {@link #MAX_EDGE}, giữ tỷ lệ, không phóng to ảnh nhỏ. Thuần Java để test bằng JUnit.
+ * dài không vượt {@link #MAX_EDGE}, giữ tỷ lệ, không phóng to ảnh nhỏ. Thuần Java.
  */
 public final class IdImageSizing {
 

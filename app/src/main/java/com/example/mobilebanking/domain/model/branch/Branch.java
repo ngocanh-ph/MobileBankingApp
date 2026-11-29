@@ -6,7 +6,7 @@ import java.time.LocalTime;
 
 /**
  * Chi nhánh hoặc cây ATM (Security and Data Model, B6: branches). openHours dạng "08:00-17:00" ("24:00" là hết ngày);
- * giờ mở cửa chưa tính ngày nghỉ (xem docs/BACKLOG.md).
+ * giờ mở cửa chưa tính ngày nghỉ.
  */
 public final class Branch {
 

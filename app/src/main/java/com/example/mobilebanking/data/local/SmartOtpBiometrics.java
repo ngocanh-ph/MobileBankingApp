@@ -28,7 +28,7 @@ import javax.crypto.spec.GCMParameterSpec;
  * Mở khóa Smart OTP bằng vân tay thật (#56): secret TOTP được bọc thêm bằng một khóa AES-GCM trong Android Keystore với
  * {@code setUserAuthenticationRequired(true)} (mỗi lần dùng phải qua BiometricPrompt, CryptoObject gắn vào chính khóa đó) và
  * {@code setInvalidatedByBiometricEnrollment(true)} (thêm hoặc đổi vân tay thì khóa tự vô hiệu, phải mở bằng PIN rồi bật lại).
- * Lớp này chỉ là lớp mỏng quanh Keystore và BiometricPrompt; mọi quy tắc nằm ở SmartOtpManager nên test bằng JUnit.
+ * Lớp này chỉ là lớp mỏng quanh Keystore và BiometricPrompt; mọi quy tắc nằm ở SmartOtpManager.
  */
 public final class SmartOtpBiometrics {
 

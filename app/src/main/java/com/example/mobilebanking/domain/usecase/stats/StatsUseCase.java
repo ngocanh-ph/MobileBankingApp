@@ -24,7 +24,7 @@ import java.util.Set;
  * Thống kê thu chi TÍNH TỪ DANH SÁCH GIAO DỊCH THẬT (không có số đặt cứng): tổng thu, tổng chi của một kỳ, chi theo nhóm
  * và xu hướng 6 tháng. Chỉ tính giao dịch SUCCESS của các tài khoản thuộc về khách. Chi gồm cả phí. Chuyển khoản giữa
  * hai tài khoản của chính khách (một dòng ra và một dòng vào cùng txnId) không phải thu nhập hay chi tiêu nên bị loại.
- * Tháng tính theo giờ Việt Nam. Thuần Java, test bằng JUnit.
+ * Tháng tính theo giờ Việt Nam. Thuần Java.
  */
 public final class StatsUseCase {
 

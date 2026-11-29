@@ -65,7 +65,8 @@ test('users: role is immutable, mustChangePassword may only be cleared by the ow
   await assertSucceeds(updateDoc(doc(as('a'), 'users/a'), { mustChangePassword: false }));
   await assertFails(updateDoc(doc(as('off'), 'users/a'), { role: 'OFFICER' }));
   await assertFails(updateDoc(doc(as('off'), 'users/a'), { fullName: 'X' }));
-  await assertSucceeds(updateDoc(doc(as('off'), 'users/a'), { phone: '0909999999', email: 'x@y.z', address: 'z' }));
+  await assertFails(updateDoc(doc(as('off'), 'users/a'), { phone: '0909999999' }));
+  await assertSucceeds(updateDoc(doc(as('off'), 'users/a'), { email: 'x@y.z', address: 'z' }));
   await assertFails(updateDoc(doc(as('a'), 'users/b'), { mustChangePassword: false }));
 });
 

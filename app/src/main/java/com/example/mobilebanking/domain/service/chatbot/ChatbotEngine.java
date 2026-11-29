@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Chatbot theo luật (lớp 1, Architecture mục 6), thuần Java. Chuẩn hóa câu (chữ thường, bỏ dấu, bỏ ký tự lạ), chấm điểm
+ * Chatbot theo luật (lớp 1), thuần Java. Chuẩn hóa câu (chữ thường, bỏ dấu, bỏ ký tự lạ), chấm điểm
  * từ khóa và mẫu câu cho từng ý định, chọn ý điểm cao nhất. Không đủ điểm thì hỏi lớp 2 ({@link LlmIntentClient}) với câu
  * đã che mọi dãy chữ số; vẫn không hiểu thì trả câu gợi ý. Số liệu lấy từ {@link ChatDataProvider} và chỉ ghép tại máy.
  */

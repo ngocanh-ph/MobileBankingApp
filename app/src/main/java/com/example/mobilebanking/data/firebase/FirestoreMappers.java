@@ -44,7 +44,7 @@ import java.util.Set;
 
 /**
  * Chuyển đổi hai chiều giữa model domain và document Firestore theo "MAV Bank Security and Data Model" (B1 đến B7).
- * Thuần Java (chỉ dùng kiểu Timestamp của Firebase) nên test được bằng JUnit. Tiền là long; ngày (LocalDate) lưu
+ * Thuần Java (chỉ dùng kiểu Timestamp của Firebase) nên dễ kiểm thử độc lập. Tiền là long; ngày (LocalDate) lưu
  * chuỗi yyyy-MM-dd; thời điểm (Instant) lưu Timestamp. Document hỏng (thiếu trường, sai kiểu) trả null để lớp gọi bỏ qua.
  */
 public final class FirestoreMappers {
@@ -222,7 +222,7 @@ public final class FirestoreMappers {
     @NonNull
     public static Map<String, Object> kycStubDoc(@NonNull String enrolledBy, @NonNull Instant enrolledAt) {
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("modelVersion", "mock");
+        data.put("modelVersion", "pending");
         data.put("enrolledBy", enrolledBy);
         data.put("enrolledAt", timestamp(enrolledAt));
         return data;

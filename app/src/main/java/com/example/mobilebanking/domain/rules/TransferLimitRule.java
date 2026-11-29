@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Kiểm tra một giao dịch chuyển tiền trước khi cho đi tiếp: tài khoản nguồn ACTIVE, số tiền dương,
  * số dư đủ trả cả số tiền và phí, không vượt hạn mức mỗi giao dịch (perTxnLimit), không vượt hạn mức ngày
  * (dailyUsed + số tiền <= dailyLimit, dailyUsed tự về 0 khi sang ngày mới) và, nếu liên ngân hàng,
- * không vượt trần mỗi giao dịch trong Policy. Thuần Java, test được bằng JUnit.
+ * không vượt trần mỗi giao dịch trong Policy. Thuần Java.
  * Thứ tự kiểm tra cố định nên mã lỗi trả về luôn xác định.
  */
 public final class TransferLimitRule {

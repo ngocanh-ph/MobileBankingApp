@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * Quy tắc kiểm tra dữ liệu đăng nhập, OTP và PIN. Thuần Java, không phụ thuộc Android
- * để test được bằng JUnit. Mỗi hàm trả null khi hợp lệ.
+ * và Firebase. Mỗi hàm trả null khi hợp lệ.
  */
 public final class AuthValidator {
 

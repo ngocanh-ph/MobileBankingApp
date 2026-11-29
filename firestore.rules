@@ -139,7 +139,7 @@ service cloud.firestore {
                                                   'kycStatus', 'createdAt']);
 
       // Khách chỉ được bỏ cờ mustChangePassword sau khi đổi mật khẩu, cập nhật bộ đếm sai Smart OTP (v3) và tự khóa;
-      // cán bộ sửa SĐT, email, địa chỉ, đổi ACTIVE/LOCKED của khách. Field role bất biến với mọi người dùng (T2).
+      // cán bộ sửa email, địa chỉ (SĐT là tên đăng nhập nên bất biến), đổi ACTIVE/LOCKED của khách. Field role bất biến với mọi người dùng (T2).
       allow update: if (isOwner(userId)
               && changedKeys().hasOnly(['mustChangePassword'])
               && request.resource.data.mustChangePassword == false)
@@ -157,7 +157,7 @@ service cloud.firestore {
           || officerSelfEditOk()
           || (isOfficer()
               && resource.data.role == 'CUSTOMER'
-              && changedKeys().hasOnly(['phone', 'email', 'address']))
+              && changedKeys().hasOnly(['email', 'address']))
           || (isOfficer()
               && resource.data.role == 'CUSTOMER'
               && changedKeys().hasOnly(['status', 'failedAuthCount', 'lockedUntil', 'unlockedAt'])

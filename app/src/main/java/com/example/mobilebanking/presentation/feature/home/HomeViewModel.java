@@ -41,7 +41,14 @@ public class HomeViewModel extends ViewModel {
         if (user != null) {
             // Mở app: đáo hạn lười sổ tiết kiệm, đánh dấu kỳ nợ quá hạn và nhắc nợ (idempotent, chạy nền)
             final String uid = user.getId();
-            new Thread(() -> refreshProducts.run(uid), "refresh-products").start();
+            // Lỗi ở luồng nền không được làm sập app: bỏ qua, lần mở app sau chạy lại
+            new Thread(() -> {
+                try {
+                    refreshProducts.run(uid);
+                } catch (RuntimeException e) {
+                    android.util.Log.w("HomeViewModel", "Không làm mới được sổ tiết kiệm/khoản vay", e);
+                }
+            }, "refresh-products").start();
         }
         MutableLiveData<String> ownerUid = new MutableLiveData<>();
         if (user != null) {

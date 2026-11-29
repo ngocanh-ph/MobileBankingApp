@@ -226,10 +226,6 @@ public class FirebaseCustomerRepository implements CustomerRepository {
         return saved;
     }
 
-    /**
-     * Cập nhật hồ sơ liên hệ. Lưu ý: email đăng nhập của Firebase Auth (số điện thoại lúc tạo, đuôi mavbank.app) không
-     * đổi theo, vì client không có quyền đổi email của user khác; khách vẫn đăng nhập bằng số điện thoại cũ.
-     */
     @Override
     public boolean unlock(@NonNull String uid) {
         Map<String, Object> changes = new LinkedHashMap<>();
@@ -273,6 +269,10 @@ public class FirebaseCustomerRepository implements CustomerRepository {
         return true;
     }
 
+    /**
+     * Cập nhật hồ sơ liên hệ. Số điện thoại là tên đăng nhập (email Firebase Auth) nên giữ nguyên; Rules chỉ cho cán bộ
+     * đổi email và địa chỉ.
+     */
     @Override
     public boolean updateContact(@NonNull String uid, @NonNull String phone, @NonNull String email,
                                  @NonNull String address) {

@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 /**
  * Phần toán thuần Java của so khớp khuôn mặt: chuẩn hóa L2, cosine similarity và so với ngưỡng. Không phụ thuộc
- * Android để test bằng JUnit.
+ * Android.
  */
 public final class FaceMath {
 

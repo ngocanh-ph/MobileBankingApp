@@ -5,7 +5,7 @@ import androidx.annotation.NonNull;
 import java.util.Map;
 
 /**
- * Strategy cho cổng nạp tiền (Architecture mục 2, nguyên tắc 3). Hiện là mock giả lập VNPay; bản thật (VNPay sandbox)
+ * Strategy cho cổng nạp tiền: VNPay sandbox và bản giả lập dự phòng
  * cài đặt cùng interface. Cổng không bao giờ tự cộng tiền: chỉ tạo URL thanh toán và kiểm tra kết quả trả về; việc
  * cộng tiền do use case làm sau khi {@link #verifyReturn} xác nhận chữ ký (Security and Data Model, T13).
  */

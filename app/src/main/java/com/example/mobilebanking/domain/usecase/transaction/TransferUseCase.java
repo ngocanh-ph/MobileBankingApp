@@ -22,7 +22,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 
 /**
- * Luồng chuyển tiền chuẩn (Architecture mục 4): kiểm tra idempotency theo txnId, tính phí, validate bằng
+ * Luồng chuyển tiền chuẩn: kiểm tra idempotency theo txnId, tính phí, validate bằng
  * TransferLimitRule, kiểm tra đã đủ xác thực chưa theo BiometricRule (Smart OTP luôn cần; khuôn mặt khi rule yêu cầu),
  * rồi giao cho TransactionService thực hiện nguyên tử. Mọi thất bại đều có mã tham chiếu và lý do rõ ràng.
  */

@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 /**
  * Quy tắc số tài khoản (Product Definition): tài khoản nội bộ MAV đúng 10 chữ số, duy nhất;
- * tài khoản ngân hàng khác (liên ngân hàng mô phỏng) từ 8 đến 16 chữ số. Thuần Java, test bằng JUnit.
+ * tài khoản ngân hàng khác (liên ngân hàng mô phỏng) từ 8 đến 16 chữ số. Thuần Java.
  */
 public final class AccountNumberRule {
 

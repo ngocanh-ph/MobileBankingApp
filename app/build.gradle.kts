@@ -95,8 +95,5 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
-    testImplementation(libs.junit)
-    // org.json của Android chỉ là stub khi chạy JVM test: cần bản thật để test parser GeoJSON
-    testImplementation(libs.org.json)
 
 }

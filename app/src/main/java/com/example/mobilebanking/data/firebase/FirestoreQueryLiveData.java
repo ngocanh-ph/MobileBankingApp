@@ -17,7 +17,7 @@ import java.util.function.Function;
 
 /**
  * LiveData của một truy vấn Firestore: gắn snapshot listener khi có observer đầu tiên và gỡ khi không còn, nên không
- * đọc thừa trên gói Spark (Architecture mục 8, điểm 7). Document hỏng (mapper trả null) bị bỏ qua.
+ * đọc thừa trên gói Spark. Document hỏng (mapper trả null) bị bỏ qua.
  */
 final class FirestoreQueryLiveData<T> extends LiveData<Resource<List<T>>> {
 

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 /**
  * Sổ cái dùng cho mọi dòng tiền: đọc/ghi tài khoản, giao dịch, thông báo và kết quả theo txnId trong một khối nguyên tử.
  * Bản mock giữ trong bộ nhớ (khóa một lock); bản Firebase sẽ ánh xạ {@link #atomically} sang Firestore runTransaction
- * (Architecture mục 4, bước 5) để chống double spend (T4) và giao dịch trùng (T3).
+ * để chống double spend (T4) và giao dịch trùng (T3).
  */
 public interface TransferLedger {
 

@@ -5,7 +5,7 @@ import com.example.mobilebanking.R;
 import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.common.MavLock;
 import com.example.mobilebanking.data.local.SmartOtpBiometrics;
-import com.example.mobilebanking.data.mock.MockOtpVerifier;
+import com.example.mobilebanking.data.local.SmartOtpVerifier;
 import com.example.mobilebanking.databinding.FragmentSmartOtpBinding;
 import com.example.mobilebanking.domain.model.customer.User;
 import com.example.mobilebanking.domain.port.OtpCheck;
@@ -126,7 +126,7 @@ public class SmartOtpFragment extends AuthStepFragment {
         if (BuildConfig.DEBUG && savedInstanceState == null && !faceOnly
                 && ServiceLocator.debugSettings().isAllowFixedOtp()) {
             MavToast.make(binding.getRoot(),
-                    getString(R.string.transfer_otp_debug_hint, MockOtpVerifier.ACCEPTED_CODE),
+                    getString(R.string.transfer_otp_debug_hint, SmartOtpVerifier.FIXED_DEBUG_CODE),
                     Snackbar.LENGTH_INDEFINITE).setAction(android.R.string.ok, v -> { }).show();
         }
     }

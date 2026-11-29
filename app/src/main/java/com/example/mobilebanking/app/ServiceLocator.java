@@ -47,7 +47,6 @@ import com.example.mobilebanking.data.map.StraightLineRoutingService;
 import com.example.mobilebanking.data.map.UserLocationHolder;
 import com.example.mobilebanking.data.mock.MockBillProvider;
 import com.example.mobilebanking.data.mock.MockCatalogProvider;
-import com.example.mobilebanking.data.mock.MockOtpVerifier;
 import com.example.mobilebanking.data.mock.MockPaymentGateway;
 import com.example.mobilebanking.data.mock.MockTopupProvider;
 import com.example.mobilebanking.data.mock.MockTransferFaultInjector;

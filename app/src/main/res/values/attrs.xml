@@ -77,9 +77,6 @@
         <attr name="mavOtpInlineToggle" format="boolean" />
     </declare-styleable>
 
-    <declare-styleable name="MavPinDotsView">
-        <attr name="mavPinLength" format="integer" />
-    </declare-styleable>
 
     <declare-styleable name="MavQuickActionView">
         <attr name="mavQuickIcon" format="reference" />

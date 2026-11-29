@@ -9,7 +9,7 @@ import com.example.mobilebanking.domain.model.utility.ServiceType;
 import com.example.mobilebanking.domain.model.utility.UtilityRequest;
 
 /**
- * Strategy cho nhà cung cấp tiện ích (Architecture mục 2, nguyên tắc 3). Hiện là bản mock (dữ liệu giả, thanh toán vẫn
+ * Strategy cho nhà cung cấp tiện ích. Hiện là bản mock (dữ liệu giả, thanh toán vẫn
  * trừ tiền thật trong hệ thống); thay bằng API thật chỉ cần đổi lớp cài đặt. Hai bước:
  * <ol>
  *   <li>{@link #lookup}: tra cứu và báo giá, không đổi trạng thái gì;</li>

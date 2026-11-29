@@ -33,7 +33,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
- * Sổ cái trên Firestore: MỘT pipeline giao dịch cho mọi dòng tiền (Architecture mục 4, bước 5). {@link #atomically} chạy
+ * Sổ cái trên Firestore: MỘT pipeline giao dịch cho mọi dòng tiền. {@link #atomically} chạy
  * công việc trong {@code runTransaction}; trong đó mọi đọc đi thẳng tới Firestore (kèm đọc-lại-điều-vừa-ghi), còn mọi ghi
  * được gom lại và chỉ đẩy xuống ở cuối khối, sau khi mọi lần đọc đã xong (Firestore cấm đọc sau khi ghi).
  *

@@ -141,7 +141,7 @@ public class CreateCustomerUseCase {
             // Khách tự quét khuôn mặt sau (Figma V3): bản ghi giữ chỗ không vector, mang ảnh CCCD (nếu có). Lần đầu khách
             // quét được ngay nên cờ quyền quét lại để đóng.
             try {
-                kyc.save(new KycRecord(uid, null, null, "mock", actor.getId(), enrolledAt, idFront, idBack, false));
+                kyc.save(new KycRecord(uid, null, null, "pending", actor.getId(), enrolledAt, idFront, idBack, false));
                 idStored = idPhotos != null;
             } catch (RuntimeException e) {
                 idStored = false;

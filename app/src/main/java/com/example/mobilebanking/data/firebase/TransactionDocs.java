@@ -23,7 +23,7 @@ import java.util.Set;
  * Chuyển đổi giữa các "dòng giao dịch" của domain (mỗi tài khoản một dòng, id "<txnId>-out" và "<txnId>-in") và MỘT
  * document transactions/{txnId} của Firestore (Security and Data Model B4). Document là nguồn sự thật duy nhất của
  * một lần chuyển nên số dư hai phía, phí và mã tham chiếu luôn khớp nhau; Security Rules kiểm tra bảo toàn tiền trên
- * chính document này. Thuần Java nên test được bằng JUnit.
+ * chính document này. Thuần Java nên dễ kiểm thử độc lập.
  */
 public final class TransactionDocs {
 

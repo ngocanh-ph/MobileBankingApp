@@ -10,7 +10,6 @@
     <color name="prim_violet_300">#B79BFF</color>
     <color name="prim_violet_50">#F7F3FF</color>
     <color name="prim_violet_100">#EFE8FF</color>
-    <color name="prim_pink_400">#E879F9</color>
     <color name="prim_cyan_500">#19B6D2</color>
     <color name="prim_green_600">#1F9D6B</color>
     <color name="prim_green_50">#E5F6EF</color>
@@ -101,8 +100,6 @@
     <color name="mav_bg_toast">@color/prim_violet_600_a90</color>
     <color name="prim_violet_600_a60">#993A1494</color>
     <color name="prim_violet_600_a00">#003A1494</color>
-    <color name="prim_ink_900_a18">#2E1A0833</color>
-    <color name="prim_violet_600_a35">#593A1494</color>
 
     <!-- Semantic: overlay trên nền tím / thẻ -->
     <color name="mav_text_on_brand_soft">@color/prim_white_a90</color>
@@ -134,10 +131,8 @@
     <!-- shadow -->
 
     <!-- Glow nhẹ cho Splash -->
-    <color name="prim_pink_400_a35">#59E879F9</color>
 
     <!-- Shadow/Card (Figma: #19004F1A) -->
-    <color name="prim_violet_800_a10">#1A19004F</color>
     <!-- Bản đồ: xanh dương như Google Maps cho đường đi bộ -->
     <color name="prim_google_blue">#4285F4</color>
     <color name="mav_map_route">@color/prim_google_blue</color>
