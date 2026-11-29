@@ -26,8 +26,8 @@
     <string name="face_retry">Thử lại</string>
     <string name="face_cancel_transaction">Hủy giao dịch</string>
 
-    <string name="face_not_enrolled_title">Chưa có dữ liệu khuôn mặt</string>
-    <string name="face_not_enrolled_body">Để thực hiện giao dịch trên %1$s, bạn nên đăng ký khuôn mặt tại mục Cài đặt bảo mật trên ứng dụng hoặc đến Quầy giao dịch gần nhất để Cán bộ hỗ trợ.</string>
+    <string name="face_not_enrolled_title">Chưa đăng ký FaceID</string>
+    <string name="face_not_enrolled_body">Bạn cần đăng ký FaceID để thực hiện giao dịch trên %1$s. Vào Cài đặt xác thực giao dịch, chọn Đăng ký FaceID.</string>
     <string name="face_not_enrolled_small_ok">Giao dịch đến %1$s vẫn thực hiện bình thường</string>
     <string name="face_understood">Đã hiểu</string>
 

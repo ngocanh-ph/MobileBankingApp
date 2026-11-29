@@ -15,6 +15,16 @@ if (!existsSync(dataFile)) {
 }
 const { authUsers, docs } = JSON.parse(readFileSync(dataFile, 'utf8'));
 
+// Khách mẫu 1 và 2 bắt đầu CHƯA có khuôn mặt (tự đăng ký ở Cài đặt xác thực giao dịch): giữ bản ghi giữ chỗ, bỏ vector giả lập
+const NO_FACE = new Set(['kyc/cus-0901234567', 'kyc/cus-0933221100']);
+for (const doc of docs) {
+  if (NO_FACE.has(doc.path)) {
+    delete doc.data.embedding;
+    delete doc.data.faceJpegBase64;
+    doc.data.modelVersion = 'mock';
+  }
+}
+
 // --dry: chỉ đọc và kiểm tra dữ liệu, không kết nối Firebase
 if (process.argv.includes('--dry')) {
   const { Timestamp: Ts } = await import('firebase-admin/firestore');

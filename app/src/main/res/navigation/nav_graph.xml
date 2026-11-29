@@ -287,6 +287,10 @@
             <action
                 android:id="@+id/action_security_to_face_prompt"
                 app:destination="@id/faceIdPromptFragment" />
+            <!-- Mục Đăng ký FaceID khi chưa có khuôn mặt: màn trạng thái tự chuyển sang quét nếu được phép -->
+            <action
+                android:id="@+id/action_security_to_face_status"
+                app:destination="@id/faceEnrollStatusFragment" />
             <!-- Quét lại khuôn mặt: sau khi khách nhập đúng PIN Smart OTP -->
             <action
                 android:id="@+id/action_security_to_face_scan"

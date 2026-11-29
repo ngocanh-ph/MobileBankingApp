@@ -31,7 +31,9 @@
     <string name="edit_customer_face_not_enrolled">Chưa đăng ký</string>
 
     <!-- Khách: quét lại khuôn mặt trong Cài đặt, hỏi PIN Smart OTP trước -->
-    <string name="sec_face_rescan">Quét lại khuôn mặt</string>
+    <string name="sec_face_register">Đăng ký FaceID</string>
+    <string name="sec_face_register_sub">Quét khuôn mặt để dùng FaceID khi xác nhận giao dịch.</string>
+    <string name="sec_face_rescan">Đăng ký lại FaceID</string>
     <string name="sec_face_rescan_sub">Cập nhật khuôn mặt đã đăng ký. Cần nhập PIN Smart OTP.</string>
     <string name="face_rescan_pin_title">Nhập PIN Smart OTP để quét lại khuôn mặt</string>
 </resources>

@@ -31,6 +31,8 @@ public class SecuritySettingsFragment extends Fragment {
 
     private FragmentSecuritySettingsBinding binding;
     private boolean updating;
+    /** Đã có khuôn mặt hay chưa: quyết định mục Đăng ký FaceID đi thẳng sang quét hay hỏi PIN Smart OTP trước. */
+    private boolean faceEnrolled;
 
     @Nullable
     @Override
@@ -59,7 +61,13 @@ public class SecuritySettingsFragment extends Fragment {
             }
             onFaceIdToggled(user.getId(), checked);
         });
-        binding.rowFaceRescan.setOnClickListener(v -> askPinForRescan(user.getId()));
+        binding.rowFaceRescan.setOnClickListener(v -> {
+            if (faceEnrolled) {
+                askPinForRescan(user.getId());
+            } else {
+                NavHostFragment.findNavController(this).navigate(R.id.action_security_to_face_status);
+            }
+        });
     }
 
     /** Quét lại khuôn mặt cần nhập đúng PIN Smart OTP trước, để người chỉ biết mật khẩu không ghi đè được khuôn mặt. */
@@ -117,7 +125,10 @@ public class SecuritySettingsFragment extends Fragment {
                 return;
             }
             setSwitch(wanted && enrolled);
-            binding.rowFaceRescan.setVisibility(enrolled ? View.VISIBLE : View.GONE);
+            faceEnrolled = enrolled;
+            binding.rowFaceRescan.setTitle(getString(enrolled ? R.string.sec_face_rescan : R.string.sec_face_register));
+            binding.rowFaceRescan.setSubtitle(getString(enrolled ? R.string.sec_face_rescan_sub
+                    : R.string.sec_face_register_sub));
         }, e -> setSwitch(false));
     }
 

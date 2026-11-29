@@ -12,6 +12,7 @@ import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.presentation.feature.ekyc.CameraBinder;
 import com.example.mobilebanking.presentation.feature.ekyc.CameraPermissionHelper;
 import com.example.mobilebanking.presentation.feature.ekyc.FaceCameraController;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +22,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -175,6 +177,8 @@ public class FaceVerifyFragment extends AuthStepFragment {
         binding.tvBody.setText(R.string.face_body);
         binding.tvFaceChip.setVisibility(View.GONE);
         binding.ivScanIcon.setImageResource(R.drawable.ic_scan_face);
+        ImageViewCompat.setImageTintList(binding.ivScanIcon,
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.mav_icon_brand)));
 
         switch (s.phase) {
             case CHECKING:
@@ -267,6 +271,8 @@ public class FaceVerifyFragment extends AuthStepFragment {
         binding.tvStepTitle.setText(R.string.face_mismatch_title);
         binding.tvBody.setText(R.string.face_mismatch_body);
         binding.ivScanIcon.setImageResource(R.drawable.ic_x);
+        ImageViewCompat.setImageTintList(binding.ivScanIcon,
+                ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.mav_state_danger)));
         binding.ivScanIcon.setVisibility(View.VISIBLE);
         binding.previewView.setVisibility(View.GONE);
         binding.tvFaceChip.setText(getString(R.string.face_attempts_chip, s.remainingAttempts));

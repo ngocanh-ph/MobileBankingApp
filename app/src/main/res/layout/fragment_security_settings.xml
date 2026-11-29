@@ -46,15 +46,14 @@
                     app:mavRowTitle="@string/sec_face_id"
                     app:mavRowTrailing="switcher" />
 
-                <!-- Chỉ hiện khi đã có khuôn mặt: nhập PIN Smart OTP rồi quét lại, không cần cán bộ -->
+                <!-- Luôn hiện: chưa có khuôn mặt thì đăng ký; đã có thì nhập PIN Smart OTP rồi đăng ký lại, không cần cán bộ -->
                 <com.example.mobilebanking.presentation.common.component.SettingsRowView
                     android:id="@+id/rowFaceRescan"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:visibility="gone"
                     app:mavRowIcon="@drawable/ic_scan_face"
-                    app:mavRowSubtitle="@string/sec_face_rescan_sub"
-                    app:mavRowTitle="@string/sec_face_rescan" />
+                    app:mavRowSubtitle="@string/sec_face_register_sub"
+                    app:mavRowTitle="@string/sec_face_register" />
             </LinearLayout>
 
             <LinearLayout

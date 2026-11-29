@@ -213,6 +213,7 @@
     <style name="MAV.ProgressIndicator.Face" parent="Widget.Material3.CircularProgressIndicator">
         <item name="indicatorSize">@dimen/mav_size_face_ring</item>
         <item name="trackThickness">@dimen/mav_space_2xs</item>
+        <item name="indicatorTrackGapSize">0dp</item>
         <item name="indicatorColor">@color/mav_text_on_brand_muted</item>
         <item name="trackColor">@color/mav_glow_light_clear</item>
     </style>
