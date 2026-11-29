@@ -1,133 +1,224 @@
-# MAV Bank
+# MAV Bank - Ứng dụng ngân hàng di động (Android)
 
-Ứng dụng ngân hàng trên Android.
+Đồ án cuối kỳ môn **Phát triển ứng dụng di động**, Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng.
 
-## Cách chạy
+MAV Bank là ứng dụng ngân hàng di động trên Android cho hai nhóm người dùng: **khách hàng** (quản lý tài khoản, chuyển tiền, thanh toán, tiết kiệm, vay) và **cán bộ ngân hàng** (tạo hồ sơ khách và định danh điện tử, mở tài khoản, lập khoản vay, nạp tiền tại quầy). Ứng dụng dùng Firebase làm hệ thống xác thực và cơ sở dữ liệu, kết hợp xác thực nhiều lớp (mật khẩu, Smart OTP, khuôn mặt) cho các giao dịch lớn.
 
-1. **Cài Android Studio** và mở thư mục dự án `MobileBankingApp` (thư mục có file `settings.gradle.kts`).
-2. **Chờ Android Studio tải và đồng bộ Gradle.** Nếu được hỏi, hãy cài Android SDK còn thiếu. Nếu báo lỗi Java, vào **Settings → Build, Execution, Deployment → Build Tools → Gradle** và chọn **Gradle JDK** đi kèm Android Studio (`jbr-21`), rồi đồng bộ lại.
-3. **Kiểm tra cấu hình:** dự án cần có `app/google-services.json` (đã có trong Git) và `team.properties` (chứa khóa dịch vụ, **không nằm trong Git**: xin nhóm gửi riêng rồi đặt ở thư mục gốc, cạnh `settings.gradle.kts`; thiếu file thì bản đồ trống, chỉ đường dùng ước tính, nạp tiền dùng cổng giả lập). Android Studio sẽ tự tạo `local.properties` để trỏ đến Android SDK. Cần có Internet để đăng nhập và dùng dữ liệu Firebase.
-4. **Chọn thiết bị:** vào **Tools → Device Manager** để tạo máy ảo Android có Google APIs (API 34 trở lên), hoặc cắm điện thoại đã bật **Gỡ lỗi USB**.
-5. **Chạy ứng dụng:** chọn thiết bị, chọn cấu hình **app**, rồi bấm **Run ▶**. Lần chạy đầu có thể mất vài phút.
+## Mục lục
 
-## Tài khoản test
+1. [Tính năng chính](#1-tính-năng-chính)
+2. [Công nghệ sử dụng](#2-công-nghệ-sử-dụng)
+3. [Yêu cầu môi trường](#3-yêu-cầu-môi-trường)
+4. [Hướng dẫn cài đặt và chạy](#4-hướng-dẫn-cài-đặt-và-chạy)
+5. [Tài khoản dùng thử](#5-tài-khoản-dùng-thử)
+6. [Cấu trúc thư mục](#6-cấu-trúc-thư-mục)
+7. [Thông tin nhóm và giảng viên](#7-thông-tin-nhóm-và-giảng-viên)
 
-Mật khẩu chung của mọi tài khoản: `Mav@12345`. Khách đăng nhập bằng **số điện thoại**, cán bộ bằng **tên đăng nhập**.
+## 1. Tính năng chính
 
-| Vai trò | Đăng nhập | Họ tên | Tài khoản và ghi chú |
-|---|---|---|---|
-| Cán bộ | `officer01` | Trần Minh Quân | Khu vực cán bộ: tạo khách, nạp tiền tại quầy, mở khóa |
-| Khách 1 | `0901234567` | Phạm Ngọc Anh | Thanh toán `3344345334` (4.055.000 ₫), `7788120944` (1.200.000 ₫), `5588776611` (150.000.000 ₫, để thử giao dịch lớn); tiết kiệm `5566001122` (50 triệu, 6 tháng); khoản vay `9900112233` (850 triệu, trả mỗi tháng) và `9900445566` (120 triệu, trả mỗi 2 tuần) |
-| Khách 2 | `0933221100` | Mai Thu Minh | Thanh toán `1122334455` (10.000.000 ₫), tiết kiệm `2200110011` (10 triệu), vay `2200220022` (170 triệu), dùng làm người nhận |
-| Khách 3 | `0912345678` | Huỳnh Thị Kiều Vy | Thanh toán `6677889900` (10.000.000 ₫), tiết kiệm `3300110011` (10 triệu), vay `3300220022` (170 triệu), chưa có khuôn mặt |
+**Phân hệ khách hàng**
 
-**Đăng nhập khách lần đầu:**
-1. Đăng nhập bằng mật khẩu tạm `Mav@12345`.
-2. Màn **Đổi mật khẩu** bắt buộc (không hỏi mật khẩu cũ).
-3. Tạo **PIN Smart OTP 6 số** (không dùng PIN yếu như `111111`, `123456`).
-4. Vào Trang chủ.
-
-**Lưu ý:**
-- Firebase **dùng chung cả nhóm**. Ai đổi mật khẩu một khách thì mật khẩu `Mav@12345` của khách đó hết dùng; hãy báo trong nhóm. 
-- Sai mật khẩu 5 lần bị chặn 15 phút trên máy đó. Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở `Tra cứu & sửa thông tin > chọn khách > Mở khóa`.
-- Muốn thử cùng lúc cán bộ và khách: chạy 2 máy ảo.
-- Ngày trong dữ liệu mẫu là ngày cố định lúc nạp: các sổ tiết kiệm 6 tháng đáo hạn 15/11/2026 nên từ 16/11/2026 đã quá hạn (dùng để thử đáo hạn và tất toán). Muốn sổ chưa đáo hạn thì để cán bộ mở sổ mới.
-- Đổi ảnh đại diện ở trang Tài khoản thì Trang chủ và màn Đăng nhập (khi đã nhớ người dùng) cũng đổi theo. Ảnh lưu trên máy, không đẩy lên server.
-
-## Chuyển tiền
-
-- **Nội bộ MAV:** nhập số tài khoản nhận, ví dụ Khách 1 chuyển sang `1122334455` (Mai Thu Minh).
-- **Liên ngân hàng (mô phỏng Napas, chỉ trừ tiền bên gửi, có phí):**
-
-| Ngân hàng | Số tài khoản | Chủ tài khoản |
-|---|---|---|
-| Vietcombank (VCB) | `998877665544` | LE THU HA |
-| Vietcombank (VCB) | `007100123456` | TRAN THI BINH |
-| Techcombank (TCB) | `01234567890` | NGUYEN VAN NAM |
-| MB Bank (MB) | `556677889900` | PHAM KHANH LINH |
-
-- Số tài khoản không có trong danh sách trên báo "Không tìm thấy tài khoản".
-- **Cần quét khuôn mặt:** chuyển trên 10 triệu một lần, hoặc tổng trên 20 triệu một ngày, hoặc thiết bị mới. Dùng tài khoản `5588776611` (150 triệu) của Khách 1 để thử. Khuôn mặt mẫu chưa khớp ai, nên trước đó cán bộ phải đăng ký mặt của bạn cho Khách 1 (`Tra cứu khách > Đăng ký lại khuôn mặt`).
-
-## Thanh toán hóa đơn điện, nước
-
-`Tiện ích > Điện` hoặc `Nước`, nhập **mã khách hàng**, tra cứu rồi thanh toán bằng Smart OTP. Mỗi mã chỉ thanh toán được một lần, lần hai báo "đã thanh toán".
-
-| Loại | Mã khách hàng | Khách | Kỳ | Số tiền |
-|---|---|---|---|---|
-| Điện (EVN) | `PE0123456789` | Phạm Ngọc Anh | 09/2026 | 842.000 ₫ |
-| Điện (EVN) | `PE0987654321` | Mai Thu Minh | 09/2026 | 1.260.500 ₫ |
-| Điện (EVN) | `PE0555000111` | Huỳnh Thị Kiều Vy | 09/2026 | 478.300 ₫ |
-| Nước (SAWACO) | `WA0123456789` | Phạm Ngọc Anh | 09/2026 | 215.000 ₫ |
-| Nước (SAWACO) | `WA0777888999` | Võ Quốc Bảo | 09/2026 | 138.600 ₫ |
-
-Mã lạ báo "không tìm thấy". Chọn nhầm loại (mã điện ở màn nước) cũng báo không tìm thấy.
-
-## Các tiện ích khác
-
-**Nạp điện thoại:** chọn nhà mạng (Viettel, Vinaphone, Mobifone), nhập số điện thoại 10 số bắt đầu bằng `0` (ví dụ `0901234567`), chọn mệnh giá 10.000 / 20.000 / 50.000 / 100.000 / 200.000 / 500.000 ₫.
-
-**Thanh toán đơn hàng mua sắm:** chọn đúng sàn rồi nhập mã đơn. Mỗi mã thanh toán một lần.
-
-| Sàn | Mã đơn | Người bán | Số tiền |
-|---|---|---|---|
-| Shopee | `SPX2610278841` | ABC Store | 590.000 ₫ |
-| Shopee | `SPX2610270002` | Fashion House | 349.000 ₫ |
-| Lazada | `LZD8800123456` | Gia Dụng Xanh | 1.250.000 ₫ |
-| Lazada | `LZD8800654321` | Tech Zone | 2.490.000 ₫ |
-| Tiki | `TKI7700112233` | Nhà Sách Phương Nam | 215.000 ₫ |
-| Tiki | `TKI7700445566` | Tiki Trading | 830.000 ₫ |
-
-**Vé xem phim, vé máy bay, khách sạn:** không cần mã, chọn phim / chuyến bay / khách sạn có sẵn trong app (phim: chọn suất và ghế liên tiếp). Màn thành công hiện mã vé hoặc mã đơn.
-
-**Nạp tiền vào tài khoản (VNPay):**
-
-Vào bằng nút tròn trắng có logo VNPay ở giữa thanh nav dưới, hoặc Nhận tiền → "Nạp qua VNPay". Tiền được nạp vào tài khoản thanh toán đang chọn.
-
-1. Nhập số tiền (10.000 đến 50.000.000 ₫) hoặc chọn mệnh giá nhanh, bấm **Tiếp tục**.
-2. Xác thực Smart OTP. Trên 10 triệu thì phải quét thêm khuôn mặt.
-3. Trang thanh toán VNPay mở ra, thanh toán theo một trong hai chế độ bên dưới.
-4. Thanh toán xong app tự quay về, báo thành công và số dư được cộng. Đóng trang giữa chừng hoặc thanh toán thất bại thì không cộng.
-
-*Chế độ mặc định (giả lập):* trang VNPay giả lập hiện ra, nhập OTP `123456`.
-
-*Chế độ VNPay sandbox thật:* thêm dòng `USE_VNPAY_SANDBOX=true` vào `local.properties` (cùng `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` do VNPay cấp, xem `local.properties.example`), rồi build lại. Trên trang VNPay app mở thẳng form thẻ **NCB**, nhập:
-
-| Trường | Giá trị |
+| Nhóm chức năng | Nội dung |
 |---|---|
-| Số thẻ | `9704198526191432198` |
-| Tên chủ thẻ | `NGUYEN VAN A` |
-| Ngày phát hành | `07/15` |
-| OTP | `123456` |
+| Đăng nhập và bảo mật | Đăng nhập bằng số điện thoại, đổi mật khẩu bắt buộc ở lần đầu, tạo PIN Smart OTP, nhận biết thiết bị mới, chặn đăng nhập tạm thời khi nhập sai nhiều lần, khóa tài khoản khi nhập sai Smart OTP nhiều lần |
+| Tài khoản | Xem tài khoản thanh toán, sổ tiết kiệm, khoản vay; tự mở sổ tiết kiệm từ tài khoản thanh toán; tất toán hoặc rút một phần sổ tiết kiệm; trả nợ khoản vay thế chấp |
+| Lịch sử và thống kê | Lịch sử giao dịch theo ngày, chọn tháng xem, thống kê thu chi 6 tháng |
+| Chuyển tiền | Chuyển nội bộ MAV Bank và liên ngân hàng (mô phỏng Napas, chỉ trừ tiền bên gửi), danh bạ người nhận |
+| Nạp tiền | Nạp tiền vào tài khoản qua cổng VNPay (giả lập hoặc VNPay sandbox) |
+| Tiện ích | Thanh toán hóa đơn điện, nước; nạp điện thoại; thanh toán đơn hàng Shopee, Lazada, Tiki; đặt vé xem phim, vé máy bay, khách sạn |
+| Chi nhánh | Bản đồ chi nhánh và máy ATM bằng Google Maps, tìm điểm gần nhất, chỉ đường đi bộ |
+| Trợ lý chatbot | Hỏi số dư, giao dịch, lãi suất, hạn mức, chi nhánh gần nhất...; hiểu câu hỏi bằng từ khóa và Gemini API |
 
-Giao dịch cũng hiện trong trang quản trị VNPay (Danh sách giao dịch). Mất mạng thì app tự quay về trang giả lập.
+**Phân hệ cán bộ ngân hàng**
 
-## Chatbot trợ lý MAV
+- Tạo khách hàng mới kèm định danh điện tử (eKYC) bằng ảnh CCCD, cấp mật khẩu tạm.
+- Mở tài khoản thanh toán và sổ tiết kiệm cho khách, lập khoản vay.
+- Nạp tiền mặt tại quầy, cập nhật thông tin khách, mở khóa khách hàng.
+- Điều chỉnh lãi suất tiết kiệm.
 
-Mở từ Trang chủ. Chatbot hoạt động 2 lớp:
+**Quy tắc xác thực giao dịch**
 
-1. **Lớp luật (luôn chạy, không cần mạng):** hiểu số dư, giao dịch gần đây (kể cả "tháng này"), hạn mức, chuyển tiền, nạp điện thoại, hóa đơn, chi nhánh gần nhất, lãi suất tiết kiệm, khoản vay, vé máy bay, vé phim, khách sạn, đơn hàng Shopee/Lazada/Tiki. Mỗi câu trả lời có nút dẫn thẳng tới màn tương ứng.
-2. **Lớp Gemini (tùy chọn):** khi lớp luật không hiểu thì nhờ Gemini phân loại ý định (ví dụ "tháng rồi mình xài hết bao nhiêu"). Gemini chỉ chọn ý định, không thấy dữ liệu tài khoản; câu gửi đi đã che mọi chữ số. Dùng gói **miễn phí**, không cần thẻ.
+| Điều kiện | Cách xác nhận |
+|---|---|
+| Giao dịch nhỏ | Smart OTP (hoặc khuôn mặt nếu khách bật FaceID) |
+| Trên 10 triệu một lần, trên 20 triệu một ngày, hoặc thiết bị mới | Bắt buộc Smart OTP và quét khuôn mặt |
+| Tất toán, rút tiết kiệm về tài khoản của chính khách | Chỉ cần Smart OTP |
 
-**Bật lớp Gemini:**
-1. Vào aistudio.google.com/apikey, đăng nhập Google và tạo API key.
-2. Thêm vào `local.properties` (key riêng của từng máy, không đặt ở `team.properties` dùng chung): `GEMINI_API_KEY=...` (mẫu ở `local.properties.example`). Đổi model nếu cần bằng `GEMINI_MODEL` (mặc định `gemini-3.5-flash-lite`).
-3. Build lại app (nút Run).
+Khách hàng không tự đăng ký tài khoản: tài khoản do cán bộ tạo ở quầy. Khuôn mặt do khách tự đăng ký trong **Cài đặt xác thực giao dịch, Đăng ký FaceID**.
 
-Thiếu key, mất mạng hoặc hết hạn mức thì chatbot vẫn chạy bằng luật, câu lạ trả lời "Mình chưa hiểu ý bạn lắm" kèm gợi ý.
+## 2. Công nghệ sử dụng
 
-## Nạp lại dữ liệu mẫu lên Firebase
+| Hạng mục | Công nghệ và phiên bản |
+|---|---|
+| Ngôn ngữ | Java 11 |
+| Giao diện | XML + ViewBinding, Material Components 1.14.0, ConstraintLayout 2.2.2, font Plus Jakarta Sans |
+| Kiến trúc | Single Activity + Fragment, Navigation Component 2.10.2, MVVM + UseCase + Repository, ServiceLocator (không dùng Hilt) |
+| Nền tảng | Android SDK: minSdk 26, targetSdk 37, compileSdk 37 |
+| Công cụ build | Android Gradle Plugin 9.3.3, Gradle 9.5.0 |
+| Dữ liệu và xác thực | Firebase Authentication, Cloud Firestore, Firestore Security Rules (Firebase BoM 35.1.0) |
+| Bản đồ | Google Maps SDK for Android (play-services-maps 19.2.0), Google Routes API (chỉ đường đi bộ) |
+| Khuôn mặt | CameraX 1.6.2, ML Kit Face Detection 16.1.7, TensorFlow Lite 2.16.1 (mô hình MobileFaceNet) |
+| Sinh trắc học thiết bị | AndroidX Biometric 1.1.0 |
+| Thanh toán | VNPay (cổng giả lập trong ứng dụng và VNPay sandbox) |
+| Chatbot | Lớp từ khóa chạy trên máy và Gemini API gói miễn phí (mặc định `gemini-3.5-flash-lite`) |
+| Kiểm thử luật bảo mật | Node.js, Firestore Emulator (`firebase/rules-test`) |
 
-Chỉ cần khi dữ liệu mẫu bị đổi hoặc mật khẩu khách mẫu đã bị đổi. Cần `firebase/seed/service-account.json` (không commit), xem `firebase/seed/README.md`. Lưu ý lệnh nạp chạy `node seed.mjs` trong thư mục `firebase/seed` và ghi đè số dư, mật khẩu mẫu của mọi tài khoản.
+## 3. Yêu cầu môi trường
 
-Danh sách đầy đủ các kịch bản thử nằm ở `docs/KICH_BAN_TEST_HE_THONG.md`.
+Để **chạy ứng dụng**:
 
-## Tạo APK (tùy chọn)
+- **Android Studio** bản mới, hỗ trợ Android Gradle Plugin 9.3.x. Dùng JDK đi kèm Android Studio (`jbr`, JDK 21); nếu báo lỗi Java thì vào *Settings, Build, Execution, Deployment, Build Tools, Gradle* và chọn **Gradle JDK** là `jbr-21`.
+- **Android SDK Platform 37** và Build-Tools (Android Studio sẽ đề nghị cài khi đồng bộ Gradle).
+- **Thiết bị chạy:** máy ảo Android có Google APIs hoặc Google Play (API 34 trở lên) hoặc điện thoại thật (API 26 trở lên) đã bật *Gỡ lỗi USB*. Muốn thử quét khuôn mặt trên máy ảo thì đặt camera trước của máy ảo là *Webcam0* (Device Manager, Edit, Show Advanced Settings, Camera).
+- **Kết nối Internet** (đăng nhập và dữ liệu dùng Firebase).
 
-Trong PowerShell, tại thư mục dự án, chạy:
+Chỉ cần khi **nạp lại dữ liệu mẫu hoặc chạy bộ kiểm thử luật bảo mật** (không bắt buộc để chạy app):
+
+- Node.js 20 trở lên.
+- JDK 21 trở lên (để chạy Firestore Emulator).
+- File khóa dịch vụ Firebase `firebase/seed/service-account.json` (không có trong Git, xin nhóm gửi riêng).
+
+## 4. Hướng dẫn cài đặt và chạy
+
+### Bước 1. Lấy mã nguồn
+
+```bash
+git clone https://github.com/ngocanh-ph/MobileBankingApp.git
+cd MobileBankingApp
+```
+
+### Bước 2. Mở dự án
+
+Mở Android Studio, chọn **Open** và chọn thư mục `MobileBankingApp` (thư mục có file `settings.gradle.kts`). Chờ Android Studio đồng bộ Gradle; Android Studio tự tạo `local.properties` chứa đường dẫn Android SDK.
+
+### Bước 3. Cấu hình khóa dịch vụ
+
+File `app/google-services.json` (cấu hình Firebase phía ứng dụng) **đã có trong Git**, nên ứng dụng đăng nhập và dùng dữ liệu Firebase được ngay, không cần làm gì thêm.
+
+Các khóa dịch vụ bên ngoài đặt trong **`team.properties`** (khóa dùng chung của nhóm, không nằm trong Git, xin nhóm gửi riêng, đặt ở thư mục gốc cạnh `settings.gradle.kts`) hoặc **`local.properties`** (riêng từng máy, ghi đè nếu trùng khóa). File mẫu: `local.properties.example`.
+
+| Biến | Dùng cho | Nếu thiếu |
+|---|---|---|
+| `MAPS_API_KEY` | Hiển thị bản đồ chi nhánh (Maps SDK for Android) | Bản đồ không tải được ô bản đồ |
+| `ROUTES_API_KEY` | Chỉ đường đi bộ (Routes API, cần bật Routes API và tài khoản thanh toán Google Cloud) | Chỉ đường dùng đường thẳng ước tính |
+| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | Mã đơn vị và khóa bí mật của VNPay | Dùng giá trị giả lập, nạp tiền chạy ở cổng giả lập |
+| `USE_VNPAY_SANDBOX` | Đặt `true` để dùng VNPay sandbox thật (cần hai giá trị VNPay ở trên do VNPay cấp) | Dùng cổng giả lập |
+| `GEMINI_API_KEY` | Lớp Gemini của chatbot (lấy miễn phí ở aistudio.google.com/apikey) | Chatbot chỉ dùng từ khóa |
+| `GEMINI_MODEL` | Đổi model Gemini (không bắt buộc) | Mặc định `gemini-3.5-flash-lite` |
+
+Ví dụ nội dung `local.properties` (thay bằng khóa thật, **không commit file này**):
+
+```properties
+MAPS_API_KEY=thay-bang-key-maps-sdk
+ROUTES_API_KEY=thay-bang-key-routes-api
+GEMINI_API_KEY=thay-bang-key-gemini
+```
+
+Thiếu hết các khóa trên ứng dụng vẫn chạy ở chế độ giảm chức năng: bản đồ trống, chỉ đường ước tính, nạp tiền dùng cổng giả lập, chatbot dùng từ khóa. Sau khi thêm hoặc đổi khóa cần **build lại** vì khóa được đưa vào mã lúc biên dịch.
+
+### Bước 4. Chạy ứng dụng
+
+1. Vào *Tools, Device Manager* tạo máy ảo (hoặc cắm điện thoại thật).
+2. Chọn thiết bị, chọn cấu hình **app**, bấm **Run**. Lần chạy đầu có thể mất vài phút.
+3. Đăng nhập bằng tài khoản ở mục [Tài khoản dùng thử](#5-tài-khoản-dùng-thử).
+
+Tạo file APK (tùy chọn), trong PowerShell tại thư mục dự án:
 
 ```powershell
 .\gradlew.bat assembleDebug
 ```
 
 File APK nằm tại `app\build\outputs\apk\debug\app-debug.apk`.
+
+### Nạp lại dữ liệu mẫu lên Firebase (tùy chọn)
+
+Chỉ làm khi dữ liệu mẫu bị đổi hoặc mật khẩu khách mẫu đã bị thay. Lệnh này **ghi đè** số dư, giao dịch, hồ sơ khuôn mặt và đặt lại mật khẩu mẫu của mọi tài khoản mẫu.
+
+```bash
+cd firebase/seed
+npm install
+node seed.mjs
+```
+
+Cần `firebase/seed/service-account.json` (Firebase Console, Project settings, Service accounts, Generate new private key). Chi tiết ở `firebase/seed/README.md`.
+
+### Kiểm thử luật bảo mật Firestore (tùy chọn)
+
+```bash
+cd firebase/rules-test
+npm install
+npm test
+```
+
+Chi tiết ở `firebase/rules-test/README.md`.
+
+## 5. Tài khoản dùng thử
+
+Mật khẩu chung của mọi tài khoản mẫu: **`Mav@12345`**. Khách đăng nhập bằng **số điện thoại**, cán bộ bằng **tên đăng nhập**.
+
+| Vai trò | Đăng nhập | Họ tên | Ghi chú |
+|---|---|---|---|
+| Cán bộ | `officer01` | Trần Minh Quân | Khu vực cán bộ: tạo khách, nạp tiền tại quầy, mở khóa |
+| Khách 1 | `0901234567` | Phạm Ngọc Anh | Thanh toán `3344345334` (4.055.000 ₫), `7788120944` (1.200.000 ₫), `5588776611` (150.000.000 ₫, để thử giao dịch lớn); tiết kiệm `5566001122`; khoản vay thế chấp `9900112233` và vay tiêu dùng `9900445566` |
+| Khách 2 | `0933221100` | Mai Thu Minh | Thanh toán `1122334455` (10.000.000 ₫), tiết kiệm `2200110011`, vay `2200220022`; dùng làm người nhận chuyển tiền |
+| Khách 3 | `0912345678` | Huỳnh Thị Kiều Vy | Thanh toán `6677889900` (10.000.000 ₫), tiết kiệm `3300110011`, vay `3300220022` |
+
+**Đăng nhập khách lần đầu:** nhập mật khẩu tạm `Mav@12345`, đổi mật khẩu bắt buộc, tạo PIN Smart OTP 6 số (không dùng PIN yếu như `111111`, `123456`), rồi vào Trang chủ.
+
+**Lưu ý khi dùng thử:**
+
+- Cả 3 khách mẫu đều **chưa đăng ký khuôn mặt**. Muốn thử giao dịch lớn (trên 10 triệu một lần), vào *Cá nhân, Cài đặt xác thực giao dịch, Đăng ký FaceID* để đăng ký bằng khuôn mặt của bạn trước.
+- Firebase **dùng chung cả nhóm**: ai đổi mật khẩu của một khách mẫu thì mật khẩu `Mav@12345` của khách đó hết dùng cho tới khi nạp lại dữ liệu mẫu.
+- Nhập sai mật khẩu 5 lần bị chặn 15 phút trên máy đó. Nhập sai Smart OTP nhiều lần thì khóa khách; cán bộ mở khóa ở *Tra cứu và sửa thông tin, chọn khách, Mở khóa*.
+- Muốn thử cùng lúc cán bộ và khách: chạy hai máy ảo.
+- Chuyển nội bộ thử bằng cách chuyển từ Khách 1 sang `1122334455` (Mai Thu Minh). Chuyển liên ngân hàng thử với `007100123456` (Vietcombank, TRAN THI BINH) hoặc `01234567890` (Techcombank, NGUYEN VAN NAM).
+- Thanh toán hóa đơn thử với mã điện `PE0123456789` hoặc mã nước `WA0123456789`; mỗi mã chỉ thanh toán được một lần.
+- Nạp tiền VNPay ở chế độ giả lập nhập OTP `123456`. Ở chế độ VNPay sandbox, trên trang thanh toán dùng thẻ thử của VNPay: số thẻ `9704198526191432198`, tên `NGUYEN VAN A`, ngày phát hành `07/15`, OTP `123456`.
+
+## 6. Cấu trúc thư mục
+
+```text
+MobileBankingApp/
+├── app/
+│   ├── google-services.json          Cấu hình Firebase phía ứng dụng (đã commit)
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── assets/                    Mô hình khuôn mặt (.tflite), ảnh CCCD mẫu, trang VNPay giả lập, danh bạ địa chỉ
+│       ├── res/                       Giao diện XML, drawable, navigation, chuỗi chữ, màu, font
+│       └── java/com/example/mobilebanking/
+│           ├── app/                   MainActivity, Application, ServiceLocator (khởi tạo phụ thuộc)
+│           ├── common/                Tiện ích dùng chung (tiền, ngày, kết quả Resource)
+│           ├── presentation/          Giao diện: common/ và feature/<tên> (Fragment + ViewModel)
+│           ├── domain/                Nghiệp vụ thuần Java: model, repository, port, usecase, rules, service
+│           └── data/                  Cài đặt truy cập dữ liệu: firebase, local, mock, payment, map, face, chatbot
+├── firebase/
+│   ├── seed/                          Nạp dữ liệu mẫu lên Firebase (seed.mjs)
+│   └── rules-test/                    Kiểm thử Firestore Security Rules bằng Emulator
+├── firestore.rules                    Luật bảo mật Cloud Firestore
+├── firebase.json, .firebaserc         Cấu hình Firebase CLI
+├── local.properties.example           Mẫu cấu hình khóa dịch vụ
+├── build.gradle.kts, settings.gradle.kts, gradle/    Cấu hình build và phiên bản thư viện
+└── README.md
+```
+
+Phụ thuộc giữa các tầng chỉ hướng vào trong: `presentation` và `data` phụ thuộc `domain`; `domain` không import `data`, `presentation` hay giao diện Android.
+
+## 7. Thông tin nhóm và giảng viên
+
+**Thông tin môn học:** Đồ án cuối kỳ môn Phát triển ứng dụng di động, Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng, lớp 503074, khóa 28, năm 2026.
+
+**Giảng viên hướng dẫn:** ThS. Võ Văn Thành.
+
+**Thành viên nhóm:**
+
+| STT | Họ và tên | MSSV | Vai trò |
+|---|---|---|---|
+| 1 | Phạm Ngọc Anh | 52400002 | (bổ sung vai trò) |
+| 2 | Mai Thu Minh | 52400022 | (bổ sung vai trò) |
+| 3 | Huỳnh Thị Kiều Vy | 52400040 | (bổ sung vai trò) |
+
+## Hạn chế hiện tại
+
+- Chuyển liên ngân hàng, dữ liệu tiện ích (điện, nước, đơn hàng, vé) và cổng thanh toán VNPay ở mức mô phỏng.
+- Chỉ hỗ trợ điện thoại màn hình dọc; không có bản đồ ngoại tuyến.
+- Chưa phát hành trên Google Play.
