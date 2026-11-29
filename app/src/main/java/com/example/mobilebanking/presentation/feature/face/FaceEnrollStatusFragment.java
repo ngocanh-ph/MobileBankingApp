@@ -64,7 +64,7 @@ public class FaceEnrollStatusFragment extends Fragment {
         binding.getRoot().setVisibility(View.VISIBLE);
         switch (status) {
             case ENROLLED:
-                show(R.drawable.bg_circle_state_success, R.drawable.ic_check, R.color.mav_state_success,
+                show(R.drawable.bg_circle_state_success, R.drawable.ic_check, R.color.mav_text_on_brand,
                         R.string.face_enroll_status_done_title, 0,
                         R.string.face_enroll_status_done, () -> backToSettings(nav),
                         R.string.face_enroll_status_back_settings, () -> backToSettings(nav));
