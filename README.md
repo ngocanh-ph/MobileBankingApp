@@ -2,6 +2,8 @@
 
 Đồ án cuối kỳ môn **Phát triển ứng dụng di động**, Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng.
 
+**Video demo:** [https://www.youtube.com/watch?v=v2LNs9j7OdA](https://www.youtube.com/watch?v=v2LNs9j7OdA)
+
 MAV Bank là ứng dụng ngân hàng di động trên Android cho hai nhóm người dùng: **khách hàng** (quản lý tài khoản, chuyển tiền, thanh toán, tiết kiệm, vay) và **cán bộ ngân hàng** (tạo hồ sơ khách và định danh điện tử, mở tài khoản, lập khoản vay, nạp tiền tại quầy). Ứng dụng dùng Firebase làm hệ thống xác thực và cơ sở dữ liệu, kết hợp xác thực nhiều lớp (mật khẩu, Smart OTP, khuôn mặt) cho các giao dịch lớn.
 
 ## Mục lục
@@ -12,7 +14,6 @@ MAV Bank là ứng dụng ngân hàng di động trên Android cho hai nhóm ng�
 4. [Hướng dẫn cài đặt và chạy](#4-hướng-dẫn-cài-đặt-và-chạy)
 5. [Tài khoản dùng thử](#5-tài-khoản-dùng-thử)
 6. [Cấu trúc thư mục](#6-cấu-trúc-thư-mục)
-7. [Thông tin nhóm và giảng viên](#7-thông-tin-nhóm-và-giảng-viên)
 
 ## 1. Tính năng chính
 
@@ -80,12 +81,7 @@ Chỉ cần khi **nạp lại dữ liệu mẫu hoặc chạy bộ kiểm thử 
 
 ## 4. Hướng dẫn cài đặt và chạy
 
-### Bước 1. Lấy mã nguồn
-
-```bash
-git clone https://github.com/ngocanh-ph/MobileBankingApp.git
-cd MobileBankingApp
-```
+### Bước 1. Giải nén folder
 
 ### Bước 2. Mở dự án
 
@@ -203,19 +199,6 @@ MobileBankingApp/
 
 Phụ thuộc giữa các tầng chỉ hướng vào trong: `presentation` và `data` phụ thuộc `domain`; `domain` không import `data`, `presentation` hay giao diện Android.
 
-## 7. Thông tin nhóm và giảng viên
-
-**Thông tin môn học:** Đồ án cuối kỳ môn Phát triển ứng dụng di động, Khoa Công nghệ thông tin, Trường Đại học Tôn Đức Thắng, lớp 503074, khóa 28, năm 2026.
-
-**Giảng viên hướng dẫn:** ThS. Võ Văn Thành.
-
-**Thành viên nhóm:**
-
-| STT | Họ và tên | MSSV | Vai trò |
-|---|---|---|---|
-| 1 | Phạm Ngọc Anh | 52400002 | (bổ sung vai trò) |
-| 2 | Mai Thu Minh | 52400022 | (bổ sung vai trò) |
-| 3 | Huỳnh Thị Kiều Vy | 52400040 | (bổ sung vai trò) |
 
 ## Hạn chế hiện tại
 
