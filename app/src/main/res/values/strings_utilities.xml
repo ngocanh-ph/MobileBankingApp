@@ -203,6 +203,7 @@
     <string name="source_card_balance">Số dư: %1$s</string>
     <string name="source_sheet_group">Tài khoản cùng chủ</string>
     <string name="source_row_balance">Số dư khả dụng: %1$s</string>
+    <string name="source_row_detail">%1$s · Số dư %2$s</string>
     <string name="checkout_insufficient">Số dư không đủ để thanh toán %1$s.</string>
 
     <!-- Kết quả -->

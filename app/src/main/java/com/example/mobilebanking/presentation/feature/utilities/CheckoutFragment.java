@@ -18,7 +18,7 @@ import com.example.mobilebanking.domain.model.utility.CatalogItem;
 import com.example.mobilebanking.domain.model.utility.ServiceType;
 import com.example.mobilebanking.domain.model.utility.UtilityRequest;
 import com.example.mobilebanking.domain.usecase.transaction.PayUtilityUseCase;
-import com.example.mobilebanking.presentation.common.dialog.ListPickerDialog;
+import com.example.mobilebanking.presentation.common.dialog.SourceAccountSheet;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
 import com.example.mobilebanking.presentation.feature.auth.step.AuthMessages;
 import com.example.mobilebanking.presentation.feature.auth.step.AuthRequirement;
@@ -217,13 +217,8 @@ public class CheckoutFragment extends UtilityFragment {
         if (accounts == null || accounts.size() < 2) {
             return;
         }
-        List<String> labels = new ArrayList<>();
-        for (Account account : accounts) {
-            labels.add(getString(R.string.checkout_account_option, account.getName(),
-                    Money.format(account.getBalance())));
-        }
-        ListPickerDialog.show(requireContext(), R.string.checkout_pick_account, labels,
-                index -> viewModel.setSourceAccount(accounts.get(index)));
+        SourceAccountSheet.show(requireContext(), accounts, viewModel.getSourceAccount().getValue(),
+                viewModel::setSourceAccount);
     }
 
     private void pay() {

@@ -18,7 +18,7 @@ import com.example.mobilebanking.domain.model.account.Account;
 import com.example.mobilebanking.domain.model.account.Recipient;
 import com.example.mobilebanking.domain.rules.AccountNumberRule;
 import com.example.mobilebanking.domain.rules.ValidationResult;
-import com.example.mobilebanking.presentation.common.dialog.ListPickerDialog;
+import com.example.mobilebanking.presentation.common.dialog.SourceAccountSheet;
 import com.example.mobilebanking.presentation.common.util.FormUtils;
 import com.example.mobilebanking.presentation.common.util.MoneyTextWatcher;
 import com.example.mobilebanking.presentation.common.util.MoneyWords;
@@ -127,13 +127,8 @@ public class TransferInfoFragment extends TransferFragment {
         if (accounts == null || accounts.size() < 2) {
             return;
         }
-        List<String> labels = new ArrayList<>();
-        for (Account account : accounts) {
-            labels.add(getString(R.string.transfer_own_option, account.getName(),
-                    AccountNumberRule.format(account.getNumber()) + " · " + Money.format(account.getBalance())));
-        }
-        ListPickerDialog.show(requireContext(), R.string.transfer_pick_source, labels,
-                index -> viewModel.setSourceAccount(accounts.get(index)));
+        SourceAccountSheet.show(requireContext(), accounts, viewModel.getSourceAccount().getValue(),
+                viewModel::setSourceAccount);
     }
 
     private void updateNoteCounter() {

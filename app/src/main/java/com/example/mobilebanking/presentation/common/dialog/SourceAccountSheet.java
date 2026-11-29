@@ -64,8 +64,9 @@ public final class SourceAccountSheet {
             Account account = accounts.get(position);
             boolean isSelected = account.getNumber().equals(selectedNumber);
             Context context = holder.itemView.getContext();
-            holder.number.setText(AccountNumberRule.format(account.getNumber()));
-            holder.balance.setText(context.getString(R.string.source_row_balance, Money.format(account.getBalance())));
+            holder.number.setText(account.getName());
+            holder.balance.setText(context.getString(R.string.source_row_detail,
+                    AccountNumberRule.format(account.getNumber()), Money.format(account.getBalance())));
             holder.check.setVisibility(isSelected ? View.VISIBLE : View.GONE);
             holder.itemView.setBackgroundResource(isSelected ? R.drawable.bg_option_selected : R.drawable.bg_option_row);
             holder.itemView.setOnClickListener(v -> onClick.accept(account));
