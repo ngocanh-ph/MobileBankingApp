@@ -2,7 +2,7 @@ package com.example.mobilebanking.domain.model.account;
 
 import androidx.annotation.NonNull;
 
-/** Kết quả tra cứu tên chủ tài khoản người nhận (accountDirectory). */
+/** Kết quả tra cứu tên chủ tài khoản người nhận (accountDirectory) */
 public final class AccountLookup {
 
     private final String bankCode;

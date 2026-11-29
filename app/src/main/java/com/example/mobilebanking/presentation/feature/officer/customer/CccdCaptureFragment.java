@@ -5,17 +5,20 @@ import com.example.mobilebanking.databinding.FragmentCccdCaptureBinding;
 import com.example.mobilebanking.presentation.common.util.MavToast;
 import com.example.mobilebanking.presentation.common.util.SecureWindow;
 import com.example.mobilebanking.presentation.common.util.SystemBars;
-import com.example.mobilebanking.presentation.feature.ekyc.CameraBinder;
-import com.example.mobilebanking.presentation.feature.ekyc.CameraPermissionHelper;
-import com.example.mobilebanking.presentation.feature.ekyc.DocumentCameraController;
 import com.example.mobilebanking.presentation.feature.officer.OfficerFragment;
 import com.example.mobilebanking.presentation.feature.officer.OfficerViewModel;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.util.Base64;
 import android.view.ViewGroup;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,9 +27,10 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
- * Tạo khách hàng, bước 2/3: chụp CCCD (Figma: eKYC · Chụp CCCD). Chụp THẬT hai mặt bằng CameraX (camera sau), nén JPEG
- * Base64 và giữ trong bộ nhớ tới khi tạo khách xong rồi lưu vào kyc/{uid}. Không OCR, không so mặt với ảnh CCCD. Chạm vào
- * ô mặt đã chụp để chụp lại. Có FLAG_SECURE vì màn chứa giấy tờ tùy thân.
+ * Tạo khách hàng, bước 2/3: chụp CCCD (Figma: eKYC · Chụp CCCD). Chế độ GIẢ LẬP: khung hiện ảnh CCCD mẫu trong assets/cccd
+ * (mặt trước rồi mặt sau) và nút chụp ghi đúng ảnh mẫu đó, vì camera laptop của máy ảo không đặt được thẻ vào khung như camera
+ * sau điện thoại. Ảnh nén JPEG Base64 và giữ trong bộ nhớ tới khi tạo khách xong rồi lưu vào kyc/{uid}. Không OCR, không so
+ * mặt với ảnh CCCD. Chạm vào ô mặt đã chụp để chụp lại. Có FLAG_SECURE vì màn chứa giấy tờ tùy thân.
  */
 public class CccdCaptureFragment extends OfficerFragment {
 
@@ -34,20 +38,10 @@ public class CccdCaptureFragment extends OfficerFragment {
 
     private FragmentCccdCaptureBinding binding;
     private OfficerViewModel viewModel;
-    private CameraPermissionHelper permission;
-    private DocumentCameraController camera;
-    private boolean cameraRequested;
-    private boolean capturing;
     /** Mặt đang được chụp lại (người dùng chạm vào ô đã chụp); null thì chụp mặt kế tiếp còn thiếu. */
     @Nullable
     private OfficerViewModel.CccdSide retakeSide;
     private final Handler handler = new Handler(Looper.getMainLooper());
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        permission = new CameraPermissionHelper(this);
-    }
 
     @Nullable
     @Override
@@ -72,7 +66,7 @@ public class CccdCaptureFragment extends OfficerFragment {
         binding.slotBack.setOnClickListener(v -> retake(OfficerViewModel.CccdSide.BACK));
         viewModel.getFrontCaptured().observe(getViewLifecycleOwner(), done -> render());
         viewModel.getBackCaptured().observe(getViewLifecycleOwner(), done -> render());
-        ensureCamera();
+        render();
     }
 
     @Override
@@ -93,48 +87,8 @@ public class CccdCaptureFragment extends OfficerFragment {
     @Override
     public void onDestroyView() {
         handler.removeCallbacksAndMessages(null);
-        stopCamera();
         super.onDestroyView();
         binding = null;
-    }
-
-    private void stopCamera() {
-        if (camera != null) {
-            camera.stop();
-            camera = null;
-        }
-        cameraRequested = false;
-    }
-
-    private void ensureCamera() {
-        if (camera != null || cameraRequested || binding == null) {
-            return;
-        }
-        cameraRequested = true;
-        permission.ensure(() -> {
-            if (binding == null) {
-                return;
-            }
-            camera = new DocumentCameraController(requireContext());
-            camera.start(getViewLifecycleOwner(), binding.previewView, new DocumentCameraController.CaptureListener() {
-                @Override
-                public void onCaptured(@NonNull String jpegBase64) {
-                }
-
-                @Override
-                public void onError(@NonNull String message) {
-                    if (binding != null) {
-                        CameraBinder.showError(binding.getRoot(), getString(R.string.cccd_camera_error, message), () -> {
-                            stopCamera();
-                            ensureCamera();
-                        });
-                    }
-                }
-            });
-        }, () -> {
-            cameraRequested = false;
-            showError(getString(R.string.cccd_camera_denied));
-        });
     }
 
     private void showError(@NonNull String message) {
@@ -147,7 +101,7 @@ public class CccdCaptureFragment extends OfficerFragment {
         boolean has = side == OfficerViewModel.CccdSide.FRONT
                 ? Boolean.TRUE.equals(viewModel.getFrontCaptured().getValue())
                 : Boolean.TRUE.equals(viewModel.getBackCaptured().getValue());
-        if (!has || capturing) {
+        if (!has) {
             return;
         }
         retakeSide = side;
@@ -155,47 +109,55 @@ public class CccdCaptureFragment extends OfficerFragment {
     }
 
     private void capture() {
-        if (capturing) {
-            return;
-        }
         OfficerViewModel.CccdSide target = retakeSide != null ? retakeSide : viewModel.nextCccdSide();
         if (target == null) {
             // Đã đủ hai mặt (quay lại từ bước khuôn mặt): bấm nút chụp để đi tiếp
             goToFaceEnrollment();
             return;
         }
-        if (camera == null || !camera.isReady()) {
-            ensureCamera();
+        final boolean wasRetake = retakeSide != null;
+        String jpegBase64 = readSample(target);
+        if (jpegBase64 == null) {
+            showError(getString(R.string.cccd_camera_error, "Không đọc được ảnh mẫu"));
             return;
         }
-        capturing = true;
-        binding.btnShutter.setEnabled(false);
-        final boolean wasRetake = retakeSide != null;
-        camera.capture(new DocumentCameraController.CaptureListener() {
-            @Override
-            public void onCaptured(@NonNull String jpegBase64) {
-                capturing = false;
-                if (binding == null) {
-                    return;
-                }
-                binding.btnShutter.setEnabled(true);
-                viewModel.setCccdPhoto(target, jpegBase64);
-                retakeSide = null;
-                if (!wasRetake && viewModel.isCccdComplete()) {
-                    binding.btnShutter.setEnabled(false);
-                    handler.postDelayed(CccdCaptureFragment.this::goToFaceEnrollment, NEXT_STEP_DELAY_MS);
-                }
-            }
+        viewModel.setCccdPhoto(target, jpegBase64);
+        retakeSide = null;
+        if (!wasRetake && viewModel.isCccdComplete()) {
+            binding.btnShutter.setEnabled(false);
+            handler.postDelayed(this::goToFaceEnrollment, NEXT_STEP_DELAY_MS);
+        }
+    }
 
-            @Override
-            public void onError(@NonNull String message) {
-                capturing = false;
-                if (binding != null) {
-                    binding.btnShutter.setEnabled(true);
-                }
-                showError(getString(R.string.cccd_camera_error, message));
+    /** Ảnh CCCD mẫu của một mặt (assets/cccd), đã là JPEG nên chỉ cần Base64; null nếu không đọc được. */
+    @Nullable
+    private String readSample(@NonNull OfficerViewModel.CccdSide side) {
+        try (InputStream in = requireContext().getAssets().open(sampleAsset(side))) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) > 0) {
+                out.write(buffer, 0, n);
             }
-        });
+            return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    @NonNull
+    private static String sampleAsset(@NonNull OfficerViewModel.CccdSide side) {
+        return side == OfficerViewModel.CccdSide.FRONT ? "cccd/front.jpg" : "cccd/back.jpg";
+    }
+
+    /** Hiện ảnh mẫu của mặt đang cần chụp trong khung. */
+    private void showSample(@NonNull OfficerViewModel.CccdSide side) {
+        try (InputStream in = requireContext().getAssets().open(sampleAsset(side))) {
+            Bitmap bitmap = BitmapFactory.decodeStream(in);
+            binding.sampleView.setImageBitmap(bitmap);
+        } catch (IOException e) {
+            binding.sampleView.setImageDrawable(null);
+        }
     }
 
     private void goToFaceEnrollment() {
@@ -223,6 +185,9 @@ public class CccdCaptureFragment extends OfficerFragment {
             label = !front ? R.string.cccd_frame_front : !back ? R.string.cccd_frame_back : R.string.cccd_frame_done;
         }
         binding.tvFrameLabel.setText(label);
+        OfficerViewModel.CccdSide shown = retakeSide != null ? retakeSide
+                : !front ? OfficerViewModel.CccdSide.FRONT : OfficerViewModel.CccdSide.BACK;
+        showSample(shown);
     }
 
     private void bindSlot(boolean captured, View slot, View badge, android.widget.ImageView icon,
