@@ -4,6 +4,8 @@
 
 **Video demo:** [https://www.youtube.com/watch?v=v2LNs9j7OdA](https://www.youtube.com/watch?v=v2LNs9j7OdA)
 
+**Thiết kế giao diện (Figma):** [https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank?node-id=0-1&t=gfElh9rp8XBOo36Q-1](https://www.figma.com/design/JHXA8omuGZISghmzykQA1J/MAV-Bank?node-id=0-1&t=gfElh9rp8XBOo36Q-1)
+
 MAV Bank là ứng dụng ngân hàng di động trên Android cho hai nhóm người dùng: **khách hàng** (quản lý tài khoản, chuyển tiền, thanh toán, tiết kiệm, vay) và **cán bộ ngân hàng** (tạo hồ sơ khách và định danh điện tử, mở tài khoản, lập khoản vay, nạp tiền tại quầy). Ứng dụng dùng Firebase làm hệ thống xác thực và cơ sở dữ liệu, kết hợp xác thực nhiều lớp (mật khẩu, Smart OTP, khuôn mặt) cho các giao dịch lớn.
 
 ## Mục lục
