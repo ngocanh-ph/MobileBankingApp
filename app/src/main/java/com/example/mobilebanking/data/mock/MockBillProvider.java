@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 /**
  * Nhà cung cấp hóa đơn điện và nước mock (mockBills, Security and Data Model B6): tra mã khách hàng ra tên khách, kỳ
  * cước, hạn thanh toán và số tiền; mã lạ báo không tìm thấy. Hóa đơn đã fulfill được đánh dấu đã thanh toán nên tra
- * lại báo {@code ALREADY_PAID}. Dữ liệu khớp Figma: PE0123456789 là Phạm Ngọc Anh, kỳ 09/2026, 842.000 ₫.
+ * lại báo {@code ALREADY_PAID}. Dữ liệu khớp Figma: PE0123456789 là Phạm Ngọc Anh, kỳ 11/2026, 842.000 ₫.
  */
 public class MockBillProvider implements UtilityProvider {
 
@@ -56,16 +56,16 @@ public class MockBillProvider implements UtilityProvider {
     private final Set<String> paid = new HashSet<>();
 
     public MockBillProvider() {
-        bills.put(CODE_ELECTRIC_ANH, new Bill(ServiceType.ELECTRICITY, "Phạm Ngọc Anh", "09/2026",
-                LocalDate.of(2026, 10, 20), 842_000L));
-        bills.put("PE0987654321", new Bill(ServiceType.ELECTRICITY, "Mai Thu Minh", "09/2026",
-                LocalDate.of(2026, 10, 20), 1_260_500L));
-        bills.put("PE0555000111", new Bill(ServiceType.ELECTRICITY, "Huỳnh Thị Kiều Vy", "09/2026",
-                LocalDate.of(2026, 10, 20), 478_300L));
-        bills.put(CODE_WATER_ANH, new Bill(ServiceType.WATER, "Phạm Ngọc Anh", "09/2026",
-                LocalDate.of(2026, 10, 25), 215_000L));
-        bills.put("WA0777888999", new Bill(ServiceType.WATER, "Võ Quốc Bảo", "09/2026",
-                LocalDate.of(2026, 10, 25), 138_600L));
+        bills.put(CODE_ELECTRIC_ANH, new Bill(ServiceType.ELECTRICITY, "Phạm Ngọc Anh", "11/2026",
+                LocalDate.of(2026, 12, 15), 842_000L));
+        bills.put("PE0987654321", new Bill(ServiceType.ELECTRICITY, "Mai Thu Minh", "11/2026",
+                LocalDate.of(2026, 12, 15), 1_260_500L));
+        bills.put("PE0555000111", new Bill(ServiceType.ELECTRICITY, "Huỳnh Thị Kiều Vy", "11/2026",
+                LocalDate.of(2026, 12, 15), 478_300L));
+        bills.put(CODE_WATER_ANH, new Bill(ServiceType.WATER, "Phạm Ngọc Anh", "11/2026",
+                LocalDate.of(2026, 12, 20), 215_000L));
+        bills.put("WA0777888999", new Bill(ServiceType.WATER, "Võ Quốc Bảo", "11/2026",
+                LocalDate.of(2026, 12, 20), 138_600L));
     }
 
     @Override
