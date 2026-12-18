@@ -438,6 +438,61 @@ public final class ServiceLocator {
         return faceVerifyUseCase;
     }
 
+    private static com.example.mobilebanking.data.local.FaceLoginStore faceLoginStore;
+    private static com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase faceLoginVerifyUseCase;
+
+    /** Kho đăng nhập bằng khuôn mặt (mật khẩu và vector bọc Keystore). */
+    @NonNull
+    public static synchronized com.example.mobilebanking.data.local.FaceLoginStore faceLoginStore() {
+        if (faceLoginStore == null) {
+            faceLoginStore = new com.example.mobilebanking.data.local.FaceLoginStore(application);
+        }
+        return faceLoginStore;
+    }
+
+    /** Như {@link #faceVerifyUseCase()} nhưng đọc vector từ kho trong máy (chưa đăng nhập nên không có phiên Firebase). */
+    @NonNull
+    public static synchronized com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase faceLoginVerifyUseCase() {
+        if (faceLoginVerifyUseCase == null) {
+            com.example.mobilebanking.domain.repository.KycRepository local =
+                    new com.example.mobilebanking.domain.repository.KycRepository() {
+                        @androidx.annotation.Nullable
+                        @Override
+                        public com.example.mobilebanking.domain.model.customer.KycRecord find(@NonNull String uid) {
+                            com.example.mobilebanking.data.local.FaceLoginStore.Saved saved = faceLoginStore().load();
+                            return saved != null && saved.record.getUid().equals(uid) ? saved.record : null;
+                        }
+
+                        @Override
+                        public void save(@NonNull com.example.mobilebanking.domain.model.customer.KycRecord record) {
+                            throw new UnsupportedOperationException();
+                        }
+                    };
+            // Chưa có phiên nên không ghi được auditLogs: bỏ qua nhật ký ở bước đăng nhập
+            com.example.mobilebanking.domain.repository.AuditLogRepository noAudit =
+                    new com.example.mobilebanking.domain.repository.AuditLogRepository() {
+                        @Override
+                        public void append(@NonNull com.example.mobilebanking.domain.model.system.AuditLog log) {
+                        }
+
+                        @NonNull
+                        @Override
+                        public java.util.List<com.example.mobilebanking.domain.model.system.AuditLog> getAll() {
+                            return java.util.Collections.emptyList();
+                        }
+
+                        @NonNull
+                        @Override
+                        public androidx.lifecycle.LiveData<java.util.List<com.example.mobilebanking.domain.model.system.AuditLog>> logsLive() {
+                            return new androidx.lifecycle.MutableLiveData<>(java.util.Collections.emptyList());
+                        }
+                    };
+            faceLoginVerifyUseCase = new com.example.mobilebanking.domain.usecase.face.FaceVerifyUseCase(local, noAudit,
+                    Clock.systemUTC());
+        }
+        return faceLoginVerifyUseCase;
+    }
+
     @NonNull
     public static synchronized UpdateProfileUseCase updateProfileUseCase() {
         if (updateProfileUseCase == null) {
@@ -947,6 +1002,10 @@ public final class ServiceLocator {
         suppliers.put(com.example.mobilebanking.presentation.feature.auth.step.FaceVerifyViewModel.class,
                 () -> new com.example.mobilebanking.presentation.feature.auth.step.FaceVerifyViewModel(facePipeline(),
                         new com.example.mobilebanking.data.face.MlKitFaceDetector(false), faceVerifyUseCase(),
+                        faceMatchThreshold()));
+        suppliers.put(com.example.mobilebanking.presentation.feature.auth.FaceLoginViewModel.class,
+                () -> new com.example.mobilebanking.presentation.feature.auth.FaceLoginViewModel(facePipeline(),
+                        new com.example.mobilebanking.data.face.MlKitFaceDetector(false), faceLoginVerifyUseCase(),
                         faceMatchThreshold()));
     }
 }

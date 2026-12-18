@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_face">Đăng nhập bằng khuôn mặt</string>
+    <string name="login_face_not_ready">Hãy đăng nhập bằng mật khẩu một lần để bật đăng nhập bằng khuôn mặt (cần đã đăng ký khuôn mặt).</string>
+    <string name="face_login_exhausted">Quét sai quá số lần cho phép. Vui lòng đăng nhập bằng mật khẩu.</string>
+    <string name="face_login_not_ready">Chưa có dữ liệu khuôn mặt trên máy này. Vui lòng đăng nhập bằng mật khẩu.</string>
+</resources>

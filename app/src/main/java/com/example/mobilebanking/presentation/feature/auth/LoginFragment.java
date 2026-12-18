@@ -21,15 +21,20 @@ import com.example.mobilebanking.app.ServiceLocator;
 import com.example.mobilebanking.common.Resource;
 import com.example.mobilebanking.data.local.LoginPreferences;
 import com.example.mobilebanking.databinding.FragmentLoginBinding;
+import com.example.mobilebanking.data.local.FaceLoginStore;
+import com.example.mobilebanking.domain.model.customer.KycRecord;
 import com.example.mobilebanking.domain.model.customer.LoginResult;
 import com.example.mobilebanking.domain.model.customer.Role;
+import com.example.mobilebanking.domain.model.customer.User;
+import com.example.mobilebanking.domain.repository.AuthRepository;
+import com.example.mobilebanking.presentation.common.util.Background;
 import com.example.mobilebanking.presentation.common.util.ButtonLoading;
 import com.example.mobilebanking.presentation.common.util.Event;
 import com.example.mobilebanking.presentation.common.util.MavToast;
 
 /**
  * Đăng nhập (Figma V3): đã nhớ người dùng thì chỉ nhập mật khẩu, lần đầu thì nhập số điện thoại và mật khẩu.
- * Có nút đăng nhập sinh trắc học. Khách không tự đăng ký nên không có đăng ký online và quên mật khẩu.
+ * Có nút đăng nhập bằng khuôn mặt (luôn hiện; dùng được sau một lần đăng nhập mật khẩu thành công). Khách không tự đăng ký nên không có đăng ký online và quên mật khẩu.
  */
 public class LoginFragment extends AuthFragment {
 
@@ -62,6 +67,7 @@ public class LoginFragment extends AuthFragment {
         showAccountState(loginPrefs);
         binding.tvSwitchAccount.setOnClickListener(v -> {
             loginPrefs.forgetAccount();
+            ServiceLocator.faceLoginStore().clear();
             binding.etLoginId.setText("");
             binding.etPassword.setText("");
             showAccountState(loginPrefs);
@@ -72,6 +78,22 @@ public class LoginFragment extends AuthFragment {
         clearErrorOnEdit(binding.etPassword, () -> binding.tilPassword.setError(null));
 
         binding.btnLogin.setOnClickListener(v -> submit());
+        binding.btnFaceLogin.setOnClickListener(v -> {
+            if (ServiceLocator.faceLoginStore().exists()) {
+                NavHostFragment.findNavController(this).navigate(R.id.action_login_to_face_login);
+            } else {
+                MavToast.show(requireContext(), getString(R.string.login_face_not_ready));
+            }
+        });
+        // Mặt đã khớp: tạo phiên bằng thông tin đã cất
+        getParentFragmentManager().setFragmentResultListener(FaceLoginFragment.RESULT_KEY, getViewLifecycleOwner(),
+                (key, result) -> {
+                    FaceLoginStore.Saved saved = ServiceLocator.faceLoginStore().load();
+                    if (saved != null) {
+                        biometricAttempt = true;
+                        viewModel.login(saved.loginId, saved.password);
+                    }
+                });
         binding.etPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 submit();
@@ -159,7 +181,11 @@ public class LoginFragment extends AuthFragment {
             case ERROR:
                 if (biometricAttempt) {
                     biometricAttempt = false;
-                    MavToast.show(requireContext(), resource.message);
+                    String message = resource.message == null ? "" : resource.message;
+                    if (message.equals(AuthRepository.MSG_WRONG_CREDENTIALS) || message.startsWith("Sai thông tin")) {
+                        ServiceLocator.faceLoginStore().clear(); // mật khẩu đã đổi: phải đăng nhập lại bằng mật khẩu
+                    }
+                    MavToast.show(requireContext(), message);
                 } else {
                     binding.tilPassword.setError(resource.message);
                 }
@@ -170,6 +196,9 @@ public class LoginFragment extends AuthFragment {
                             true, textOf(binding.etLoginId),
                             resource.data == null ? null : resource.data.getUser().getDisplayName(),
                             resource.data == null ? null : resource.data.getUser().getId());
+                    if (resource.data != null) {
+                        rememberFace(resource.data);
+                    }
                 }
                 biometricAttempt = false;
                 navigateAfterLogin(resource.data);
@@ -177,6 +206,28 @@ public class LoginFragment extends AuthFragment {
             default:
                 break;
         }
+    }
+
+    /**
+     * Sau đăng nhập mật khẩu của khách: cất mật khẩu và vector khuôn mặt (đọc từ kyc, lúc này đã có phiên) để lần sau
+     * đăng nhập bằng khuôn mặt. Chưa đăng ký khuôn mặt hoặc đang dùng mật khẩu tạm thì xóa dữ liệu cũ. Lỗi mạng thì giữ nguyên.
+     */
+    private void rememberFace(@NonNull LoginResult result) {
+        User user = result.getUser();
+        FaceLoginStore store = ServiceLocator.faceLoginStore();
+        if (user.getRole() != Role.CUSTOMER || result.requiresPasswordChange()) {
+            store.clear();
+            return;
+        }
+        String loginId = textOf(binding.etLoginId);
+        String password = textOf(binding.etPassword);
+        Background.run(() -> ServiceLocator.kycRepository().find(user.getId()), (KycRecord kyc) -> {
+            if (kyc != null && kyc.hasEmbedding()) {
+                store.save(loginId, password, user.getId(), kyc.getEmbedding(), kyc.getModelVersion());
+            } else {
+                store.clear();
+            }
+        }, error -> { });
     }
 
     /**

@@ -27,6 +27,9 @@
         android:label="LoginFragment"
         tools:layout="@layout/fragment_login">
         <action
+            android:id="@+id/action_login_to_face_login"
+            app:destination="@id/faceLoginFragment" />
+        <action
             android:id="@+id/action_login_to_forced_password"
             app:destination="@id/forcedChangePasswordFragment" />
         <action
@@ -43,6 +46,13 @@
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
     </fragment>
+
+    <!-- Quét mặt để đăng nhập: khớp thì quay lại Login và Login tự đăng nhập bằng thông tin đã cất -->
+    <fragment
+        android:id="@+id/faceLoginFragment"
+        android:name="com.example.mobilebanking.presentation.feature.auth.FaceLoginFragment"
+        android:label="FaceLoginFragment"
+        tools:layout="@layout/fragment_face_verify" />
 
     <!--
         Khu vực cán bộ (Khối 5): Tổng quan, tạo khách hàng (thông tin -> CCCD -> khuôn mặt), mở tài khoản, lập khoản vay,

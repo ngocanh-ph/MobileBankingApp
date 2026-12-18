@@ -163,6 +163,15 @@
                         android:text="@string/login_submit" />
                 </LinearLayout>
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFaceLogin"
+                    style="@style/MAV.Button.Outline.Large"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/mav_space_sm"
+                    android:text="@string/login_face"
+                    app:icon="@drawable/ic_scan_face" />
+
                 <TextView
                     android:id="@+id/tvSwitchAccount"
                     style="@style/MAV.TextAppearance.ButtonSmall"
