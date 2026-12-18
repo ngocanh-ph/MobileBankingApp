@@ -161,16 +161,18 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/login_submit" />
-                </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnFaceLogin"
-                    style="@style/MAV.Button.Outline.Large"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/mav_space_sm"
-                    android:text="@string/login_face"
-                    app:icon="@drawable/ic_scan_face" />
+                    <!-- Nút tròn đăng nhập khuôn mặt, cùng hàng với nút Đăng nhập -->
+                    <ImageButton
+                        android:id="@+id/btnFaceLogin"
+                        android:layout_width="@dimen/mav_size_button_large"
+                        android:layout_height="@dimen/mav_size_button_large"
+                        android:layout_marginStart="@dimen/mav_space_xs"
+                        android:background="@drawable/bg_circle_brand"
+                        android:contentDescription="@string/login_face"
+                        android:src="@drawable/ic_scan_face"
+                        app:tint="@color/mav_text_on_brand" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvSwitchAccount"
